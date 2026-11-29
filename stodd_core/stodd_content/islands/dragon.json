@@ -1,0 +1,108 @@
+// Dragon's Rest (STODD Core 3.10): Where old dragons came to die: their bones, their hoard, and a warning of what waits at the end.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "dragon",
+  "order": 162,
+  "kind": "dressed",
+  "name": "Dragon's Rest",
+  "color": "gold",
+  "weight": 2,
+  "minDistance": 70000,
+  "requiresMod": "/biomesoplenty|biomes ?o.? ?plenty/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Dragonrest",
+    "Wyrmfall",
+    "Scale",
+    "Pyre",
+    "Hoard",
+    "Cinderwing"
+  ],
+  "waystone": "waystones:blackstone_waystone",
+  "biome": "biomesoplenty:volcanic_plains",
+  "foundation": "minecraft:blackstone",
+  "paint": [
+    [
+      "minecraft:grass_block",
+      "minecraft:basalt"
+    ],
+    [
+      "minecraft:dirt",
+      "minecraft:blackstone"
+    ]
+  ],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "dragon_dragonskull",
+      "dragon_hoard"
+    ],
+    "scatter": [
+      {
+        "id": "dragon_bones",
+        "weight": 10
+      },
+      {
+        "id": "dragon_spikes_fire",
+        "weight": 10
+      },
+      {
+        "id": "dragon_obelisk",
+        "weight": 10
+      },
+      {
+        "id": "dragon_ruin",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "dragon_dragonskull": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "dragon_hoard": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "dragon_bones": {
+      "size": [
+        23,
+        12,
+        11
+      ]
+    },
+    "dragon_spikes_fire": {
+      "size": [
+        17,
+        18,
+        17
+      ]
+    },
+    "dragon_obelisk": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    },
+    "dragon_ruin": {
+      "size": [
+        15,
+        9,
+        15
+      ]
+    }
+  }
+}

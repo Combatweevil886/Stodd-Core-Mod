@@ -1,0 +1,78 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "side": "stodd:block/captains_keg_side",
+  "top": "stodd:block/captains_keg_top",
+  "particle": "stodd:block/captains_keg_side"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    12,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#side",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      3,
+      4,
+      13,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#top",
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ]
+    },
+    "down": {
+     "texture": "#top",
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ]
+    }
+   }
+  }
+ ]
+}

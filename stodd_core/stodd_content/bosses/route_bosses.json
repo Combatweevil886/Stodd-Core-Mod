@@ -1,0 +1,131 @@
+// ROAMING BOSSES (STODD Core 3.9.1): the pack's bosses, sprinkled over the ordinary islands of the route.
+// About one ordinary island in eight (routeBosses.roamShare in config/stodd/progression.toml) has one of them: walk up to
+// its waystone and a ring of braziers is raised, the boss is announced and appears. It takes the LEVEL OF ITS ISLAND
+// (1 at the start island up to 20 at Raftel), and each boss is only met on islands whose level is in its spawn.levels,
+// so the weak ones come early and the strong ones near the end. One fight per island per world; beat it for a chest.
+//
+//   spawn.levels         [from, to]: the island levels it is met on ([] = it does not roam)
+//   spawn.weight         how often, against the other bosses that fit there (1 = usual)
+//   spawn.prefers        island types where it is met 4x as often (routeBosses.roamPreferBoost); city islands only
+//                        ever get bosses that prefer them
+//   spawn.onlyPreferred  true = met on those island types only
+//   bossBar              a STODD boss bar in this colour, for bosses whose mod draws none
+//
+// A boss from a mod that is not installed is simply never met. The ids of cataclysm, mowziesmobs and
+// legendary_monsters were not checked against those mods' jars: /stodd content check names any that the game does not know.
+// Change one with a file in config/stodd/content/bosses/, e.g. { "id": "mutantmonsters:mutant_zombie", "spawn": { "levels": [5, 9], "prefers": ["wasteland", "pumpkin"] } },
+// or stop it roaming with "spawn": { "levels": [] }. Field reference: config/stodd/content/README.md
+{
+  "kind": "mod",
+  "bosses": [
+    // ---- Mutant Monsters (no boss bars of their own)
+    { "id": "mutantmonsters:mutant_zombie", "entity": "mutantmonsters:mutant_zombie", "title": "Grave Breaker", "bossBar": "green", "spawn": { "levels": [2, 7], "prefers": ["skull", "ruins"] } },
+    { "id": "mutantmonsters:mutant_skeleton", "entity": "mutantmonsters:mutant_skeleton", "title": "Bonecrusher", "bossBar": "white", "spawn": { "levels": [2, 7], "prefers": ["skull", "wasteland", "dragon"] } },
+    { "id": "mutantmonsters:mutant_creeper", "entity": "mutantmonsters:mutant_creeper", "title": "Blast Survivor", "bossBar": "green", "spawn": { "levels": [3, 8], "prefers": ["wild", "orchard", "lavender"] } },
+    { "id": "mutantmonsters:mutant_enderman", "entity": "mutantmonsters:mutant_enderman", "title": "Voidwalker's Bane", "bossBar": "purple", "spawn": { "levels": [6, 11], "prefers": ["crystal", "tangle"] } },
+
+    // ---- Block Factory's Bosses (the Kraken lives at sea, so it stays a boss-island fight)
+    { "id": "block_factorys_bosses:pirate_captain", "entity": "block_factorys_bosses:pirate_captain", "title": "Captain Sinker", "spawn": { "levels": [2, 6], "prefers": ["one_piece", "skull", "pirate", "tropics"] } },
+    { "id": "block_factorys_bosses:sandworm", "entity": "block_factorys_bosses:sandworm", "title": "Sirok's Bane", "spawn": { "levels": [3, 8], "prefers": ["ruins", "dunes", "mesa"] } },
+    { "id": "block_factorys_bosses:yeti", "entity": "block_factorys_bosses:yeti", "title": "Snowstorm Survivor", "spawn": { "levels": [5, 10], "prefers": ["frost", "aurora"] } },
+    { "id": "block_factorys_bosses:underworld_knight", "entity": "block_factorys_bosses:underworld_knight", "title": "Helvar's Bane", "spawn": { "levels": [7, 12], "prefers": ["skull", "ember", "blackforest"] } },
+    { "id": "block_factorys_bosses:infernal_dragon", "entity": "block_factorys_bosses:infernal_dragon", "title": "Ashlord Slayer", "spawn": { "levels": [10, 15], "prefers": ["ember", "dragon"] } },
+
+    // ---- Meet Your Fight
+    { "id": "meetyourfight:swampjaw", "entity": "meetyourfight:swampjaw", "title": "Swamp Angler", "spawn": { "levels": [2, 7], "prefers": ["wild", "bayou"] } },
+    { "id": "meetyourfight:bellringer", "entity": "meetyourfight:bellringer", "title": "Bell Breaker", "spawn": { "levels": [6, 11], "prefers": ["ruins", "pumpkin"] } },
+    { "id": "meetyourfight:dame_fortuna", "entity": "meetyourfight:dame_fortuna", "title": "Fortune's Favourite", "spawn": { "levels": [9, 14], "prefers": ["arcane", "mystic"] } },
+    { "id": "meetyourfight:rosalyne", "entity": "meetyourfight:rosalyne", "title": "Dusk Blade", "spawn": { "levels": [12, 17], "prefers": ["sakura", "jade", "mystic"] } },
+
+    // ---- Bosses of Mass Destruction (titles in other_mods.json)
+    { "id": "bosses_of_mass_destruction:lich", "spawn": { "levels": [9, 14], "prefers": ["skull"] } },
+    { "id": "bosses_of_mass_destruction:gauntlet", "spawn": { "levels": [10, 15], "prefers": ["ember"] } },
+    { "id": "bosses_of_mass_destruction:obsidilith", "spawn": { "levels": [13, 19], "prefers": ["crystal"] } },
+    { "id": "bosses_of_mass_destruction:void_blossom", "spawn": { "levels": [14, 20], "prefers": ["wild", "ruins"] } },
+
+    // ---- Twilight Forest (titles in other_mods.json; the Knight Phantoms and the Ur-Ghast need their own strongholds)
+    { "id": "twilightforest:naga", "spawn": { "levels": [2, 6], "prefers": ["wild"] } },
+    { "id": "twilightforest:lich", "spawn": { "levels": [4, 9], "prefers": ["arcane", "skull"] } },
+    { "id": "twilightforest:minoshroom", "spawn": { "levels": [3, 8], "prefers": ["ruins"] } },
+    { "id": "twilightforest:alpha_yeti", "spawn": { "levels": [6, 11] } },
+    { "id": "twilightforest:snow_queen", "spawn": { "levels": [9, 14], "prefers": ["crystal"] } },
+    { "id": "twilightforest:hydra", "spawn": { "levels": [12, 17], "prefers": ["ember"] } },
+
+    // ---- EEEAB's Mobs
+    { "id": "eeeabsmobs:corpse_warlock", "entity": "eeeabsmobs:corpse_warlock", "title": "Warlock's End", "spawn": { "levels": [2, 7], "prefers": ["skull", "witchwood", "bayou"] } },
+    { "id": "eeeabsmobs:relic_earthshaker", "entity": "eeeabsmobs:relic_earthshaker", "title": "Quakebreaker", "spawn": { "levels": [4, 9], "prefers": ["ruins", "mesa"] } },
+    { "id": "eeeabsmobs:relic_annihilator", "entity": "eeeabsmobs:relic_annihilator", "title": "Relic Breaker", "spawn": { "levels": [11, 16], "prefers": ["ruins"] } },
+    { "id": "eeeabsmobs:nameless_guardian", "entity": "eeeabsmobs:nameless_guardian", "title": "Guardian's End", "spawn": { "levels": [13, 19], "prefers": ["ruins", "skyris"] } },
+    { "id": "eeeabsmobs:realm_warden", "entity": "eeeabsmobs:realm_warden", "title": "Realmbreaker", "spawn": { "levels": [14, 20], "prefers": ["crystal"] } },
+    { "id": "eeeabsmobs:immortal", "entity": "eeeabsmobs:immortal", "title": "Deathless No More", "spawn": { "levels": [15, 20], "prefers": ["skull", "wasteland"] } },
+
+    // ---- Malice and Mischief
+    { "id": "malice_and_mischief_forge_:cactus_brute", "entity": "malice_and_mischief_forge_:cactus_brute", "title": "Thornbreaker", "spawn": { "levels": [6, 11], "prefers": ["wild", "dunes", "mesa"] } },
+    { "id": "malice_and_mischief_forge_:lumberguard", "entity": "malice_and_mischief_forge_:lumberguard", "title": "Timberfeller", "spawn": { "levels": [7, 12], "prefers": ["wild", "sakura", "redwood", "maple", "blackforest"] } },
+    { "id": "malice_and_mischief_forge_:earthbound_goliath", "entity": "malice_and_mischief_forge_:earthbound_goliath", "title": "Goliath Toppler", "spawn": { "levels": [10, 15], "prefers": ["ruins", "jade"] } },
+    { "id": "malice_and_mischief_forge_:paladin_of_shell", "entity": "malice_and_mischief_forge_:paladin_of_shell", "title": "Shellbreaker", "spawn": { "levels": [12, 17], "prefers": ["one_piece"] } },
+    { "id": "malice_and_mischief_forge_:crypt_keeper", "entity": "malice_and_mischief_forge_:crypt_keeper", "title": "Crypt Sealer", "spawn": { "levels": [12, 17], "prefers": ["skull", "wasteland", "spider"] } },
+    { "id": "malice_and_mischief_forge_:butcher", "entity": "malice_and_mischief_forge_:butcher", "title": "Butcher's Bane", "spawn": { "levels": [13, 19], "prefers": ["skull", "pumpkin", "blackforest"] } },
+
+    // ---- Terramity (titles in other_mods.json)
+    { "id": "terramity:gob", "spawn": { "levels": [8, 13] } },
+    { "id": "terramity:super_sniffer", "spawn": { "levels": [10, 15], "prefers": ["wild"] } },
+    { "id": "terramity:enchanter_merlin", "spawn": { "levels": [13, 18], "prefers": ["arcane"] } },
+    { "id": "terramity:sorceress_circe", "spawn": { "levels": [13, 18], "prefers": ["arcane", "sakura"] } },
+    { "id": "terramity:trial_guardian", "spawn": { "levels": [14, 20], "prefers": ["ruins"] } },
+    { "id": "terramity:ultra_sniffer", "spawn": { "levels": [15, 20], "prefers": ["wild"] } },
+    { "id": "terramity:gundalf", "spawn": { "levels": [16, 20], "prefers": ["arcane"] } },
+
+    // ---- Threateningly Mobs (big monsters more than bosses: met a little less often, and no boss bars of their own)
+    { "id": "threateningly_mobs:basalt_wyvern", "entity": "threateningly_mobs:basalt_wyvern", "title": "Wyvernbane", "bossBar": "red", "spawn": { "levels": [4, 9], "prefers": ["dragon"], "weight": 0.7, "prefers": ["ember"] } },
+    { "id": "threateningly_mobs:executioner", "entity": "threateningly_mobs:executioner", "title": "Headsman's End", "bossBar": "red", "spawn": { "levels": [5, 10], "prefers": ["blackforest"], "weight": 0.7, "prefers": ["skull"] } },
+    { "id": "threateningly_mobs:the_earthloong", "entity": "threateningly_mobs:the_earthloong", "title": "Loong Tamer", "bossBar": "green", "spawn": { "levels": [5, 10], "prefers": ["jade"], "weight": 0.7, "prefers": ["sakura"] } },
+    { "id": "threateningly_mobs:solscarab_maximus", "entity": "threateningly_mobs:solscarab_maximus", "title": "Scarab Crusher", "bossBar": "yellow", "spawn": { "levels": [6, 11], "prefers": ["dunes"], "weight": 0.7, "prefers": ["ruins"] } },
+    { "id": "threateningly_mobs:scorch_golem", "entity": "threateningly_mobs:scorch_golem", "title": "Golem Quencher", "bossBar": "red", "spawn": { "levels": [6, 11], "prefers": ["geyser"], "weight": 0.7, "prefers": ["ember"] } },
+    { "id": "threateningly_mobs:lich_re", "entity": "threateningly_mobs:lich_re", "title": "Phylactery Breaker", "bossBar": "purple", "spawn": { "levels": [7, 12], "prefers": ["witchwood"], "weight": 0.7, "prefers": ["skull"] } },
+    { "id": "threateningly_mobs:moon_priest", "entity": "threateningly_mobs:moon_priest", "title": "Eclipse", "bossBar": "blue", "spawn": { "levels": [7, 12], "prefers": ["mystic", "aurora", "tangle"], "weight": 0.7, "prefers": ["arcane", "crystal"] } },
+    { "id": "threateningly_mobs:ferox_death_worm", "entity": "threateningly_mobs:ferox_death_worm", "title": "Deathworm Hunter", "bossBar": "yellow", "spawn": { "levels": [9, 14], "prefers": ["dunes", "mesa"], "weight": 0.7, "prefers": ["ruins"] } },
+    { "id": "threateningly_mobs:terra_dragon_re", "entity": "threateningly_mobs:terra_dragon_re", "title": "Terradragon Slayer", "bossBar": "green", "spawn": { "levels": [11, 16], "prefers": ["dragon", "redwood"], "weight": 0.7, "prefers": ["wild"] } },
+    { "id": "threateningly_mobs:ice_brood_mother", "entity": "threateningly_mobs:ice_brood_mother", "title": "Broodbreaker", "bossBar": "blue", "spawn": { "levels": [11, 16], "prefers": ["frost", "spider"], "weight": 0.7, "prefers": ["crystal"] } },
+    { "id": "threateningly_mobs:hypocritical_saint", "entity": "threateningly_mobs:hypocritical_saint", "title": "Unmasker of Saints", "bossBar": "white", "spawn": { "levels": [12, 17], "prefers": ["skyris"], "weight": 0.7, "prefers": ["arcane", "ruins"] } },
+    { "id": "threateningly_mobs:the_inferno", "entity": "threateningly_mobs:the_inferno", "title": "Infernobane", "bossBar": "red", "spawn": { "levels": [12, 17], "weight": 0.7, "prefers": ["ember"] } },
+    { "id": "threateningly_mobs:abyss_fang", "entity": "threateningly_mobs:abyss_fang", "title": "Fangbreaker", "bossBar": "purple", "spawn": { "levels": [13, 19], "prefers": ["spider"], "weight": 0.7, "prefers": ["skull"] } },
+    { "id": "threateningly_mobs:corrupted_heroicsoul", "entity": "threateningly_mobs:corrupted_heroicsoul", "title": "Soul Redeemer", "bossBar": "purple", "spawn": { "levels": [16, 20], "weight": 0.7, "prefers": ["ruins"] } },
+
+    // ---- Night City Mobs: on Night City and the cities only
+    { "id": "edgerunner_nightcity_mobs:cyberpsycho_tier2", "entity": "edgerunner_nightcity_mobs:cyberpsycho_tier2", "title": "MaxTac Recruit", "bossBar": "red", "spawn": { "levels": [4, 10], "prefers": ["cyberpunk", "city", "city_future"], "onlyPreferred": true } },
+    { "id": "edgerunner_nightcity_mobs:cyberpsycho_tier3", "entity": "edgerunner_nightcity_mobs:cyberpsycho_tier3", "title": "MaxTac Agent", "bossBar": "red", "spawn": { "levels": [9, 15], "prefers": ["cyberpunk", "city", "city_future"], "onlyPreferred": true } },
+    { "id": "edgerunner_nightcity_mobs:maine_cyberpsycho", "entity": "edgerunner_nightcity_mobs:maine_cyberpsycho", "title": "Psychobreaker", "bossBar": "red", "spawn": { "levels": [11, 17], "prefers": ["cyberpunk", "city", "city_future"], "onlyPreferred": true } },
+    { "id": "edgerunner_nightcity_mobs:adam_smasher", "entity": "edgerunner_nightcity_mobs:adam_smasher", "title": "Smasher Smashed", "bossBar": "red", "spawn": { "levels": [14, 20], "prefers": ["cyberpunk", "city", "city_future"], "onlyPreferred": true } },
+
+    // ---- L_Ender's Cataclysm (titles of the big ones in other_mods.json; the Leviathan and Scylla live at sea)
+    { "id": "cataclysm:amethyst_crab", "entity": "cataclysm:amethyst_crab", "title": "Crab Cracker", "spawn": { "levels": [5, 10], "prefers": ["crystal", "tropics"] } },
+    { "id": "cataclysm:coral_golem", "entity": "cataclysm:coral_golem", "title": "Reef Breaker", "spawn": { "levels": [6, 11], "prefers": ["one_piece", "tropics", "pirate"] } },
+    { "id": "cataclysm:kobolediator", "entity": "cataclysm:kobolediator", "title": "Arena Champion", "spawn": { "levels": [7, 12], "prefers": ["ruins"] } },
+    { "id": "cataclysm:wadjet", "entity": "cataclysm:wadjet", "title": "Serpent Charmer", "spawn": { "levels": [8, 13], "prefers": ["ruins", "dunes"] } },
+    { "id": "cataclysm:ender_golem", "entity": "cataclysm:ender_golem", "title": "Endstone Breaker", "spawn": { "levels": [8, 13], "prefers": ["crystal"] } },
+    { "id": "cataclysm:ignited_revenant", "entity": "cataclysm:ignited_revenant", "title": "Revenant Snuffer", "spawn": { "levels": [9, 14], "prefers": ["ember"] } },
+    { "id": "cataclysm:aptrgangr", "entity": "cataclysm:aptrgangr", "title": "Draugr's Doom", "spawn": { "levels": [9, 14], "prefers": ["skull", "frost"] } },
+    { "id": "cataclysm:the_prowler", "entity": "cataclysm:the_prowler", "title": "Scrap Maker", "spawn": { "levels": [10, 15], "prefers": ["cyberpunk", "city_future"] } },
+    { "id": "cataclysm:ender_guardian", "spawn": { "levels": [13, 18], "prefers": ["crystal"] } },
+    { "id": "cataclysm:netherite_monstrosity", "spawn": { "levels": [14, 19], "prefers": ["ember"] } },
+    { "id": "cataclysm:ancient_remnant", "spawn": { "levels": [14, 19], "prefers": ["ruins"] } },
+    { "id": "cataclysm:ignis", "spawn": { "levels": [15, 20], "prefers": ["ember"] } },
+    { "id": "cataclysm:maledictus", "spawn": { "levels": [15, 20], "prefers": ["skull"] } },
+    { "id": "cataclysm:the_harbinger", "spawn": { "levels": [16, 20], "prefers": ["cyberpunk", "city_future"] } },
+
+    // ---- Mowzie's Mobs (titles in other_mods.json; Umvuthi rules the Tribal Towns)
+    { "id": "mowziesmobs:ferrous_wroughtnaut", "spawn": { "levels": [7, 12], "prefers": ["ruins"] } },
+    { "id": "mowziesmobs:frostmaw", "spawn": { "levels": [10, 15] } },
+    { "id": "mowziesmobs:umvuthi", "spawn": { "levels": [11, 16], "prefers": ["city_primitive"] } },
+
+    // ---- Legendary Monsters
+    { "id": "legendary_monsters:frostbitten_golem", "entity": "legendary_monsters:frostbitten_golem", "title": "Thawbringer", "spawn": { "levels": [9, 14], "prefers": ["frost", "aurora"] } },
+    { "id": "legendary_monsters:overgrown_colossus", "entity": "legendary_monsters:overgrown_colossus", "title": "Colossus Feller", "spawn": { "levels": [10, 15], "prefers": ["ruins", "wild", "fungal", "redwood"] } },
+    { "id": "legendary_monsters:lava_eater", "entity": "legendary_monsters:lava_eater", "title": "Magma Diver", "spawn": { "levels": [11, 16], "prefers": ["ember"] } },
+    { "id": "legendary_monsters:skeletosaurus", "entity": "legendary_monsters:skeletosaurus", "title": "Fossil Breaker", "spawn": { "levels": [12, 17], "prefers": ["skull", "dragon", "mesa"] } },
+    { "id": "legendary_monsters:ancient_guardian", "entity": "legendary_monsters:ancient_guardian", "title": "Warden of the Old Ways", "spawn": { "levels": [12, 17], "prefers": ["ruins"] } },
+    { "id": "legendary_monsters:withered_abomination", "entity": "legendary_monsters:withered_abomination", "title": "Abomination's End", "spawn": { "levels": [13, 18], "prefers": ["skull", "wasteland"] } },
+    { "id": "legendary_monsters:endersent", "entity": "legendary_monsters:endersent", "title": "Sentbreaker", "spawn": { "levels": [14, 19], "prefers": ["crystal", "tangle"] } }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+ "name": "Player commands",
+ "icon": "minecraft:writable_book",
+ "category": "stodd_core:commands",
+ "sortnum": 0,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(#1565c0)/stodd$(): your origin, level and power cap$(li)$(#1565c0)/stodd haki$(): your Haki$(li)$(#1565c0)/stodd title$(): your titles$(li)$(#1565c0)/stodd bounty$() / $(#1565c0)/stodd bounty top$()$(li)$(#1565c0)/stodd guide$(): another copy of this book",
+   "title": "Yourself"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(#1565c0)/stodd route$(): where you are$(li)$(#1565c0)/stodd logpose$(): a new Log Pose$(li)$(#1565c0)/stodd logpose list$()$(li)$(#1565c0)/stodd logpose set <number>$()$(li)$(#1565c0)/stodd logpose next$()$(li)$(#1565c0)/stodd logpose reset$()",
+   "title": "The route"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(#1565c0)/stodd poneglyph$(): Road Poneglyphs read$(li)$(#1565c0)/stodd bosses$(): boss islands and roaming bosses ahead$(li)$(#1565c0)/stodd guardians$(): the Road Poneglyph guardians$(li)$(#1565c0)/stodd onepiece$(): who holds it$(li)$(#1565c0)/stodd locate <kind>$(): the nearest island of a kind",
+   "title": "The hunt"
+  }
+ ]
+}

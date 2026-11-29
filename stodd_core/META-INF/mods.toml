@@ -1,0 +1,100 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+issueTrackerURL=""
+
+[[mods]]
+modId="stodd_core"
+version="3.11.0"
+displayName="STODD Core"
+logoFile="logo.png"
+authors="STODD team"
+description='''The one mod for the "mods 4 stodd" pack (Forge 1.20.1), and an add-on to its power-system mods:
+True Prime Piece (Devil Fruits), Jujutsu Craft (Cursed Energy), Malum (dark magic), Project: Edgerunner (chrome) and Curios.
+
+ - Ten origins with their exact Curios slots, health and power rules; the rules are enforced in Java on the events those mods use
+   (eating, right-clicking, altars and ripperdocs, magic weapons, curios), and the mods' own player data (stats, cursed technique,
+   grade, cyberware tolerance) is read and written live.
+ - The Grand Line route (3.8): one world 8,000 x 100,000 blocks. Dawn Island (with a village) at the start, six island chains of
+   about 80 islands each, Raftel at the end of them - and, past it, Laugh Tale inside a ring of deep fog that only lets through
+   those who have read all four Road Poneglyphs. Poneglyphs, boss islands and Vihitor's temple along the way.
+ - The island terrain is guaranteed by a built-in data pack above every other mod. Sky islands are route islands lifted into
+   the sky: same shape, terrain and biomes.
+ - City islands (modern, Neo City, tribal), five dressed island themes and the sky-island dressing are real world-generation
+   structures: generated with the chunks, nothing is built in front of the player.
+ - The cloud sea laps right up to every sky island's shore, with Super Dense Cloud as its floor: Devil Fruit users who sink
+   through the cloud land on it instead of falling to the ocean.
+ - Water: heavy chrome short-circuits (it sinks and its cyberware switches off until it dries), and anyone can grab a sinking
+   Devil Fruit user or shorted player with a right-click and carry them out.
+ - Titles and bounties on every name tag: a title from the strongest boss you have beaten (or any you pick), coloured by your level, and a
+   bounty in Berries that grows with every boss and changes hands when one player takes down another.
+ - Vihitor the Strongest: one sky island near the end of the route carries his Sacred Temple. Offer a Sacred Charm at his pedestal and the
+   secret floor gives way into his arena: Gura Gura no Mi, a Sandevistan, military cyberware, a 900,000,000 Berry bounty,
+   and the title "Stronger Than the Strongest" for whoever brings him down.
+ - The Log Pose: an item whose needle points at the next island of your route; /stodd logpose set points it back at an island
+   you have recorded. On Raftel it finds Laugh Tale only after all four Road Poneglyphs.
+ - Levels, power caps, mastery, level links, waystones, ore tiers and the Downgrade Template run as KubeJS scripts that this mod
+   installs and keeps up to date.
+ - Island types and bosses are content files (3.9): one file per island type in config/stodd/content/islands (cities,
+   dressed islands, sky and sunken islands: biome, landmarks, city blocks, how often, raising / lowering, clouds) and one per
+   boss in config/stodd/content/bosses (stats, loot, title, bounty, where it is fought). Change a built-in one with a file of
+   the same id, or add your own - a boss of your own is any entity, no script needed. /stodd content shows them.
+ - Every other setting is in config/stodd/*.toml: edit the files, use /stodd config, or press Config here.'''
+
+[[dependencies.stodd_core]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47.4,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.stodd_core]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"
+# Constructed before KubeJS (the start-up script must be in place when it loads) and before Survival Island (which reads
+# config/survivalisland.json, written from config/stodd_islands.properties, when it starts); after Origins and Curios.
+[[dependencies.stodd_core]]
+    modId="kubejs"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="BEFORE"
+    side="BOTH"
+[[dependencies.stodd_core]]
+    modId="survivalisland"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="BEFORE"
+    side="BOTH"
+[[dependencies.stodd_core]]
+    modId="curios"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
+# The power-system mods this is an add-on to (all optional: a missing one simply switches its part off)
+[[dependencies.stodd_core]]
+    modId="malum"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.stodd_core]]
+    modId="jujutsucraft"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.stodd_core]]
+    modId="project_edgerunner"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.stodd_core]]
+    modId="waystones"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"

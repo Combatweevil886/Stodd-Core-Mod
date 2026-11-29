@@ -1,0 +1,189 @@
+// Mock run of 58_ryujin.js (no game): the podium wakes him, he appears, uses his moves, Infinity and Haki, becomes the
+// half-dragon at half health (domain open) and the dragon at a quarter (domain closed, flying), and his fall opens the chest.
+// usage: node ryujin_mock.js <server_scripts/stodd dir> <script config JSON from load_cfg.js>
+const fs = require('fs'), path = require('path'), vm = require('vm')
+const dir = process.argv[2]
+const cfg = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')).cfg
+let fails = 0, checks = 0
+function check(ok, what) { checks++; if (!ok) { fails++; console.log('FAIL ' + what) } }
+
+const cmds = [], errors = []
+const handlers = {}
+function on(name) { return fn => { (handlers[name] = handlers[name] || []).push(fn) } }
+const txt = (...a) => ({ text: a.join(''), append(x) { return this }, color() { return this }, bold() { return this } })
+const T = new Proxy({}, { get: (o, k) => txt })
+function Tag() { this.m = {} }
+Object.assign(Tag.prototype, {
+  contains(k) { return k in this.m }, put(k, v) { this.m[k] = v }, getCompound(k) { return this.m[k] },
+  putString(k, v) { this.m[k] = String(v) }, getString(k) { return k in this.m ? this.m[k] : '' }, putInt(k, v) { this.m[k] = v | 0 }, getInt(k) { return this.m[k] | 0 },
+  putBoolean(k, v) { this.m[k] = !!v }, getBoolean(k) { return !!this.m[k] }, putLong(k, v) { this.m[k] = v }
+})
+let sched = []
+const server = { persistentData: new Tag(), scheduleInTicks(n, fn) { sched.push(fn) }, tell() { } }
+const effects = [], statuses = []
+function Player(name, x, y, z) {
+  return { username: name, server, get level() { return level }, x, y, z, hp: 400, dmg: 0, fx: {}, isPlayer: () => true, isAlive() { return this.hp > 0 }, isSpectator: () => false, isCreative: () => false,
+    getX() { return this.x }, getY() { return this.y }, getZ() { return this.z }, getYRot: () => 0, tell() { }, setStatusMessage(t) { statuses.push(t && t.text) },
+    attack(src, a) { this.dmg += a; return true }, hurt(src, a) { this.dmg += a }, addEffect(i) { this.fx[i.id] = i; effects.push(i.id) }, removeEffect() { },
+    hasEffect(e) { return !!this.fx[e] }, setDeltaMovement() { }, connection: { send() { } }, setSecondsOnFire() { } }
+}
+const players = []
+// Laugh Tale lets nothing join the world but what carries stodd_allow (63_laugh_tale.js): the mock refuses the rest
+let laughBlocked = 0
+const level = { getPlayers: () => players, addFreshEntity: e => { if (!e.getPersistentData().getBoolean('stodd_allow')) { laughBlocked++; return false } spawned.push(e); return true }, damageSources: () => ({ mobAttack: () => ({ m: 1 }) }), getServer: () => server }
+const spawned = []
+let made = 0
+function Body(id) {
+  const a = {}
+  const attr = k => (a[k] = a[k] || { v: 0, setBaseValue(v) { this.v = v } })
+  return { id, n: ++made, pd: new Tag(), x: 0, y: 0, z: 0, hp: 1, removed: false, pose: 'STANDING', yaw: 0, ng: false,
+    isPlayer: () => false, getPersistentData() { return this.pd }, moveTo(x, y, z) { this.x = x; this.y = y; this.z = z },
+    getAttribute: k => attr(k), setHealth(h) { this.hp = h }, getHealth() { return this.hp }, getMaxHealth: () => attr('MAX_HEALTH').v,
+    setCustomName() { }, setCustomNameVisible() { }, setPersistenceRequired() { }, setBaby() { }, setCanPickUpLoot() { }, setNoGravity(v) { this.ng = v },
+    isAlive() { return !this.removed && this.hp > 0 }, discard() { this.removed = true }, clearFire() { }, swing() { },
+    setPose(p) { this.pose = p }, getX() { return this.x }, getY() { return this.y }, getZ() { return this.z },
+    getYRot() { return this.yaw }, setYRot(y) { this.yaw = y }, setDeltaMovement(v) { this.x += v.x; this.y += v.y; this.z += v.z },
+    teleportTo(x, y, z) { this.x = x; this.y = y; this.z = z }, damageSources: () => ({ mobAttack: () => ({ m: 1 }) }),
+    getNavigation: () => ({ stop() { }, moveTo() { } }), setTarget() { } }
+}
+const ctx = {
+  console: { info() { }, warn: m => console.log('WARN ' + m), error: m => { errors.push(m); console.log('ERR ' + m) }, log() { } },
+  Text: T,
+  ServerEvents: { tick: on('tick'), commandRegistry: on('cmd') }, EntityEvents: { death: on('death'), spawned: on('spawned') },
+  Java: { loadClass(n) {
+    if (n.endsWith('.Vec3')) return function (x, y, z) { this.x = x; this.y = y; this.z = z }
+    if (n.endsWith('.Pose')) return new Proxy({}, { get: (o, k) => k })
+    if (n.endsWith('.InteractionHand')) return { MAIN_HAND: 'MAIN_HAND', OFF_HAND: 'OFF_HAND' }
+    if (n.endsWith('.MobEffectInstance')) return function (eff, t, amp) { this.id = eff; this.t = t; this.amp = amp }
+    if (n.endsWith('.ResourceLocation')) return function (s) { this.s = String(s) }
+    if (n.endsWith('.Attributes')) return new Proxy({}, { get: (o, k) => k })
+    if (n.endsWith('.BuiltInRegistries')) return {
+      ENTITY_TYPE: { containsKey: rl => /^stodd:ryujin/.test(rl.s), get: rl => ({ create: () => Body(rl.s) }) },
+      MOB_EFFECT: { containsKey: () => true, get: rl => rl.s } }
+    throw new Error('no ' + n)
+  } }
+}
+ctx.global = ctx
+const S = {
+  ready: true, cfg: cfg, J: { CompoundTag: Tag },
+  run: (s, c) => cmds.push(c), uuidOf: e => e.username || 'boss' + e.n, log: m => console.log('LOG ' + m),
+  responsiblePlayer: src => src && src.player ? src.player : null,
+  routeBuild: { surfaceY: () => 70 },
+  laughTaleUnlock: (lv, pos) => { unlocked = pos },
+  typeId: e => e.id
+}
+let unlocked = null
+ctx.global.stodd = S
+vm.createContext(ctx)
+vm.runInContext(fs.readFileSync(path.join(dir, '58_ryujin.js'), 'utf8'), ctx, { filename: '58_ryujin.js' })
+const RT = S.ryujinTest
+check(RT && typeof S.ryujinStart === 'function', 'the script loads')
+const tick = () => { handlers.tick.forEach(h => h({ server })); const q = sched; sched = []; q.forEach(fn => fn()) }
+function hurt(v, amount, player) {
+  const ev = { a: amount, getEntity: () => v, getAmount() { return this.a }, setAmount(x) { this.a = x }, getSource: () => ({ player }) }
+  S.bossHurtHook(ev)
+  S.bossDamageHook(ev)
+  v.hp -= ev.a
+  if (v.hp <= 0) handlers.death.forEach(h => h({ entity: v }))
+  return ev.a
+}
+
+const p1 = Player('Luffy', 0, 70, 0), p2 = Player('Zoro', 6, 70, 4)
+players.push(p1, p2)
+check(S.ryujinState(server) === 'asleep', 'asleep before anyone touches the podium')
+check(S.ryujinStart(p1, { x: 0, y: 70, z: 0 }) === true, 'the podium wakes him')
+check(S.ryujinStart(p2, { x: 0, y: 70, z: 0 }) === false, 'only once')
+for (let i = 0; i < 62; i++) tick()
+let f = RT.get()
+check(f && f.boss && f.boss.id === 'stodd:ryujin', 'the giant appears after the entrance')
+check(f.max === 75000, 'two fighters: 50,000 x 1.5 health: ' + f.max)
+check(f.boss.getMaxHealth() === f.max && f.boss.hp === f.max, 'his body carries the whole pool')
+check(cmds.some(c => /^bossbar add stodd:ryujin /.test(c)), 'a boss bar')
+// Infinity: a blow is turned aside, unless Armament Haki
+const plain = hurt(f.boss, 1000, p1)
+check(Math.abs(plain - 600) < 1e-6, 'Infinity turns aside 40%: ' + plain)
+p1.fx['trueprimepiecetwo:busohaki'] = true
+const haki = hurt(f.boss, 1000, p1)
+check(haki === 1000, 'Armament Haki goes straight through')
+// his moves run without errors over a long stretch
+const used = new Set(), ever = new Set()
+for (let i = 0; i < 1500; i++) { tick(); if (f.move) { used.add(f.move.k); ever.add(f.move.k) } }
+check(errors.length === 0, 'no errors in phase one: ' + errors.slice(0, 3).join(' | '))
+check(['mantis', 'slam', 'sandevistan', 'missiles', 'blue', 'red'].filter(k => used.has(k)).length >= 4, 'phase one uses its moves: ' + [...used].join(', '))
+check(p1.dmg + p2.dmg > 0, 'and they land')
+// to half health: one huge blow stops at the threshold, and he becomes the half-dragon
+f.boss.hp = f.max * 0.55
+hurt(f.boss, f.max, p1)
+check(Math.abs(f.boss.hp - f.max * 0.5) < 1, 'a blow past half health stops at half: ' + f.boss.hp)
+tick()
+check(f.phase === 2 && f.boss.id === 'stodd:ryujin_hybrid', 'the half-wyrm')
+check(spawned.filter(b => b.id === 'stodd:ryujin').every(b => b.removed), 'the giant is gone (not killed: no bounty for it)')
+check(Math.abs(f.boss.hp - f.max * 0.5) < 1, 'the same health carries over')
+check(hurt(f.boss, 500, null) === 0, 'untouchable while he changes')
+const fx0 = effects.length
+used.clear()
+for (let i = 0; i < 1500; i++) { tick(); if (f.move) { used.add(f.move.k); ever.add(f.move.k) } }
+check(errors.length === 0, 'no errors in phase two: ' + errors.slice(0, 3).join(' | '))
+check(effects.slice(fx0).filter(e => e === 'minecraft:slowness').length > 0 && effects.slice(fx0).indexOf('minecraft:jump_boost') >= 0, 'the domain overwhelms them')
+check(hurt(f.boss, 1000, null) === 1000, 'no Infinity inside his own domain')
+check(['claws', 'breath', 'slam', 'blue', 'red', 'mantis'].filter(k => used.has(k)).length >= 3, 'phase two uses its moves: ' + [...used].join(', '))
+// to a quarter: the dragon
+f.boss.hp = f.max * 0.26
+hurt(f.boss, f.max, null)
+tick()
+check(f.phase === 3 && f.boss.id === 'stodd:ryujin_dragon' && f.boss.ng, 'the flying dragon')
+for (let i = 0; i < 80; i++) tick()
+const fx1 = effects.length, st1 = statuses.length
+used.clear()
+for (let i = 0; i < 2500; i++) { tick(); if (f.move) { used.add(f.move.k); ever.add(f.move.k) } }
+check(errors.length === 0, 'no errors in phase three: ' + errors.slice(0, 3).join(' | '))
+check(!statuses.slice(st1).some(t => /Infinite information/.test(t)), 'no domain in the last form')
+check(['purple', 'storm', 'tatsumaki', 'dive', 'breath'].filter(k => used.has(k)).length >= 4, 'phase three uses its moves: ' + [...used].join(', '))
+check(['will', 'splitter', 'hellfire', 'chains', 'rend', 'legion', 'eclipse'].filter(k => ever.has(k)).length >= 5, 'the demon\'s moves (Conqueror\'s Haki, hellfire, chains, the damned, the Black Sun): ' + ['will', 'splitter', 'hellfire', 'chains', 'rend', 'legion', 'eclipse'].filter(k => ever.has(k)).join(', '))
+check(Math.abs(hurt(f.boss, 1000, null) - 600) < 1e-6, 'Infinity again')
+check(f.boss.y > 75, 'he flies: ' + f.boss.y.toFixed(1))
+// the fall
+f.boss.hp = 10
+hurt(f.boss, 1e6, p1)
+tick(); tick(); tick()
+check(RT.get() == null && S.ryujinState(server) === 'slain', 'slain')
+check(unlocked && unlocked.x === 0 && unlocked.z === 0, 'the podium becomes the chest of the One Piece')
+check(cmds.some(c => c === 'bossbar remove stodd:ryujin'), 'the bar goes')
+check(S.ryujinStart(p1, { x: 0, y: 70, z: 0 }) === false, 'he does not come back')
+// a fight nobody stays for ends, and the podium can wake him again
+server.persistentData.getCompound('stodd_ryujin').putBoolean('slain', false)
+check(S.ryujinStart(p1, { x: 0, y: 70, z: 0 }) === true, 'woken again after a reset')
+players.length = 0
+for (let i = 0; i < 2600; i++) tick()
+check(RT.get() == null && S.ryujinState(server) === 'asleep', 'he leaves when nobody is there')
+// 3.11: test fights - /stodd ryujin summon [form] where you stand, and a plain /summon of one of his bodies
+unlocked = null
+server.persistentData.getCompound('stodd_ryujin').putBoolean('slain', true)
+p1.x = 500; p1.y = 70; p1.z = 500
+players.push(p1)
+const src = { server, msgs: [], getPlayer: () => p1, getLevel: () => level, getPosition: () => ({ x: () => 500.5, y: () => 70, z: () => 500.5 }), sendSystemMessage(t) { this.msgs.push(t.text) } }
+check(RT.summonCmd({ source: src }, 3) === 1 && RT.get() && RT.get().test, '/stodd ryujin summon dragon: a test fight where you stand, even with him slain')
+for (let i = 0; i < 62; i++) tick()
+let tf = RT.get()
+check(tf && tf.phase === 3 && tf.boss && tf.boss.id === 'stodd:ryujin_dragon' && !tf.boss.removed, 'straight into the dragon')
+check(errors.length === 0, 'no errors in the test fight: ' + errors.slice(0, 3).join(' | '))
+check(RT.summonCmd({ source: src }, 1) === 0, 'one fight at a time')
+for (let i = 0; i < 200; i++) tick()
+tf.boss.hp = 10
+hurt(tf.boss, 1e6, p1)
+tick(); tick(); tick()
+check(RT.get() == null && unlocked == null && S.ryujinState(server) === 'slain', 'a test win opens no chest and changes nothing')
+server.persistentData.getCompound('stodd_ryujin').putBoolean('slain', false)
+const raw = Body('stodd:ryujin_hybrid')
+raw.x = 520; raw.y = 70; raw.z = 480; raw.level = level
+handlers.spawned.forEach(h => h({ entity: raw, server }))
+tick()
+check(raw.removed && RT.get() && RT.get().test && RT.get().testPhase === 2, 'a plain /summon stodd:ryujin_hybrid becomes a test fight in that form')
+for (let i = 0; i < 62; i++) tick()
+tf = RT.get()
+check(tf && tf.phase === 2 && tf.boss && tf.boss.id === 'stodd:ryujin_hybrid' && Math.abs(tf.boss.z - 480) < 1.5 && Math.abs(tf.boss.x - 520) < 1.5, 'where it was summoned')
+RT.end(tf, false)
+check(RT.get() == null && S.ryujinState(server) === 'asleep', 'and /stodd ryujin reset style end leaves the podium as it was')
+check(laughBlocked === 0, 'no body of his is refused by Laugh Tale\'s no-spawning rule (3.10\'s podium woke nothing)')
+console.log(checks + ' checks, ' + fails + ' failed')
+process.exit(fails ? 1 : 0)

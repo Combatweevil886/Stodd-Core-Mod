@@ -1,0 +1,51 @@
+// Crystal Isle: amethyst spires, geodes and crystal pools.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "crystal",
+  "order": 120,
+  "kind": "dressed",
+  "name": "Crystal Isle",
+  "color": "dark_purple",
+  "share": 0.04,
+  "minDistance": 600,
+  "requiresMod": null,
+  "mobs": { "namespaces": [] },
+  "elevation": "any",
+  "names": ["Spires", "Geode", "Prism", "Lode", "Shard", "Cluster"],
+  "waystone": "waystones:deepslate_waystone",
+  "biome": "stodd:crystal",
+  "foundation": "minecraft:smooth_basalt",
+  "paint": [
+    ["minecraft:grass_block", "minecraft:calcite"],
+    ["#minecraft:leaves", "minecraft:flowering_azalea_leaves[persistent=true]"],
+    ["minecraft:sand", "minecraft:calcite"]
+  ],
+  "landmarks": {
+    "density": 1,
+    "center": ["crystal_heart", "crystal_garden"],
+    "scatter": [
+      { "id": "crystal_spire", "weight": 10 },
+      { "id": "crystal_geode", "weight": 10 },
+      { "id": "crystal_pool", "weight": 10 },
+      { "id": "crystal_arch", "weight": 6 },
+      { "id": "crystal_field", "weight": 10 },
+      { "id": "crystal_altar", "weight": 10 },
+      { "id": "crystal_geode_b", "weight": 10 },
+      { "id": "crystal_spire_b", "weight": 10 }
+    ]
+  },
+  "templates": {
+    "crystal_heart": { "size": [47, 30, 47] },
+    "crystal_garden": { "size": [47, 43, 47] },
+    "crystal_spire": { "size": [15, 24, 15] },
+    "crystal_geode": { "size": [21, 12, 21] },
+    "crystal_pool": { "size": [19, 11, 19] },
+    "crystal_arch": { "size": [25, 20, 11] },
+    "crystal_field": { "size": [21, 18, 21] },
+    "crystal_altar": { "size": [19, 14, 19] },
+    "crystal_geode_b": { "size": [21, 12, 21] },
+    "crystal_spire_b": { "size": [15, 24, 15] }
+  }
+}

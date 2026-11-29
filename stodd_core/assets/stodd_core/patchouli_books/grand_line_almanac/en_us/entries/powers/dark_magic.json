@@ -1,0 +1,13 @@
+{
+ "name": "Dark Magic",
+ "icon": "minecraft:ender_eye",
+ "category": "stodd_core:powers",
+ "sortnum": 3,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Only the $(l:origins/dark_magician)Dark Magician$() may work Malum's arts: spirit altars, staves, scythes and runes. For everyone else its machines will not answer and its weapons will not stay in the hand.$(br2)Arcane islands along the route are where its materials are most at home.",
+   "title": "Malum"
+  }
+ ]
+}

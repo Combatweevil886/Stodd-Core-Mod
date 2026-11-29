@@ -1,0 +1,5780 @@
+{
+ "version": 1,
+ "made": "tools/gen_config.js from 00_config.js; 3.9.0: island types and bosses removed (config/stodd/content)",
+ "files": [
+  {
+   "name": "world",
+   "title": "the island world",
+   "intro": [
+    "The island world: the spawn islands and their spacing, the sky islands (normal islands lifted into the sky), the sunken",
+    "islands (sunk deep under the sea inside a bubble dome), how often an",
+    "island is a city or a dressed island, island themes and names, waystones, the Log Pose and /stodd locate.",
+    "World generation settings apply to worlds created afterwards (spawnIslands needs a game restart first); the rest after /reload.",
+    "Island TYPES (cities, dressed islands, sky and sunken islands, their biomes, landmarks, names, waystones,",
+    "clouds) are files in config/stodd/content/islands since STODD Core 3.9: see config/stodd/content/README.md."
+   ],
+   "items": [
+    {
+     "t": "key",
+     "path": "islandSyllables",
+     "key": "islandSyllables",
+     "def": [
+      "ka",
+      "ro",
+      "mi",
+      "ze",
+      "tsu",
+      "na",
+      "vel",
+      "dor",
+      "shi",
+      "ra",
+      "ku",
+      "lo",
+      "bel",
+      "yu",
+      "gan",
+      "te",
+      "mor",
+      "ai"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "oceanTheme",
+     "key": "oceanTheme",
+     "def": "one_piece",
+     "re": false,
+     "note": "",
+     "pre": [
+      "Ocean counts as One Piece water (Sea Kings, marine ships), nothing else."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "islandLandThreshold",
+     "key": "islandLandThreshold",
+     "def": -0.19,
+     "re": false,
+     "note": "continentalness above this is land/coast",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandPeakStep",
+     "key": "islandPeakStep",
+     "def": 32,
+     "re": false,
+     "note": "hill-climb step (blocks) used to find an island's centre; it is refined down to 8",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandMergeRadius",
+     "key": "islandMergeRadius",
+     "def": 170,
+     "re": false,
+     "note": "two hill-tops closer than this are the same island",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandLinkRadius",
+     "key": "islandLinkRadius",
+     "def": 460,
+     "re": false,
+     "note": "...or this close AND joined by land",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandScanStep",
+     "key": "islandScanStep",
+     "def": 48,
+     "re": false,
+     "note": "sample spacing when looking for island centres (islands are 280+ blocks across)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandThemeCell",
+     "key": "islandThemeCell",
+     "def": 1400,
+     "re": false,
+     "note": "only used when the world has no noise router (flat worlds): coarse themed regions",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "route",
+     "pre": [
+      "---- THE ROUTE (the island world itself, STODD Core 3.8)",
+      "The world is one long strip of sea, width x length blocks. It starts with one island at 0,0 (with a village); from it",
+      "`chains` island chains fan out, run the length of the world side by side and close in on Raftel - a fake-out: the real end,",
+      "Laugh Tale, lies beyond it inside a ring of deep fog that only lets through players who have read all four Road Poneglyphs.",
+      "The long sides are the Calm Belt. Read by the world generator when a world is created: change these for a NEW world only."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "route.width",
+     "key": "width",
+     "def": 8000,
+     "re": false,
+     "note": "blocks from one Calm Belt to the other",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.length",
+     "key": "length",
+     "def": 100000,
+     "re": false,
+     "note": "blocks from the back of the start island's sea to the far end, past Laugh Tale",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.behindStart",
+     "key": "behindStart",
+     "def": 2000,
+     "re": false,
+     "note": "how much sea lies behind the start island (z < 0)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.chains",
+     "key": "chains",
+     "def": 6,
+     "re": false,
+     "note": "island chains between the start island and Raftel (1-12)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.gapMin",
+     "key": "gapMin",
+     "def": 900,
+     "re": false,
+     "note": "distance from one island of a chain to the next, in blocks: at least...",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.gapMax",
+     "key": "gapMax",
+     "def": 1400,
+     "re": false,
+     "note": "...and at most",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.radiusMin",
+     "key": "radiusMin",
+     "def": 110,
+     "re": false,
+     "note": "radius of an island's land, in blocks: smallest...",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.radiusMax",
+     "key": "radiusMax",
+     "def": 250,
+     "re": false,
+     "note": "...and largest (one in ten is a third bigger)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.startRadius",
+     "key": "startRadius",
+     "def": 230,
+     "re": false,
+     "note": "the start island",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.fakeFinalRadius",
+     "key": "fakeFinalRadius",
+     "def": 300,
+     "re": false,
+     "note": "Raftel",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.laughTaleRadius",
+     "key": "laughTaleRadius",
+     "def": 270,
+     "re": false,
+     "note": "Laugh Tale",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.poneglyphEvery",
+     "key": "poneglyphEvery",
+     "def": 5,
+     "re": false,
+     "note": "a Poneglyph on every this many islands of each chain (0 = none)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.roadPoneglyphs",
+     "key": "roadPoneglyphs",
+     "def": 4,
+     "re": false,
+     "note": "Road Poneglyphs to read before Laugh Tale opens (on that many different chains)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.calmBelt",
+     "key": "calmBelt",
+     "def": 200,
+     "re": false,
+     "note": "width of the Calm Belt along each long side (warnings start there; nobody passes the edge)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.biomeContrast",
+     "key": "biomeContrast",
+     "def": 1.0,
+     "re": false,
+     "note": "every island its own climate: 1 = full (a desert island, then a snowy one...), 0 = the old climate",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.startName",
+     "key": "startName",
+     "def": "Dawn Island",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.fakeFinalName",
+     "key": "fakeFinalName",
+     "def": "Raftel",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.laughTaleName",
+     "key": "laughTaleName",
+     "def": "Laugh Tale",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "spawnIslands",
+     "pre": [
+      "---- SPAWN ISLANDS (worlds made before STODD Core 3.8)",
+      "NOT USED since 3.8: the islands come from [route] above. Kept for older worlds; Survival Island must still be installed."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "spawnIslands.preset",
+     "key": "preset",
+     "def": "default",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "spawnIslands.islandSize",
+     "key": "islandSize",
+     "def": 0,
+     "re": false,
+     "note": "radius of an island's land, in blocks (0 = from the preset)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "spawnIslands.islandSeparation",
+     "key": "islandSeparation",
+     "def": 0,
+     "re": false,
+     "note": "distance from one island's middle to the next (0 = from the preset); at least 2.5 x islandSize",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "spawnIslands.underwaterFalloff",
+     "key": "underwaterFalloff",
+     "def": 9,
+     "re": false,
+     "note": "how far the sea floor keeps rising towards an island, in island radii (1-30): lower = deeper water closer in",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "spawnIslands.coastA",
+     "key": "coastA",
+     "def": {
+      "min": -0.5,
+      "max": 0.9
+     },
+     "re": false,
+     "note": "continentalness range of an island, end A (min below 0, max above 0; higher max = more mountains)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "spawnIslands.coastB",
+     "key": "coastB",
+     "def": {
+      "min": -1,
+      "max": 1.4
+     },
+     "re": false,
+     "note": "...and end B (islands vary between A and B)",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "city",
+     "pre": [
+      "---- CITY ISLANDS (49_city.js)",
+      "Three kinds of city island: a grid of 48 x 48 block city blocks over the whole island, from a central plaza (where the",
+      "island's waystone stands) outwards over land only; the middle gets the showpieces, the outskirts farms / warehouses / pads.",
+      "STODD Core generates them with the chunks; the pace settings (budgetMs, step..., trigger...) only matter for land that was",
+      "generated before it was installed.",
+      "city            modern metropolis (Metropolis biome)       - 14 block types",
+      "city_future     NEO CITY: spires, domes, maglev, hab stacks - 33 block types, several colour schemes",
+      "city_primitive  TRIBAL TOWN: huts, longhouses, totems       - 38 block types, three wood / wall styles",
+      "The lists of block templates, their weights and the zone multipliers are in 01_content.js (generated by the structure",
+      "generators, so edit them there or re-run the generators); everything else is here."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "city.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.nightCity",
+     "key": "nightCity",
+     "def": true,
+     "re": false,
+     "note": "every Night City island is a cyberpunk city (megabuildings, neon, night markets)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.rarity",
+     "key": "rarity",
+     "def": "normal",
+     "re": false,
+     "note": "",
+     "pre": [
+      "how often an island is a city (each of the three kinds):  none  very_rare (x0.25)  rare (x0.5)  normal  common (x1.75)  very_common (x2.5)",
+      "or a number (1.5 = one and a half times as often). The exact share of each kind is its `share` in config/stodd/content/islands/<kind>.json."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "city.scriptBuilder",
+     "key": "scriptBuilder",
+     "def": false,
+     "re": false,
+     "note": "true: the scripts also build cities on land generated before STODD Core 3 (the 2.3.0 way)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.villagers",
+     "key": "villagers",
+     "def": 0.4,
+     "re": false,
+     "note": "villagers per 48 x 48 city block on average (some with a trade, some looking for a job), in sunken villages too",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.golems",
+     "key": "golems",
+     "def": 0.04,
+     "re": false,
+     "note": "iron golems per city block on average",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.minOriginDistance",
+     "key": "minOriginDistance",
+     "def": 900,
+     "re": false,
+     "note": "islands closer than this to 0,0 are never cities, so the first island you meet is an ordinary one",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.cell",
+     "key": "cell",
+     "def": 48,
+     "re": false,
+     "note": "the templates are 48 x 48; do not change this unless you redraw the templates",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.radius",
+     "key": "radius",
+     "def": 300,
+     "re": false,
+     "note": "city blocks are built up to this far from the island's centre (the island's own coast cuts it earlier)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.landMargin",
+     "key": "landMargin",
+     "def": 0.04,
+     "re": false,
+     "note": "a block is built only if its centre and four corners are this far above the shore line (continentalness)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.baseMin",
+     "key": "baseMin",
+     "def": 66,
+     "re": false,
+     "note": "street level is the typical ground height of the island, held between these",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.baseMax",
+     "key": "baseMax",
+     "def": 78,
+     "re": false,
+     "note": "street level is the typical ground height of the island, held between these",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.sampleStep",
+     "key": "sampleStep",
+     "def": 28,
+     "re": false,
+     "note": "spacing of the ground-height samples used to pick the street level",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.foundationMax",
+     "key": "foundationMax",
+     "def": 40,
+     "re": false,
+     "note": "the slab under a block reaches down at most this far (so the coast is a sea wall)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.floorMin",
+     "key": "floorMin",
+     "def": -58,
+     "re": false,
+     "note": "never fill below this",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.generate",
+     "key": "generate",
+     "def": true,
+     "re": false,
+     "note": "build a city block as soon as all its chunks have been GENERATED (like a structure), long before a player walks in",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.approachFallback",
+     "key": "approachFallback",
+     "def": true,
+     "re": false,
+     "note": "...and also, for land that was generated earlier, when a player comes within triggerRadius of the island's centre",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.budgetMs",
+     "key": "budgetMs",
+     "def": 8,
+     "re": false,
+     "note": "at most this many milliseconds of commands per server tick while building (0 = the old pace below)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.chunksPerTick",
+     "key": "chunksPerTick",
+     "def": 24,
+     "re": false,
+     "note": "newly generated chunks examined per tick",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.queueMax",
+     "key": "queueMax",
+     "def": 4000,
+     "re": false,
+     "note": "newly generated chunks remembered while waiting to be examined",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.lean",
+     "key": "lean",
+     "def": true,
+     "re": false,
+     "note": "clear only down to the real surface and found only where the ground is lower (fewer, smaller /fill commands)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.triggerRadius",
+     "key": "triggerRadius",
+     "def": 200,
+     "re": false,
+     "note": "approach fallback: building starts when a player is this close to the island's centre",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.stepEvery",
+     "key": "stepEvery",
+     "def": 2,
+     "re": false,
+     "note": "old pace (budgetMs 0): one /fill, /place or /fillbiome command every this many ticks (a city block takes 6-15 of them)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.stepsPerTick",
+     "key": "stepsPerTick",
+     "def": 1,
+     "re": false,
+     "note": "...and this many at a time",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.cutCap",
+     "key": "cutCap",
+     "def": 148,
+     "re": false,
+     "note": "clearing for a city block never reaches above this height",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.scanEvery",
+     "key": "scanEvery",
+     "def": 40,
+     "re": false,
+     "note": "ticks between checks for a city island near each player",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.maxRingsAhead",
+     "key": "maxRingsAhead",
+     "def": 99,
+     "re": false,
+     "note": "how many city blocks out from the plaza may be queued at a time (99 = whole island)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.biomeBelow",
+     "key": "biomeBelow",
+     "def": 8,
+     "re": false,
+     "note": "the style's biome is applied from this far under street level...",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.biomeAbove",
+     "key": "biomeAbove",
+     "def": 104,
+     "re": false,
+     "note": "...to this far above it",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "city.maxTemplateFailures",
+     "key": "maxTemplateFailures",
+     "def": 3,
+     "re": false,
+     "note": "a template that fails to place this many times is dropped from the draw",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "makeover",
+     "pre": [
+      "---- DRESSED ISLANDS (52_makeover.js)",
+      "Five themes that are not cities are dressed up the same slow way: Ember Isle (volcano), Sakura Isle (shrine garden),",
+      "Overgrown Ruins (jungle temple), Crystal Isle (amethyst spires) and Skull Cove (a giant skull and a pirate camp). Each island",
+      "gets (1) its ground repainted with `paint`, (2) its own biome, (3) a centrepiece landmark around the waystone and",
+      "(4) a scatter of smaller landmarks, chosen from a big list so no two islands look alike. STODD Core generates them with the",
+      "chunks; the pace settings (triggerRadius, step...) only matter for land generated before it was installed. (Sky islands:",
+      "see config/stodd/content/islands/sky.json.)"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "makeover.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.rarity",
+     "key": "rarity",
+     "def": "normal",
+     "re": false,
+     "note": "",
+     "pre": [
+      "how often an island is dressed (Ember, Sakura, Ruins, Crystal, Skull Cove): the same words or a number as city.rarity"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "makeover.scriptBuilder",
+     "key": "scriptBuilder",
+     "def": false,
+     "re": false,
+     "note": "true: the scripts also dress islands on land generated before STODD Core 3 (the 2.3.0 way)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.cell",
+     "key": "cell",
+     "def": 48,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.radius",
+     "key": "radius",
+     "def": 330,
+     "re": false,
+     "note": "dressed up to this far from the island's centre (the coast cuts it earlier)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.landMargin",
+     "key": "landMargin",
+     "def": 0.06,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.triggerRadius",
+     "key": "triggerRadius",
+     "def": 220,
+     "re": false,
+     "note": "dressing starts when a player is this close to the island's centre",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.stepEvery",
+     "key": "stepEvery",
+     "def": 2,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.stepsPerTick",
+     "key": "stepsPerTick",
+     "def": 2,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.scanEvery",
+     "key": "scanEvery",
+     "def": 40,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.cutCap",
+     "key": "cutCap",
+     "def": 148,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.biomeBelow",
+     "key": "biomeBelow",
+     "def": 12,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.biomeAbove",
+     "key": "biomeAbove",
+     "def": 60,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.landmarkDensity",
+     "key": "landmarkDensity",
+     "def": 0.2,
+     "re": false,
+     "note": "about this share of an island's 48 x 48 cells gets a landmark (never two side by side)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.maxLandmarks",
+     "key": "maxLandmarks",
+     "def": 40,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.maxTemplateFailures",
+     "key": "maxTemplateFailures",
+     "def": 3,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "makeover.foundationMax",
+     "key": "foundationMax",
+     "def": 14,
+     "re": false,
+     "note": "landmark foundations reach no further down than this",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "spawn",
+     "pre": [
+      "---- WORLD SPAWN (47_spawn.js)",
+      "The map is mostly sea, so on a brand-new world the spawn point is moved to the nearest island, inland."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "spawn.ringStep",
+     "key": "ringStep",
+     "def": 192,
+     "re": false,
+     "note": "the search goes outwards from 0,0 in rings this far apart",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "spawn.maxRadius",
+     "key": "maxRadius",
+     "def": 24000,
+     "re": false,
+     "note": "...up to this far",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "spawn.inland",
+     "key": "inland",
+     "def": 0.22,
+     "re": false,
+     "note": "how far inland the spawn must be (continentalness above the shore)",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "waystones",
+     "pre": [
+      "---- ISLAND WAYSTONES (45_waystones.js)",
+      "Every island, on the ground, in the sky or sunk under a dome, gets ONE waystone at its centre, generated with the world",
+      "(named after the island, styled after its theme). The settings below are for the scripts, which only place stones on",
+      "islands whose middle was generated before STODD Core 3.1 (or when `worldgen` is false)."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "waystones.worldgen",
+     "key": "worldgen",
+     "def": true,
+     "re": false,
+     "note": "true = the stone is generated with the island's middle chunk (every island, no exceptions)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystones.minPlayerDistance",
+     "key": "minPlayerDistance",
+     "def": 10,
+     "re": false,
+     "note": "never build the stone closer than this to any player",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystones.minSpawnDistance",
+     "key": "minSpawnDistance",
+     "def": 12,
+     "re": false,
+     "note": "...or to the world spawn point",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystones.arrivalTicks",
+     "key": "arrivalTicks",
+     "def": 400,
+     "re": false,
+     "note": "wait this long after a player joins before the first island waystone is placed",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystones.placeDistance",
+     "key": "placeDistance",
+     "def": 192,
+     "re": false,
+     "note": "the central waystone is built once a player is within this many blocks of the island's centre",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystones.centerSearch",
+     "key": "centerSearch",
+     "def": 60,
+     "re": false,
+     "note": "if the exact centre is a lake / cliff / forest, look for the nearest good ground within this radius",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystones.maxAttempts",
+     "key": "maxAttempts",
+     "def": 40,
+     "re": false,
+     "note": "placement tries per island per session",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystones.skyPlaceDistance",
+     "key": "skyPlaceDistance",
+     "def": 112,
+     "re": false,
+     "note": "a sky island's waystone is built when a player standing on it is this close to its centre",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "logPose",
+     "pre": [
+      "---- LOG POSE",
+      "A compass that points at the NEXT island of the route. Stand on an island 30 s (or 3 s near its waystone) to record it.",
+      "/stodd logpose list shows your recorded islands, /stodd logpose set <number> points it back at one until you arrive,",
+      "/stodd logpose next goes back to the next island. On Raftel it finds Laugh Tale only after all four Road Poneglyphs."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "logPose.dwellTicks",
+     "key": "dwellTicks",
+     "def": 600,
+     "re": false,
+     "note": "time to stand anywhere on an island before it is recorded (30 s)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.centerTicks",
+     "key": "centerTicks",
+     "def": 60,
+     "re": false,
+     "note": "...or standing near its middle (3 s)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.centerRadius",
+     "key": "centerRadius",
+     "def": 40,
+     "re": false,
+     "note": "\"near the middle\" = within this many blocks of the island's centre / waystone",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.arriveRadius",
+     "key": "arriveRadius",
+     "def": 24,
+     "re": false,
+     "note": "\"You have arrived\" message inside this distance of the target",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.giveOnFirstJoin",
+     "key": "giveOnFirstJoin",
+     "def": true,
+     "re": false,
+     "note": "every player gets one the first time they join",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.maxRecorded",
+     "key": "maxRecorded",
+     "def": 96,
+     "re": false,
+     "note": "how many recorded islands a player remembers (oldest are forgotten, so far-away islands become targets again)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.searchRadii",
+     "key": "searchRadii",
+     "def": [
+      800,
+      1500,
+      3000,
+      5000
+     ],
+     "re": false,
+     "note": "worlds made before 3.8 only: how far it looks for the nearest unrecorded island",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.scanBudget",
+     "key": "scanBudget",
+     "def": 4,
+     "re": false,
+     "note": "worlds made before 3.8 only: map cells (512 x 512 blocks) scanned per second per player",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.skyMinY",
+     "key": "skyMinY",
+     "def": 0,
+     "re": false,
+     "note": "in \"next island\" mode a player at or above this height (and not on a ground island) is \"up in the sky\" and is pointed at the next unrecorded SKY island; 0 = just under the sky islands' height",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.recipe",
+     "key": "recipe",
+     "def": [
+      "minecraft:compass",
+      "minecraft:amethyst_shard",
+      "minecraft:glass_pane"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "logPose.modes.next",
+     "pre": [
+      "the pose has one mode since 3.8"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "logPose.modes.next.name",
+     "key": "name",
+     "def": "Next island",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "logPose.modes.next.kind",
+     "key": "kind",
+     "def": "next",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "locate",
+     "pre": [
+      "---- LOCATE (53_locate.js)",
+      "/stodd locate <city|neocity|tribal|sky|sunken|ember|sakura|ruins|crystal|skull|island|<theme>> [list|tp]",
+      "Finds the nearest matching island by reading the world's terrain function (nothing has to be explored first).",
+      "Meant for testing: set `everyone` to false to make it operator-only."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "locate.everyone",
+     "key": "everyone",
+     "def": true,
+     "re": false,
+     "note": "true = every player may use /stodd locate; false = operators only (/stodd locate ... tp is always operators only)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "locate.radii",
+     "key": "radii",
+     "def": [
+      1000,
+      2000,
+      4000,
+      8000
+     ],
+     "re": false,
+     "note": "search radius steps, in blocks",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "locate.cellsPerTick",
+     "key": "cellsPerTick",
+     "def": 3,
+     "re": false,
+     "note": "map cells (512 x 512 blocks) scanned per server tick while a search runs",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "locate.listCount",
+     "key": "listCount",
+     "def": 5,
+     "re": false,
+     "note": "how many results \"list\" shows",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "locate.tpHeight",
+     "key": "tpHeight",
+     "def": 262,
+     "re": false,
+     "note": "/stodd locate ... tp puts you this high with slow falling, so the chunks load before you land",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "world",
+     "pre": [
+      "---- WORLD CHECK (54_world.js)",
+      "/stodd world measures what the world function really generates and says ISLANDS or NOT ISLANDS; the same report is written to the log at start-up."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "world.logOnStart",
+     "key": "logOnStart",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "world.gridHalf",
+     "key": "gridHalf",
+     "def": 12,
+     "re": false,
+     "note": "samples each way from 0,0 ...",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "world.gridStep",
+     "key": "gridStep",
+     "def": 128,
+     "re": false,
+     "note": "... this many blocks apart (12 x 128 = a 3 km square)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "world.maxLandFraction",
+     "key": "maxLandFraction",
+     "def": 0.4,
+     "re": false,
+     "note": "more land than this, or one landmass bigger than maxBlobCells samples: NOT ISLANDS",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "world.maxBlobCells",
+     "key": "maxBlobCells",
+     "def": 80,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "routeWorld",
+     "pre": [
+      "---- THE ROUTE'S WORLD (61_route_world.js)",
+      "The world border (set to the route's length), the Calm Belt along the long sides and Dawn Island's village."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "routeWorld.border",
+     "key": "border",
+     "def": true,
+     "re": false,
+     "note": "set the vanilla world border to the route's length",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeWorld.calmBelt",
+     "key": "calmBelt",
+     "def": true,
+     "re": false,
+     "note": "close the long sides: players and ships past the edge are put back",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeWorld.calmBeltDamage",
+     "key": "calmBeltDamage",
+     "def": 0,
+     "re": false,
+     "note": "damage per second inside the Calm Belt (0 = warnings only)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeWorld.village",
+     "key": "village",
+     "def": true,
+     "re": false,
+     "note": "place a village on the start island (once per world)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeWorld.villageDistance",
+     "key": "villageDistance",
+     "def": 100,
+     "re": false,
+     "note": "how far from the island's centre",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeWorld.villageType",
+     "key": "villageType",
+     "def": "auto",
+     "re": false,
+     "note": "auto = by biome; or plains / desert / savanna / snowy / taiga",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "poneglyphs",
+     "pre": [
+      "---- PONEGLYPHS (62_poneglyphs.js)",
+      "A stone on every island with a boss (3.9.2); reading one sets the Log Pose on a Road Poneglyph's island."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.onBossIslands",
+     "key": "onBossIslands",
+     "def": true,
+     "re": false,
+     "note": "3.9.2: a Poneglyph on every island with a boss (boss islands and roaming bosses); false = on every fifth island",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.buildRange",
+     "key": "buildRange",
+     "def": 64,
+     "re": false,
+     "note": "a stone is built once a player is this close to its island's centre",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.minDistance",
+     "key": "minDistance",
+     "def": 8,
+     "re": false,
+     "note": "a Poneglyph stands this far from the island's waystone (just outside its plaza)...",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.maxDistance",
+     "key": "maxDistance",
+     "def": 14,
+     "re": false,
+     "note": "...up to this far",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.roadMinDistance",
+     "key": "roadMinDistance",
+     "def": 9,
+     "re": false,
+     "note": "the same for a Road Poneglyph...",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.roadMaxDistance",
+     "key": "roadMaxDistance",
+     "def": 16,
+     "re": false,
+     "note": "...up to this far",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.waitForWaystone",
+     "key": "waitForWaystone",
+     "def": 20,
+     "re": false,
+     "note": "tries to wait for the island's waystone before building without it",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.searchDistance",
+     "key": "searchDistance",
+     "def": 48,
+     "re": false,
+     "note": "when nothing fits beside the waystone, look this far out from it",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.tidyMargin",
+     "key": "tidyMargin",
+     "def": 3,
+     "re": false,
+     "note": "the ground this far round a new stone is blended in (0 = off)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.setLock",
+     "key": "setLock",
+     "def": true,
+     "re": false,
+     "note": "reading a Poneglyph sets the Log Pose on the Road Poneglyph's island",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.announce",
+     "key": "announce",
+     "def": true,
+     "re": false,
+     "note": "tell the server when someone has read all four Road Poneglyphs",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "waystonePlaza",
+     "pre": [
+      "---- WAYSTONE PLAZAS (69_waystone_plaza.js)",
+      "The central waystone of every island stands on a small plaza in the island's style (city islands keep their own plaza)."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "waystonePlaza.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystonePlaza.range",
+     "key": "range",
+     "def": 72,
+     "re": false,
+     "note": "built once a player is this close to the waystone",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystonePlaza.radius",
+     "key": "radius",
+     "def": 5,
+     "re": false,
+     "note": "half the plaza's width (3-8)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystonePlaza.maxCentreOffset",
+     "key": "maxCentreOffset",
+     "def": 48,
+     "re": false,
+     "note": "only waystones this close to their island's centre get a plaza",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "waystonePlaza.tidyMargin",
+     "key": "tidyMargin",
+     "def": 4,
+     "re": false,
+     "note": "the ground this far round a new plaza is blended in (0 = off)",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "tidy",
+     "pre": [
+      "---- TIDY GROUND ROUND STRUCTURES (3.9.2, stodd.core.mc.Tidy)",
+      "Round every city block, landmark and Road Poneglyph temple the ground is blended into the terrain (no cut walls, no bare",
+      "foundations) and the leaves of trees that were cut away are cleared. For chunks generated from now on; Poneglyphs and plazas too."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "tidy.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "smooth the ground round STODD's structures",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "tidy.cityMargin",
+     "key": "cityMargin",
+     "def": 10,
+     "re": false,
+     "note": "how far round a city block the ground is blended (blocks, 0-15)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "tidy.landmarkMargin",
+     "key": "landmarkMargin",
+     "def": 8,
+     "re": false,
+     "note": "...round a landmark of a dressed or sky island",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "tidy.templeMargin",
+     "key": "templeMargin",
+     "def": 10,
+     "re": false,
+     "note": "...round a Road Poneglyph temple or shrine",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "tidy.leaves",
+     "key": "leaves",
+     "def": true,
+     "re": false,
+     "note": "clear the leaves left floating round them (those the game would let decay)",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "laughFog",
+     "pre": [
+      "---- THE DEEP FOG ROUND LAUGH TALE (66_laugh_fog.js)",
+      "Nobody passes the ring of fog without all four Road Poneglyphs, except beside a player who has them."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "laughFog.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.beltOutside",
+     "key": "beltOutside",
+     "def": 150,
+     "re": false,
+     "note": "the fog starts this far outside the ring...",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.beltInside",
+     "key": "beltInside",
+     "def": 250,
+     "re": false,
+     "note": "...and reaches this far inside it",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.wall",
+     "key": "wall",
+     "def": 60,
+     "re": false,
+     "note": "nobody unworthy gets further in than this past the ring",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.pushOut",
+     "key": "pushOut",
+     "def": 40,
+     "re": false,
+     "note": "they are put back this far outside the ring",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.crewRange",
+     "key": "crewRange",
+     "def": 12,
+     "re": false,
+     "note": "a player this close to one who has read all four passes with them",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.shipCrewRange",
+     "key": "shipCrewRange",
+     "def": 48,
+     "re": false,
+     "note": "a ship with such a player within this of its middle passes",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.blindWorthy",
+     "key": "blindWorthy",
+     "def": false,
+     "re": false,
+     "note": "false = players who have read all four see through the fog",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.haki",
+     "key": "haki",
+     "def": true,
+     "re": false,
+     "note": "the fog's Conqueror's Haki crushes anyone in it who has not read all four Road Poneglyphs (and is not with someone who has)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.hakiEvery",
+     "key": "hakiEvery",
+     "def": 40,
+     "re": false,
+     "note": "ticks between waves of Haki (20 = 1 second)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.hakiDamage",
+     "key": "hakiDamage",
+     "def": 0.3,
+     "re": false,
+     "note": "a wave's damage as a share of max health at the fog's inner line (half that at its outer edge); armour does not help. It knocks out, never kills",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.hakiKnockback",
+     "key": "hakiKnockback",
+     "def": 2.4,
+     "re": false,
+     "note": "how hard a wave throws you back out to sea",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.hakiShips",
+     "key": "hakiShips",
+     "def": true,
+     "re": false,
+     "note": "ships with nobody worthy aboard are shoved back out of the fog's inner half",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughFog.opsPass",
+     "key": "opsPass",
+     "def": false,
+     "re": false,
+     "note": "true = creative / spectator players are never turned back",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "guide",
+     "pre": [
+      "---- THE GUIDE BOOK (65_guide.js)"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "guide.giveOnFirstJoin",
+     "key": "giveOnFirstJoin",
+     "def": true,
+     "re": false,
+     "note": "every player gets The Grand Line Almanac the first time they join",
+     "pre": []
+    }
+   ]
+  },
+  {
+   "name": "origins",
+   "title": "origins and the power systems",
+   "intro": [
+    "The ten origins: their names, Curios slots, who may use which power system (Devil Fruits, Cursed Energy, Dark Magic,",
+    "cyberware), cyberware capacity, how each system's items are recognised, the Jujutsu starter-kit purge, and what water does",
+    "to heavy chrome (shortCircuit) and the rescue of sinking players (rescue). Apply with /reload."
+   ],
+   "items": [
+    {
+     "t": "key",
+     "path": "origins",
+     "key": "origins",
+     "def": [
+      "human",
+      "devil_fruit_user",
+      "cyberware_user",
+      "swordsman",
+      "sorcerer",
+      "dark_magician",
+      "weakling",
+      "marksman",
+      "brawler",
+      "skyborn"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "---- ORIGINS",
+      "Order shown on the selection screen."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "systems",
+     "key": "systems",
+     "def": [
+      "fruit",
+      "sorcery",
+      "magic"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "Power systems the scripts watch (item gate, sweeps). cyber is a block rule (Ripperdoc) and is handled separately."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "systemNames",
+     "key": "systemNames",
+     "def": {
+      "fruit": "Devil Fruit",
+      "sorcery": "Cursed Energy",
+      "magic": "Dark Magic"
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slotsFromJar",
+     "key": "slotsFromJar",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": [
+      "Exact Curios slot counts per origin (absolute totals, not deltas) at level 1.",
+      "Ranking by total: human 24 > swordsman 21 > skyborn 20 > marksman 18 = dark magician 18 > brawler 16 >",
+      "sorcerer 14 > devil fruit 13 > cyberware 12 > weakling 1 (grows to 24 at level 35, see slotsByMilestone)",
+      "The data jar owns the level-1 counts (powers stodd:<origin>/slots, run via /curios set).",
+      "Leave this true unless you remove the jar's slot powers; the scripts then only verify."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "slotIds",
+     "key": "slotIds",
+     "def": [
+      "charm",
+      "hands",
+      "ring",
+      "necklace",
+      "head",
+      "back",
+      "belt",
+      "body",
+      "bracelet",
+      "feet",
+      "curio"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slotMilestoneEvery",
+     "key": "slotMilestoneEvery",
+     "def": 5,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacityCommands",
+     "key": "cyberCapacityCommands",
+     "def": [
+      "projectedgerunner cyberware capacity set {p} {v}",
+      "projectedgerunner cyberware capacity set {v} {p}",
+      "execute as {p} run projectedgerunner cyberware capacity set {v}"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "Commands that can set capacity. {p} = player name, {v} = value.",
+      "Project: Edgerunner (1.1.2 and 1.2.0) has `/projectedgerunner cyberware capacity get|set|roll [target]`, an operator command",
+      "that sets the player's BASE capacity. Its argument order is not documented, so each candidate is first PARSED (not run) by",
+      "the server's own command parser and only the first one that parses completely is sent from then on. If none parses, all",
+      "are sent as before. /stodd check shows which one was picked and what Edgerunner's own data reads back."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacityVerifyTicks",
+     "key": "cyberCapacityVerifyTicks",
+     "def": 600,
+     "re": false,
+     "note": "",
+     "pre": [
+      "How often (ticks) the capacity is read back from Edgerunner's data and set again if it drifted (Edgerunner rolls a random",
+      "160-320 base the first time it sees a player, which can land after the origin set it). 0 = only every 5 minutes, blind."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "giveKiroshiItem",
+     "key": "giveKiroshiItem",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": [
+      "when an implant cannot be installed (Edgerunner missing or changed), give it as an item instead"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "cyberStarterKit",
+     "key": "cyberStarterKit",
+     "def": [
+      "project_edgerunner:basic_kiroshi_optics"
+     ],
+     "re": false,
+     "note": "the fallback items",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberStarterImplants",
+     "key": "cyberStarterImplants",
+     "def": [
+      "project_edgerunner:basic_kiroshi_optics"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "Cyberware User starting chrome: these implants are INSTALLED when the origin is chosen (once), through Project: Edgerunner's",
+      "own cyberware data, as the Ripperdoc would (body slot, load, power). Nothing is handed out: no item, no Ripperdoc."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "kiroshiInstallCommands",
+     "key": "kiroshiInstallCommands",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "skyborn",
+     "key": "skyborn",
+     "def": {
+      "jumpAmplifier": 0
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "Skyborn movement perks (35_skyborn.js). jumpAmplifier 0 = Jump Boost I."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "sorceryItems",
+     "key": "sorceryItems",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": [
+      "Items that grant a cursed technique (Jujutsu Craft)."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "sorceryNamespaces",
+     "key": "sorceryNamespaces",
+     "def": "/^(jujutsucraft|jjk_addon|sorceryfight|jujutsucrafts):/",
+     "re": true,
+     "note": "",
+     "pre": [
+      "The Cursed Technique book: any item in a Jujutsu mod's namespace whose id looks like a book / scroll / tome /",
+      "technique item, or whose displayed name says so.  Origins that cannot use Cursed Energy have these removed from",
+      "their inventory the moment they appear (login, pickup, crafting, a mod handing it out on spawn).",
+      "If your book is still not caught, hold it and type /stodd itemid, then add the id to sorceryItems."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "sorceryBookIdPattern",
+     "key": "sorceryBookIdPattern",
+     "def": "/(book|tome|scroll|grimoire|manual|technique|skill_select|selection|reroll)/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "sorceryBookNamePattern",
+     "key": "sorceryBookNamePattern",
+     "def": "/(cursed technique|technique (book|scroll|tome|selection)|(book|scroll|tome) of .*technique|skill selection)/i",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "sorceryItemPattern",
+     "key": "sorceryItemPattern",
+     "def": "/^(jujutsucraft|jjk_addon|jujutsucrafts|sorceryfight):[a-z0-9_]*(technique|skill_selection|selection_book|skill_book|reroll)[a-z0-9_]*$/",
+     "re": true,
+     "note": "",
+     "pre": [
+      "Jujutsu Craft's Skill Selection Book / Cursed Technique Changer and addon equivalents"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "sorceryResourcePattern",
+     "key": "sorceryResourcePattern",
+     "def": "/^(jujutsucraft|jjk_addon|jujutsucrafts|sorceryfight):[a-z0-9_]*(finger|sorcerer_shard|cursed_object|cursed_womb|death_painting)[a-z0-9_]*$/",
+     "re": true,
+     "note": "",
+     "pre": [
+      "Jujutsu resources that hold Cursed Energy: Sukuna's fingers, sorcerer shards, cursed objects. Nobody who cannot use Cursed",
+      "Energy may USE (eat, absorb) one; whether they may HOLD one is jjkOutsiders.holdResources."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "jjcVariablesClass",
+     "key": "jjcVariablesClass",
+     "def": "net.mcreator.jujutsucraft.network.JujutsucraftModVariables",
+     "re": false,
+     "note": "",
+     "pre": [
+      "Jujutsu Craft (MCreator) player variables. PlayerCurseTechnique 0 = non-sorcerer, -1 = Heavenly Restriction."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "holdSweepTicks",
+     "key": "holdSweepTicks",
+     "def": 100,
+     "re": false,
+     "note": "",
+     "pre": [
+      "How often (ticks) a player is checked for a power their origin may not hold.  0 turns the sweep off."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "ripperdocBlocks",
+     "key": "ripperdocBlocks",
+     "def": [
+      "project_edgerunner:ripperdoc"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "ripperdocEntityPattern",
+     "key": "ripperdocEntityPattern",
+     "def": "/ripperdoc/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "originNames",
+     "pre": [
+      "Names shown in chat and on the selection screen's tooltips (also read by the Java side)."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "originNames.human",
+     "key": "human",
+     "def": "Standard Human",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "originNames.devil_fruit_user",
+     "key": "devil_fruit_user",
+     "def": "Devil Fruit User",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "originNames.cyberware_user",
+     "key": "cyberware_user",
+     "def": "Cyberware User",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "originNames.swordsman",
+     "key": "swordsman",
+     "def": "Swordsman",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "originNames.sorcerer",
+     "key": "sorcerer",
+     "def": "Sorcerer",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "originNames.dark_magician",
+     "key": "dark_magician",
+     "def": "Dark Magician",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "originNames.weakling",
+     "key": "weakling",
+     "def": "Weakling",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "originNames.marksman",
+     "key": "marksman",
+     "def": "Marksman",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "originNames.brawler",
+     "key": "brawler",
+     "def": "Brawler",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "originNames.skyborn",
+     "key": "skyborn",
+     "def": "Skyborn",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "rules",
+     "pre": [
+      "Who may use what.  true = yes, false = never, 'path' = only ONE of that origin's 'path' systems, chosen by first use.",
+      "Systems: fruit (True Prime Piece devil fruits), sorcery (Jujutsu Craft cursed energy), magic (Malum dark magic),",
+      "cyber (Edgerunner chrome)"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "rules.human",
+     "key": "human",
+     "def": {
+      "fruit": false,
+      "sorcery": false,
+      "magic": false,
+      "cyber": true
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rules.devil_fruit_user",
+     "key": "devil_fruit_user",
+     "def": {
+      "fruit": true,
+      "sorcery": false,
+      "magic": false,
+      "cyber": true
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rules.cyberware_user",
+     "key": "cyberware_user",
+     "def": {
+      "fruit": true,
+      "sorcery": false,
+      "magic": false,
+      "cyber": true
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rules.swordsman",
+     "key": "swordsman",
+     "def": {
+      "fruit": "path",
+      "sorcery": "path",
+      "magic": false,
+      "cyber": true
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rules.sorcerer",
+     "key": "sorcerer",
+     "def": {
+      "fruit": false,
+      "sorcery": true,
+      "magic": false,
+      "cyber": false
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rules.dark_magician",
+     "key": "dark_magician",
+     "def": {
+      "fruit": true,
+      "sorcery": false,
+      "magic": true,
+      "cyber": false
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rules.weakling",
+     "key": "weakling",
+     "def": {
+      "fruit": false,
+      "sorcery": false,
+      "magic": false,
+      "cyber": true
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rules.marksman",
+     "key": "marksman",
+     "def": {
+      "fruit": "path",
+      "sorcery": "path",
+      "magic": false,
+      "cyber": true
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rules.brawler",
+     "key": "brawler",
+     "def": {
+      "fruit": false,
+      "sorcery": true,
+      "magic": false,
+      "cyber": true
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rules.skyborn",
+     "key": "skyborn",
+     "def": {
+      "fruit": false,
+      "sorcery": false,
+      "magic": false,
+      "cyber": false
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "slots",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.human",
+     "key": "human",
+     "def": {
+      "charm": 7,
+      "hands": 4,
+      "ring": 4,
+      "necklace": 2,
+      "head": 1,
+      "back": 1,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 1,
+      "feet": 1,
+      "curio": 1
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.swordsman",
+     "key": "swordsman",
+     "def": {
+      "charm": 5,
+      "hands": 4,
+      "ring": 4,
+      "necklace": 1,
+      "head": 1,
+      "back": 1,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 1,
+      "feet": 1,
+      "curio": 1
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.sorcerer",
+     "key": "sorcerer",
+     "def": {
+      "charm": 4,
+      "hands": 2,
+      "ring": 2,
+      "necklace": 1,
+      "head": 1,
+      "back": 1,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 0,
+      "feet": 1,
+      "curio": 0
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.devil_fruit_user",
+     "key": "devil_fruit_user",
+     "def": {
+      "charm": 4,
+      "hands": 2,
+      "ring": 2,
+      "necklace": 1,
+      "head": 1,
+      "back": 0,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 0,
+      "feet": 1,
+      "curio": 0
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.cyberware_user",
+     "key": "cyberware_user",
+     "def": {
+      "charm": 3,
+      "hands": 2,
+      "ring": 2,
+      "necklace": 0,
+      "head": 1,
+      "back": 1,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 0,
+      "feet": 1,
+      "curio": 0
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.dark_magician",
+     "key": "dark_magician",
+     "def": {
+      "charm": 4,
+      "hands": 2,
+      "ring": 4,
+      "necklace": 2,
+      "head": 1,
+      "back": 1,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 0,
+      "feet": 1,
+      "curio": 1
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.marksman",
+     "key": "marksman",
+     "def": {
+      "charm": 4,
+      "hands": 3,
+      "ring": 3,
+      "necklace": 1,
+      "head": 1,
+      "back": 1,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 1,
+      "feet": 1,
+      "curio": 1
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.weakling",
+     "key": "weakling",
+     "def": {
+      "charm": 0,
+      "hands": 0,
+      "ring": 1,
+      "necklace": 0,
+      "head": 0,
+      "back": 0,
+      "belt": 0,
+      "body": 0,
+      "bracelet": 0,
+      "feet": 0,
+      "curio": 0
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.brawler",
+     "key": "brawler",
+     "def": {
+      "charm": 3,
+      "hands": 4,
+      "ring": 2,
+      "necklace": 1,
+      "head": 1,
+      "back": 0,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 2,
+      "feet": 1,
+      "curio": 0
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "slots.skyborn",
+     "key": "skyborn",
+     "def": {
+      "charm": 4,
+      "hands": 3,
+      "ring": 3,
+      "necklace": 2,
+      "head": 1,
+      "back": 2,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 1,
+      "feet": 1,
+      "curio": 1
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "slotsByMilestone",
+     "pre": [
+      "Origins whose slots grow with level. Index = floor(level / 5): a new row every 5 levels (5, 10 ... 35).",
+      "Row 7 (level 35) equals the Standard Human, so a fully grown Weakling is exactly as roomy as a human."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "slotsByMilestone.weakling",
+     "key": "weakling",
+     "def": [
+      {
+       "charm": 0,
+       "hands": 0,
+       "ring": 1,
+       "necklace": 0,
+       "head": 0,
+       "back": 0,
+       "belt": 0,
+       "body": 0,
+       "bracelet": 0,
+       "feet": 0,
+       "curio": 0
+      },
+      {
+       "charm": 1,
+       "hands": 1,
+       "ring": 2,
+       "necklace": 1,
+       "head": 1,
+       "back": 0,
+       "belt": 0,
+       "body": 0,
+       "bracelet": 0,
+       "feet": 0,
+       "curio": 0
+      },
+      {
+       "charm": 2,
+       "hands": 2,
+       "ring": 2,
+       "necklace": 1,
+       "head": 1,
+       "back": 0,
+       "belt": 0,
+       "body": 0,
+       "bracelet": 0,
+       "feet": 1,
+       "curio": 0
+      },
+      {
+       "charm": 3,
+       "hands": 2,
+       "ring": 3,
+       "necklace": 1,
+       "head": 1,
+       "back": 0,
+       "belt": 1,
+       "body": 0,
+       "bracelet": 0,
+       "feet": 1,
+       "curio": 0
+      },
+      {
+       "charm": 4,
+       "hands": 3,
+       "ring": 3,
+       "necklace": 2,
+       "head": 1,
+       "back": 0,
+       "belt": 1,
+       "body": 1,
+       "bracelet": 0,
+       "feet": 1,
+       "curio": 0
+      },
+      {
+       "charm": 5,
+       "hands": 3,
+       "ring": 4,
+       "necklace": 2,
+       "head": 1,
+       "back": 0,
+       "belt": 1,
+       "body": 1,
+       "bracelet": 1,
+       "feet": 1,
+       "curio": 0
+      },
+      {
+       "charm": 6,
+       "hands": 4,
+       "ring": 4,
+       "necklace": 2,
+       "head": 1,
+       "back": 1,
+       "belt": 1,
+       "body": 1,
+       "bracelet": 1,
+       "feet": 1,
+       "curio": 0
+      },
+      {
+       "charm": 7,
+       "hands": 4,
+       "ring": 4,
+       "necklace": 2,
+       "head": 1,
+       "back": 1,
+       "belt": 1,
+       "body": 1,
+       "bracelet": 1,
+       "feet": 1,
+       "curio": 1
+      }
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "cyberCapacity",
+     "pre": [
+      "Project: Edgerunner cyberware capacity (\"Max Load\"). Mod default rolls 160-320.",
+      "perLevel is added for each level above 1."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.human",
+     "key": "human",
+     "def": {
+      "base": 140,
+      "perLevel": 4
+     },
+     "re": false,
+     "note": "low threshold",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.devil_fruit_user",
+     "key": "devil_fruit_user",
+     "def": {
+      "base": 50,
+      "perLevel": 0
+     },
+     "re": false,
+     "note": "extremely low",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.swordsman",
+     "key": "swordsman",
+     "def": {
+      "base": 60,
+      "perLevel": 0
+     },
+     "re": false,
+     "note": "extremely low",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.cyberware_user",
+     "key": "cyberware_user",
+     "def": {
+      "base": 600,
+      "perLevel": 20
+     },
+     "re": false,
+     "note": "extremely high (980 at Lv20)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.sorcerer",
+     "key": "sorcerer",
+     "def": {
+      "base": 0,
+      "perLevel": 0
+     },
+     "re": false,
+     "note": "none, and ripperdocs refuse them",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.dark_magician",
+     "key": "dark_magician",
+     "def": {
+      "base": 0,
+      "perLevel": 0
+     },
+     "re": false,
+     "note": "none, and ripperdocs refuse them",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.marksman",
+     "key": "marksman",
+     "def": {
+      "base": 220,
+      "perLevel": 6
+     },
+     "re": false,
+     "note": "moderate: a gunslinger can take a few implants",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.weakling",
+     "key": "weakling",
+     "def": {
+      "base": 100,
+      "perLevel": 6
+     },
+     "re": false,
+     "note": "light at first, 304 at level 35",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.brawler",
+     "key": "brawler",
+     "def": {
+      "base": 180,
+      "perLevel": 5
+     },
+     "re": false,
+     "note": "street chrome: a few implants, 275 at Lv20",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "cyberCapacity.skyborn",
+     "key": "skyborn",
+     "def": {
+      "base": 0,
+      "perLevel": 0
+     },
+     "re": false,
+     "note": "none, and ripperdocs refuse them",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "shortCircuit",
+     "pre": [
+      "---- WATER: SHORT CIRCUIT",
+      "Heavy chrome and the sea do not mix. A player whose installed cyberware Load (Project: Edgerunner) is at least",
+      "loadThreshold short-circuits in water at least minDepth deep: they get the Short Circuit effect (stodd:short_circuit),",
+      "sink like a stone, can barely move, and their cyberware is switched off: every implant is unplugged in Edgerunner's own",
+      "data and plugged back in, as it was, when Short Circuit ends, dryTicks after they leave the water. Ripperdocs refuse a",
+      "shorted player. Milk does not cure it."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "shortCircuit.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "shortCircuit.loadThreshold",
+     "key": "loadThreshold",
+     "def": 200,
+     "re": false,
+     "note": "installed Load at which water shorts you out. A Cyberware User passes it quickly; most others never do",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "shortCircuit.origins",
+     "key": "origins",
+     "def": [],
+     "re": false,
+     "note": "only these origins can short out (e.g. ['cyberware_user']); empty = anyone over the threshold",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "shortCircuit.minDepth",
+     "key": "minDepth",
+     "def": 0.9,
+     "re": false,
+     "note": "water at least this far up the body starts it (0.9 = waist deep; puddles and rain never do)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "shortCircuit.dryTicks",
+     "key": "dryTicks",
+     "def": 100,
+     "re": false,
+     "note": "how long it lasts after leaving the water (100 = 5 s): the chrome comes back when it ends",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "shortCircuit.sinkSpeed",
+     "key": "sinkSpeed",
+     "def": 0.12,
+     "re": false,
+     "note": "how fast they sink, in blocks per tick (0.12 = 2.4 blocks a second)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "shortCircuit.moveFactor",
+     "key": "moveFactor",
+     "def": 0.3,
+     "re": false,
+     "note": "swimming / sea-floor walking speed left while shorted (0.3 = 30 %: they can crawl out along the bottom)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "shortCircuit.unplug",
+     "key": "unplug",
+     "def": true,
+     "re": false,
+     "note": "false = only the sinking and the effect; the implants keep working",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "rescue",
+     "pre": [
+      "---- RESCUE",
+      "Saving someone who is sinking: right-click (not sneaking) a player who is in the water and sinking - anyone who has eaten",
+      "a Devil Fruit, or anyone short-circuited - and you grab them. They ride on your back, stop sinking and hold their breath",
+      "while you swim them out. Sneak to let go; once you are out of the water on solid ground you set them down by yourself.",
+      "The victim can let go by sneaking. Someone who would sink too (a Devil Fruit user, or shorted chrome) cannot rescue",
+      "from in the water, but can pull someone out from a boat, a ship or the shore."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "rescue.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rescue.emptyHand",
+     "key": "emptyHand",
+     "def": true,
+     "re": false,
+     "note": "the rescuer must have an empty main hand",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rescue.reach",
+     "key": "reach",
+     "def": 4.5,
+     "re": false,
+     "note": "how far away the sinking player can be",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rescue.releaseOnLandTicks",
+     "key": "releaseOnLandTicks",
+     "def": 20,
+     "re": false,
+     "note": "the rescuer out of the water and on the ground this long (1 s): the victim is set down",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rescue.holdBreath",
+     "key": "holdBreath",
+     "def": true,
+     "re": false,
+     "note": "a carried player does not lose air",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "rescue.fruitSinkers",
+     "key": "fruitSinkers",
+     "def": true,
+     "re": false,
+     "note": "anyone who has eaten a Devil Fruit can be rescued in water or the cloud sea (True Prime Piece sinks them)",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "detect",
+     "pre": [
+      "---- POWER-SYSTEM ITEMS",
+      "How each system's items are found.  Mods are located at load time by the name or id they report, so a renamed",
+      "jar still works; /stodd scan lists what was found.  An item is \"a fruit\" etc. when it lives in one of the",
+      "system's mods AND its path matches `items`."
+     ]
+    },
+    {
+     "t": "table",
+     "path": "detect.fruit",
+     "pre": [
+      "True Prime Piece (+ the Gears 4 & 5 addon)."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "detect.fruit.names",
+     "key": "names",
+     "def": "/prime ?piece/i",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "detect.fruit.ids",
+     "key": "ids",
+     "def": "/(true_?prime|prime_?piece|^tpp$)/i",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "detect.fruit.items",
+     "key": "items",
+     "def": "/(no_mi|nomi|fruit)/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "detect.magic",
+     "pre": [
+      "Malum: ids come from the mod's own source (1.20.1 branch). Anything not matched stays usable by everyone",
+      "(ores, soul stained steel tools, building blocks)."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "detect.magic.names",
+     "key": "names",
+     "def": "/^malum$/i",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "detect.magic.ids",
+     "key": "ids",
+     "def": "/^malum$/i",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "detect.magic.items",
+     "key": "items",
+     "def": "/^(totemic_staff|mnemonic_hex_staff|staff_of_the_auric_flame|erosion_scepter|crude_scythe|soul_stained_steel_scythe|edge_of_deliverance|weight_of_worlds|tyrving|creative_scythe|catalyst_lobber|lamplighters_tongs|spirit_pouch|poppet|spectral_lens|spectral_optic|the_device|the_vessel|void_tablet|soul_hunter_(cloak|robe|leggings|boots)|malignant_stronghold_(helmet|chestplate|leggings|boots)|(sacred|wicked|arcane|eldritch|aerial|aqueous|earthen|infernal|umbral)_spirit|encyclopedia_(arcana|esoterica)|rune_of_[a-z_]+|ring_of_[a-z_]+|necklace_of_[a-z_]+|belt_of_[a-z_]+|gilded_(ring|belt)|ornate_(ring|necklace)|(runic|elaborate|glass|gluttonous)_brooch)$/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "detect.magic.blocks",
+     "key": "blocks",
+     "def": "/^(spirit_altar|runic_workbench|spirit_crucible|spirit_catalyzer|repair_pylon|runewood_totem_base|soulwood_totem_base|ritual_plinth|weavers_workbench|spirit_jar|mending_diffuser|impurity_stabilizer|shielding_apparatus|warping_engine|accelerating_inlay|void_conduit|void_depot|runewood_obelisk|brilliant_obelisk)$/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "jjkOutsiders",
+     "pre": [
+      "Origins that cannot use Cursed Energy, and what they may still do with the Jujutsu mods' items"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "jjkOutsiders.holdResources",
+     "key": "holdResources",
+     "def": [
+      "devil_fruit_user"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "may hold, carry, store and trade the Jujutsu resources (cursed fingers, shards, cursed tools, materials), but never use",
+      "one to gain Cursed Energy, and never pick a cursed technique (technique books, skill selection, rerolls are still taken)"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "jjkOutsiders.noArmor",
+     "key": "noArmor",
+     "def": [
+      "devil_fruit_user"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "may not wear the Jujutsu mods' armor (anything of theirs in an armor slot goes back into the inventory)"
+     ]
+    },
+    {
+     "t": "table",
+     "path": "fruitLuck",
+     "pre": [
+      "---- JUJUTSU STARTER ITEMS (15_powers.js)",
+      "Jujutsu Craft hands every new player a random cursed technique and its starter items. Only origins whose rule is",
+      "sorcery:true (Sorcerer, Brawler) keep them. For everybody else the technique is reset and EVERYTHING that comes from a",
+      "Jujutsu mod (not just books) is removed from the inventory when the origin is chosen, and again for starterWindowTicks.",
+      "Devil Fruit luck: these origins find Devil Fruits more often. On top of whatever True Prime Piece itself puts in the loot,",
+      "each chest they open, each monster they kill and each catch they fish has this chance to hold one more random fruit."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "fruitLuck.origins",
+     "key": "origins",
+     "def": [
+      "devil_fruit_user"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "fruitLuck.chests",
+     "key": "chests",
+     "def": 0.08,
+     "re": false,
+     "note": "8 % of the chests they open (structure, dungeon and village chests)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "fruitLuck.monsters",
+     "key": "monsters",
+     "def": 0.004,
+     "re": false,
+     "note": "0.4 % of the hostile mobs they kill (1 in 250)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "fruitLuck.bosses",
+     "key": "bosses",
+     "def": 0.25,
+     "re": false,
+     "note": "25 % of the bosses they kill (a mob with at least bossMinHealth health)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "fruitLuck.fishing",
+     "key": "fishing",
+     "def": 0.03,
+     "re": false,
+     "note": "3 % of their catches",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "fruitLuck.exclude",
+     "key": "exclude",
+     "def": "/(box|chest|book|encyclopedia|seed|sapling|bag|basket|crate|juice|pie|salad)/",
+     "re": true,
+     "note": "not a fruit to eat",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "hold",
+     "pre": [
+      "A power a player already HOLDS (it arrived some way other than an item the gate could stop, e.g. a fruit eaten",
+      "before the origin was chosen) is looked for in the player's mod capability data, which Forge saves under ForgeCaps.",
+      "holdKey = regex on the capability key (which mod's data), holdValue = regex on the serialized data that means \"has it\".",
+      "clearCommands = tried in order until one reports success; a line for a command the pack lacks fails harmlessly.",
+      "Both are unverified against the real mods: run /stodd scan, then correct them from its output."
+     ]
+    },
+    {
+     "t": "table",
+     "path": "hold.fruit",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "hold.fruit.holdKey",
+     "key": "holdKey",
+     "def": "/(prime|tpp)/i",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "hold.fruit.holdValue",
+     "key": "holdValue",
+     "def": "/([a-z0-9_]+_no_mi|\"[a-z_]*[Ff]ruit[A-Za-z]*\":\"[^\"]+\")/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "hold.fruit.clearCommands",
+     "key": "clearCommands",
+     "def": [
+      "tpp removefruit {p}",
+      "execute as {p} run tpp removefruit"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "jjk",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "jjk.purgeStarter",
+     "key": "purgeStarter",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "jjk.starterWindowTicks",
+     "key": "starterWindowTicks",
+     "def": 6000,
+     "re": false,
+     "note": "after choosing an origin, keep sweeping for this long (5 minutes) in case the mod hands items out late",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "jjk.sweepEveryTicks",
+     "key": "sweepEveryTicks",
+     "def": 20,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "jjk.purgeNamespaces",
+     "key": "purgeNamespaces",
+     "def": "/^(jujutsucraft|jjk_addon|sorceryfight|jujutsucrafts)$/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "jjk.keep",
+     "key": "keep",
+     "def": "/(_ore|_block|_planks|_log|_stairs|_slab|_wall|_fence|_door|_button|_sapling|_leaves|raw_|_ingot|_nugget)$/",
+     "re": true,
+     "note": "",
+     "pre": [
+      "ids that are always allowed to stay even in those namespaces (ores / building blocks you may want to craft with)"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "progression",
+   "title": "levels, powers and balance",
+   "intro": [
+    "Levels and XP, per-origin growth and damage traits, the power cap, power mastery (what opens at which level), the level links",
+    "to True Prime Piece / Jujutsu Craft, boss scaling and the ore tiers. Apply with /reload.",
+    "BOSSES (Vihitor, Ryomen-Gyo and their lesser copies, titles and bounties of every boss, your own bosses) are",
+    "files in config/stodd/content/bosses since STODD Core 3.9: see config/stodd/content/README.md."
+   ],
+   "items": [
+    {
+     "t": "key",
+     "path": "maxLevel",
+     "key": "maxLevel",
+     "def": 20,
+     "re": false,
+     "note": "everyone's cap unless originLevels below says otherwise",
+     "pre": [
+      "---- LEVELS"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "xpBase",
+     "key": "xpBase",
+     "def": 100,
+     "re": false,
+     "note": "XP from level 1 -> 2",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "xpGrowth",
+     "key": "xpGrowth",
+     "def": 1.3,
+     "re": false,
+     "note": "each next level needs 30% more (exponential). Total 1->20 = ~48,400 XP",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "xpPerMobHealth",
+     "key": "xpPerMobHealth",
+     "def": 0.5,
+     "re": false,
+     "note": "kill XP = maxHealth * this",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "xpBossMultiplier",
+     "key": "xpBossMultiplier",
+     "def": 4,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "xpPassiveMultiplier",
+     "key": "xpPassiveMultiplier",
+     "def": 0.2,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "xpMaxPerKill",
+     "key": "xpMaxPerKill",
+     "def": 5000,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "xpBossShareRadius",
+     "key": "xpBossShareRadius",
+     "def": 64,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "xpOre",
+     "key": "xpOre",
+     "def": 3,
+     "re": false,
+     "note": "per ore block mined (#forge:ores)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "capAtLevel1",
+     "key": "capAtLevel1",
+     "def": 100,
+     "re": false,
+     "note": "",
+     "pre": [
+      "---- POWER CAP",
+      "Max damage a single hit from a player (or their pet/summon) can deal. Scales with level."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "capAtMaxLevel",
+     "key": "capAtMaxLevel",
+     "def": 500,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "playerDamageCap",
+     "key": "playerDamageCap",
+     "def": false,
+     "re": false,
+     "note": "3.10: false = no limit on a player's hit; true = the old cap (capAtLevel1 .. capAtMaxLevel)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "apex",
+     "key": "apex",
+     "def": {
+      "enabled": true,
+      "fromLevel": 15,
+      "health": [
+       40,
+       65,
+       95,
+       130,
+       170,
+       220
+      ],
+      "armor": [
+       4,
+       6,
+       8,
+       10,
+       12,
+       15
+      ],
+      "toughness": [
+       2,
+       3,
+       4,
+       6,
+       8,
+       10
+      ],
+      "attack": [
+       3,
+       5,
+       7,
+       9,
+       12,
+       15
+      ],
+      "knockbackResistance": [
+       0,
+       0.05,
+       0.1,
+       0.2,
+       0.3,
+       0.4
+      ],
+      "damage": [
+       2.5,
+       3.5,
+       5,
+       7,
+       9.5,
+       12
+      ],
+      "regen": [
+       0.5,
+       0.75,
+       1,
+       1.5,
+       2,
+       3
+      ],
+      "taken": [
+       0.95,
+       0.92,
+       0.88,
+       0.85,
+       0.82,
+       0.78
+      ]
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "---- 3.10 APEX: LEVELS 15-20",
+      "One value per level (15 .. 20): extra health, armour, toughness, attack, knockback resistance; damage = x every hit on a mob or boss;",
+      "regen = health a second; taken = x damage taken from anything but another player. At 15 a player beats a level-10 boss alone; at 20 most mobs fall to one hit."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "originKits",
+     "key": "originKits",
+     "def": {
+      "enabled": true,
+      "human": {
+       "xp": 1.2,
+       "willCooldown": 300,
+       "willCooldownLate": 180,
+       "cooldown": 1200,
+       "radius": 12,
+       "heal": 0.25,
+       "seconds": 8
+      },
+      "devil_fruit_user": {
+       "vigor": 0.06,
+       "vigorMax": 4,
+       "fullHealth": 1.1
+      },
+      "cyberware_user": {
+       "armor": 0.1,
+       "armorPerLevel": 0.005,
+       "cooldown": 900,
+       "seconds": 10,
+       "scanRadius": 24,
+       "empFrom": 10,
+       "regenFrom": 15,
+       "heatSeconds": 3,
+       "healthPerLevel": 0.6,
+       "armorPointsPerLevel": 0.15,
+       "toughnessPerLevel": 0.25,
+       "capacity": 100,
+       "capacityPerLevel": 5
+      },
+      "swordsman": {
+       "riposte": 1.6,
+       "riposteSeconds": 3,
+       "bleedFrom": 10,
+       "cooldown": 200,
+       "range": 14,
+       "damage": 1.5,
+       "perLevel": 1,
+       "pvp": false
+      },
+      "sorcerer": {
+       "blackFlash": 0.06,
+       "blackFlashPerLevel": 0.003,
+       "blackFlashDamage": 2.5
+      },
+      "dark_magician": {
+       "harvestFlat": 3,
+       "harvest": 0.05,
+       "harvestBoss": 0.15,
+       "magicTaken": 0.75
+      },
+      "weakling": {
+       "xp": 1.25,
+       "underdog": 1.3,
+       "neverGiveUp": 1.25
+      },
+      "marksman": {
+       "longShot": 24,
+       "longShotBonus": 1.35,
+       "steady": 1.2,
+       "markBonus": 1.4,
+       "cooldown": 500,
+       "range": 64,
+       "seconds": 12
+      },
+      "brawler": {
+       "comboStep": 0.1,
+       "comboMax": 5,
+       "comboSeconds": 2,
+       "shockRadius": 4,
+       "shockShare": 0.6,
+       "meleeTaken": 0.85,
+       "knockbackResistance": 0.3,
+       "secondWindAt": 0.3,
+       "secondWindCooldown": 60,
+       "cooldown": 800,
+       "seconds": 10,
+       "radius": 10
+      },
+      "skyborn": {
+       "cooldown": 160,
+       "forward": 1.6,
+       "up": 0.9,
+       "floatSeconds": 3
+      }
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "---- 3.10 ORIGIN KITS (26_origin_kits.js)",
+      "Each origin's signature traits, and the active ability on Origins' Active Power (Primary) key for six of them.",
+      "cooldown in ticks; active = false switches an ability off."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "summonLoot",
+     "key": "summonLoot",
+     "def": {
+      "enabled": true,
+      "chance": 0.05,
+      "rareChance": 0.12,
+      "islandChance": {
+       "early": 0.06,
+       "mid": 0.12,
+       "late": 0.2
+      }
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "---- 3.10 SUMMONING ITEMS IN CHESTS (73_summon_loot.js)",
+      "The Sacred Charm, the Drowned Finger and the other mods' summoning items in natural chests: chance = ordinary vanilla chests,",
+      "rareChance = strongholds, mansions, ancient cities, bastions, end cities; islandChance = the other mods' items in the 3.10 island landmark chests."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "perLevel",
+     "key": "perLevel",
+     "def": {
+      "health": 2,
+      "attack": 0.25
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "Base growth for everyone, per level above 1"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "bossMinHealth",
+     "key": "bossMinHealth",
+     "def": 250,
+     "re": false,
+     "note": "anything this tough (or tagged #forge:bosses) is a \"boss\"",
+     "pre": [
+      "---- BOSS SCALING"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "bossScanRadius",
+     "key": "bossScanRadius",
+     "def": 96,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bossHealthPerLevel",
+     "key": "bossHealthPerLevel",
+     "def": 0.15,
+     "re": false,
+     "note": "Lv20 boss = 3.85x health",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bossDamagePerLevel",
+     "key": "bossDamagePerLevel",
+     "def": 0.06,
+     "re": false,
+     "note": "Lv20 boss = 2.14x damage",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bossLevelInName",
+     "key": "bossLevelInName",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bossMaxLevel",
+     "key": "bossMaxLevel",
+     "def": 20,
+     "re": false,
+     "note": "no mob or boss is ever above this level, however strong the players near it are",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "oreBonusChance",
+     "key": "oreBonusChance",
+     "def": 0.15,
+     "re": false,
+     "note": "",
+     "pre": [
+      "---- ORE / TIERS",
+      "+15% on high-value modded ores: each mined block has this chance to drop its loot one extra time.",
+      "(Ancient Debris gets a real +15% worldgen boost instead, see data/stodd/worldgen.)"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "oreBonusBlocks",
+     "key": "oreBonusBlocks",
+     "def": "/^(terramity:(deepslate_|nether_|end_)iridium_ore|terramity:profaned_ore|terramity:daemonium_ore|terramity:cosmic_ore|terramity:(bedrock|decayed)_black_matter_ore|terramity:deepslate_dimlite_ore|terramity:gaianite_cluster_ore|antarchy:([a-z]+_)?(uranium|titanium)_ore|mekanism:(deepslate_)?(osmium|uranium)_ore|mythicupgrades:(deepslate_)?necoium_ore|alexscaves:radrock_uranium_ore)$/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "terramityNetheriteOres",
+     "key": "terramityNetheriteOres",
+     "def": [
+      "terramity:deepslate_dimlite_ore",
+      "terramity:gaianite_cluster_ore",
+      "terramity:stellar_remnant",
+      "terramity:daemonium_ore",
+      "terramity:deepslate_iridium_ore",
+      "terramity:nether_iridium_ore",
+      "terramity:end_iridium_ore",
+      "terramity:brimslag",
+      "terramity:bedrock_black_matter_ore",
+      "terramity:decayed_black_matter_ore",
+      "terramity:profaned_ore",
+      "terramity:cosmic_ore"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "Vanilla -> Terramity: Terramity's mid/late ores need at least a netherite-tier pickaxe."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "antarchyPickaxes",
+     "key": "antarchyPickaxes",
+     "def": [
+      "terramity:exodium_pickaxe",
+      "terramity:nyxium_pickaxe",
+      "terramity:reverium_pickaxe",
+      "antarchy:ultimate_pickaxe"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "Terramity -> Antarchy: Antarchy uranium (and its other rare resources) need a Tier 3 Terramity pickaxe.",
+      "Exodium, Nyxium and Reverium are Terramity's three parallel top-tier pickaxes."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "antarchyGatedBlocks",
+     "key": "antarchyGatedBlocks",
+     "def": "/^antarchy:(([a-z]+_)?(uranium|titanium)_ore|raw_uranium_block|blood_crystal_cluster|budding_blood_crystal)$/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "originLevels",
+     "pre": [
+      "Origins with their OWN level cap. Past level 20 the XP needed per level grows by overGrowth instead of xpGrowth",
+      "(1.30 per level would put level 35 out of reach: 5.8 million XP). Reaching 35 takes about 690,000 XP in total.",
+      "capAtMax = the power cap (max single hit) at that origin's final level; it rises in a straight line from capAtLevel1."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "originLevels.weakling",
+     "key": "weakling",
+     "def": {
+      "maxLevel": 35,
+      "overGrowth": 1.14,
+      "capAtMax": 750
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "mastery",
+     "pre": [
+      "Origin mastery growth, per level above 1.  A \"...Quad\" term is multiplied by (level - 1) squared, so it",
+      "grows slowly at first and fast later (the Weakling's way of being the weakest early and the strongest late)."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "mastery.human",
+     "key": "human",
+     "def": {
+      "health": 1,
+      "armor": 0.4,
+      "toughness": 0.2
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "mastery.devil_fruit_user",
+     "key": "devil_fruit_user",
+     "def": {
+      "health": 0.5
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "mastery.cyberware_user",
+     "key": "cyberware_user",
+     "def": {
+      "armor": 0.5,
+      "speedPct": 0.005
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "mastery.swordsman",
+     "key": "swordsman",
+     "def": {
+      "attackSpeedPct": 0.01,
+      "speedPct": 0.005
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "mastery.sorcerer",
+     "key": "sorcerer",
+     "def": {
+      "health": 0.5,
+      "attack": 0.15
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "mastery.dark_magician",
+     "key": "dark_magician",
+     "def": {
+      "health": 0.3,
+      "attack": 0.1
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "mastery.marksman",
+     "key": "marksman",
+     "def": {
+      "health": 0.4,
+      "speedPct": 0.002
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "mastery.weakling",
+     "key": "weakling",
+     "def": {
+      "armor": 0.3,
+      "toughness": 0.1,
+      "healthQuad": 0.06,
+      "attackQuad": 0.004
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "14 HP at level 1 (7 hearts). Level 20: 74 HP (below a human's 87). Level 35: 151 HP and a 750 power cap."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "mastery.brawler",
+     "key": "brawler",
+     "def": {
+      "health": 0.8,
+      "armor": 0.3,
+      "attackSpeedPct": 0.004
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "mastery.skyborn",
+     "key": "skyborn",
+     "def": {
+      "health": 0.25,
+      "speedPct": 0.004
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "traits",
+     "pre": [
+      "Damage traits, applied in KubeJS so they cover ability damage too.",
+      "all/allPerLevel/allQuad = every hit the player causes        nonMelee = hits that are not a direct melee swing",
+      "sword/swordPerLevel     = main hand is a sword (the jar adds the flat +25% on top for the Swordsman)",
+      "projectile/projectilePerLevel = arrows, bolts, thrown weapons, bullets"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "traits.devil_fruit_user",
+     "key": "devil_fruit_user",
+     "def": {
+      "nonMelee": 1.15,
+      "allPerLevel": 0.015
+     },
+     "re": false,
+     "note": "melee already gets +15% through an Origins attribute",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "traits.sorcerer",
+     "key": "sorcerer",
+     "def": {
+      "allPerLevel": 0.015
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "traits.swordsman",
+     "key": "swordsman",
+     "def": {
+      "swordPerLevel": 0.02
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "traits.dark_magician",
+     "key": "dark_magician",
+     "def": {
+      "nonMelee": 1.2,
+      "allPerLevel": 0.01
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "traits.marksman",
+     "key": "marksman",
+     "def": {
+      "projectilePerLevel": 0.012
+     },
+     "re": false,
+     "note": "the jar adds the flat +25%",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "traits.weakling",
+     "key": "weakling",
+     "def": {
+      "allQuad": 0.0006
+     },
+     "re": false,
+     "note": "+22% at level 20, +69% at level 35",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "traits.brawler",
+     "key": "brawler",
+     "def": {
+      "unarmedFlat": 4,
+      "unarmedFlatPerLevel": 0.35,
+      "unarmed": 1.2,
+      "allPerLevel": 0.008
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "Empty-handed melee: + unarmedFlat (+ unarmedFlatPerLevel per level) damage first, then x unarmed. Bare fists do 1 damage,",
+      "so a multiplier alone would be meaningless. Lv1: (1+4)*1.2 = 6, Lv20: about 17 with the per-level bonus."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "traits.skyborn",
+     "key": "skyborn",
+     "def": {
+      "dive": 1.35,
+      "divePerLevel": 0.01,
+      "diveMinFall": 2.5
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "Hits made while falling more than diveMinFall blocks: x dive (+ divePerLevel per level)"
+     ]
+    },
+    {
+     "t": "table",
+     "path": "powerMastery",
+     "pre": [
+      "---- POWER MASTERY (22_mastery.js)",
+      "The level is the key to every power system. Each system a player HAS opens in five stages, at levels 1 / 5 / 10 / 15 / 20:",
+      "Haki          every origin, already Awakened the moment they spawn (startStage below)",
+      "Devil Fruit   origins whose rule is true, or a 'path' origin that chose it   (same for Cursed Energy and Dark Magic)",
+      "LEVEL 20 = EVERYTHING IS OPEN, for every origin, the Weakling included (its levels 21-35 only add stats, slots and the power cap).",
+      "Mastery only ever grants. Nothing is taken away, and a power a mod already gave you stays.",
+      "",
+      "What a stage does:",
+      "* Haki is built in (the `haki` block below): Observation (dodge), Armament (hardening + armour piercing), Conqueror's (aura).",
+      "* Every system can also open things in its own mod through `unlock`: advancements (found by name at run time), commands",
+      "and, for Jujutsu Craft, player variables. Those patterns are best guesses: an operator runs /stodd mastery scan to see the",
+      "advancement ids the installed mods really have and corrects the patterns here."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.stageLevels",
+     "key": "stageLevels",
+     "def": [
+      1,
+      5,
+      10,
+      15,
+      20
+     ],
+     "re": false,
+     "note": "level at which stage 0..4 opens; the last one is the full level",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.stageNames",
+     "key": "stageNames",
+     "def": [
+      "Dormant",
+      "Awakened",
+      "Honed",
+      "Refined",
+      "Mastered"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.catchUpTicks",
+     "key": "catchUpTicks",
+     "def": 200,
+     "re": false,
+     "note": "every 10 s each player is checked once, so nobody stays behind their level",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.announce",
+     "key": "announce",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.startStage",
+     "key": "startStage",
+     "def": {
+      "haki": 1,
+      "fruit": 0,
+      "sorcery": 0,
+      "magic": 0
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "The lowest stage each system can be at, whatever the level (0 = Dormant, 1 = Awakened ...). haki 1: every origin has",
+      "Awakened Haki from the moment it spawns; the later stages still open at their levels."
+     ]
+    },
+    {
+     "t": "table",
+     "path": "powerMastery.systems",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.systems.haki",
+     "key": "haki",
+     "def": {
+      "name": "Haki",
+      "color": "red",
+      "who": "all"
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.systems.fruit",
+     "key": "fruit",
+     "def": {
+      "name": "Devil Fruit",
+      "color": "light_purple",
+      "who": "rule"
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.systems.sorcery",
+     "key": "sorcery",
+     "def": {
+      "name": "Cursed Energy",
+      "color": "dark_purple",
+      "who": "rule"
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.systems.magic",
+     "key": "magic",
+     "def": {
+      "name": "Dark Magic",
+      "color": "dark_aqua",
+      "who": "rule"
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "powerMastery.haki",
+     "pre": [
+      "Haki. system: 'tpp' = True Prime Piece's own Haki, opened and raised by the level (falls back to 'native' when TPP is not",
+      "installed); 'native' = STODD's old built-in Haki (the native block below); 'off' = neither.",
+      "True Prime Piece (tpp): every part opens at its stage (1 Awakened = from the start, 2 Honed = level 10, 3 Refined = level 15,",
+      "4 Mastered = level 20) and stays open. Its advancement tree (Potential Unleashed, Sixth Sense, Tough Spirit, Blossom of",
+      "Power, Indomitable Will, Omniscient Presence, Golden Spirit) is granted through unlock.haki below.",
+      "observation  TPP's Kenbunshoku: while its effect is on, each dodge charge slips one blow (TPP's dodge). charges and",
+      "rechargeTicks per stage from fromStage (the last = Future Sight). /stodd haki observation off|on switches it.",
+      "armament     TPP's Busoshoku: its Haki key hardens body and weapons (busohaki: hits logia users, +20% weapon damage)",
+      "ryou         Advanced Armament, Ryou: +50% weapon damage instead of +20%, and TPP's Ryou moves",
+      "conqueror    TPP's Haoshoku: its Haki key (switched to Conqueror's) releases bursts as strong as the willpower (1..11;",
+      "9 and up = Infusion). TPP reads the willpower from its own bounty, so that bounty is raised to the",
+      "matching floor: willpower `from` at the conqueror's stage, +1 a level, `to` (11, TPP's top) at Mastered."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.haki.system",
+     "key": "system",
+     "def": "tpp",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.haki.tpp",
+     "key": "tpp",
+     "def": {
+      "observation": {
+       "fromStage": 1,
+       "charges": [
+        1,
+        2,
+        3,
+        5
+       ],
+       "rechargeTicks": [
+        400,
+        300,
+        200,
+        120
+       ]
+      },
+      "armament": {
+       "fromStage": 2
+      },
+      "ryou": {
+       "fromStage": 3
+      },
+      "conqueror": {
+       "fromStage": 3,
+       "from": 6,
+       "to": 11
+      },
+      "mirrorBounty": false
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.haki.native",
+     "key": "native",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": [
+      "STODD's old built-in Haki (system 'native', or 'tpp' without True Prime Piece). Each strength scales in equal steps from",
+      "`fromStage` (a quarter of the maximum at Awakened) to the maximum at Mastered."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.haki.observation",
+     "key": "observation",
+     "def": {
+      "fromStage": 1,
+      "dodgeMax": 0.12
+     },
+     "re": false,
+     "note": "chance to slip a hit from a creature: 3 / 6 / 9 / 12 % (Awakened / Honed / Refined / Mastered)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.haki.armament",
+     "key": "armament",
+     "def": {
+      "fromStage": 2,
+      "reductionMax": 0.12,
+      "pierceMax": 0.3
+     },
+     "re": false,
+     "note": "hits from creatures hurt 12 % less at most; melee hits add 0.30 x the target's armour (capped at 20) at most",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.haki.conqueror",
+     "key": "conqueror",
+     "def": {
+      "fromStage": 4,
+      "radius": 10,
+      "healthShare": 0.5,
+      "effectTicks": 80,
+      "everyTicks": 40,
+      "maxTargets": 24
+     },
+     "re": false,
+     "note": "hostile non-boss mobs within `radius` whose max health is at most `healthShare` of yours are weakened and slowed",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "powerMastery.jjk",
+     "pre": [
+      "Jujutsu Craft, for the origins that hold Cursed Energy. Everything here is JJK's own: its grade advancements (which set its",
+      "level and so the cursed energy maximum, and open the technique's skills through JJK's own skill tree), the Fame it promotes",
+      "at, and the advancements its Master items grant. Nothing is ever taken away.",
+      "grades       STODD level -> JJK grade (and its Fame threshold): Grade 4 at 1 ... Special Grade at 20",
+      "unlocks      stage -> JJK advancements: Simple Domain + Reverse Cursed Technique at Honed (10), RCT 2, Falling Blossom",
+      "Emotion and Domain Amplification at Refined (15), Domain Expansion (and its barrierless form and the",
+      "counter to it), Black Flash and Observation of the Soul at Mastered (20)",
+      "fullStage    at this stage every advancement JJK's skill selection asks for is granted too (fullGrants), so every move of",
+      "every technique is open (only the player's own technique's moves can be picked)",
+      "heavenly     Heavenly Restriction (technique -1) at fullStage: Completely Physically Gifted",
+      "sixEyes      Six Eyes at fullStage: 'gojo' (Limitless, technique 2, only), 'all', or 'none'",
+      "rollAtLevel  a Cursed Energy origin that still has no technique at this level gets Jujutsu Craft's own random roll (0 = never)"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.grades",
+     "key": "grades",
+     "def": [
+      {
+       "level": 1,
+       "id": "sorcerer_grade_4",
+       "fame": 50,
+       "name": "Grade 4"
+      },
+      {
+       "level": 3,
+       "id": "sorcerer_grade_3",
+       "fame": 200,
+       "name": "Grade 3"
+      },
+      {
+       "level": 6,
+       "id": "sorcerer_grade_2_semi",
+       "fame": 500,
+       "name": "Semi-Grade 2"
+      },
+      {
+       "level": 9,
+       "id": "sorcerer_grade_2",
+       "fame": 1000,
+       "name": "Grade 2"
+      },
+      {
+       "level": 12,
+       "id": "sorcerer_grade_1_semi",
+       "fame": 1750,
+       "name": "Semi-Grade 1"
+      },
+      {
+       "level": 15,
+       "id": "sorcerer_grade_1",
+       "fame": 2750,
+       "name": "Grade 1"
+      },
+      {
+       "level": 20,
+       "id": "sorcerer_grade_special",
+       "fame": 4000,
+       "name": "Special Grade"
+      }
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.unlocks",
+     "key": "unlocks",
+     "def": [
+      {
+       "stage": 2,
+       "ids": [
+        "mastery_simple_domain",
+        "reverse_cursed_technique_1"
+       ]
+      },
+      {
+       "stage": 3,
+       "ids": [
+        "reverse_cursed_technique_2",
+        "mastery_falling_blossom_emotion",
+        "mastery_domain_amplification"
+       ]
+      },
+      {
+       "stage": 4,
+       "ids": [
+        "mastery_domain_expansion",
+        "mastery_open_barrier_type_domain",
+        "anti_open_barrier_type_domain",
+        "black_flash",
+        "observation_of_the_soul"
+       ]
+      }
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.fullStage",
+     "key": "fullStage",
+     "def": 4,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.fullGrants",
+     "key": "fullGrants",
+     "def": [
+      "battle_eso",
+      "battle_megumi_fushiguro",
+      "battle_megumi_fushiguro_shibuya",
+      "skill_bathynomus_giganteus",
+      "skill_bird_strike",
+      "skill_blood_wave",
+      "skill_collapse",
+      "skill_convergence",
+      "skill_copy_cursed_speech",
+      "skill_copy_dhruv_lakdawalla",
+      "skill_copy_takako_uro",
+      "skill_cursed_technique_reversal_red",
+      "skill_dabura_1",
+      "skill_dabura_1_combo",
+      "skill_dabura_2",
+      "skill_dabura_2_combo",
+      "skill_dabura_3",
+      "skill_dabura_4",
+      "skill_death_swarm",
+      "skill_deep_concentration",
+      "skill_disaster_flames",
+      "skill_dismantle_itadori",
+      "skill_divergent_fist",
+      "skill_explodethe_air",
+      "skill_flame_laser",
+      "skill_flowing_red_scale",
+      "skill_frost_calm",
+      "skill_garuda",
+      "skill_garuda_soccer",
+      "skill_hollow_technique_purple",
+      "skill_huge_roots",
+      "skill_icefall",
+      "skill_infinity",
+      "skill_instant_spirit_bodyof_distorted_killing",
+      "skill_lava_waves",
+      "skill_maximum_meteor",
+      "skill_maximum_uzumaki",
+      "skill_nue",
+      "skill_open",
+      "skill_piercing_blood",
+      "skill_piercing_blood_itadori",
+      "skill_polymorphic_soul_isomer",
+      "skill_rika_control",
+      "skill_soul_multiplicity",
+      "skill_supernova",
+      "skill_supernova_itadori"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.heavenly",
+     "key": "heavenly",
+     "def": [
+      "completely_physically_gifted",
+      "observation_of_the_soul"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.sixEyes",
+     "key": "sixEyes",
+     "def": "gojo",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.rollAtLevel",
+     "key": "rollAtLevel",
+     "def": 5,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.refill",
+     "key": "refill",
+     "def": true,
+     "re": false,
+     "note": "fill the cursed energy when a grade or stage opens",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.jjk.grantsPerTick",
+     "key": "grantsPerTick",
+     "def": 2,
+     "re": false,
+     "note": "advancement grants per tick (each one makes JJK recompute the player): the full stage is spread out",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "powerMastery.unlock",
+     "pre": [
+      "Opens things in the power systems' own mods. stage = the stage at which the entry opens (0..4).",
+      "advancements: { stage, match }   every advancement in `namespaces` whose path matches is granted to the player",
+      "commands:     { stage, run }     run once as the server, {p} = the player's name",
+      "variables:    { stage, name, atLeast }   Jujutsu Craft player variable raised to at least this value (never lowered)"
+     ]
+    },
+    {
+     "t": "table",
+     "path": "powerMastery.unlock.sorcery",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.sorcery.namespaces",
+     "key": "namespaces",
+     "def": "/^(jjk_addon|sorceryfight|jujutsucrafts)$/",
+     "re": true,
+     "note": "",
+     "pre": [
+      "Jujutsu Craft itself is driven by the jjk block above; these are for its addons (or anything the jjk block misses)"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.sorcery.advancements",
+     "key": "advancements",
+     "def": [
+      {
+       "stage": 2,
+       "match": "/simple_?domain/"
+      },
+      {
+       "stage": 3,
+       "match": "/(reverse_?cursed|reverse_?technique|(^|[_\\/])rct([_\\/]|$))/"
+      },
+      {
+       "stage": 4,
+       "match": "/(domain_?expansion|black_?flash|maximum_?output)/"
+      }
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.sorcery.commands",
+     "key": "commands",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.sorcery.variables",
+     "key": "variables",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "powerMastery.unlock.fruit",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.fruit.namespaces",
+     "key": "namespaces",
+     "def": "/^(trueprimepiecetwo|true_?prime_?piece|prime_?piece|tpp)$/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.fruit.advancements",
+     "key": "advancements",
+     "def": [
+      {
+       "stage": 4,
+       "match": "/awaken/"
+      }
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.fruit.commands",
+     "key": "commands",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.fruit.variables",
+     "key": "variables",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "powerMastery.unlock.magic",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.magic.namespaces",
+     "key": "namespaces",
+     "def": "/^malum$/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.magic.advancements",
+     "key": "advancements",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.magic.commands",
+     "key": "commands",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.magic.variables",
+     "key": "variables",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "powerMastery.unlock.haki",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.haki.namespaces",
+     "key": "namespaces",
+     "def": "/^(trueprimepiecetwo|true_?prime_?piece|prime_?piece|tpp)$/",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.haki.advancements",
+     "key": "advancements",
+     "def": [
+      {
+       "stage": 1,
+       "match": "/^(potentialunleashed|sixth_sense)$/"
+      },
+      {
+       "stage": 2,
+       "match": "/^toughspirit$/"
+      },
+      {
+       "stage": 3,
+       "match": "/^(blossomofpower|indomitablewill)$/"
+      },
+      {
+       "stage": 4,
+       "match": "/^(omniscient_presence|golden_blood)$/"
+      }
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "True Prime Piece's own Haki advancement tree (display only in TPP: nothing in TPP grants them)"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.haki.names",
+     "key": "names",
+     "def": {
+      "potentialunleashed": "Potential Unleashed",
+      "sixth_sense": "Sixth Sense",
+      "toughspirit": "Tough Spirit",
+      "blossomofpower": "Blossom of Power",
+      "indomitablewill": "Indomitable Will",
+      "omniscient_presence": "Omniscient Presence",
+      "golden_blood": "Golden Spirit"
+     },
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.haki.commands",
+     "key": "commands",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "powerMastery.unlock.haki.variables",
+     "key": "variables",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "levelLinks",
+     "pre": [
+      "---- LEVEL LINKS (24_links.js)",
+      "Ties the STODD level to the other mods' own progression so the two climb in tandem, in BOTH directions:",
+      "STODD level up  ->  True Prime Piece stat levels / Jujutsu Craft Fame (and so the grade) are raised to match",
+      "mod stat / Fame up  ->  the STODD level is raised to match",
+      "Neither side is ever lowered by the other, nothing is applied twice, and a mod that clamps a value is respected.",
+      "The mods' storage could not be read when this was written, so the names below are GUESSES that the script checks at run time:",
+      "/stodd link says per link whether it found its fields, and /stodd link scan (operator) lists what the mods really keep on",
+      "the player so the patterns can be corrected here.",
+      "type 'nbt'  a number inside the player's capability data (Forge saves it under ForgeCaps): capKey = regex on the capability",
+      "key, fields = one regex per value, matched against the tag name. Written with entity.mergeNbt (or writeCommands).",
+      "type 'jjc'  a Jujutsu Craft player variable (first variable whose name matches one of `fields`)",
+      "mode 'linear'  each STODD level is worth perLevel of the mod's value. The first time the script sees you it treats your",
+      "current STODD level and mod value as equal, and keeps them in step from then on.",
+      "mode 'table'   absolute values from `table` (the mod value at each STODD level; a level between two rows uses the lower row)",
+      "combine        with several fields: 'min' = the mod side only counts when ALL of them have risen (safe), 'max' = when ANY has",
+      "who            'all', or a power system (fruit / sorcery / magic): only origins that hold it"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.everyTicks",
+     "key": "everyTicks",
+     "def": 100,
+     "re": false,
+     "note": "every 5 s each player is checked (and at once on every STODD level change)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.maxStep",
+     "key": "maxStep",
+     "def": 5,
+     "re": false,
+     "note": "the mod can raise your STODD level by at most this many levels per check",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.verifyWrites",
+     "key": "verifyWrites",
+     "def": true,
+     "re": false,
+     "note": "after writing, read the value back; 3 failed writes in a row turns that link read-only",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.announce",
+     "key": "announce",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "levelLinks.links",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "levelLinks.links.tppStats",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppStats.name",
+     "key": "name",
+     "def": "True Prime Piece stats",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppStats.who",
+     "key": "who",
+     "def": "all",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppStats.type",
+     "key": "type",
+     "def": "nbt",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppStats.capKey",
+     "key": "capKey",
+     "def": "/(true_?prime|prime_?piece|tpp)/i",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppStats.fields",
+     "key": "fields",
+     "def": [
+      "/^(agility|agi)$/i",
+      "/^(strength|str)$/i",
+      "/^(health|vitality|vit)$/i",
+      "/^(toughness|tough|defen[cs]e)$/i"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppStats.mode",
+     "key": "mode",
+     "def": "linear",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppStats.perLevel",
+     "key": "perLevel",
+     "def": 1,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppStats.combine",
+     "key": "combine",
+     "def": "min",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppStats.writeCommands",
+     "key": "writeCommands",
+     "def": [],
+     "re": false,
+     "note": "optional: commands run instead of mergeNbt, {p} = player, {field} = index, {v} = new value",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "levelLinks.links.tppMastery",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.name",
+     "key": "name",
+     "def": "True Prime Piece mastery",
+     "re": false,
+     "note": "",
+     "pre": [
+      "Every number True Prime Piece keeps with \"mastery\" in its name (the Devil Fruit's mastery, and any other) grows with",
+      "the STODD level: at least (level - 1) / (top level - 1) of its maximum, so at your origin's top level it is at its",
+      "maximum. One way only: it never lowers a mastery you earned, and mastery never moves your level."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.who",
+     "key": "who",
+     "def": "all",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.type",
+     "key": "type",
+     "def": "nbt",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.capKey",
+     "key": "capKey",
+     "def": "/(true_?prime|prime_?piece|tpp)/i",
+     "re": true,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.allMatches",
+     "key": "allMatches",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.fields",
+     "key": "fields",
+     "def": [
+      "/mastery/i"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.exclude",
+     "key": "exclude",
+     "def": "/max/i",
+     "re": true,
+     "note": "\"MaxMastery\" and the like are the maximum, not a mastery",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.fieldWho",
+     "key": "fieldWho",
+     "def": [
+      {
+       "match": "/(fruit|devil|(^|_)df|nomi)/i",
+       "who": "fruit"
+      }
+     ],
+     "re": false,
+     "note": "a fruit's mastery only for origins that may eat one",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.mode",
+     "key": "mode",
+     "def": "scale",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.max",
+     "key": "max",
+     "def": 100,
+     "re": false,
+     "note": "the maximum when the mod keeps none next to the number; /stodd link scan shows what it keeps",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.tppMastery.writeCommands",
+     "key": "writeCommands",
+     "def": [],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "levelLinks.links.jjcGrade",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.jjcGrade.name",
+     "key": "name",
+     "def": "Jujutsu grade",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.jjcGrade.who",
+     "key": "who",
+     "def": "sorcery",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.jjcGrade.type",
+     "key": "type",
+     "def": "jjc",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.jjcGrade.fields",
+     "key": "fields",
+     "def": [
+      "/^PlayerFame$/i",
+      "/^Fame$/i",
+      "/fame/i"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.jjcGrade.mode",
+     "key": "mode",
+     "def": "table",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.jjcGrade.combine",
+     "key": "combine",
+     "def": "min",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.jjcGrade.table",
+     "key": "table",
+     "def": [
+      {
+       "level": 1,
+       "value": 50
+      },
+      {
+       "level": 3,
+       "value": 200
+      },
+      {
+       "level": 6,
+       "value": 500
+      },
+      {
+       "level": 9,
+       "value": 1000
+      },
+      {
+       "level": 12,
+       "value": 1750
+      },
+      {
+       "level": 15,
+       "value": 2750
+      },
+      {
+       "level": 20,
+       "value": 4000
+      }
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "Jujutsu Craft's own Fame thresholds (it promotes at 50 / 200 / 500 / 1000 / 1750 / 2750 / 4000), at the STODD levels of",
+      "powerMastery.jjk.grades, so the grade the level grants and the Fame JJK promotes at always agree."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "levelLinks.links.jjcGrade.labels",
+     "key": "labels",
+     "def": [
+      "Grade 4",
+      "Grade 3",
+      "Semi-Grade 2",
+      "Grade 2",
+      "Semi-Grade 1",
+      "Grade 1",
+      "Special Grade"
+     ],
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "bounty",
+     "pre": [
+      "---- TITLES AND BOUNTIES (32_bounty.js)",
+      "Every player carries a title and a bounty in Berries, shown on the name tag above their head (and in the tab list and chat).",
+      "The title comes from the strongest boss they helped kill (strength = the boss's max health when it died, so a higher-level",
+      "boss counts as stronger). Its colour shows the player's level (levelColors). Before their first boss they are noTitle.",
+      "Every boss they help kill raises their bounty by its max health x berriesPerHealth (the killer gets all of it, other players",
+      "who hit it in the last helperWindowTicks get helperShare; a kind of boss they already killed pays repeatShare).",
+      "Killing another player pays pvpBase + pvpPerLevel x the loser's level, and the winner takes stealShare of the loser's bounty.",
+      "The same winner and loser again within pvpCooldownTicks pays nothing. /stodd bounty [player | top]",
+      "Every kind of boss beaten unlocks its title; /stodd title lists them, /stodd title set <title> shows one, /stodd title auto goes back."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "bounty.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.display",
+     "key": "display",
+     "def": "suffix",
+     "re": false,
+     "note": "suffix = '[Title] Name B30M' (B = Berries sign) on one line; below_name = the exact bounty as a line under the name; both",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.titleFormat",
+     "key": "titleFormat",
+     "def": "[{title}] ",
+     "re": false,
+     "note": "{title} = the title text (keep the trailing space)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.noTitle",
+     "key": "noTitle",
+     "def": "Rookie",
+     "re": false,
+     "note": "before the first boss ('' = no title)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.autoTitle",
+     "key": "autoTitle",
+     "def": "{boss} Slayer",
+     "re": false,
+     "note": "for a boss with no title in config/stodd/content/bosses, {boss} = its name",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.boldAtMaxLevel",
+     "key": "boldAtMaxLevel",
+     "def": true,
+     "re": false,
+     "note": "the title is bold once the player is at their origin's top level",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.bountyColor",
+     "key": "bountyColor",
+     "def": "gold",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.berriesPerHealth",
+     "key": "berriesPerHealth",
+     "def": 100000,
+     "re": false,
+     "note": "a 300-health Wither = 30,000,000; the same Wither at level 20 (x3.85 health) = 115,000,000",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.helperShare",
+     "key": "helperShare",
+     "def": 0.5,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.helperWindowTicks",
+     "key": "helperWindowTicks",
+     "def": 600,
+     "re": false,
+     "note": "a hit in the last 30 s makes you a helper",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.creditRadius",
+     "key": "creditRadius",
+     "def": 40,
+     "re": false,
+     "note": "3.10: a boss hurt by a power whose damage names nobody counts for the players this close to it",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.repeatShare",
+     "key": "repeatShare",
+     "def": 0.25,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.pvpBase",
+     "key": "pvpBase",
+     "def": 5000000,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.pvpPerLevel",
+     "key": "pvpPerLevel",
+     "def": 1000000,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.stealShare",
+     "key": "stealShare",
+     "def": 0.25,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.pvpCooldownTicks",
+     "key": "pvpCooldownTicks",
+     "def": 12000,
+     "re": false,
+     "note": "10 minutes",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.maxBounty",
+     "key": "maxBounty",
+     "def": 999000000000,
+     "re": false,
+     "note": "999 billion",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.announce",
+     "key": "announce",
+     "def": true,
+     "re": false,
+     "note": "new titles and player kills are told to the whole server",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.respectOtherTeams",
+     "key": "respectOtherTeams",
+     "def": true,
+     "re": false,
+     "note": "a player already on a scoreboard team from somewhere else keeps it (and shows no title)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.playerChoice",
+     "key": "playerChoice",
+     "def": true,
+     "re": false,
+     "note": "players may show any title they have earned (/stodd title set); false = always the strongest boss's",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "bounty.levelColors",
+     "key": "levelColors",
+     "def": [
+      {
+       "level": 1,
+       "color": "gray"
+      },
+      {
+       "level": 5,
+       "color": "green"
+      },
+      {
+       "level": 10,
+       "color": "aqua"
+      },
+      {
+       "level": 15,
+       "color": "light_purple"
+      },
+      {
+       "level": 20,
+       "color": "gold"
+      },
+      {
+       "level": 25,
+       "color": "red"
+      },
+      {
+       "level": 30,
+       "color": "dark_red"
+      },
+      {
+       "level": 35,
+       "color": "dark_purple"
+      }
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "colour of the title by player level (the row with the highest level at or below theirs); names or '#RRGGBB'"
+     ]
+    },
+    {
+     "t": "table",
+     "path": "domainClash",
+     "pre": [
+      "---- CONQUEROR'S HAKI AGAINST DOMAIN EXPANSIONS (25_domain_clash.js)",
+      "Conqueror's Haki (True Prime Piece) judges every Domain Expansion (Jujutsu Craft, and Ryomen-Gyo's Malevolent Shrine)",
+      "within range by STODD level: a higher-level Haki user shatters the domain; at the same level the two clash for",
+      "clashTicks and whoever has the larger share of their health left wins (a tie keeps the domain); a lower level does nothing."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "domainClash.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "domainClash.range",
+     "key": "range",
+     "def": 24,
+     "re": false,
+     "note": "how far Conqueror's Haki reaches for a domain (blocks)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "domainClash.clashTicks",
+     "key": "clashTicks",
+     "def": 1200,
+     "re": false,
+     "note": "how long a clash lasts (60 s)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "domainClash.leash",
+     "key": "leash",
+     "def": 64,
+     "re": false,
+     "note": "run farther than this from the other side and you lose the clash",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "domainClash.mobLevel",
+     "key": "mobLevel",
+     "def": 10,
+     "re": false,
+     "note": "the level of a creature's domain when it has no STODD boss level",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "roadGuardians",
+     "pre": [
+      "---- THE ROAD PONEGLYPH GUARDIANS (70_road_guardians.js, STODD Core 3.8.3)",
+      "Every Road Poneglyph is guarded by one of the custom bosses. Its island gets that boss's structure (the Sacred Temple of a",
+      "Vihitor, the Drowned Shrine of a Ryomen-Gyo) and the Road Poneglyph stands in the battle arena under it, locked behind iron",
+      "bars until the guardian falls. Wake him as always: a Sacred Charm on the pedestal, a Drowned Finger on the altar.",
+      "While Vihitor himself guards a road his sky temple is not generated (new chunks), and while Ryomen-Gyo does, his sunken shrines are not built."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "roadGuardians.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "false = plain Road Poneglyphs by the waystones, and route boss fights on their islands",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "roadGuardians.buildRange",
+     "key": "buildRange",
+     "def": 140,
+     "re": false,
+     "note": "the world generator builds each structure with its island; it is found (and its cage locked) once a player is this close. On land generated before 3.8.8 it is built by commands then instead",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "roadGuardians.keepBars",
+     "key": "keepBars",
+     "def": true,
+     "re": false,
+     "note": "broken bars grow back while the guardian lives",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "roadGuardians.moveOldStone",
+     "key": "moveOldStone",
+     "def": true,
+     "re": false,
+     "note": "a Road Poneglyph built beside the waystone before 3.8.3 moves into the arena",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "laughTale",
+     "pre": [
+      "---- LAUGH TALE AND THE ONE PIECE (63_laugh_tale.js, world generation: LaughTaleFeature)",
+      "Laugh Tale floats inside a giant bubble, ringed by a perfect ring of dense cloud with four Knock-Up Streams and four",
+      "cloud bridges into the island. The island is all beach and nothing spawns there. At its centre an unbreakable chest",
+      "holds ONE One Piece per world; its first user is crowned. The shape settings are read when Laugh Tale is generated."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "laughTale.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.kingLevel",
+     "key": "kingLevel",
+     "def": 35,
+     "re": false,
+     "note": "the level the One Piece gives",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.kingLevelWeakling",
+     "key": "kingLevelWeakling",
+     "def": 50,
+     "re": false,
+     "note": "...to a Weakling",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.kingTitle",
+     "key": "kingTitle",
+     "def": "King of the Pirates",
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.kingBounty",
+     "key": "kingBounty",
+     "def": 5000000000,
+     "re": false,
+     "note": "Berries added to the King's bounty",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.crown",
+     "key": "crown",
+     "def": true,
+     "re": false,
+     "note": "the King gets the Crown of the Pirate King: a helmet with absurd defence (30 armour + 30, 20 toughness + 10, +40 max health, no knockback) that only a King can wear. /stodd crown gives a lost one back",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.chestNeedsRoads",
+     "key": "chestNeedsRoads",
+     "def": false,
+     "re": false,
+     "note": "true = the chest only opens for players who have read every Road Poneglyph (the fog already keeps everyone else out)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.noMobs",
+     "key": "noMobs",
+     "def": true,
+     "re": false,
+     "note": "nothing spawns inside the bubble or on the cloud ring",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.floating",
+     "key": "floating",
+     "def": true,
+     "re": false,
+     "note": "Laugh Tale is a floating island (world generation; needs sky islands on: config/stodd/content/islands/sky.json)",
+     "pre": [
+      "-- world generation (a NEW Laugh Tale only)"
+     ]
+    },
+    {
+     "t": "key",
+     "path": "laughTale.beach",
+     "key": "beach",
+     "def": true,
+     "re": false,
+     "note": "the whole island is sand: nothing grows or is built on it",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.chest",
+     "key": "chest",
+     "def": true,
+     "re": false,
+     "note": "the chest of the One Piece at the very centre",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.bubble",
+     "key": "bubble",
+     "def": true,
+     "re": false,
+     "note": "the giant bubble round the floating island",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.bubbleGap",
+     "key": "bubbleGap",
+     "def": 24,
+     "re": false,
+     "note": "blocks between the island's furthest coast and the bubble",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.bubbleHeight",
+     "key": "bubbleHeight",
+     "def": 0,
+     "re": false,
+     "note": "half the bubble's height (0 = enough for the island)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.cloudRing",
+     "key": "cloudRing",
+     "def": true,
+     "re": false,
+     "note": "the ring of dense cloud outside the bubble",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.ringGap",
+     "key": "ringGap",
+     "def": 30,
+     "re": false,
+     "note": "blocks between the bubble and the ring",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.ringWidth",
+     "key": "ringWidth",
+     "def": 60,
+     "re": false,
+     "note": "how wide the ring is",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.ringDepth",
+     "key": "ringDepth",
+     "def": 8,
+     "re": false,
+     "note": "how thick the ring's cloud is",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.streams",
+     "key": "streams",
+     "def": 4,
+     "re": false,
+     "note": "Knock-Up Streams rising from the sea just outside the cloud ring, carrying players, boats and ships up onto it (0-8)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.streamRadius",
+     "key": "streamRadius",
+     "def": 12,
+     "re": false,
+     "note": "how wide each stream is (radius): wider than your ships. They rise just outside the cloud ring",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.bridges",
+     "key": "bridges",
+     "def": 4,
+     "re": false,
+     "note": "cloud bridges from the ring through the bubble onto the island (0-8)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.bridgeWidth",
+     "key": "bridgeWidth",
+     "def": 15,
+     "re": false,
+     "note": "wide enough for a ship",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.streamShips",
+     "key": "streamShips",
+     "def": true,
+     "re": false,
+     "note": "ships in a Knock-Up Stream are carried up and set down on the cloud ring",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.finalBoss",
+     "key": "finalBoss",
+     "def": true,
+     "re": false,
+     "note": "3.10: the centre holds the podium that wakes Ryujin (58_ryujin.js) until he falls; then it is the chest of the One Piece",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "ryujin",
+     "key": "ryujin",
+     "def": {
+      "enabled": true,
+      "health": 50000,
+      "healthPerExtraPlayer": 0.5,
+      "armor": 24,
+      "toughness": 14,
+      "attack": 28,
+      "speed": 0.3,
+      "infinity": 0.4,
+      "hybridAt": 0.5,
+      "dragonAt": 0.25,
+      "damage": 1.0,
+      "arenaRadius": 60,
+      "leaveAfterTicks": 2400,
+      "domainRadius": 34,
+      "domainEvery": 140,
+      "domainTicks": 30,
+      "name": "Ryujin",
+      "titleName": "Ryujin, Sovereign of the Last Sea"
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "---- 3.10 RYUJIN, SOVEREIGN OF THE LAST SEA (58_ryujin.js): the final boss of Laugh Tale",
+      "health (+healthPerExtraPlayer for each fighter after the first); infinity = share of each blow the Limitless turns aside",
+      "(Armament Haki goes through); hybridAt / dragonAt = health shares where he becomes the half-dragon (with his domain) and the dragon;",
+      "damage = x all his moves; domainEvery / domainTicks = how often and how long the Boundless Void overwhelms everyone inside."
+     ]
+    },
+    {
+     "t": "table",
+     "path": "islandLevels",
+     "pre": [
+      "---- ISLAND LEVELS AND THE VOYAGE BAR (68_island_levels.js)",
+      "Monsters and bosses take the level of the island they appear on: the start island is startLevel, the islands grow",
+      "stronger along the route up to endLevel on Raftel and Laugh Tale (never above bossMaxLevel). While a Log Pose is held a",
+      "bar shows how far along the way to Raftel you are."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "islandLevels.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandLevels.startLevel",
+     "key": "startLevel",
+     "def": 1,
+     "re": false,
+     "note": "the start island",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandLevels.endLevel",
+     "key": "endLevel",
+     "def": 20,
+     "re": false,
+     "note": "Raftel and Laugh Tale",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandLevels.monsters",
+     "key": "monsters",
+     "def": true,
+     "re": false,
+     "note": "ordinary monsters get the level too (bosses always do)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandLevels.mobHealthPerLevel",
+     "key": "mobHealthPerLevel",
+     "def": 0.08,
+     "re": false,
+     "note": "an ordinary monster's extra health per level above 1 (bosses use bossHealthPerLevel)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandLevels.bossBonus",
+     "key": "bossBonus",
+     "def": 1,
+     "re": false,
+     "note": "the route's boss fights are this many levels above their island",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandLevels.voyageBar",
+     "key": "voyageBar",
+     "def": true,
+     "re": false,
+     "note": "the voyage bar while holding the Log Pose",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandLevels.barAlways",
+     "key": "barAlways",
+     "def": false,
+     "re": false,
+     "note": "show the voyage bar all the time",
+     "pre": []
+    },
+    {
+     "t": "table",
+     "path": "routeBosses",
+     "pre": [
+      "---- BOSSES ALONG THE ROUTE (64_route_bosses.js)",
+      "One encounter per boss island of the route; tiers 1-6 by how deep into the route the island lies."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.triggerRange",
+     "key": "triggerRange",
+     "def": 70,
+     "re": false,
+     "note": "a player this close to a boss island's centre starts its encounter",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.windUpTicks",
+     "key": "windUpTicks",
+     "def": 100,
+     "re": false,
+     "note": "time between the announcement and the boss (5 s)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.levels",
+     "key": "levels",
+     "def": [
+      0,
+      3,
+      7,
+      11,
+      15,
+      19,
+      20
+     ],
+     "re": false,
+     "note": "boss level by tier (index = tier 1-6) - only used with [islandLevels] off; capped at bossMaxLevel",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.leash",
+     "key": "leash",
+     "def": 96,
+     "re": false,
+     "note": "a boss further than this from its ring is brought back",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.ringSearch",
+     "key": "ringSearch",
+     "def": 64,
+     "re": false,
+     "note": "how far from the waystone open ground for the ring is looked for (3.9.3)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.lightRings",
+     "key": "lightRings",
+     "def": true,
+     "re": false,
+     "note": "no open ground for the ring (a city, a big centrepiece, cliffs): the braziers are set on what is there, so the boss still comes",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.rewards",
+     "key": "rewards",
+     "def": true,
+     "re": false,
+     "note": "leave a reward chest in the ring",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.roaming",
+     "key": "roaming",
+     "def": true,
+     "re": false,
+     "note": "the pack's bosses on ordinary islands too (bosses with spawn.levels in config/stodd/content/bosses)",
+     "pre": [
+      "3.9.1 ROAMING BOSSES: each is met on islands whose level is in its spawn.levels, at that island's level."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.roamShare",
+     "key": "roamShare",
+     "def": 0.12,
+     "re": false,
+     "note": "share of the ordinary route islands with a roaming boss",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.roamFromLevel",
+     "key": "roamFromLevel",
+     "def": 2,
+     "re": false,
+     "note": "none on islands below this level (the start island is level 1)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.roamLevelBonus",
+     "key": "roamLevelBonus",
+     "def": 0,
+     "re": false,
+     "note": "a roaming boss's level = its island's level + this",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.roamPreferBoost",
+     "key": "roamPreferBoost",
+     "def": 4,
+     "re": false,
+     "note": "a boss is this many times as likely on the island types in its spawn.prefers",
+     "pre": []
+    }
+   ]
+  },
+  {
+   "name": "general",
+   "title": "general",
+   "intro": [
+    "Debug logging and crash guards. Apply with /reload."
+   ],
+   "items": [
+    {
+     "t": "key",
+     "path": "debug",
+     "key": "debug",
+     "def": false,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "blockedEntities",
+     "key": "blockedEntities",
+     "def": [
+      "royalvariations:spectral_anvil"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "---- CRASH GUARDS (07_guards.js)",
+      "Entities that are removed the moment they are added to the world because they crash this pack's server.",
+      "royalvariations:spectral_anvil calls Entity.isInWall every tick, and Apoli's Connector mixin on isInWall",
+      "assumes every entity has the apoli:powers component (projectiles do not) -> \"Ticking entity\" crash."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "cullOnJoin",
+     "key": "cullOnJoin",
+     "def": true,
+     "re": false,
+     "note": "also remove themed hostile mobs spawned by mods' custom spawners",
+     "pre": []
+    }
+   ]
+  }
+ ]
+}

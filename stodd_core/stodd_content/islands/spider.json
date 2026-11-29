@@ -1,0 +1,104 @@
+// Spider Hollow (STODD Core 3.10): Dead trees strung with silk. Something in the middle is still spinning.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "spider",
+  "order": 156,
+  "kind": "dressed",
+  "name": "Spider Hollow",
+  "color": "dark_gray",
+  "weight": 2,
+  "minDistance": 40000,
+  "requiresMod": "/biomesoplenty|biomes ?o.? ?plenty/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Silkwood",
+    "Webs",
+    "Brood",
+    "Cocoon",
+    "Widow",
+    "Lurk"
+  ],
+  "waystone": "waystones:deepslate_waystone",
+  "biome": "biomesoplenty:dead_forest",
+  "foundation": "minecraft:deepslate_bricks",
+  "paint": [
+    [
+      "minecraft:grass_block",
+      "minecraft:coarse_dirt"
+    ]
+  ],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "spider_nest",
+      "spider_deadtower"
+    ],
+    "scatter": [
+      {
+        "id": "spider_webs",
+        "weight": 10
+      },
+      {
+        "id": "spider_ruin",
+        "weight": 10
+      },
+      {
+        "id": "spider_bones",
+        "weight": 10
+      },
+      {
+        "id": "spider_ring",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "spider_nest": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "spider_deadtower": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "spider_webs": {
+      "size": [
+        15,
+        10,
+        15
+      ]
+    },
+    "spider_ruin": {
+      "size": [
+        15,
+        9,
+        15
+      ]
+    },
+    "spider_bones": {
+      "size": [
+        23,
+        12,
+        11
+      ]
+    },
+    "spider_ring": {
+      "size": [
+        17,
+        9,
+        17
+      ]
+    }
+  }
+}

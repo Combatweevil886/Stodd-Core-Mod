@@ -1,0 +1,26 @@
+{
+ "name": "Levels and Power XP",
+ "icon": "minecraft:experience_bottle",
+ "category": "stodd_core:origins",
+ "sortnum": 11,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Fighting earns $(thing)Power XP$(), separate from the green enchanting XP. Level 2 costs 100 XP and every level after it 30% more - about 48,400 XP from level 1 to 20. Bosses pay far more than ordinary mobs.$(br2)Each level raises your health and strength and your origin's own bonuses. $(#1565c0)/stodd$() shows where you stand.",
+   "title": "Levels 1 to 20"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)Level 20$() is the top for every origin but one: the $(l:origins/weakling)Weakling$() climbs to 35.$(br2)There is no cap on how hard you can hit.$(br2)Monsters and bosses do not care how strong you are: they take the level of the $(l:world/levels)island$() they appear on, and none is ever above 20."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "The Apex",
+   "text": "From $(thing)level 15$() you enter the apex: every level to 20 adds a great deal of health, natural armour and toughness, hits on mobs and bosses land 2.5 times harder (12 times at level 20), you take less from them, and your body heals itself every second.$(br2)At 15 a lone fighter can bring down a level-10 boss; at 20 most creatures, and the weakest bosses, fall to a single blow."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "Levels open your powers: see $(l:powers/haki)Haki$() and $(l:powers/cursed_energy)Cursed Energy$() for what unlocks when.$(br2)Whether anything lies past your origin's cap, only the end of the sea can tell."
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "name": "Waystones",
+ "icon": "minecraft:lodestone",
+ "category": "stodd_core:world",
+ "sortnum": 4,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Every island - on the sea, in the sky or under a dome - has exactly one waystone at its centre, named after the island. Activate it and you can return from any other waystone.$(br2)It stands on a small plaza in the island's own style, with four lamps round it; a city's waystone stands in its central square instead.",
+   "title": "One on every island"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "The waystone is also where your Log Pose records the island fastest: three seconds beside it, against thirty anywhere else on the island.$(br2)A $(l:poneglyphs/poneglyphs)Poneglyph$(), if the island has one, stands right beside the plaza."
+  }
+ ]
+}

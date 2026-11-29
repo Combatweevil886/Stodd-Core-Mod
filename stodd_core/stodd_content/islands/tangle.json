@@ -1,0 +1,99 @@
+// Enchanted Tangle (STODD Core 3.10): Blue woods alive with old enchantments, runestones and a tower of the moon.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "tangle",
+  "order": 159,
+  "kind": "dressed",
+  "name": "Enchanted Tangle",
+  "color": "blue",
+  "weight": 2,
+  "minDistance": 54000,
+  "requiresMod": "/biomeswevegone|biomes ?we.?ve ?gone|oh the biomes/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Tangle",
+    "Rune",
+    "Enchanted",
+    "Arcanum",
+    "Glyph",
+    "Spellwood"
+  ],
+  "waystone": "waystones:waystone",
+  "biome": "biomeswevegone:enchanted_tangle",
+  "foundation": "minecraft:prismarine_bricks",
+  "paint": [],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "tangle_moontower",
+      "tangle_fairy"
+    ],
+    "scatter": [
+      {
+        "id": "tangle_obelisk",
+        "weight": 10
+      },
+      {
+        "id": "tangle_arch",
+        "weight": 10
+      },
+      {
+        "id": "tangle_ring",
+        "weight": 10
+      },
+      {
+        "id": "tangle_tree",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "tangle_moontower": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "tangle_fairy": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "tangle_obelisk": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    },
+    "tangle_arch": {
+      "size": [
+        13,
+        12,
+        7
+      ]
+    },
+    "tangle_ring": {
+      "size": [
+        17,
+        9,
+        17
+      ]
+    },
+    "tangle_tree": {
+      "size": [
+        15,
+        16,
+        15
+      ]
+    }
+  }
+}

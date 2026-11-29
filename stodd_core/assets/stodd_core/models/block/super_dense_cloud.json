@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stodd_core:block/super_dense_cloud"
+  }
+}

@@ -1,0 +1,8041 @@
+{
+ "cfg": {
+  "debug": false,
+  "route": {
+   "width": 8000,
+   "length": 100000,
+   "behindStart": 2000,
+   "chains": 6,
+   "gapMin": 900,
+   "gapMax": 1400,
+   "radiusMin": 110,
+   "radiusMax": 250,
+   "startRadius": 230,
+   "fakeFinalRadius": 300,
+   "laughTaleRadius": 270,
+   "poneglyphEvery": 5,
+   "roadPoneglyphs": 4,
+   "calmBelt": 200,
+   "startName": "Dawn Island",
+   "fakeFinalName": "Raftel",
+   "laughTaleName": "Laugh Tale"
+  },
+  "spawnIslands": {
+   "preset": "default",
+   "islandSize": 0,
+   "islandSeparation": 0,
+   "underwaterFalloff": 9,
+   "coastA": {
+    "min": -0.5,
+    "max": 0.9
+   },
+   "coastB": {
+    "min": -1,
+    "max": 1.4
+   }
+  },
+  "skyIslands": {
+   "enabled": true,
+   "rarity": "normal",
+   "chance": -1,
+   "height": 190,
+   "heightVariation": 12,
+   "thickness": 48,
+   "spikes": 10,
+   "relief": 0.85,
+   "maxHeight": 316,
+   "minSpawnDistance": 700,
+   "minRadius": 40,
+   "biome": "natural",
+   "beaches": false,
+   "landmarks": true,
+   "landmarkDensity": 0.9,
+   "extraPlants": 0,
+   "cloudSea": true,
+   "cloudWidth": 56,
+   "cloudEdge": 3,
+   "cloudDepth": 6,
+   "cloudSinkers": [
+    "devil_fruit_user"
+   ],
+   "streams": 1,
+   "streamRadius": 10,
+   "temples": true,
+   "templeEvery": 15,
+   "templeMinRadius": 72
+  },
+  "deepIslands": {
+   "enabled": true,
+   "rarity": "normal",
+   "chance": -1,
+   "domeBase": 12,
+   "coastDepth": -3,
+   "waterAbove": 6,
+   "relief": 0.85,
+   "margin": 40,
+   "depthBelow": 24,
+   "slope": 64,
+   "stream": true,
+   "tube": true,
+   "streamRadius": 10,
+   "lighting": 4,
+   "bubbleLight": 13,
+   "bubbleBreakable": false,
+   "villages": 0,
+   "villageStyle": "city_primitive",
+   "villageRadius": 140
+  },
+  "spawn": {
+   "ringStep": 192,
+   "maxRadius": 24000,
+   "inland": 0.22
+  },
+  "waystones": {
+   "worldgen": true,
+   "minPlayerDistance": 10,
+   "minSpawnDistance": 12,
+   "arrivalTicks": 400,
+   "placeDistance": 192,
+   "centerSearch": 60,
+   "maxAttempts": 40,
+   "skyPlaceDistance": 112,
+   "styleByTheme": {
+    "one_piece": "waystones:sandy_waystone",
+    "jujutsu": "waystones:blackstone_waystone",
+    "cyberpunk": "waystones:deepslate_waystone",
+    "arcane": "waystones:waystone",
+    "wild": "waystones:mossy_waystone",
+    "city": "waystones:deepslate_waystone",
+    "sky": "waystones:waystone",
+    "city_future": "waystones:waystone",
+    "city_primitive": "waystones:sandy_waystone",
+    "ember": "waystones:blackstone_waystone",
+    "sakura": "waystones:waystone",
+    "ruins": "waystones:mossy_waystone",
+    "crystal": "waystones:deepslate_waystone",
+    "skull": "waystones:sandy_waystone",
+    "deep": "waystones:deepslate_waystone"
+   }
+  },
+  "logPose": {
+   "dwellTicks": 600,
+   "centerTicks": 60,
+   "centerRadius": 40,
+   "arriveRadius": 24,
+   "giveOnFirstJoin": true,
+   "maxRecorded": 96,
+   "searchRadii": [
+    800,
+    1500,
+    3000,
+    5000
+   ],
+   "scanBudget": 4,
+   "skyMinY": 0,
+   "modes": [
+    {
+     "id": "next",
+     "name": "Next island",
+     "kind": "next"
+    }
+   ],
+   "recipe": [
+    "minecraft:compass",
+    "minecraft:amethyst_shard",
+    "minecraft:glass_pane"
+   ]
+  },
+  "locate": {
+   "everyone": true,
+   "radii": [
+    1000,
+    2000,
+    4000,
+    8000
+   ],
+   "cellsPerTick": 3,
+   "listCount": 5,
+   "tpHeight": 262,
+   "groups": {
+    "city": [
+     "city",
+     "city_future",
+     "city_primitive"
+    ],
+    "modern": [
+     "city"
+    ],
+    "neocity": [
+     "city_future"
+    ],
+    "future": [
+     "city_future"
+    ],
+    "tribal": [
+     "city_primitive"
+    ],
+    "primitive": [
+     "city_primitive"
+    ],
+    "ember": [
+     "ember"
+    ],
+    "sakura": [
+     "sakura"
+    ],
+    "ruins": [
+     "ruins"
+    ],
+    "crystal": [
+     "crystal"
+    ],
+    "skull": [
+     "skull"
+    ],
+    "onepiece": [
+     "one_piece"
+    ],
+    "jujutsu": [
+     "jujutsu"
+    ],
+    "cyberpunk": [
+     "cyberpunk"
+    ],
+    "arcane": [
+     "arcane"
+    ],
+    "wild": [
+     "wild"
+    ]
+   }
+  },
+  "fruitLuck": {
+   "origins": [
+    "devil_fruit_user"
+   ],
+   "chests": 0.08,
+   "monsters": 0.004,
+   "bosses": 0.25,
+   "fishing": 0.03,
+   "exclude": {
+    "$re": "(box|chest|book|encyclopedia|seed|sapling|bag|basket|crate|juice|pie|salad)",
+    "i": false
+   }
+  },
+  "jjk": {
+   "purgeStarter": true,
+   "starterWindowTicks": 6000,
+   "sweepEveryTicks": 20,
+   "purgeNamespaces": {
+    "$re": "^(jujutsucraft|jjk_addon|sorceryfight|jujutsucrafts)$",
+    "i": false
+   },
+   "keep": {
+    "$re": "(_ore|_block|_planks|_log|_stairs|_slab|_wall|_fence|_door|_button|_sapling|_leaves|raw_|_ingot|_nugget)$",
+    "i": false
+   }
+  },
+  "city": {
+   "enabled": true,
+   "rarity": "normal",
+   "scriptBuilder": false,
+   "villagers": 0.4,
+   "golems": 0.04,
+   "minOriginDistance": 900,
+   "cell": 48,
+   "radius": 300,
+   "landMargin": 0.04,
+   "baseMin": 66,
+   "baseMax": 78,
+   "sampleStep": 28,
+   "foundationMax": 40,
+   "floorMin": -58,
+   "generate": true,
+   "approachFallback": true,
+   "budgetMs": 8,
+   "chunksPerTick": 24,
+   "queueMax": 4000,
+   "lean": true,
+   "triggerRadius": 200,
+   "stepEvery": 2,
+   "stepsPerTick": 1,
+   "cutCap": 148,
+   "scanEvery": 40,
+   "maxRingsAhead": 99,
+   "biomeBelow": 8,
+   "biomeAbove": 104,
+   "maxTemplateFailures": 3,
+   "styles": {
+    "city": {
+     "plazas": [
+      "plaza"
+     ],
+     "plazaHeights": {
+      "plaza": 8
+     },
+     "foundation": "minecraft:stone_bricks",
+     "biome": "stodd:metropolis",
+     "templates": [
+      {
+       "id": "tower_glass",
+       "kind": "tower",
+       "weight": 6,
+       "height": 89
+      },
+      {
+       "id": "tower_neon",
+       "kind": "tower",
+       "weight": 6,
+       "height": 84
+      },
+      {
+       "id": "tower_brutal",
+       "kind": "tower",
+       "weight": 4,
+       "height": 69
+      },
+      {
+       "id": "tower_deco",
+       "kind": "tower",
+       "weight": 4,
+       "height": 79
+      },
+      {
+       "id": "quad_a",
+       "kind": "quad",
+       "weight": 7,
+       "height": 54
+      },
+      {
+       "id": "quad_b",
+       "kind": "quad",
+       "weight": 7,
+       "height": 49
+      },
+      {
+       "id": "quad_c",
+       "kind": "quad",
+       "weight": 6,
+       "height": 59
+      },
+      {
+       "id": "rows_a",
+       "kind": "rows",
+       "weight": 6,
+       "height": 44
+      },
+      {
+       "id": "rows_b",
+       "kind": "rows",
+       "weight": 6,
+       "height": 44
+      },
+      {
+       "id": "shops",
+       "kind": "shops",
+       "weight": 8,
+       "height": 17
+      },
+      {
+       "id": "park_a",
+       "kind": "park",
+       "weight": 5,
+       "height": 10
+      },
+      {
+       "id": "park_b",
+       "kind": "park",
+       "weight": 5,
+       "height": 10
+      },
+      {
+       "id": "industrial",
+       "kind": "industrial",
+       "weight": 5,
+       "height": 22
+      },
+      {
+       "id": "market",
+       "kind": "market",
+       "weight": 5,
+       "height": 8
+      },
+      {
+       "id": "tower_white",
+       "kind": "tower",
+       "weight": 5,
+       "height": 94
+      },
+      {
+       "id": "tower_red",
+       "kind": "tower",
+       "weight": 4,
+       "height": 74
+      },
+      {
+       "id": "tower_brick",
+       "kind": "tower",
+       "weight": 4,
+       "height": 64
+      },
+      {
+       "id": "tower_glass_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 104
+      },
+      {
+       "id": "tower_neon_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 94
+      },
+      {
+       "id": "tower_brutal_b",
+       "kind": "tower",
+       "weight": 3,
+       "height": 84
+      },
+      {
+       "id": "tower_deco_b",
+       "kind": "tower",
+       "weight": 4,
+       "height": 89
+      },
+      {
+       "id": "tower_white_b",
+       "kind": "tower",
+       "weight": 4,
+       "height": 74
+      },
+      {
+       "id": "quad_d",
+       "kind": "quad",
+       "weight": 6,
+       "height": 59
+      },
+      {
+       "id": "quad_e",
+       "kind": "quad",
+       "weight": 6,
+       "height": 44
+      },
+      {
+       "id": "quad_f",
+       "kind": "quad",
+       "weight": 5,
+       "height": 59
+      },
+      {
+       "id": "quad_g",
+       "kind": "quad",
+       "weight": 5,
+       "height": 69
+      },
+      {
+       "id": "quad_h",
+       "kind": "quad",
+       "weight": 6,
+       "height": 49
+      },
+      {
+       "id": "rows_c",
+       "kind": "rows",
+       "weight": 5,
+       "height": 54
+      },
+      {
+       "id": "rows_d",
+       "kind": "rows",
+       "weight": 5,
+       "height": 28
+      },
+      {
+       "id": "rows_e",
+       "kind": "rows",
+       "weight": 5,
+       "height": 49
+      },
+      {
+       "id": "rows_f",
+       "kind": "rows",
+       "weight": 5,
+       "height": 28
+      },
+      {
+       "id": "rows_g",
+       "kind": "rows",
+       "weight": 5,
+       "height": 44
+      },
+      {
+       "id": "shops_b",
+       "kind": "shops",
+       "weight": 6,
+       "height": 17
+      },
+      {
+       "id": "shops_c",
+       "kind": "shops",
+       "weight": 6,
+       "height": 17
+      },
+      {
+       "id": "shops_d",
+       "kind": "shops",
+       "weight": 5,
+       "height": 17
+      },
+      {
+       "id": "park_c",
+       "kind": "park",
+       "weight": 4,
+       "height": 10
+      },
+      {
+       "id": "park_d",
+       "kind": "park",
+       "weight": 4,
+       "height": 10
+      },
+      {
+       "id": "park_e",
+       "kind": "park",
+       "weight": 4,
+       "height": 10
+      },
+      {
+       "id": "industrial_b",
+       "kind": "industrial",
+       "weight": 4,
+       "height": 22
+      },
+      {
+       "id": "industrial_c",
+       "kind": "industrial",
+       "weight": 4,
+       "height": 22
+      },
+      {
+       "id": "market_b",
+       "kind": "market",
+       "weight": 4,
+       "height": 8
+      },
+      {
+       "id": "market_c",
+       "kind": "market",
+       "weight": 4,
+       "height": 8
+      }
+     ],
+     "zones": [
+      {
+       "upTo": 0.35,
+       "kind": {
+        "tower": 2.6,
+        "quad": 1.5,
+        "rows": 0.6,
+        "shops": 1.2,
+        "park": 0.6,
+        "industrial": 0.1,
+        "market": 1
+       }
+      },
+      {
+       "upTo": 0.7,
+       "kind": {
+        "tower": 1,
+        "quad": 1,
+        "rows": 1,
+        "shops": 1,
+        "park": 1,
+        "industrial": 1,
+        "market": 1
+       }
+      },
+      {
+       "upTo": 9.99,
+       "kind": {
+        "tower": 0.2,
+        "quad": 0.7,
+        "rows": 1.5,
+        "shops": 0.9,
+        "park": 1.3,
+        "industrial": 2.4,
+        "market": 1.2
+       }
+      }
+     ]
+    },
+    "city_future": {
+     "plazas": [
+      "nc_plaza",
+      "nc_plaza_b"
+     ],
+     "plazaHeights": {
+      "nc_plaza": 20,
+      "nc_plaza_b": 25
+     },
+     "foundation": "minecraft:light_gray_concrete",
+     "biome": "stodd:neo_city",
+     "templates": [
+      {
+       "id": "nc_spire_a",
+       "kind": "tower",
+       "weight": 7,
+       "height": 104
+      },
+      {
+       "id": "nc_spire_b",
+       "kind": "tower",
+       "weight": 6,
+       "height": 90
+      },
+      {
+       "id": "nc_ringtower",
+       "kind": "tower",
+       "weight": 6,
+       "height": 96
+      },
+      {
+       "id": "nc_terrace",
+       "kind": "hab",
+       "weight": 8,
+       "height": 51
+      },
+      {
+       "id": "nc_terrace_b",
+       "kind": "hab",
+       "weight": 6,
+       "height": 42
+      },
+      {
+       "id": "nc_dome",
+       "kind": "dome",
+       "weight": 6,
+       "height": 17
+      },
+      {
+       "id": "nc_reactor",
+       "kind": "industry",
+       "weight": 5,
+       "height": 44
+      },
+      {
+       "id": "nc_pads",
+       "kind": "pad",
+       "weight": 6,
+       "height": 15
+      },
+      {
+       "id": "nc_garden",
+       "kind": "park",
+       "weight": 6,
+       "height": 18
+      },
+      {
+       "id": "nc_transit",
+       "kind": "transit",
+       "weight": 5,
+       "height": 21
+      },
+      {
+       "id": "nc_campus",
+       "kind": "lowrise",
+       "weight": 8,
+       "height": 23
+      },
+      {
+       "id": "nc_arc",
+       "kind": "tower",
+       "weight": 5,
+       "height": 81
+      },
+      {
+       "id": "nc_stack",
+       "kind": "hab",
+       "weight": 6,
+       "height": 46
+      },
+      {
+       "id": "nc_nightmarket",
+       "kind": "market",
+       "weight": 6,
+       "height": 16
+      },
+      {
+       "id": "nc_arcology",
+       "kind": "tower",
+       "weight": 4,
+       "height": 76
+      },
+      {
+       "id": "nc_helix",
+       "kind": "tower",
+       "weight": 4,
+       "height": 110
+      },
+      {
+       "id": "nc_stadium",
+       "kind": "arena",
+       "weight": 3,
+       "height": 28
+      },
+      {
+       "id": "nc_cargo",
+       "kind": "industry",
+       "weight": 4,
+       "height": 24
+      },
+      {
+       "id": "nc_solar",
+       "kind": "energy",
+       "weight": 4,
+       "height": 31
+      },
+      {
+       "id": "nc_spire_a_sun",
+       "kind": "tower",
+       "weight": 4,
+       "height": 104
+      },
+      {
+       "id": "nc_spire_b_vio",
+       "kind": "tower",
+       "weight": 4,
+       "height": 90
+      },
+      {
+       "id": "nc_ringtower_ver",
+       "kind": "tower",
+       "weight": 4,
+       "height": 96
+      },
+      {
+       "id": "nc_terrace_sun",
+       "kind": "hab",
+       "weight": 5,
+       "height": 51
+      },
+      {
+       "id": "nc_terrace_b_rose",
+       "kind": "hab",
+       "weight": 4,
+       "height": 42
+      },
+      {
+       "id": "nc_dome_vio",
+       "kind": "dome",
+       "weight": 4,
+       "height": 17
+      },
+      {
+       "id": "nc_campus_sun",
+       "kind": "lowrise",
+       "weight": 5,
+       "height": 23
+      },
+      {
+       "id": "nc_campus_ver",
+       "kind": "lowrise",
+       "weight": 4,
+       "height": 23
+      },
+      {
+       "id": "nc_garden_vio",
+       "kind": "park",
+       "weight": 4,
+       "height": 18
+      },
+      {
+       "id": "nc_pads_sun",
+       "kind": "pad",
+       "weight": 4,
+       "height": 15
+      },
+      {
+       "id": "nc_reactor_vio",
+       "kind": "industry",
+       "weight": 3,
+       "height": 44
+      },
+      {
+       "id": "nc_transit_sun",
+       "kind": "transit",
+       "weight": 3,
+       "height": 21
+      },
+      {
+       "id": "nc_spire_a_ver",
+       "kind": "tower",
+       "weight": 3,
+       "height": 104
+      },
+      {
+       "id": "nc_terrace_ver",
+       "kind": "hab",
+       "weight": 4,
+       "height": 51
+      }
+     ],
+     "zones": [
+      {
+       "upTo": 0.35,
+       "kind": {
+        "tower": 2.6,
+        "hab": 1.2,
+        "dome": 1.5,
+        "industry": 0.1,
+        "pad": 0.4,
+        "park": 0.8,
+        "transit": 1.5,
+        "lowrise": 0.8,
+        "market": 1.2,
+        "arena": 0.5,
+        "energy": 0.1
+       }
+      },
+      {
+       "upTo": 0.7,
+       "kind": {
+        "tower": 1,
+        "hab": 1,
+        "dome": 1,
+        "industry": 1,
+        "pad": 1,
+        "park": 1,
+        "transit": 1,
+        "lowrise": 1,
+        "market": 1,
+        "arena": 1,
+        "energy": 1
+       }
+      },
+      {
+       "upTo": 9.99,
+       "kind": {
+        "tower": 0.3,
+        "hab": 1.4,
+        "dome": 0.8,
+        "industry": 2,
+        "pad": 1.8,
+        "park": 1.3,
+        "transit": 0.8,
+        "lowrise": 1.3,
+        "market": 0.7,
+        "arena": 1.2,
+        "energy": 2.4
+       }
+      }
+     ]
+    },
+    "cyberpunk": {
+     "plazas": [
+      "cp_plaza",
+      "cp_plaza_b"
+     ],
+     "plazaHeights": {
+      "cp_plaza": 17,
+      "cp_plaza_b": 17
+     },
+     "foundation": "minecraft:polished_blackstone",
+     "biome": "stodd:night_city",
+     "templates": [
+      {
+       "id": "cp_megablock",
+       "kind": "tower",
+       "weight": 5,
+       "height": 128
+      },
+      {
+       "id": "cp_megablock_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 112
+      },
+      {
+       "id": "cp_megablock_c",
+       "kind": "tower",
+       "weight": 5,
+       "height": 136
+      },
+      {
+       "id": "cp_spire",
+       "kind": "tower",
+       "weight": 5,
+       "height": 138
+      },
+      {
+       "id": "cp_spire_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 120
+      },
+      {
+       "id": "cp_spire_c",
+       "kind": "tower",
+       "weight": 5,
+       "height": 128
+      },
+      {
+       "id": "cp_corpo",
+       "kind": "tower",
+       "weight": 5,
+       "height": 111
+      },
+      {
+       "id": "cp_corpo_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 95
+      },
+      {
+       "id": "cp_screens",
+       "kind": "tower",
+       "weight": 5,
+       "height": 94
+      },
+      {
+       "id": "cp_screens_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 82
+      },
+      {
+       "id": "cp_arcology",
+       "kind": "tower",
+       "weight": 5,
+       "height": 86
+      },
+      {
+       "id": "cp_stack",
+       "kind": "hab",
+       "weight": 6,
+       "height": 57
+      },
+      {
+       "id": "cp_stack_b",
+       "kind": "hab",
+       "weight": 6,
+       "height": 45
+      },
+      {
+       "id": "cp_alley",
+       "kind": "hab",
+       "weight": 6,
+       "height": 48
+      },
+      {
+       "id": "cp_alley_b",
+       "kind": "hab",
+       "weight": 6,
+       "height": 41
+      },
+      {
+       "id": "cp_noodles",
+       "kind": "market",
+       "weight": 6,
+       "height": 8
+      },
+      {
+       "id": "cp_nightmarket",
+       "kind": "market",
+       "weight": 6,
+       "height": 10
+      },
+      {
+       "id": "cp_club",
+       "kind": "club",
+       "weight": 5,
+       "height": 28
+      },
+      {
+       "id": "cp_club_b",
+       "kind": "club",
+       "weight": 5,
+       "height": 28
+      },
+      {
+       "id": "cp_holo",
+       "kind": "park",
+       "weight": 4,
+       "height": 25
+      },
+      {
+       "id": "cp_holo_b",
+       "kind": "park",
+       "weight": 4,
+       "height": 28
+      },
+      {
+       "id": "cp_avpad",
+       "kind": "pad",
+       "weight": 4,
+       "height": 36
+      },
+      {
+       "id": "cp_avpad_b",
+       "kind": "pad",
+       "weight": 4,
+       "height": 36
+      },
+      {
+       "id": "cp_monorail",
+       "kind": "transit",
+       "weight": 4,
+       "height": 26
+      },
+      {
+       "id": "cp_monorail_b",
+       "kind": "transit",
+       "weight": 4,
+       "height": 26
+      },
+      {
+       "id": "cp_factory",
+       "kind": "industry",
+       "weight": 4,
+       "height": 46
+      },
+      {
+       "id": "cp_factory_b",
+       "kind": "industry",
+       "weight": 4,
+       "height": 38
+      }
+     ],
+     "zones": [
+      {
+       "upTo": 0.35,
+       "kind": {
+        "tower": 3,
+        "hab": 1,
+        "market": 1.2,
+        "club": 1.2,
+        "park": 0.6,
+        "pad": 0.4,
+        "transit": 1.2,
+        "industry": 0.1
+       }
+      },
+      {
+       "upTo": 0.7,
+       "kind": {
+        "tower": 1.2,
+        "hab": 1.6,
+        "market": 1.2,
+        "club": 1,
+        "park": 0.8,
+        "pad": 0.8,
+        "transit": 1,
+        "industry": 0.6
+       }
+      },
+      {
+       "upTo": 9.99,
+       "kind": {
+        "tower": 0.3,
+        "hab": 1.6,
+        "market": 0.8,
+        "club": 0.6,
+        "park": 0.8,
+        "pad": 1.6,
+        "transit": 0.8,
+        "industry": 2.4
+       }
+      }
+     ]
+    },
+    "city_primitive": {
+     "plazas": [
+      "tr_plaza",
+      "tr_plaza_b"
+     ],
+     "plazaHeights": {
+      "tr_plaza": 16,
+      "tr_plaza_b": 16
+     },
+     "foundation": "minecraft:stone",
+     "biome": "stodd:tribal",
+     "templates": [
+      {
+       "id": "tr_huts_a",
+       "kind": "huts",
+       "weight": 9,
+       "height": 12
+      },
+      {
+       "id": "tr_huts_b",
+       "kind": "huts",
+       "weight": 8,
+       "height": 13
+      },
+      {
+       "id": "tr_huts_c",
+       "kind": "huts",
+       "weight": 7,
+       "height": 13
+      },
+      {
+       "id": "tr_hall",
+       "kind": "hall",
+       "weight": 6,
+       "height": 12
+      },
+      {
+       "id": "tr_farm",
+       "kind": "farm",
+       "weight": 7,
+       "height": 6
+      },
+      {
+       "id": "tr_pens",
+       "kind": "pens",
+       "weight": 7,
+       "height": 6
+      },
+      {
+       "id": "tr_smithy",
+       "kind": "craft",
+       "weight": 5,
+       "height": 7
+      },
+      {
+       "id": "tr_shaman",
+       "kind": "sacred",
+       "weight": 4,
+       "height": 14
+      },
+      {
+       "id": "tr_market",
+       "kind": "market",
+       "weight": 6,
+       "height": 6
+      },
+      {
+       "id": "tr_watch",
+       "kind": "tower",
+       "weight": 4,
+       "height": 26
+      },
+      {
+       "id": "tr_grove",
+       "kind": "park",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_ringhuts",
+       "kind": "huts",
+       "weight": 7,
+       "height": 11
+      },
+      {
+       "id": "tr_burial",
+       "kind": "sacred",
+       "weight": 4,
+       "height": 11
+      },
+      {
+       "id": "tr_arena",
+       "kind": "arena",
+       "weight": 3,
+       "height": 10
+      },
+      {
+       "id": "tr_orchard",
+       "kind": "farm",
+       "weight": 6,
+       "height": 11
+      },
+      {
+       "id": "tr_drying",
+       "kind": "craft",
+       "weight": 5,
+       "height": 6
+      },
+      {
+       "id": "tr_bigfire",
+       "kind": "sacred",
+       "weight": 3,
+       "height": 11
+      },
+      {
+       "id": "tr_stonering",
+       "kind": "sacred",
+       "weight": 3,
+       "height": 9
+      },
+      {
+       "id": "tr_stable",
+       "kind": "pens",
+       "weight": 5,
+       "height": 6
+      },
+      {
+       "id": "tr_huts_a_jun",
+       "kind": "huts",
+       "weight": 7,
+       "height": 12
+      },
+      {
+       "id": "tr_huts_a_sav",
+       "kind": "huts",
+       "weight": 7,
+       "height": 12
+      },
+      {
+       "id": "tr_huts_a_dusk",
+       "kind": "huts",
+       "weight": 6,
+       "height": 12
+      },
+      {
+       "id": "tr_huts_b_jun",
+       "kind": "huts",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_huts_b_sav",
+       "kind": "huts",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_huts_c_jun",
+       "kind": "huts",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_huts_c_sav",
+       "kind": "huts",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_hall_jun",
+       "kind": "hall",
+       "weight": 5,
+       "height": 12
+      },
+      {
+       "id": "tr_hall_sav",
+       "kind": "hall",
+       "weight": 5,
+       "height": 12
+      },
+      {
+       "id": "tr_hall_dusk",
+       "kind": "hall",
+       "weight": 4,
+       "height": 12
+      },
+      {
+       "id": "tr_farm_jun",
+       "kind": "farm",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_farm_sav",
+       "kind": "farm",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_pens_jun",
+       "kind": "pens",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_pens_sav",
+       "kind": "pens",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_smithy_jun",
+       "kind": "craft",
+       "weight": 4,
+       "height": 7
+      },
+      {
+       "id": "tr_smithy_sav",
+       "kind": "craft",
+       "weight": 4,
+       "height": 7
+      },
+      {
+       "id": "tr_smithy_dusk",
+       "kind": "craft",
+       "weight": 3,
+       "height": 7
+      },
+      {
+       "id": "tr_market_jun",
+       "kind": "market",
+       "weight": 5,
+       "height": 6
+      },
+      {
+       "id": "tr_market_sav",
+       "kind": "market",
+       "weight": 5,
+       "height": 6
+      },
+      {
+       "id": "tr_market_dusk",
+       "kind": "market",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_watch_jun",
+       "kind": "tower",
+       "weight": 3,
+       "height": 26
+      },
+      {
+       "id": "tr_watch_sav",
+       "kind": "tower",
+       "weight": 3,
+       "height": 26
+      },
+      {
+       "id": "tr_watch_dusk",
+       "kind": "tower",
+       "weight": 2,
+       "height": 26
+      },
+      {
+       "id": "tr_grove_jun",
+       "kind": "park",
+       "weight": 4,
+       "height": 13
+      },
+      {
+       "id": "tr_grove_sav",
+       "kind": "park",
+       "weight": 4,
+       "height": 13
+      },
+      {
+       "id": "tr_shaman_jun",
+       "kind": "sacred",
+       "weight": 3,
+       "height": 14
+      },
+      {
+       "id": "tr_shaman_sav",
+       "kind": "sacred",
+       "weight": 3,
+       "height": 14
+      }
+     ],
+     "zones": [
+      {
+       "upTo": 0.35,
+       "kind": {
+        "huts": 2,
+        "hall": 1.5,
+        "farm": 0.1,
+        "pens": 0.1,
+        "craft": 1.2,
+        "sacred": 1.6,
+        "market": 2,
+        "tower": 0.3,
+        "park": 0.5,
+        "arena": 0.8
+       }
+      },
+      {
+       "upTo": 0.7,
+       "kind": {
+        "huts": 1,
+        "hall": 1,
+        "farm": 1,
+        "pens": 1,
+        "craft": 1,
+        "sacred": 1,
+        "market": 1,
+        "tower": 1,
+        "park": 1,
+        "arena": 1
+       }
+      },
+      {
+       "upTo": 9.99,
+       "kind": {
+        "huts": 0.8,
+        "hall": 0.5,
+        "farm": 2.4,
+        "pens": 2.2,
+        "craft": 0.8,
+        "sacred": 0.6,
+        "market": 0.3,
+        "tower": 1.8,
+        "park": 1.6,
+        "arena": 0.5
+       }
+      }
+     ]
+    }
+   }
+  },
+  "world": {
+   "logOnStart": true,
+   "gridHalf": 12,
+   "gridStep": 128,
+   "maxLandFraction": 0.4,
+   "maxBlobCells": 80
+  },
+  "makeover": {
+   "enabled": true,
+   "rarity": "normal",
+   "scriptBuilder": false,
+   "cell": 48,
+   "radius": 330,
+   "landMargin": 0.06,
+   "triggerRadius": 220,
+   "stepEvery": 2,
+   "stepsPerTick": 2,
+   "scanEvery": 40,
+   "cutCap": 148,
+   "biomeBelow": 12,
+   "biomeAbove": 60,
+   "landmarkDensity": 0.2,
+   "maxLandmarks": 40,
+   "maxTemplateFailures": 3,
+   "foundationMax": 14,
+   "themes": {
+    "ember": {
+     "biome": "stodd:ember",
+     "foundation": "minecraft:blackstone",
+     "density": 1,
+     "paint": [
+      [
+       "minecraft:grass_block",
+       "minecraft:basalt"
+      ],
+      [
+       "minecraft:dirt",
+       "minecraft:blackstone"
+      ],
+      [
+       "minecraft:sand",
+       "minecraft:smooth_basalt"
+      ],
+      [
+       "#minecraft:leaves",
+       "minecraft:air"
+      ]
+     ],
+     "center": {
+      "ids": [
+       "ember_volcano",
+       "ember_caldera",
+       "ember_peak"
+      ]
+     },
+     "scatter": [
+      {
+       "id": "ember_vent",
+       "weight": 10
+      },
+      {
+       "id": "ember_forge",
+       "weight": 10
+      },
+      {
+       "id": "ember_spires",
+       "weight": 10
+      },
+      {
+       "id": "ember_henge",
+       "weight": 10
+      },
+      {
+       "id": "ember_lavalake",
+       "weight": 6
+      },
+      {
+       "id": "ember_tower",
+       "weight": 10
+      },
+      {
+       "id": "ember_vent_b",
+       "weight": 10
+      },
+      {
+       "id": "ember_spires_b",
+       "weight": 10
+      }
+     ]
+    },
+    "sakura": {
+     "biome": "stodd:sakura",
+     "foundation": "minecraft:stone_bricks",
+     "density": 1,
+     "paint": [
+      [
+       "#minecraft:leaves",
+       "minecraft:cherry_leaves[persistent=true]"
+      ],
+      [
+       "minecraft:grass_block",
+       "minecraft:moss_block"
+      ]
+     ],
+     "center": {
+      "ids": [
+       "sakura_shrine",
+       "sakura_garden"
+      ]
+     },
+     "scatter": [
+      {
+       "id": "sakura_torii",
+       "weight": 10
+      },
+      {
+       "id": "sakura_bigtree",
+       "weight": 10
+      },
+      {
+       "id": "sakura_teahouse",
+       "weight": 10
+      },
+      {
+       "id": "sakura_bamboo",
+       "weight": 10
+      },
+      {
+       "id": "sakura_zen",
+       "weight": 10
+      },
+      {
+       "id": "sakura_dojo",
+       "weight": 6
+      },
+      {
+       "id": "sakura_bridge",
+       "weight": 10
+      },
+      {
+       "id": "sakura_bigtree_b",
+       "weight": 10
+      }
+     ]
+    },
+    "ruins": {
+     "biome": "stodd:overgrown",
+     "foundation": "minecraft:mossy_stone_bricks",
+     "density": 1.1,
+     "paint": [
+      [
+       "minecraft:grass_block",
+       "minecraft:moss_block"
+      ],
+      [
+       "minecraft:sand",
+       "minecraft:mossy_cobblestone"
+      ]
+     ],
+     "center": {
+      "ids": [
+       "ruins_temple",
+       "ruins_rotunda"
+      ]
+     },
+     "scatter": [
+      {
+       "id": "ruins_arch",
+       "weight": 10
+      },
+      {
+       "id": "ruins_pillars",
+       "weight": 10
+      },
+      {
+       "id": "ruins_shrine",
+       "weight": 10
+      },
+      {
+       "id": "ruins_colonnade",
+       "weight": 6
+      },
+      {
+       "id": "ruins_well",
+       "weight": 10
+      },
+      {
+       "id": "ruins_statue",
+       "weight": 10
+      },
+      {
+       "id": "ruins_gate",
+       "weight": 10
+      },
+      {
+       "id": "ruins_arch_b",
+       "weight": 10
+      }
+     ]
+    },
+    "crystal": {
+     "biome": "stodd:crystal",
+     "foundation": "minecraft:smooth_basalt",
+     "density": 1,
+     "paint": [
+      [
+       "minecraft:grass_block",
+       "minecraft:calcite"
+      ],
+      [
+       "#minecraft:leaves",
+       "minecraft:flowering_azalea_leaves[persistent=true]"
+      ],
+      [
+       "minecraft:sand",
+       "minecraft:calcite"
+      ]
+     ],
+     "center": {
+      "ids": [
+       "crystal_heart",
+       "crystal_garden"
+      ]
+     },
+     "scatter": [
+      {
+       "id": "crystal_spire",
+       "weight": 10
+      },
+      {
+       "id": "crystal_geode",
+       "weight": 10
+      },
+      {
+       "id": "crystal_pool",
+       "weight": 10
+      },
+      {
+       "id": "crystal_arch",
+       "weight": 6
+      },
+      {
+       "id": "crystal_field",
+       "weight": 10
+      },
+      {
+       "id": "crystal_altar",
+       "weight": 10
+      },
+      {
+       "id": "crystal_geode_b",
+       "weight": 10
+      },
+      {
+       "id": "crystal_spire_b",
+       "weight": 10
+      }
+     ]
+    },
+    "skull": {
+     "biome": "stodd:skullcove",
+     "foundation": "minecraft:stone",
+     "density": 1,
+     "paint": [
+      [
+       "minecraft:grass_block",
+       "minecraft:coarse_dirt"
+      ],
+      [
+       "#minecraft:leaves",
+       "minecraft:air"
+      ]
+     ],
+     "center": {
+      "ids": [
+       "skull_fort",
+       "skull_harbour"
+      ]
+     },
+     "scatter": [
+      {
+       "id": "skull_wreck",
+       "weight": 6
+      },
+      {
+       "id": "skull_cave",
+       "weight": 10
+      },
+      {
+       "id": "skull_ribs",
+       "weight": 6
+      },
+      {
+       "id": "skull_gallows",
+       "weight": 10
+      },
+      {
+       "id": "skull_camp",
+       "weight": 6
+      },
+      {
+       "id": "skull_totems",
+       "weight": 10
+      },
+      {
+       "id": "skull_bones",
+       "weight": 10
+      },
+      {
+       "id": "skull_wreck_b",
+       "weight": 6
+      }
+     ]
+    },
+    "one_piece": {
+     "biome": null,
+     "foundation": "minecraft:sandstone",
+     "density": 0.8,
+     "paint": [],
+     "center": {
+      "ids": [
+       "op_marine_base",
+       "op_pirate_port"
+      ]
+     },
+     "scatter": [
+      {
+       "id": "op_drydock",
+       "weight": 6
+      },
+      {
+       "id": "op_wreck",
+       "weight": 8
+      },
+      {
+       "id": "op_pirate_camp",
+       "weight": 10
+      },
+      {
+       "id": "op_x_marks",
+       "weight": 8
+      },
+      {
+       "id": "op_crows_nest",
+       "weight": 8
+      },
+      {
+       "id": "op_tavern",
+       "weight": 8
+      },
+      {
+       "id": "op_bounty_board",
+       "weight": 10
+      },
+      {
+       "id": "op_cannon_battery",
+       "weight": 8
+      },
+      {
+       "id": "op_marine_post",
+       "weight": 8
+      },
+      {
+       "id": "op_tangerine_grove",
+       "weight": 6
+      }
+     ]
+    },
+    "jujutsu": {
+     "biome": null,
+     "foundation": "minecraft:stone_bricks",
+     "density": 0.8,
+     "paint": [],
+     "center": {
+      "ids": [
+       "jjk_malevolent_shrine",
+       "jjk_jujutsu_high"
+      ]
+     },
+     "scatter": [
+      {
+       "id": "jjk_torii_path",
+       "weight": 10
+      },
+      {
+       "id": "jjk_hokora",
+       "weight": 10
+      },
+      {
+       "id": "jjk_cursed_well",
+       "weight": 8
+      },
+      {
+       "id": "jjk_graveyard",
+       "weight": 8
+      },
+      {
+       "id": "jjk_curse_womb",
+       "weight": 6
+      },
+      {
+       "id": "jjk_finger_altar",
+       "weight": 6
+      },
+      {
+       "id": "jjk_ruined_dojo",
+       "weight": 8
+      },
+      {
+       "id": "jjk_veil",
+       "weight": 6
+      },
+      {
+       "id": "jjk_shibuya_exit",
+       "weight": 6
+      }
+     ]
+    }
+   },
+   "landmarks": {
+    "ember_volcano": {
+     "size": [
+      47,
+      30,
+      47
+     ],
+     "foot": 3
+    },
+    "ember_vent": {
+     "size": [
+      15,
+      9,
+      15
+     ],
+     "foot": 3
+    },
+    "ember_forge": {
+     "size": [
+      21,
+      13,
+      17
+     ],
+     "foot": 3
+    },
+    "ember_spires": {
+     "size": [
+      17,
+      13,
+      17
+     ],
+     "foot": 3
+    },
+    "sakura_shrine": {
+     "size": [
+      47,
+      38,
+      47
+     ],
+     "foot": 3
+    },
+    "sakura_torii": {
+     "size": [
+      17,
+      13,
+      13
+     ],
+     "foot": 3
+    },
+    "sakura_bigtree": {
+     "size": [
+      21,
+      23,
+      21
+     ],
+     "foot": 3
+    },
+    "sakura_teahouse": {
+     "size": [
+      21,
+      10,
+      19
+     ],
+     "foot": 3
+    },
+    "ruins_temple": {
+     "size": [
+      47,
+      24,
+      47
+     ],
+     "foot": 3
+    },
+    "ruins_arch": {
+     "size": [
+      15,
+      13,
+      9
+     ],
+     "foot": 3
+    },
+    "ruins_pillars": {
+     "size": [
+      17,
+      12,
+      17
+     ],
+     "foot": 3
+    },
+    "ruins_shrine": {
+     "size": [
+      15,
+      12,
+      15
+     ],
+     "foot": 3
+    },
+    "crystal_heart": {
+     "size": [
+      47,
+      30,
+      47
+     ],
+     "foot": 3
+    },
+    "crystal_spire": {
+     "size": [
+      15,
+      24,
+      15
+     ],
+     "foot": 3
+    },
+    "crystal_geode": {
+     "size": [
+      21,
+      12,
+      21
+     ],
+     "foot": 3
+    },
+    "crystal_pool": {
+     "size": [
+      19,
+      11,
+      19
+     ],
+     "foot": 3
+    },
+    "skull_fort": {
+     "size": [
+      47,
+      23,
+      47
+     ],
+     "foot": 3
+    },
+    "skull_wreck": {
+     "size": [
+      37,
+      20,
+      15
+     ],
+     "foot": 3
+    },
+    "skull_cave": {
+     "size": [
+      19,
+      12,
+      17
+     ],
+     "foot": 3
+    },
+    "skull_ribs": {
+     "size": [
+      25,
+      14,
+      13
+     ],
+     "foot": 3
+    },
+    "sky_ruin": {
+     "size": [
+      17,
+      12,
+      17
+     ],
+     "foot": 3
+    },
+    "sky_temple": {
+     "size": [
+      95,
+      80,
+      95
+     ],
+     "foot": 34
+    },
+    "sky_shrine": {
+     "size": [
+      15,
+      11,
+      15
+     ],
+     "foot": 3
+    },
+    "ember_henge": {
+     "size": [
+      21,
+      13,
+      21
+     ],
+     "foot": 3
+    },
+    "ember_lavalake": {
+     "size": [
+      27,
+      8,
+      23
+     ],
+     "foot": 3
+    },
+    "ember_tower": {
+     "size": [
+      15,
+      26,
+      15
+     ],
+     "foot": 3
+    },
+    "ember_vent_b": {
+     "size": [
+      15,
+      10,
+      15
+     ],
+     "foot": 3
+    },
+    "ember_spires_b": {
+     "size": [
+      17,
+      11,
+      17
+     ],
+     "foot": 3
+    },
+    "ember_caldera": {
+     "size": [
+      47,
+      20,
+      47
+     ],
+     "foot": 3
+    },
+    "ember_peak": {
+     "size": [
+      47,
+      38,
+      47
+     ],
+     "foot": 3
+    },
+    "sakura_bamboo": {
+     "size": [
+      19,
+      17,
+      19
+     ],
+     "foot": 3
+    },
+    "sakura_zen": {
+     "size": [
+      23,
+      9,
+      23
+     ],
+     "foot": 3
+    },
+    "sakura_dojo": {
+     "size": [
+      25,
+      14,
+      21
+     ],
+     "foot": 3
+    },
+    "sakura_bridge": {
+     "size": [
+      23,
+      10,
+      13
+     ],
+     "foot": 3
+    },
+    "sakura_bigtree_b": {
+     "size": [
+      21,
+      23,
+      21
+     ],
+     "foot": 3
+    },
+    "sakura_garden": {
+     "size": [
+      47,
+      38,
+      47
+     ],
+     "foot": 3
+    },
+    "ruins_colonnade": {
+     "size": [
+      31,
+      12,
+      13
+     ],
+     "foot": 3
+    },
+    "ruins_well": {
+     "size": [
+      17,
+      11,
+      17
+     ],
+     "foot": 3
+    },
+    "ruins_statue": {
+     "size": [
+      15,
+      13,
+      15
+     ],
+     "foot": 3
+    },
+    "ruins_gate": {
+     "size": [
+      17,
+      13,
+      7
+     ],
+     "foot": 3
+    },
+    "ruins_arch_b": {
+     "size": [
+      15,
+      13,
+      9
+     ],
+     "foot": 3
+    },
+    "ruins_rotunda": {
+     "size": [
+      47,
+      19,
+      47
+     ],
+     "foot": 3
+    },
+    "crystal_arch": {
+     "size": [
+      25,
+      20,
+      11
+     ],
+     "foot": 3
+    },
+    "crystal_field": {
+     "size": [
+      21,
+      18,
+      21
+     ],
+     "foot": 3
+    },
+    "crystal_altar": {
+     "size": [
+      19,
+      14,
+      19
+     ],
+     "foot": 3
+    },
+    "crystal_geode_b": {
+     "size": [
+      21,
+      12,
+      21
+     ],
+     "foot": 3
+    },
+    "crystal_spire_b": {
+     "size": [
+      15,
+      24,
+      15
+     ],
+     "foot": 3
+    },
+    "crystal_garden": {
+     "size": [
+      47,
+      43,
+      47
+     ],
+     "foot": 3
+    },
+    "skull_gallows": {
+     "size": [
+      17,
+      12,
+      15
+     ],
+     "foot": 3
+    },
+    "skull_camp": {
+     "size": [
+      27,
+      12,
+      23
+     ],
+     "foot": 3
+    },
+    "skull_totems": {
+     "size": [
+      21,
+      15,
+      21
+     ],
+     "foot": 3
+    },
+    "skull_bones": {
+     "size": [
+      19,
+      9,
+      19
+     ],
+     "foot": 3
+    },
+    "skull_wreck_b": {
+     "size": [
+      37,
+      20,
+      15
+     ],
+     "foot": 3
+    },
+    "skull_harbour": {
+     "size": [
+      47,
+      19,
+      47
+     ],
+     "foot": 3
+    },
+    "sky_obelisk": {
+     "size": [
+      11,
+      21,
+      11
+     ],
+     "foot": 3
+    },
+    "sky_hut": {
+     "size": [
+      13,
+      11,
+      13
+     ],
+     "foot": 3
+    },
+    "op_marine_base": {
+     "size": [
+      39,
+      25,
+      39
+     ],
+     "foot": 3
+    },
+    "op_pirate_port": {
+     "size": [
+      41,
+      15,
+      41
+     ],
+     "foot": 3
+    },
+    "op_drydock": {
+     "size": [
+      33,
+      24,
+      15
+     ],
+     "foot": 3
+    },
+    "op_wreck": {
+     "size": [
+      27,
+      7,
+      13
+     ],
+     "foot": 3
+    },
+    "op_pirate_camp": {
+     "size": [
+      21,
+      11,
+      19
+     ],
+     "foot": 3
+    },
+    "op_x_marks": {
+     "size": [
+      15,
+      12,
+      15
+     ],
+     "foot": 3
+    },
+    "op_crows_nest": {
+     "size": [
+      11,
+      27,
+      11
+     ],
+     "foot": 3
+    },
+    "op_tavern": {
+     "size": [
+      19,
+      14,
+      17
+     ],
+     "foot": 3
+    },
+    "op_bounty_board": {
+     "size": [
+      13,
+      8,
+      11
+     ],
+     "foot": 3
+    },
+    "op_cannon_battery": {
+     "size": [
+      19,
+      10,
+      13
+     ],
+     "foot": 3
+    },
+    "op_marine_post": {
+     "size": [
+      17,
+      13,
+      15
+     ],
+     "foot": 3
+    },
+    "op_tangerine_grove": {
+     "size": [
+      21,
+      9,
+      21
+     ],
+     "foot": 3
+    },
+    "jjk_malevolent_shrine": {
+     "size": [
+      41,
+      22,
+      41
+     ],
+     "foot": 3
+    },
+    "jjk_jujutsu_high": {
+     "size": [
+      43,
+      15,
+      43
+     ],
+     "foot": 3
+    },
+    "jjk_torii_path": {
+     "size": [
+      25,
+      11,
+      9
+     ],
+     "foot": 3
+    },
+    "jjk_hokora": {
+     "size": [
+      9,
+      10,
+      9
+     ],
+     "foot": 3
+    },
+    "jjk_cursed_well": {
+     "size": [
+      11,
+      8,
+      11
+     ],
+     "foot": 3
+    },
+    "jjk_graveyard": {
+     "size": [
+      19,
+      7,
+      17
+     ],
+     "foot": 3
+    },
+    "jjk_curse_womb": {
+     "size": [
+      15,
+      9,
+      15
+     ],
+     "foot": 3
+    },
+    "jjk_finger_altar": {
+     "size": [
+      13,
+      9,
+      13
+     ],
+     "foot": 3
+    },
+    "jjk_ruined_dojo": {
+     "size": [
+      19,
+      15,
+      15
+     ],
+     "foot": 3
+    },
+    "jjk_veil": {
+     "size": [
+      19,
+      12,
+      19
+     ],
+     "foot": 3
+    },
+    "jjk_shibuya_exit": {
+     "size": [
+      13,
+      7,
+      13
+     ],
+     "foot": 3
+    }
+   },
+   "sky": {
+    "biome": "",
+    "biomeLow": 80,
+    "biomeHigh": 318,
+    "perCell": 0,
+    "density": 0.9,
+    "foundation": "minecraft:stone",
+    "styles": [
+     {
+      "name": "meadow",
+      "features": [
+       [
+        "minecraft:oak",
+        3
+       ],
+       [
+        "minecraft:birch",
+        2
+       ],
+       [
+        "minecraft:fancy_oak",
+        1
+       ],
+       [
+        "minecraft:flower_default",
+        5
+       ],
+       [
+        "minecraft:patch_grass",
+        6
+       ],
+       [
+        "minecraft:forest_rock",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "blossom",
+      "features": [
+       [
+        "minecraft:cherry",
+        4
+       ],
+       [
+        "minecraft:flower_cherry",
+        5
+       ],
+       [
+        "minecraft:patch_grass",
+        4
+       ],
+       [
+        "minecraft:flower_flower_forest",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "grove",
+      "features": [
+       [
+        "minecraft:azalea_tree",
+        3
+       ],
+       [
+        "minecraft:oak",
+        2
+       ],
+       [
+        "minecraft:patch_tall_grass",
+        3
+       ],
+       [
+        "minecraft:flower_default",
+        3
+       ],
+       [
+        "minecraft:forest_rock",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "pines",
+      "features": [
+       [
+        "minecraft:spruce",
+        5
+       ],
+       [
+        "minecraft:patch_grass",
+        3
+       ],
+       [
+        "minecraft:forest_rock",
+        3
+       ],
+       [
+        "minecraft:flower_default",
+        1
+       ]
+      ]
+     }
+    ],
+    "enabled": true,
+    "temple": {
+     "enabled": true,
+     "id": "sky_temple",
+     "every": 15,
+     "minRadius": 72
+    },
+    "scatter": [
+     {
+      "id": "sky_ruin",
+      "weight": 10
+     },
+     {
+      "id": "sky_shrine",
+      "weight": 10
+     },
+     {
+      "id": "sky_obelisk",
+      "weight": 10
+     },
+     {
+      "id": "sky_hut",
+      "weight": 10
+     }
+    ]
+   }
+  },
+  "sky": {
+   "enabled": true,
+   "minY": 150,
+   "probeY": 227,
+   "scanStep": 64,
+   "minRadius": 48,
+   "lifted": false
+  },
+  "blockedEntities": [
+   "royalvariations:spectral_anvil"
+  ],
+  "origins": [
+   "human",
+   "devil_fruit_user",
+   "cyberware_user",
+   "swordsman",
+   "sorcerer",
+   "dark_magician",
+   "weakling",
+   "marksman",
+   "brawler",
+   "skyborn"
+  ],
+  "originNames": {
+   "human": "Standard Human",
+   "devil_fruit_user": "Devil Fruit User",
+   "cyberware_user": "Cyberware User",
+   "swordsman": "Swordsman",
+   "sorcerer": "Sorcerer",
+   "dark_magician": "Dark Magician",
+   "weakling": "Weakling",
+   "marksman": "Marksman",
+   "brawler": "Brawler",
+   "skyborn": "Skyborn"
+  },
+  "slotsFromJar": true,
+  "slotIds": [
+   "charm",
+   "hands",
+   "ring",
+   "necklace",
+   "head",
+   "back",
+   "belt",
+   "body",
+   "bracelet",
+   "feet",
+   "curio"
+  ],
+  "slots": {
+   "human": {
+    "charm": 7,
+    "hands": 4,
+    "ring": 4,
+    "necklace": 2,
+    "head": 1,
+    "back": 1,
+    "belt": 1,
+    "body": 1,
+    "bracelet": 1,
+    "feet": 1,
+    "curio": 1
+   },
+   "swordsman": {
+    "charm": 5,
+    "hands": 4,
+    "ring": 4,
+    "necklace": 1,
+    "head": 1,
+    "back": 1,
+    "belt": 1,
+    "body": 1,
+    "bracelet": 1,
+    "feet": 1,
+    "curio": 1
+   },
+   "sorcerer": {
+    "charm": 4,
+    "hands": 2,
+    "ring": 2,
+    "necklace": 1,
+    "head": 1,
+    "back": 1,
+    "belt": 1,
+    "body": 1,
+    "bracelet": 0,
+    "feet": 1,
+    "curio": 0
+   },
+   "devil_fruit_user": {
+    "charm": 4,
+    "hands": 2,
+    "ring": 2,
+    "necklace": 1,
+    "head": 1,
+    "back": 0,
+    "belt": 1,
+    "body": 1,
+    "bracelet": 0,
+    "feet": 1,
+    "curio": 0
+   },
+   "cyberware_user": {
+    "charm": 3,
+    "hands": 2,
+    "ring": 2,
+    "necklace": 0,
+    "head": 1,
+    "back": 1,
+    "belt": 1,
+    "body": 1,
+    "bracelet": 0,
+    "feet": 1,
+    "curio": 0
+   },
+   "dark_magician": {
+    "charm": 4,
+    "hands": 2,
+    "ring": 4,
+    "necklace": 2,
+    "head": 1,
+    "back": 1,
+    "belt": 1,
+    "body": 1,
+    "bracelet": 0,
+    "feet": 1,
+    "curio": 1
+   },
+   "marksman": {
+    "charm": 4,
+    "hands": 3,
+    "ring": 3,
+    "necklace": 1,
+    "head": 1,
+    "back": 1,
+    "belt": 1,
+    "body": 1,
+    "bracelet": 1,
+    "feet": 1,
+    "curio": 1
+   },
+   "weakling": {
+    "charm": 0,
+    "hands": 0,
+    "ring": 1,
+    "necklace": 0,
+    "head": 0,
+    "back": 0,
+    "belt": 0,
+    "body": 0,
+    "bracelet": 0,
+    "feet": 0,
+    "curio": 0
+   },
+   "brawler": {
+    "charm": 3,
+    "hands": 4,
+    "ring": 2,
+    "necklace": 1,
+    "head": 1,
+    "back": 0,
+    "belt": 1,
+    "body": 1,
+    "bracelet": 2,
+    "feet": 1,
+    "curio": 0
+   },
+   "skyborn": {
+    "charm": 4,
+    "hands": 3,
+    "ring": 3,
+    "necklace": 2,
+    "head": 1,
+    "back": 2,
+    "belt": 1,
+    "body": 1,
+    "bracelet": 1,
+    "feet": 1,
+    "curio": 1
+   }
+  },
+  "slotsByMilestone": {
+   "weakling": [
+    {
+     "charm": 0,
+     "hands": 0,
+     "ring": 1,
+     "necklace": 0,
+     "head": 0,
+     "back": 0,
+     "belt": 0,
+     "body": 0,
+     "bracelet": 0,
+     "feet": 0,
+     "curio": 0
+    },
+    {
+     "charm": 1,
+     "hands": 1,
+     "ring": 2,
+     "necklace": 1,
+     "head": 1,
+     "back": 0,
+     "belt": 0,
+     "body": 0,
+     "bracelet": 0,
+     "feet": 0,
+     "curio": 0
+    },
+    {
+     "charm": 2,
+     "hands": 2,
+     "ring": 2,
+     "necklace": 1,
+     "head": 1,
+     "back": 0,
+     "belt": 0,
+     "body": 0,
+     "bracelet": 0,
+     "feet": 1,
+     "curio": 0
+    },
+    {
+     "charm": 3,
+     "hands": 2,
+     "ring": 3,
+     "necklace": 1,
+     "head": 1,
+     "back": 0,
+     "belt": 1,
+     "body": 0,
+     "bracelet": 0,
+     "feet": 1,
+     "curio": 0
+    },
+    {
+     "charm": 4,
+     "hands": 3,
+     "ring": 3,
+     "necklace": 2,
+     "head": 1,
+     "back": 0,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 0,
+     "feet": 1,
+     "curio": 0
+    },
+    {
+     "charm": 5,
+     "hands": 3,
+     "ring": 4,
+     "necklace": 2,
+     "head": 1,
+     "back": 0,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 1,
+     "feet": 1,
+     "curio": 0
+    },
+    {
+     "charm": 6,
+     "hands": 4,
+     "ring": 4,
+     "necklace": 2,
+     "head": 1,
+     "back": 1,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 1,
+     "feet": 1,
+     "curio": 0
+    },
+    {
+     "charm": 7,
+     "hands": 4,
+     "ring": 4,
+     "necklace": 2,
+     "head": 1,
+     "back": 1,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 1,
+     "feet": 1,
+     "curio": 1
+    }
+   ]
+  },
+  "slotMilestoneEvery": 5,
+  "cyberCapacity": {
+   "human": {
+    "base": 140,
+    "perLevel": 4
+   },
+   "devil_fruit_user": {
+    "base": 50,
+    "perLevel": 0
+   },
+   "swordsman": {
+    "base": 60,
+    "perLevel": 0
+   },
+   "cyberware_user": {
+    "base": 600,
+    "perLevel": 20
+   },
+   "sorcerer": {
+    "base": 0,
+    "perLevel": 0
+   },
+   "dark_magician": {
+    "base": 0,
+    "perLevel": 0
+   },
+   "marksman": {
+    "base": 220,
+    "perLevel": 6
+   },
+   "weakling": {
+    "base": 100,
+    "perLevel": 6
+   },
+   "brawler": {
+    "base": 180,
+    "perLevel": 5
+   },
+   "skyborn": {
+    "base": 0,
+    "perLevel": 0
+   }
+  },
+  "cyberCapacityCommands": [
+   "projectedgerunner cyberware capacity set {p} {v}",
+   "projectedgerunner cyberware capacity set {v} {p}",
+   "execute as {p} run projectedgerunner cyberware capacity set {v}"
+  ],
+  "cyberCapacityVerifyTicks": 600,
+  "shortCircuit": {
+   "enabled": true,
+   "loadThreshold": 200,
+   "origins": [],
+   "minDepth": 0.9,
+   "dryTicks": 100,
+   "sinkSpeed": 0.12,
+   "moveFactor": 0.3,
+   "unplug": true
+  },
+  "rescue": {
+   "enabled": true,
+   "emptyHand": true,
+   "reach": 4.5,
+   "releaseOnLandTicks": 20,
+   "holdBreath": true,
+   "fruitSinkers": true
+  },
+  "cyberStarterImplants": [
+   "project_edgerunner:basic_kiroshi_optics"
+  ],
+  "giveKiroshiItem": true,
+  "cyberStarterKit": [
+   "project_edgerunner:basic_kiroshi_optics"
+  ],
+  "kiroshiInstallCommands": [],
+  "rules": {
+   "human": {
+    "fruit": false,
+    "sorcery": false,
+    "magic": false,
+    "cyber": true
+   },
+   "devil_fruit_user": {
+    "fruit": true,
+    "sorcery": false,
+    "magic": false,
+    "cyber": true
+   },
+   "cyberware_user": {
+    "fruit": true,
+    "sorcery": false,
+    "magic": false,
+    "cyber": true
+   },
+   "swordsman": {
+    "fruit": "path",
+    "sorcery": "path",
+    "magic": false,
+    "cyber": true
+   },
+   "sorcerer": {
+    "fruit": false,
+    "sorcery": true,
+    "magic": false,
+    "cyber": false
+   },
+   "dark_magician": {
+    "fruit": true,
+    "sorcery": false,
+    "magic": true,
+    "cyber": false
+   },
+   "weakling": {
+    "fruit": false,
+    "sorcery": false,
+    "magic": false,
+    "cyber": true
+   },
+   "marksman": {
+    "fruit": "path",
+    "sorcery": "path",
+    "magic": false,
+    "cyber": true
+   },
+   "brawler": {
+    "fruit": false,
+    "sorcery": true,
+    "magic": false,
+    "cyber": true
+   },
+   "skyborn": {
+    "fruit": false,
+    "sorcery": false,
+    "magic": false,
+    "cyber": false
+   }
+  },
+  "systems": [
+   "fruit",
+   "sorcery",
+   "magic"
+  ],
+  "systemNames": {
+   "fruit": "Devil Fruit",
+   "sorcery": "Cursed Energy",
+   "magic": "Dark Magic"
+  },
+  "skyborn": {
+   "jumpAmplifier": 0
+  },
+  "detect": {
+   "fruit": {
+    "names": {
+     "$re": "prime ?piece",
+     "i": true
+    },
+    "ids": {
+     "$re": "(true_?prime|prime_?piece|^tpp$)",
+     "i": true
+    },
+    "items": {
+     "$re": "(no_mi|nomi|fruit)",
+     "i": false
+    }
+   },
+   "magic": {
+    "names": {
+     "$re": "^malum$",
+     "i": true
+    },
+    "ids": {
+     "$re": "^malum$",
+     "i": true
+    },
+    "items": {
+     "$re": "^(totemic_staff|mnemonic_hex_staff|staff_of_the_auric_flame|erosion_scepter|crude_scythe|soul_stained_steel_scythe|edge_of_deliverance|weight_of_worlds|tyrving|creative_scythe|catalyst_lobber|lamplighters_tongs|spirit_pouch|poppet|spectral_lens|spectral_optic|the_device|the_vessel|void_tablet|soul_hunter_(cloak|robe|leggings|boots)|malignant_stronghold_(helmet|chestplate|leggings|boots)|(sacred|wicked|arcane|eldritch|aerial|aqueous|earthen|infernal|umbral)_spirit|encyclopedia_(arcana|esoterica)|rune_of_[a-z_]+|ring_of_[a-z_]+|necklace_of_[a-z_]+|belt_of_[a-z_]+|gilded_(ring|belt)|ornate_(ring|necklace)|(runic|elaborate|glass|gluttonous)_brooch)$",
+     "i": false
+    },
+    "blocks": {
+     "$re": "^(spirit_altar|runic_workbench|spirit_crucible|spirit_catalyzer|repair_pylon|runewood_totem_base|soulwood_totem_base|ritual_plinth|weavers_workbench|spirit_jar|mending_diffuser|impurity_stabilizer|shielding_apparatus|warping_engine|accelerating_inlay|void_conduit|void_depot|runewood_obelisk|brilliant_obelisk)$",
+     "i": false
+    }
+   }
+  },
+  "sorceryItems": [],
+  "sorceryNamespaces": {
+   "$re": "^(jujutsucraft|jjk_addon|sorceryfight|jujutsucrafts):",
+   "i": false
+  },
+  "sorceryBookIdPattern": {
+   "$re": "(book|tome|scroll|grimoire|manual|technique|skill_select|selection|reroll)",
+   "i": false
+  },
+  "sorceryBookNamePattern": {
+   "$re": "(cursed technique|technique (book|scroll|tome|selection)|(book|scroll|tome) of .*technique|skill selection)",
+   "i": true
+  },
+  "sorceryItemPattern": {
+   "$re": "^(jujutsucraft|jjk_addon|jujutsucrafts|sorceryfight):[a-z0-9_]*(technique|skill_selection|selection_book|skill_book|reroll)[a-z0-9_]*$",
+   "i": false
+  },
+  "sorceryResourcePattern": {
+   "$re": "^(jujutsucraft|jjk_addon|jujutsucrafts|sorceryfight):[a-z0-9_]*(finger|sorcerer_shard|cursed_object|cursed_womb|death_painting)[a-z0-9_]*$",
+   "i": false
+  },
+  "jjkOutsiders": {
+   "holdResources": [
+    "devil_fruit_user"
+   ],
+   "noArmor": [
+    "devil_fruit_user"
+   ]
+  },
+  "jjcVariablesClass": "net.mcreator.jujutsucraft.network.JujutsucraftModVariables",
+  "hold": {
+   "fruit": {
+    "holdKey": {
+     "$re": "(prime|tpp)",
+     "i": true
+    },
+    "holdValue": {
+     "$re": "([a-z0-9_]+_no_mi|\"[a-z_]*[Ff]ruit[A-Za-z]*\":\"[^\"]+\")",
+     "i": false
+    },
+    "clearCommands": [
+     "tpp removefruit {p}",
+     "execute as {p} run tpp removefruit"
+    ]
+   }
+  },
+  "holdSweepTicks": 100,
+  "ripperdocBlocks": [
+   "project_edgerunner:ripperdoc"
+  ],
+  "ripperdocEntityPattern": {
+   "$re": "ripperdoc",
+   "i": false
+  },
+  "maxLevel": 20,
+  "xpBase": 100,
+  "xpGrowth": 1.3,
+  "xpPerMobHealth": 0.5,
+  "xpBossMultiplier": 4,
+  "xpPassiveMultiplier": 0.2,
+  "xpMaxPerKill": 5000,
+  "xpBossShareRadius": 64,
+  "xpOre": 3,
+  "originLevels": {
+   "weakling": {
+    "maxLevel": 35,
+    "overGrowth": 1.14,
+    "capAtMax": 750
+   }
+  },
+  "perLevel": {
+   "health": 2,
+   "attack": 0.25
+  },
+  "mastery": {
+   "human": {
+    "health": 1,
+    "armor": 0.4,
+    "toughness": 0.2
+   },
+   "devil_fruit_user": {
+    "health": 0.5
+   },
+   "cyberware_user": {
+    "armor": 0.5,
+    "speedPct": 0.005
+   },
+   "swordsman": {
+    "attackSpeedPct": 0.01,
+    "speedPct": 0.005
+   },
+   "sorcerer": {
+    "health": 0.5,
+    "attack": 0.15
+   },
+   "dark_magician": {
+    "health": 0.3,
+    "attack": 0.1
+   },
+   "marksman": {
+    "health": 0.4,
+    "speedPct": 0.002
+   },
+   "weakling": {
+    "armor": 0.3,
+    "toughness": 0.1,
+    "healthQuad": 0.06,
+    "attackQuad": 0.004
+   },
+   "brawler": {
+    "health": 0.8,
+    "armor": 0.3,
+    "attackSpeedPct": 0.004
+   },
+   "skyborn": {
+    "health": 0.25,
+    "speedPct": 0.004
+   }
+  },
+  "traits": {
+   "devil_fruit_user": {
+    "nonMelee": 1.15,
+    "allPerLevel": 0.015
+   },
+   "sorcerer": {
+    "allPerLevel": 0.015
+   },
+   "swordsman": {
+    "swordPerLevel": 0.02
+   },
+   "dark_magician": {
+    "nonMelee": 1.2,
+    "allPerLevel": 0.01
+   },
+   "marksman": {
+    "projectilePerLevel": 0.012
+   },
+   "weakling": {
+    "allQuad": 0.0006
+   },
+   "brawler": {
+    "unarmedFlat": 4,
+    "unarmedFlatPerLevel": 0.35,
+    "unarmed": 1.2,
+    "allPerLevel": 0.008
+   },
+   "skyborn": {
+    "dive": 1.35,
+    "divePerLevel": 0.01,
+    "diveMinFall": 2.5
+   }
+  },
+  "capAtLevel1": 100,
+  "capAtMaxLevel": 500,
+  "powerMastery": {
+   "enabled": true,
+   "stageLevels": [
+    1,
+    5,
+    10,
+    15,
+    20
+   ],
+   "stageNames": [
+    "Dormant",
+    "Awakened",
+    "Honed",
+    "Refined",
+    "Mastered"
+   ],
+   "catchUpTicks": 200,
+   "announce": true,
+   "startStage": {
+    "haki": 1,
+    "fruit": 0,
+    "sorcery": 0,
+    "magic": 0
+   },
+   "systems": {
+    "haki": {
+     "name": "Haki",
+     "color": "red",
+     "who": "all"
+    },
+    "fruit": {
+     "name": "Devil Fruit",
+     "color": "light_purple",
+     "who": "rule"
+    },
+    "sorcery": {
+     "name": "Cursed Energy",
+     "color": "dark_purple",
+     "who": "rule"
+    },
+    "magic": {
+     "name": "Dark Magic",
+     "color": "dark_aqua",
+     "who": "rule"
+    }
+   },
+   "haki": {
+    "system": "tpp",
+    "tpp": {
+     "observation": {
+      "fromStage": 1,
+      "charges": [
+       1,
+       2,
+       3,
+       5
+      ],
+      "rechargeTicks": [
+       400,
+       300,
+       200,
+       120
+      ]
+     },
+     "armament": {
+      "fromStage": 2
+     },
+     "ryou": {
+      "fromStage": 3
+     },
+     "conqueror": {
+      "fromStage": 3,
+      "from": 6,
+      "to": 11
+     },
+     "mirrorBounty": false
+    },
+    "native": true,
+    "observation": {
+     "fromStage": 1,
+     "dodgeMax": 0.12
+    },
+    "armament": {
+     "fromStage": 2,
+     "reductionMax": 0.12,
+     "pierceMax": 0.3
+    },
+    "conqueror": {
+     "fromStage": 4,
+     "radius": 10,
+     "healthShare": 0.5,
+     "effectTicks": 80,
+     "everyTicks": 40,
+     "maxTargets": 24
+    }
+   },
+   "jjk": {
+    "enabled": true,
+    "grades": [
+     {
+      "level": 1,
+      "id": "sorcerer_grade_4",
+      "fame": 50,
+      "name": "Grade 4"
+     },
+     {
+      "level": 3,
+      "id": "sorcerer_grade_3",
+      "fame": 200,
+      "name": "Grade 3"
+     },
+     {
+      "level": 6,
+      "id": "sorcerer_grade_2_semi",
+      "fame": 500,
+      "name": "Semi-Grade 2"
+     },
+     {
+      "level": 9,
+      "id": "sorcerer_grade_2",
+      "fame": 1000,
+      "name": "Grade 2"
+     },
+     {
+      "level": 12,
+      "id": "sorcerer_grade_1_semi",
+      "fame": 1750,
+      "name": "Semi-Grade 1"
+     },
+     {
+      "level": 15,
+      "id": "sorcerer_grade_1",
+      "fame": 2750,
+      "name": "Grade 1"
+     },
+     {
+      "level": 20,
+      "id": "sorcerer_grade_special",
+      "fame": 4000,
+      "name": "Special Grade"
+     }
+    ],
+    "unlocks": [
+     {
+      "stage": 2,
+      "ids": [
+       "mastery_simple_domain",
+       "reverse_cursed_technique_1"
+      ]
+     },
+     {
+      "stage": 3,
+      "ids": [
+       "reverse_cursed_technique_2",
+       "mastery_falling_blossom_emotion",
+       "mastery_domain_amplification"
+      ]
+     },
+     {
+      "stage": 4,
+      "ids": [
+       "mastery_domain_expansion",
+       "mastery_open_barrier_type_domain",
+       "anti_open_barrier_type_domain",
+       "black_flash",
+       "observation_of_the_soul"
+      ]
+     }
+    ],
+    "fullStage": 4,
+    "fullGrants": [
+     "battle_eso",
+     "battle_megumi_fushiguro",
+     "battle_megumi_fushiguro_shibuya",
+     "skill_bathynomus_giganteus",
+     "skill_bird_strike",
+     "skill_blood_wave",
+     "skill_collapse",
+     "skill_convergence",
+     "skill_copy_cursed_speech",
+     "skill_copy_dhruv_lakdawalla",
+     "skill_copy_takako_uro",
+     "skill_cursed_technique_reversal_red",
+     "skill_dabura_1",
+     "skill_dabura_1_combo",
+     "skill_dabura_2",
+     "skill_dabura_2_combo",
+     "skill_dabura_3",
+     "skill_dabura_4",
+     "skill_death_swarm",
+     "skill_deep_concentration",
+     "skill_disaster_flames",
+     "skill_dismantle_itadori",
+     "skill_divergent_fist",
+     "skill_explodethe_air",
+     "skill_flame_laser",
+     "skill_flowing_red_scale",
+     "skill_frost_calm",
+     "skill_garuda",
+     "skill_garuda_soccer",
+     "skill_hollow_technique_purple",
+     "skill_huge_roots",
+     "skill_icefall",
+     "skill_infinity",
+     "skill_instant_spirit_bodyof_distorted_killing",
+     "skill_lava_waves",
+     "skill_maximum_meteor",
+     "skill_maximum_uzumaki",
+     "skill_nue",
+     "skill_open",
+     "skill_piercing_blood",
+     "skill_piercing_blood_itadori",
+     "skill_polymorphic_soul_isomer",
+     "skill_rika_control",
+     "skill_soul_multiplicity",
+     "skill_supernova",
+     "skill_supernova_itadori"
+    ],
+    "heavenly": [
+     "completely_physically_gifted",
+     "observation_of_the_soul"
+    ],
+    "sixEyes": "gojo",
+    "rollAtLevel": 5,
+    "refill": true,
+    "grantsPerTick": 2
+   },
+   "unlock": {
+    "sorcery": {
+     "namespaces": {
+      "$re": "^(jjk_addon|sorceryfight|jujutsucrafts)$",
+      "i": false
+     },
+     "advancements": [
+      {
+       "stage": 2,
+       "match": {
+        "$re": "simple_?domain",
+        "i": false
+       }
+      },
+      {
+       "stage": 3,
+       "match": {
+        "$re": "(reverse_?cursed|reverse_?technique|(^|[_\\/])rct([_\\/]|$))",
+        "i": false
+       }
+      },
+      {
+       "stage": 4,
+       "match": {
+        "$re": "(domain_?expansion|black_?flash|maximum_?output)",
+        "i": false
+       }
+      }
+     ],
+     "commands": [],
+     "variables": []
+    },
+    "fruit": {
+     "namespaces": {
+      "$re": "^(trueprimepiecetwo|true_?prime_?piece|prime_?piece|tpp)$",
+      "i": false
+     },
+     "advancements": [
+      {
+       "stage": 4,
+       "match": {
+        "$re": "awaken",
+        "i": false
+       }
+      }
+     ],
+     "commands": [],
+     "variables": []
+    },
+    "magic": {
+     "namespaces": {
+      "$re": "^malum$",
+      "i": false
+     },
+     "advancements": [],
+     "commands": [],
+     "variables": []
+    },
+    "haki": {
+     "namespaces": {
+      "$re": "^(trueprimepiecetwo|true_?prime_?piece|prime_?piece|tpp)$",
+      "i": false
+     },
+     "advancements": [
+      {
+       "stage": 1,
+       "match": {
+        "$re": "^(potentialunleashed|sixth_sense)$",
+        "i": false
+       }
+      },
+      {
+       "stage": 2,
+       "match": {
+        "$re": "^toughspirit$",
+        "i": false
+       }
+      },
+      {
+       "stage": 3,
+       "match": {
+        "$re": "^(blossomofpower|indomitablewill)$",
+        "i": false
+       }
+      },
+      {
+       "stage": 4,
+       "match": {
+        "$re": "^(omniscient_presence|golden_blood)$",
+        "i": false
+       }
+      }
+     ],
+     "names": {
+      "potentialunleashed": "Potential Unleashed",
+      "sixth_sense": "Sixth Sense",
+      "toughspirit": "Tough Spirit",
+      "blossomofpower": "Blossom of Power",
+      "indomitablewill": "Indomitable Will",
+      "omniscient_presence": "Omniscient Presence",
+      "golden_blood": "Golden Spirit"
+     },
+     "commands": [],
+     "variables": []
+    }
+   }
+  },
+  "levelLinks": {
+   "enabled": true,
+   "everyTicks": 100,
+   "maxStep": 5,
+   "verifyWrites": true,
+   "announce": true,
+   "links": {
+    "tppStats": {
+     "name": "True Prime Piece stats",
+     "who": "all",
+     "type": "nbt",
+     "capKey": {
+      "$re": "(true_?prime|prime_?piece|tpp)",
+      "i": true
+     },
+     "fields": [
+      {
+       "$re": "^(agility|agi)$",
+       "i": true
+      },
+      {
+       "$re": "^(strength|str)$",
+       "i": true
+      },
+      {
+       "$re": "^(health|vitality|vit)$",
+       "i": true
+      },
+      {
+       "$re": "^(toughness|tough|defen[cs]e)$",
+       "i": true
+      }
+     ],
+     "mode": "linear",
+     "perLevel": 1,
+     "combine": "min",
+     "writeCommands": []
+    },
+    "tppMastery": {
+     "name": "True Prime Piece mastery",
+     "who": "all",
+     "type": "nbt",
+     "capKey": {
+      "$re": "(true_?prime|prime_?piece|tpp)",
+      "i": true
+     },
+     "allMatches": true,
+     "fields": [
+      {
+       "$re": "mastery",
+       "i": true
+      }
+     ],
+     "exclude": {
+      "$re": "max",
+      "i": true
+     },
+     "fieldWho": [
+      {
+       "match": {
+        "$re": "(fruit|devil|(^|_)df|nomi)",
+        "i": true
+       },
+       "who": "fruit"
+      }
+     ],
+     "mode": "scale",
+     "max": 100,
+     "writeCommands": []
+    },
+    "jjcGrade": {
+     "name": "Jujutsu grade",
+     "who": "sorcery",
+     "type": "jjc",
+     "fields": [
+      {
+       "$re": "^PlayerFame$",
+       "i": true
+      },
+      {
+       "$re": "^Fame$",
+       "i": true
+      },
+      {
+       "$re": "fame",
+       "i": true
+      }
+     ],
+     "mode": "table",
+     "combine": "min",
+     "table": [
+      {
+       "level": 1,
+       "value": 50
+      },
+      {
+       "level": 3,
+       "value": 200
+      },
+      {
+       "level": 6,
+       "value": 500
+      },
+      {
+       "level": 9,
+       "value": 1000
+      },
+      {
+       "level": 12,
+       "value": 1750
+      },
+      {
+       "level": 15,
+       "value": 2750
+      },
+      {
+       "level": 20,
+       "value": 4000
+      }
+     ],
+     "labels": [
+      "Grade 4",
+      "Grade 3",
+      "Semi-Grade 2",
+      "Grade 2",
+      "Semi-Grade 1",
+      "Grade 1",
+      "Special Grade"
+     ]
+    }
+   }
+  },
+  "bossMinHealth": 250,
+  "bossScanRadius": 96,
+  "bossHealthPerLevel": 0.15,
+  "bossDamagePerLevel": 0.06,
+  "bossLevelInName": true,
+  "bossMaxLevel": 20,
+  "bounty": {
+   "enabled": true,
+   "display": "suffix",
+   "titleFormat": "[{title}] ",
+   "noTitle": "Rookie",
+   "autoTitle": "{boss} Slayer",
+   "boldAtMaxLevel": true,
+   "bountyColor": "gold",
+   "berriesPerHealth": 100000,
+   "helperShare": 0.5,
+   "helperWindowTicks": 600,
+   "repeatShare": 0.25,
+   "pvpBase": 5000000,
+   "pvpPerLevel": 1000000,
+   "stealShare": 0.25,
+   "pvpCooldownTicks": 12000,
+   "maxBounty": 999000000000,
+   "announce": true,
+   "respectOtherTeams": true,
+   "playerChoice": true,
+   "levelColors": [
+    {
+     "level": 1,
+     "color": "gray"
+    },
+    {
+     "level": 5,
+     "color": "green"
+    },
+    {
+     "level": 10,
+     "color": "aqua"
+    },
+    {
+     "level": 15,
+     "color": "light_purple"
+    },
+    {
+     "level": 20,
+     "color": "gold"
+    },
+    {
+     "level": 25,
+     "color": "red"
+    },
+    {
+     "level": 30,
+     "color": "dark_red"
+    },
+    {
+     "level": 35,
+     "color": "dark_purple"
+    }
+   ],
+   "bossTitles": [
+    {
+     "boss": "minecraft:ender_dragon",
+     "title": "Dragonslayer"
+    },
+    {
+     "boss": "minecraft:wither",
+     "title": "Witherbane"
+    },
+    {
+     "boss": "minecraft:warden",
+     "title": "Silencer of the Deep"
+    },
+    {
+     "boss": "minecraft:elder_guardian",
+     "title": "Tidebreaker"
+    },
+    {
+     "boss": "twilightforest:naga",
+     "title": "Naga Hunter"
+    },
+    {
+     "boss": "twilightforest:lich",
+     "title": "Lichbreaker"
+    },
+    {
+     "boss": "twilightforest:minoshroom",
+     "title": "Labyrinth Victor"
+    },
+    {
+     "boss": "twilightforest:hydra",
+     "title": "Hydra Slayer"
+    },
+    {
+     "boss": "twilightforest:knight_phantom",
+     "title": "Phantom Breaker"
+    },
+    {
+     "boss": "twilightforest:ur_ghast",
+     "title": "Tyrant Ghastbane"
+    },
+    {
+     "boss": "twilightforest:alpha_yeti",
+     "title": "Yeti Hunter"
+    },
+    {
+     "boss": "twilightforest:snow_queen",
+     "title": "Queenbreaker"
+    },
+    {
+     "boss": "cataclysm:ignis",
+     "title": "Flamebreaker"
+    },
+    {
+     "boss": "cataclysm:netherite_monstrosity",
+     "title": "Monstrosity Slayer"
+    },
+    {
+     "boss": "cataclysm:ender_guardian",
+     "title": "Voidbreaker"
+    },
+    {
+     "boss": "cataclysm:the_harbinger",
+     "title": "Harbinger's End"
+    },
+    {
+     "boss": "cataclysm:the_leviathan",
+     "title": "Leviathan Slayer"
+    },
+    {
+     "boss": "cataclysm:ancient_remnant",
+     "title": "Remnant Breaker"
+    },
+    {
+     "boss": "cataclysm:maledictus",
+     "title": "Cursebreaker"
+    },
+    {
+     "boss": "cataclysm:scylla",
+     "title": "Stormbreaker"
+    },
+    {
+     "boss": "mowziesmobs:ferrous_wroughtnaut",
+     "title": "Ironclad"
+    },
+    {
+     "boss": "mowziesmobs:frostmaw",
+     "title": "Frostbreaker"
+    },
+    {
+     "boss": "mowziesmobs:umvuthi",
+     "title": "Sunslayer"
+    },
+    {
+     "boss": "bosses:lich",
+     "title": "Night Lich Slayer"
+    },
+    {
+     "boss": "bosses:obsidilith",
+     "title": "Obsidian Breaker"
+    },
+    {
+     "boss": "bosses:gauntlet",
+     "title": "Gauntlet Crusher"
+    },
+    {
+     "boss": "bosses:void_blossom",
+     "title": "Blossom Reaper"
+    },
+    {
+     "boss": "aether:slider",
+     "title": "Sliderbreaker"
+    },
+    {
+     "boss": "aether:valkyrie_queen",
+     "title": "Valkyrie's Bane"
+    },
+    {
+     "boss": "aether:sun_spirit",
+     "title": "Sunbringer"
+    },
+    {
+     "boss": "terramity:gob",
+     "title": "Gnome Kingslayer"
+    },
+    {
+     "boss": "terramity:super_sniffer",
+     "title": "Sniffer Buster"
+    },
+    {
+     "boss": "terramity:ultra_sniffer",
+     "title": "Limit Breaker"
+    },
+    {
+     "boss": "terramity:trial_guardian",
+     "title": "Spire Conqueror"
+    },
+    {
+     "boss": "terramity:enchanter_merlin",
+     "title": "Spellbreaker"
+    },
+    {
+     "boss": "terramity:sorceress_circe",
+     "title": "Hexbreaker"
+    },
+    {
+     "boss": "terramity:gundalf",
+     "title": "Archmage's Bane"
+    },
+    {
+     "boss": "stodd:vihitor",
+     "title": "Stronger Than the Strongest",
+     "bounty": 900000000,
+     "style": "legendary"
+    },
+    {
+     "boss": "stodd:ryomengyo",
+     "title": "King of Drowned Curses",
+     "bounty": 450000000,
+     "style": "cursed"
+    },
+    {
+     "boss": "stodd:vihitor_lesser",
+     "title": "Unmasker of the Pretender",
+     "bounty": 300000000,
+     "style": "legendary"
+    },
+    {
+     "boss": "stodd:ryomengyo_lesser",
+     "title": "Bane of the Drowned Prince",
+     "bounty": 150000000,
+     "style": "cursed"
+    },
+    {
+     "boss": "stodd:king_of_the_pirates",
+     "title": "King of the Pirates",
+     "style": "king"
+    }
+   ],
+   "titleStyles": {
+    "legendary": {
+     "colors": [
+      "#FFD54A",
+      "#FFFFFF",
+      "#5CF6FF"
+     ],
+     "decor": "✦",
+     "bold": true
+    },
+    "cursed": {
+     "colors": [
+      "#8B0000",
+      "#E03040",
+      "#1FA3B5"
+     ],
+     "decor": "☠",
+     "bold": true
+    },
+    "king": {
+     "colors": [
+      "#FFB300",
+      "#FFF2B0",
+      "#FF5A36"
+     ],
+     "decor": "☠",
+     "bold": true
+    }
+   }
+  },
+  "domainClash": {
+   "enabled": true,
+   "range": 24,
+   "clashTicks": 1200,
+   "leash": 64,
+   "mobLevel": 10
+  },
+  "vihitor": {
+   "enabled": true,
+   "targetMobs": true,
+   "breaksDomains": true,
+   "hakiLevel": 20,
+   "entity": "auto",
+   "fallbackEntity": "minecraft:husk",
+   "anywhere": true,
+   "haki": true,
+   "observationDodge": 0.15,
+   "observationDodgeTwo": 0.25,
+   "conquerorsHaki": true,
+   "modVisuals": true,
+   "afterimages": true,
+   "screenEffects": true,
+   "brokenBones": true,
+   "health": 4000,
+   "secondHeart": true,
+   "secondHeartHealth": 0.5,
+   "attack": 30,
+   "armor": 20,
+   "toughness": 12,
+   "speed": 0.32,
+   "damageMultiplier": 1,
+   "phaseTwoDamage": 1.2,
+   "projectileFactor": 0.65,
+   "arenaRadius": 26,
+   "introTicks": 70,
+   "castGap": 34,
+   "castGapTwo": 20,
+   "resetTicks": 6000,
+   "cooldownTicks": 6000,
+   "slowFallTicks": 120,
+   "charmGuide": true,
+   "charmRange": 4000,
+   "music": "minecraft:music.dragon",
+   "announce": true,
+   "xpOrbs": 2500,
+   "loot": [
+    {
+     "item": "auto:gura_gura",
+     "min": 1,
+     "max": 1,
+     "chance": 1
+    },
+    {
+     "item": "auto:sandevistan",
+     "min": 1,
+     "max": 1,
+     "chance": 1
+    },
+    {
+     "item": "auto:cyberware",
+     "min": 2,
+     "max": 3,
+     "chance": 1
+    },
+    {
+     "item": "stodd_chrome:kerenzikov_reflex_core|stodd_chrome:titan_dermal_weave|stodd_chrome:monowire_grips|stodd_chrome:second_heart|stodd_chrome:overclocked_neocortex|stodd_chrome:apex_sprint_actuators",
+     "min": 1,
+     "max": 1,
+     "chance": 0.6
+    },
+    {
+     "item": "minecraft:netherite_ingot",
+     "min": 4,
+     "max": 8,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:diamond_block",
+     "min": 4,
+     "max": 8,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:gold_block",
+     "min": 16,
+     "max": 32,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:emerald_block",
+     "min": 6,
+     "max": 12,
+     "chance": 1
+    },
+    {
+     "item": "#forge:ingots/osmium",
+     "min": 16,
+     "max": 32,
+     "chance": 0.75
+    },
+    {
+     "item": "#forge:ingots/uranium",
+     "min": 8,
+     "max": 16,
+     "chance": 0.5
+    },
+    {
+     "item": "minecraft:nether_star",
+     "min": 1,
+     "max": 2,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:enchanted_golden_apple",
+     "min": 2,
+     "max": 4,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:totem_of_undying",
+     "min": 1,
+     "max": 1,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:echo_shard",
+     "min": 6,
+     "max": 12,
+     "chance": 1
+    }
+   ]
+  },
+  "ryomengyo": {
+   "enabled": true,
+   "shrines": true,
+   "shrineEvery": 15,
+   "buildRange": 160,
+   "entity": "auto",
+   "fallbackEntity": "minecraft:drowned",
+   "targetMobs": true,
+   "domainLevel": 20,
+   "anywhere": true,
+   "haki": true,
+   "armamentTicks": 100,
+   "armamentEvery": 300,
+   "armamentEveryTwo": 200,
+   "observationDodge": 0.07,
+   "observationDodgeTwo": 0.12,
+   "modVisuals": true,
+   "screenEffects": true,
+   "health": 2800,
+   "phaseTwo": true,
+   "phaseTwoAt": 0.5,
+   "reverseCursedTechnique": 0.1,
+   "attack": 22,
+   "armor": 12,
+   "toughness": 6,
+   "speed": 0.3,
+   "damageMultiplier": 1,
+   "phaseTwoDamage": 1.15,
+   "cleaveShare": 0.08,
+   "domainTicks": 100,
+   "domainDamage": 3,
+   "projectileFactor": 0.85,
+   "arenaRadius": 19,
+   "introTicks": 70,
+   "castGap": 38,
+   "castGapTwo": 24,
+   "resetTicks": 6000,
+   "cooldownTicks": 6000,
+   "slowFallTicks": 120,
+   "fingerGuide": true,
+   "fingerRange": 4000,
+   "music": "minecraft:music.dragon",
+   "announce": true,
+   "xpOrbs": 1500,
+   "loot": [
+    {
+     "item": "jujutsucraft:sukuna_finger",
+     "min": 1,
+     "max": 2,
+     "chance": 1
+    },
+    {
+     "item": "jujutsucraft:split_soul_katana|jujutsucraft:inverted_spear_of_heaven|jujutsucraft:playful_cloud|jujutsucraft:dragon_bone",
+     "min": 1,
+     "max": 1,
+     "chance": 0.6
+    },
+    {
+     "item": "project_edgerunner:mantis_blades",
+     "min": 1,
+     "max": 1,
+     "chance": 1
+    },
+    {
+     "item": "project_edgerunner:subdermal_armor|project_edgerunner:basic_kiroshi_optics",
+     "min": 1,
+     "max": 1,
+     "chance": 0.8
+    },
+    {
+     "item": "auto:cyberware",
+     "min": 1,
+     "max": 1,
+     "chance": 0.5
+    },
+    {
+     "item": "trueprimepiecetwo:sea_stone_ingot",
+     "min": 4,
+     "max": 10,
+     "chance": 1
+    },
+    {
+     "item": "trueprimepiecetwo:seabeastfit_chestplate|trueprimepiecetwo:seabeastfit_helmet|trueprimepiecetwo:fighting_fish_fit_chestplate|trueprimepiecetwo:fighting_fish_fit_helmet",
+     "min": 1,
+     "max": 1,
+     "chance": 0.6
+    },
+    {
+     "item": "minecraft:heart_of_the_sea",
+     "min": 1,
+     "max": 2,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:trident",
+     "min": 1,
+     "max": 1,
+     "chance": 0.5
+    },
+    {
+     "item": "minecraft:netherite_ingot",
+     "min": 2,
+     "max": 5,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:diamond_block",
+     "min": 2,
+     "max": 5,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:gold_block",
+     "min": 8,
+     "max": 16,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:prismarine_crystals",
+     "min": 16,
+     "max": 32,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:nautilus_shell",
+     "min": 2,
+     "max": 5,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:enchanted_golden_apple",
+     "min": 1,
+     "max": 2,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:echo_shard",
+     "min": 2,
+     "max": 6,
+     "chance": 0.75
+    }
+   ]
+  },
+  "roadGuardians": {
+   "enabled": true,
+   "bosses": [
+    "ryomengyo_lesser",
+    "vihitor_lesser",
+    "ryomengyo",
+    "vihitor"
+   ],
+   "buildRange": 140,
+   "keepBars": true,
+   "moveOldStone": true
+  },
+  "vihitorLesser": {
+   "enabled": true,
+   "name": "Vihitor the Pretender",
+   "health": 1600,
+   "secondHeart": false,
+   "attack": 18,
+   "armor": 12,
+   "toughness": 6,
+   "speed": 0.3,
+   "damageMultiplier": 0.55,
+   "observationDodge": 0.08,
+   "conquerorsHaki": false,
+   "brokenBones": false,
+   "hakiLevel": 12,
+   "castGap": 44,
+   "abilities": {
+    "heaven_shatter": false,
+    "conquerors_haki": false
+   },
+   "xpOrbs": 1000,
+   "loot": [
+    {
+     "item": "auto:sandevistan",
+     "min": 1,
+     "max": 1,
+     "chance": 0.25
+    },
+    {
+     "item": "auto:cyberware",
+     "min": 1,
+     "max": 2,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:netherite_ingot",
+     "min": 1,
+     "max": 3,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:diamond_block",
+     "min": 1,
+     "max": 3,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:gold_block",
+     "min": 6,
+     "max": 12,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:emerald_block",
+     "min": 2,
+     "max": 5,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:golden_apple",
+     "min": 2,
+     "max": 4,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:totem_of_undying",
+     "min": 1,
+     "max": 1,
+     "chance": 0.5
+    },
+    {
+     "item": "minecraft:echo_shard",
+     "min": 2,
+     "max": 5,
+     "chance": 1
+    }
+   ]
+  },
+  "ryomengyoLesser": {
+   "enabled": true,
+   "name": "Ryomen-Gyo the Drowned Prince",
+   "health": 1000,
+   "phaseTwoAt": 0.4,
+   "reverseCursedTechnique": 0.05,
+   "attack": 12,
+   "armor": 6,
+   "toughness": 2,
+   "speed": 0.29,
+   "damageMultiplier": 0.45,
+   "phaseTwoDamage": 1.1,
+   "cleaveShare": 0.05,
+   "observationDodge": 0.04,
+   "observationDodgeTwo": 0.07,
+   "armamentEvery": 400,
+   "armamentEveryTwo": 300,
+   "domainLevel": 10,
+   "castGap": 46,
+   "castGapTwo": 32,
+   "abilities": {
+    "domain": false
+   },
+   "xpOrbs": 600,
+   "loot": [
+    {
+     "item": "jujutsucraft:sukuna_finger",
+     "min": 1,
+     "max": 1,
+     "chance": 0.5
+    },
+    {
+     "item": "project_edgerunner:mantis_blades",
+     "min": 1,
+     "max": 1,
+     "chance": 0.4
+    },
+    {
+     "item": "trueprimepiecetwo:sea_stone_ingot",
+     "min": 2,
+     "max": 5,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:heart_of_the_sea",
+     "min": 1,
+     "max": 1,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:netherite_ingot",
+     "min": 1,
+     "max": 2,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:diamond_block",
+     "min": 1,
+     "max": 2,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:gold_block",
+     "min": 4,
+     "max": 8,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:prismarine_crystals",
+     "min": 8,
+     "max": 16,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:nautilus_shell",
+     "min": 1,
+     "max": 3,
+     "chance": 1
+    },
+    {
+     "item": "minecraft:golden_apple",
+     "min": 1,
+     "max": 3,
+     "chance": 1
+    }
+   ]
+  },
+  "oreBonusChance": 0.15,
+  "oreBonusBlocks": {
+   "$re": "^(terramity:(deepslate_|nether_|end_)iridium_ore|terramity:profaned_ore|terramity:daemonium_ore|terramity:cosmic_ore|terramity:(bedrock|decayed)_black_matter_ore|terramity:deepslate_dimlite_ore|terramity:gaianite_cluster_ore|antarchy:([a-z]+_)?(uranium|titanium)_ore|mekanism:(deepslate_)?(osmium|uranium)_ore|mythicupgrades:(deepslate_)?necoium_ore|alexscaves:radrock_uranium_ore)$",
+   "i": false
+  },
+  "terramityNetheriteOres": [
+   "terramity:deepslate_dimlite_ore",
+   "terramity:gaianite_cluster_ore",
+   "terramity:stellar_remnant",
+   "terramity:daemonium_ore",
+   "terramity:deepslate_iridium_ore",
+   "terramity:nether_iridium_ore",
+   "terramity:end_iridium_ore",
+   "terramity:brimslag",
+   "terramity:bedrock_black_matter_ore",
+   "terramity:decayed_black_matter_ore",
+   "terramity:profaned_ore",
+   "terramity:cosmic_ore"
+  ],
+  "antarchyPickaxes": [
+   "terramity:exodium_pickaxe",
+   "terramity:nyxium_pickaxe",
+   "terramity:reverium_pickaxe",
+   "antarchy:ultimate_pickaxe"
+  ],
+  "antarchyGatedBlocks": {
+   "$re": "^antarchy:(([a-z]+_)?(uranium|titanium)_ore|raw_uranium_block|blood_crystal_cluster|budding_blood_crystal)$",
+   "i": false
+  },
+  "islandThemes": [
+   {
+    "id": "one_piece",
+    "name": "One Piece",
+    "color": "gold",
+    "weight": 24,
+    "mods": {
+     "$re": "prime ?piece|true_?prime",
+     "i": true
+    },
+    "namespaces": []
+   },
+   {
+    "id": "jujutsu",
+    "name": "Jujutsu",
+    "color": "dark_purple",
+    "weight": 18,
+    "mods": {
+     "$re": "jujutsu|sorcery ?fight",
+     "i": true
+    },
+    "namespaces": [
+     "jjk_addon",
+     "sorceryfight"
+    ]
+   },
+   {
+    "id": "cyberpunk",
+    "name": "Night City",
+    "color": "aqua",
+    "weight": 18,
+    "mods": {
+     "$re": "edgerunner|night ?city|cyberpunk",
+     "i": true
+    },
+    "namespaces": [
+     "edgerunner_nightcity_mobs",
+     "cyberpunk_armor",
+     "nightcity",
+     "project_edgerunner",
+     "edgerunner_extras"
+    ]
+   },
+   {
+    "id": "arcane",
+    "name": "Arcane",
+    "color": "blue",
+    "weight": 10,
+    "mods": {
+     "$re": "^malum",
+     "i": true
+    },
+    "namespaces": [
+     "malum"
+    ]
+   },
+   {
+    "id": "wild",
+    "name": "Wild",
+    "color": "green",
+    "weight": 22,
+    "mods": null,
+    "namespaces": []
+   },
+   {
+    "id": "city",
+    "name": "City",
+    "color": "gray",
+    "chance": 0.125,
+    "mods": null,
+    "namespaces": [],
+    "hosts": [
+     "cyberpunk"
+    ]
+   },
+   {
+    "id": "city_future",
+    "name": "Neo City",
+    "color": "aqua",
+    "chance": 0.05,
+    "mods": null,
+    "namespaces": [],
+    "hosts": [
+     "cyberpunk"
+    ],
+    "minOriginDistance": 900
+   },
+   {
+    "id": "city_primitive",
+    "name": "Tribal Town",
+    "color": "gold",
+    "chance": 0.04,
+    "mods": null,
+    "namespaces": [],
+    "minOriginDistance": 700
+   },
+   {
+    "id": "ember",
+    "name": "Ember Isle",
+    "color": "red",
+    "chance": 0.04,
+    "mods": null,
+    "namespaces": [],
+    "minOriginDistance": 600
+   },
+   {
+    "id": "sakura",
+    "name": "Sakura Isle",
+    "color": "light_purple",
+    "chance": 0.04,
+    "mods": null,
+    "namespaces": [],
+    "minOriginDistance": 600
+   },
+   {
+    "id": "ruins",
+    "name": "Overgrown Ruins",
+    "color": "dark_green",
+    "chance": 0.04,
+    "mods": null,
+    "namespaces": [],
+    "minOriginDistance": 600
+   },
+   {
+    "id": "crystal",
+    "name": "Crystal Isle",
+    "color": "dark_purple",
+    "chance": 0.04,
+    "mods": null,
+    "namespaces": [],
+    "minOriginDistance": 600
+   },
+   {
+    "id": "skull",
+    "name": "Skull Cove",
+    "color": "white",
+    "chance": 0.04,
+    "mods": null,
+    "namespaces": [],
+    "minOriginDistance": 600
+   }
+  ],
+  "islandNames": {
+   "one_piece": [
+    "Isle",
+    "Atoll",
+    "Reef",
+    "Harbor",
+    "Cove",
+    "Key"
+   ],
+   "jujutsu": [
+    "Domain",
+    "Shrine",
+    "Barrier",
+    "Veil",
+    "Precinct",
+    "Grounds"
+   ],
+   "cyberpunk": [
+    "Sprawl",
+    "Grid",
+    "District",
+    "Arcology",
+    "Block",
+    "Zone"
+   ],
+   "arcane": [
+    "Grove",
+    "Hollow",
+    "Sanctum",
+    "Spire",
+    "Cairn",
+    "Altar"
+   ],
+   "wild": [
+    "Wilds",
+    "Holm",
+    "Skerry",
+    "Thicket",
+    "Highland",
+    "Wilderness"
+   ],
+   "city": [
+    "City",
+    "Metropolis",
+    "Downtown",
+    "Skyline",
+    "Megacity",
+    "Borough"
+   ],
+   "city_future": [
+    "Nexus",
+    "Arcology",
+    "Helix",
+    "Orbital",
+    "Prime",
+    "Vector"
+   ],
+   "city_primitive": [
+    "Camp",
+    "Hollow",
+    "Moot",
+    "Kraal",
+    "Tribe",
+    "Hearth"
+   ],
+   "ember": [
+    "Caldera",
+    "Cinder",
+    "Forge",
+    "Pyre",
+    "Ashfall",
+    "Magma"
+   ],
+   "sakura": [
+    "Blossom",
+    "Grove",
+    "Hanami",
+    "Petal",
+    "Shrine",
+    "Garden"
+   ],
+   "ruins": [
+    "Ruins",
+    "Temple",
+    "Overgrowth",
+    "Lost Court",
+    "Vault",
+    "Citadel"
+   ],
+   "crystal": [
+    "Spires",
+    "Geode",
+    "Prism",
+    "Lode",
+    "Shard",
+    "Cluster"
+   ],
+   "skull": [
+    "Cove",
+    "Bay",
+    "Wreck",
+    "Skull Rock",
+    "Gallows",
+    "Deadwater"
+   ],
+   "sky": [
+    "Drift",
+    "Perch",
+    "Aerie",
+    "Cloudhold",
+    "Float",
+    "Eyrie"
+   ],
+   "deep": [
+    "Abyss",
+    "Deep",
+    "Grotto",
+    "Trench",
+    "Sunken Hold",
+    "Pearl"
+   ]
+  },
+  "islandSyllables": [
+   "ka",
+   "ro",
+   "mi",
+   "ze",
+   "tsu",
+   "na",
+   "vel",
+   "dor",
+   "shi",
+   "ra",
+   "ku",
+   "lo",
+   "bel",
+   "yu",
+   "gan",
+   "te",
+   "mor",
+   "ai"
+  ],
+  "oceanTheme": "one_piece",
+  "islandPeakStep": 32,
+  "islandMergeRadius": 170,
+  "islandLinkRadius": 460,
+  "islandScanStep": 48,
+  "islandThemeCell": 1400,
+  "islandLandThreshold": -0.19,
+  "cullOnJoin": true
+ },
+ "world": {
+  "version": 3,
+  "landThreshold": -0.19,
+  "peakStep": 32,
+  "oceanTheme": "one_piece",
+  "themes": [
+   {
+    "id": "one_piece",
+    "name": "One Piece",
+    "color": "gold",
+    "weight": 24,
+    "chance": 0,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": null
+   },
+   {
+    "id": "jujutsu",
+    "name": "Jujutsu",
+    "color": "dark_purple",
+    "weight": 18,
+    "chance": 0,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": null
+   },
+   {
+    "id": "cyberpunk",
+    "name": "Night City",
+    "color": "aqua",
+    "weight": 18,
+    "chance": 0,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": null
+   },
+   {
+    "id": "arcane",
+    "name": "Arcane",
+    "color": "blue",
+    "weight": 10,
+    "chance": 0,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": null
+   },
+   {
+    "id": "wild",
+    "name": "Wild",
+    "color": "green",
+    "weight": 22,
+    "chance": 0,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": null
+   },
+   {
+    "id": "city",
+    "name": "City",
+    "color": "gray",
+    "weight": 0,
+    "chance": 0.125,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": null
+   },
+   {
+    "id": "city_future",
+    "name": "Neo City",
+    "color": "aqua",
+    "weight": 0,
+    "chance": 0.05,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": 900
+   },
+   {
+    "id": "city_primitive",
+    "name": "Tribal Town",
+    "color": "gold",
+    "weight": 0,
+    "chance": 0.04,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": 700
+   },
+   {
+    "id": "ember",
+    "name": "Ember Isle",
+    "color": "red",
+    "weight": 0,
+    "chance": 0.04,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": 600
+   },
+   {
+    "id": "sakura",
+    "name": "Sakura Isle",
+    "color": "light_purple",
+    "weight": 0,
+    "chance": 0.04,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": 600
+   },
+   {
+    "id": "ruins",
+    "name": "Overgrown Ruins",
+    "color": "dark_green",
+    "weight": 0,
+    "chance": 0.04,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": 600
+   },
+   {
+    "id": "crystal",
+    "name": "Crystal Isle",
+    "color": "dark_purple",
+    "weight": 0,
+    "chance": 0.04,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": 600
+   },
+   {
+    "id": "skull",
+    "name": "Skull Cove",
+    "color": "white",
+    "weight": 0,
+    "chance": 0.04,
+    "hidden": false,
+    "active": true,
+    "minOriginDistance": 600
+   }
+  ],
+  "bands": [
+   {
+    "id": "city",
+    "lo": 0,
+    "hi": 0.125,
+    "minOriginDistance": null,
+    "on": true
+   },
+   {
+    "id": "city_future",
+    "lo": 0.125,
+    "hi": 0.175,
+    "minOriginDistance": 900,
+    "on": true
+   },
+   {
+    "id": "city_primitive",
+    "lo": 0.175,
+    "hi": 0.215,
+    "minOriginDistance": 700,
+    "on": true
+   },
+   {
+    "id": "ember",
+    "lo": 0.215,
+    "hi": 0.255,
+    "minOriginDistance": 600,
+    "on": true
+   },
+   {
+    "id": "sakura",
+    "lo": 0.255,
+    "hi": 0.295,
+    "minOriginDistance": 600,
+    "on": true
+   },
+   {
+    "id": "ruins",
+    "lo": 0.295,
+    "hi": 0.33499999999999996,
+    "minOriginDistance": 600,
+    "on": true
+   },
+   {
+    "id": "crystal",
+    "lo": 0.33499999999999996,
+    "hi": 0.37499999999999994,
+    "minOriginDistance": 600,
+    "on": true
+   },
+   {
+    "id": "skull",
+    "lo": 0.37499999999999994,
+    "hi": 0.4149999999999999,
+    "minOriginDistance": 600,
+    "on": true
+   }
+  ],
+  "names": {
+   "one_piece": [
+    "Isle",
+    "Atoll",
+    "Reef",
+    "Harbor",
+    "Cove",
+    "Key"
+   ],
+   "jujutsu": [
+    "Domain",
+    "Shrine",
+    "Barrier",
+    "Veil",
+    "Precinct",
+    "Grounds"
+   ],
+   "cyberpunk": [
+    "Sprawl",
+    "Grid",
+    "District",
+    "Arcology",
+    "Block",
+    "Zone"
+   ],
+   "arcane": [
+    "Grove",
+    "Hollow",
+    "Sanctum",
+    "Spire",
+    "Cairn",
+    "Altar"
+   ],
+   "wild": [
+    "Wilds",
+    "Holm",
+    "Skerry",
+    "Thicket",
+    "Highland",
+    "Wilderness"
+   ],
+   "city": [
+    "City",
+    "Metropolis",
+    "Downtown",
+    "Skyline",
+    "Megacity",
+    "Borough"
+   ],
+   "city_future": [
+    "Nexus",
+    "Arcology",
+    "Helix",
+    "Orbital",
+    "Prime",
+    "Vector"
+   ],
+   "city_primitive": [
+    "Camp",
+    "Hollow",
+    "Moot",
+    "Kraal",
+    "Tribe",
+    "Hearth"
+   ],
+   "ember": [
+    "Caldera",
+    "Cinder",
+    "Forge",
+    "Pyre",
+    "Ashfall",
+    "Magma"
+   ],
+   "sakura": [
+    "Blossom",
+    "Grove",
+    "Hanami",
+    "Petal",
+    "Shrine",
+    "Garden"
+   ],
+   "ruins": [
+    "Ruins",
+    "Temple",
+    "Overgrowth",
+    "Lost Court",
+    "Vault",
+    "Citadel"
+   ],
+   "crystal": [
+    "Spires",
+    "Geode",
+    "Prism",
+    "Lode",
+    "Shard",
+    "Cluster"
+   ],
+   "skull": [
+    "Cove",
+    "Bay",
+    "Wreck",
+    "Skull Rock",
+    "Gallows",
+    "Deadwater"
+   ],
+   "sky": [
+    "Drift",
+    "Perch",
+    "Aerie",
+    "Cloudhold",
+    "Float",
+    "Eyrie"
+   ],
+   "deep": [
+    "Abyss",
+    "Deep",
+    "Grotto",
+    "Trench",
+    "Sunken Hold",
+    "Pearl"
+   ]
+  },
+  "syllables": [
+   "ka",
+   "ro",
+   "mi",
+   "ze",
+   "tsu",
+   "na",
+   "vel",
+   "dor",
+   "shi",
+   "ra",
+   "ku",
+   "lo",
+   "bel",
+   "yu",
+   "gan",
+   "te",
+   "mor",
+   "ai"
+  ],
+  "city": {
+   "enabled": true,
+   "minOriginDistance": 900,
+   "cell": 48,
+   "radius": 300,
+   "landMargin": 0.04,
+   "baseMin": 66,
+   "baseMax": 78,
+   "sampleStep": 28,
+   "foundationMax": 40,
+   "floorMin": -58,
+   "cutCap": 148,
+   "biomeBelow": 8,
+   "biomeAbove": 104,
+   "styles": {
+    "city": {
+     "plazas": [
+      "plaza"
+     ],
+     "plazaHeights": {
+      "plaza": 8
+     },
+     "plazaHeight": 8,
+     "foundation": "minecraft:stone_bricks",
+     "biome": "stodd:metropolis",
+     "templates": [
+      {
+       "id": "tower_glass",
+       "kind": "tower",
+       "weight": 6,
+       "height": 89
+      },
+      {
+       "id": "tower_neon",
+       "kind": "tower",
+       "weight": 6,
+       "height": 84
+      },
+      {
+       "id": "tower_brutal",
+       "kind": "tower",
+       "weight": 4,
+       "height": 69
+      },
+      {
+       "id": "tower_deco",
+       "kind": "tower",
+       "weight": 4,
+       "height": 79
+      },
+      {
+       "id": "quad_a",
+       "kind": "quad",
+       "weight": 7,
+       "height": 54
+      },
+      {
+       "id": "quad_b",
+       "kind": "quad",
+       "weight": 7,
+       "height": 49
+      },
+      {
+       "id": "quad_c",
+       "kind": "quad",
+       "weight": 6,
+       "height": 59
+      },
+      {
+       "id": "rows_a",
+       "kind": "rows",
+       "weight": 6,
+       "height": 44
+      },
+      {
+       "id": "rows_b",
+       "kind": "rows",
+       "weight": 6,
+       "height": 44
+      },
+      {
+       "id": "shops",
+       "kind": "shops",
+       "weight": 8,
+       "height": 17
+      },
+      {
+       "id": "park_a",
+       "kind": "park",
+       "weight": 5,
+       "height": 10
+      },
+      {
+       "id": "park_b",
+       "kind": "park",
+       "weight": 5,
+       "height": 10
+      },
+      {
+       "id": "industrial",
+       "kind": "industrial",
+       "weight": 5,
+       "height": 22
+      },
+      {
+       "id": "market",
+       "kind": "market",
+       "weight": 5,
+       "height": 8
+      },
+      {
+       "id": "tower_white",
+       "kind": "tower",
+       "weight": 5,
+       "height": 94
+      },
+      {
+       "id": "tower_red",
+       "kind": "tower",
+       "weight": 4,
+       "height": 74
+      },
+      {
+       "id": "tower_brick",
+       "kind": "tower",
+       "weight": 4,
+       "height": 64
+      },
+      {
+       "id": "tower_glass_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 104
+      },
+      {
+       "id": "tower_neon_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 94
+      },
+      {
+       "id": "tower_brutal_b",
+       "kind": "tower",
+       "weight": 3,
+       "height": 84
+      },
+      {
+       "id": "tower_deco_b",
+       "kind": "tower",
+       "weight": 4,
+       "height": 89
+      },
+      {
+       "id": "tower_white_b",
+       "kind": "tower",
+       "weight": 4,
+       "height": 74
+      },
+      {
+       "id": "quad_d",
+       "kind": "quad",
+       "weight": 6,
+       "height": 59
+      },
+      {
+       "id": "quad_e",
+       "kind": "quad",
+       "weight": 6,
+       "height": 44
+      },
+      {
+       "id": "quad_f",
+       "kind": "quad",
+       "weight": 5,
+       "height": 59
+      },
+      {
+       "id": "quad_g",
+       "kind": "quad",
+       "weight": 5,
+       "height": 69
+      },
+      {
+       "id": "quad_h",
+       "kind": "quad",
+       "weight": 6,
+       "height": 49
+      },
+      {
+       "id": "rows_c",
+       "kind": "rows",
+       "weight": 5,
+       "height": 54
+      },
+      {
+       "id": "rows_d",
+       "kind": "rows",
+       "weight": 5,
+       "height": 28
+      },
+      {
+       "id": "rows_e",
+       "kind": "rows",
+       "weight": 5,
+       "height": 49
+      },
+      {
+       "id": "rows_f",
+       "kind": "rows",
+       "weight": 5,
+       "height": 28
+      },
+      {
+       "id": "rows_g",
+       "kind": "rows",
+       "weight": 5,
+       "height": 44
+      },
+      {
+       "id": "shops_b",
+       "kind": "shops",
+       "weight": 6,
+       "height": 17
+      },
+      {
+       "id": "shops_c",
+       "kind": "shops",
+       "weight": 6,
+       "height": 17
+      },
+      {
+       "id": "shops_d",
+       "kind": "shops",
+       "weight": 5,
+       "height": 17
+      },
+      {
+       "id": "park_c",
+       "kind": "park",
+       "weight": 4,
+       "height": 10
+      },
+      {
+       "id": "park_d",
+       "kind": "park",
+       "weight": 4,
+       "height": 10
+      },
+      {
+       "id": "park_e",
+       "kind": "park",
+       "weight": 4,
+       "height": 10
+      },
+      {
+       "id": "industrial_b",
+       "kind": "industrial",
+       "weight": 4,
+       "height": 22
+      },
+      {
+       "id": "industrial_c",
+       "kind": "industrial",
+       "weight": 4,
+       "height": 22
+      },
+      {
+       "id": "market_b",
+       "kind": "market",
+       "weight": 4,
+       "height": 8
+      },
+      {
+       "id": "market_c",
+       "kind": "market",
+       "weight": 4,
+       "height": 8
+      }
+     ],
+     "zones": [
+      {
+       "upTo": 0.35,
+       "kind": {
+        "tower": 2.6,
+        "quad": 1.5,
+        "rows": 0.6,
+        "shops": 1.2,
+        "park": 0.6,
+        "industrial": 0.1,
+        "market": 1
+       }
+      },
+      {
+       "upTo": 0.7,
+       "kind": {
+        "tower": 1,
+        "quad": 1,
+        "rows": 1,
+        "shops": 1,
+        "park": 1,
+        "industrial": 1,
+        "market": 1
+       }
+      },
+      {
+       "upTo": 9.99,
+       "kind": {
+        "tower": 0.2,
+        "quad": 0.7,
+        "rows": 1.5,
+        "shops": 0.9,
+        "park": 1.3,
+        "industrial": 2.4,
+        "market": 1.2
+       }
+      }
+     ]
+    },
+    "city_future": {
+     "plazas": [
+      "nc_plaza",
+      "nc_plaza_b"
+     ],
+     "plazaHeights": {
+      "nc_plaza": 20,
+      "nc_plaza_b": 25
+     },
+     "plazaHeight": 8,
+     "foundation": "minecraft:light_gray_concrete",
+     "biome": "stodd:neo_city",
+     "templates": [
+      {
+       "id": "nc_spire_a",
+       "kind": "tower",
+       "weight": 7,
+       "height": 104
+      },
+      {
+       "id": "nc_spire_b",
+       "kind": "tower",
+       "weight": 6,
+       "height": 90
+      },
+      {
+       "id": "nc_ringtower",
+       "kind": "tower",
+       "weight": 6,
+       "height": 96
+      },
+      {
+       "id": "nc_terrace",
+       "kind": "hab",
+       "weight": 8,
+       "height": 51
+      },
+      {
+       "id": "nc_terrace_b",
+       "kind": "hab",
+       "weight": 6,
+       "height": 42
+      },
+      {
+       "id": "nc_dome",
+       "kind": "dome",
+       "weight": 6,
+       "height": 17
+      },
+      {
+       "id": "nc_reactor",
+       "kind": "industry",
+       "weight": 5,
+       "height": 44
+      },
+      {
+       "id": "nc_pads",
+       "kind": "pad",
+       "weight": 6,
+       "height": 15
+      },
+      {
+       "id": "nc_garden",
+       "kind": "park",
+       "weight": 6,
+       "height": 18
+      },
+      {
+       "id": "nc_transit",
+       "kind": "transit",
+       "weight": 5,
+       "height": 21
+      },
+      {
+       "id": "nc_campus",
+       "kind": "lowrise",
+       "weight": 8,
+       "height": 23
+      },
+      {
+       "id": "nc_arc",
+       "kind": "tower",
+       "weight": 5,
+       "height": 81
+      },
+      {
+       "id": "nc_stack",
+       "kind": "hab",
+       "weight": 6,
+       "height": 46
+      },
+      {
+       "id": "nc_nightmarket",
+       "kind": "market",
+       "weight": 6,
+       "height": 16
+      },
+      {
+       "id": "nc_arcology",
+       "kind": "tower",
+       "weight": 4,
+       "height": 76
+      },
+      {
+       "id": "nc_helix",
+       "kind": "tower",
+       "weight": 4,
+       "height": 110
+      },
+      {
+       "id": "nc_stadium",
+       "kind": "arena",
+       "weight": 3,
+       "height": 28
+      },
+      {
+       "id": "nc_cargo",
+       "kind": "industry",
+       "weight": 4,
+       "height": 24
+      },
+      {
+       "id": "nc_solar",
+       "kind": "energy",
+       "weight": 4,
+       "height": 31
+      },
+      {
+       "id": "nc_spire_a_sun",
+       "kind": "tower",
+       "weight": 4,
+       "height": 104
+      },
+      {
+       "id": "nc_spire_b_vio",
+       "kind": "tower",
+       "weight": 4,
+       "height": 90
+      },
+      {
+       "id": "nc_ringtower_ver",
+       "kind": "tower",
+       "weight": 4,
+       "height": 96
+      },
+      {
+       "id": "nc_terrace_sun",
+       "kind": "hab",
+       "weight": 5,
+       "height": 51
+      },
+      {
+       "id": "nc_terrace_b_rose",
+       "kind": "hab",
+       "weight": 4,
+       "height": 42
+      },
+      {
+       "id": "nc_dome_vio",
+       "kind": "dome",
+       "weight": 4,
+       "height": 17
+      },
+      {
+       "id": "nc_campus_sun",
+       "kind": "lowrise",
+       "weight": 5,
+       "height": 23
+      },
+      {
+       "id": "nc_campus_ver",
+       "kind": "lowrise",
+       "weight": 4,
+       "height": 23
+      },
+      {
+       "id": "nc_garden_vio",
+       "kind": "park",
+       "weight": 4,
+       "height": 18
+      },
+      {
+       "id": "nc_pads_sun",
+       "kind": "pad",
+       "weight": 4,
+       "height": 15
+      },
+      {
+       "id": "nc_reactor_vio",
+       "kind": "industry",
+       "weight": 3,
+       "height": 44
+      },
+      {
+       "id": "nc_transit_sun",
+       "kind": "transit",
+       "weight": 3,
+       "height": 21
+      },
+      {
+       "id": "nc_spire_a_ver",
+       "kind": "tower",
+       "weight": 3,
+       "height": 104
+      },
+      {
+       "id": "nc_terrace_ver",
+       "kind": "hab",
+       "weight": 4,
+       "height": 51
+      }
+     ],
+     "zones": [
+      {
+       "upTo": 0.35,
+       "kind": {
+        "tower": 2.6,
+        "hab": 1.2,
+        "dome": 1.5,
+        "industry": 0.1,
+        "pad": 0.4,
+        "park": 0.8,
+        "transit": 1.5,
+        "lowrise": 0.8,
+        "market": 1.2,
+        "arena": 0.5,
+        "energy": 0.1
+       }
+      },
+      {
+       "upTo": 0.7,
+       "kind": {
+        "tower": 1,
+        "hab": 1,
+        "dome": 1,
+        "industry": 1,
+        "pad": 1,
+        "park": 1,
+        "transit": 1,
+        "lowrise": 1,
+        "market": 1,
+        "arena": 1,
+        "energy": 1
+       }
+      },
+      {
+       "upTo": 9.99,
+       "kind": {
+        "tower": 0.3,
+        "hab": 1.4,
+        "dome": 0.8,
+        "industry": 2,
+        "pad": 1.8,
+        "park": 1.3,
+        "transit": 0.8,
+        "lowrise": 1.3,
+        "market": 0.7,
+        "arena": 1.2,
+        "energy": 2.4
+       }
+      }
+     ]
+    },
+    "cyberpunk": {
+     "plazas": [
+      "cp_plaza",
+      "cp_plaza_b"
+     ],
+     "plazaHeights": {
+      "cp_plaza": 17,
+      "cp_plaza_b": 17
+     },
+     "plazaHeight": 8,
+     "foundation": "minecraft:polished_blackstone",
+     "biome": "stodd:night_city",
+     "templates": [
+      {
+       "id": "cp_megablock",
+       "kind": "tower",
+       "weight": 5,
+       "height": 128
+      },
+      {
+       "id": "cp_megablock_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 112
+      },
+      {
+       "id": "cp_megablock_c",
+       "kind": "tower",
+       "weight": 5,
+       "height": 136
+      },
+      {
+       "id": "cp_spire",
+       "kind": "tower",
+       "weight": 5,
+       "height": 138
+      },
+      {
+       "id": "cp_spire_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 120
+      },
+      {
+       "id": "cp_spire_c",
+       "kind": "tower",
+       "weight": 5,
+       "height": 128
+      },
+      {
+       "id": "cp_corpo",
+       "kind": "tower",
+       "weight": 5,
+       "height": 111
+      },
+      {
+       "id": "cp_corpo_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 95
+      },
+      {
+       "id": "cp_screens",
+       "kind": "tower",
+       "weight": 5,
+       "height": 94
+      },
+      {
+       "id": "cp_screens_b",
+       "kind": "tower",
+       "weight": 5,
+       "height": 82
+      },
+      {
+       "id": "cp_arcology",
+       "kind": "tower",
+       "weight": 5,
+       "height": 86
+      },
+      {
+       "id": "cp_stack",
+       "kind": "hab",
+       "weight": 6,
+       "height": 57
+      },
+      {
+       "id": "cp_stack_b",
+       "kind": "hab",
+       "weight": 6,
+       "height": 45
+      },
+      {
+       "id": "cp_alley",
+       "kind": "hab",
+       "weight": 6,
+       "height": 48
+      },
+      {
+       "id": "cp_alley_b",
+       "kind": "hab",
+       "weight": 6,
+       "height": 41
+      },
+      {
+       "id": "cp_noodles",
+       "kind": "market",
+       "weight": 6,
+       "height": 8
+      },
+      {
+       "id": "cp_nightmarket",
+       "kind": "market",
+       "weight": 6,
+       "height": 10
+      },
+      {
+       "id": "cp_club",
+       "kind": "club",
+       "weight": 5,
+       "height": 28
+      },
+      {
+       "id": "cp_club_b",
+       "kind": "club",
+       "weight": 5,
+       "height": 28
+      },
+      {
+       "id": "cp_holo",
+       "kind": "park",
+       "weight": 4,
+       "height": 25
+      },
+      {
+       "id": "cp_holo_b",
+       "kind": "park",
+       "weight": 4,
+       "height": 28
+      },
+      {
+       "id": "cp_avpad",
+       "kind": "pad",
+       "weight": 4,
+       "height": 36
+      },
+      {
+       "id": "cp_avpad_b",
+       "kind": "pad",
+       "weight": 4,
+       "height": 36
+      },
+      {
+       "id": "cp_monorail",
+       "kind": "transit",
+       "weight": 4,
+       "height": 26
+      },
+      {
+       "id": "cp_monorail_b",
+       "kind": "transit",
+       "weight": 4,
+       "height": 26
+      },
+      {
+       "id": "cp_factory",
+       "kind": "industry",
+       "weight": 4,
+       "height": 46
+      },
+      {
+       "id": "cp_factory_b",
+       "kind": "industry",
+       "weight": 4,
+       "height": 38
+      }
+     ],
+     "zones": [
+      {
+       "upTo": 0.35,
+       "kind": {
+        "tower": 3,
+        "hab": 1,
+        "market": 1.2,
+        "club": 1.2,
+        "park": 0.6,
+        "pad": 0.4,
+        "transit": 1.2,
+        "industry": 0.1
+       }
+      },
+      {
+       "upTo": 0.7,
+       "kind": {
+        "tower": 1.2,
+        "hab": 1.6,
+        "market": 1.2,
+        "club": 1,
+        "park": 0.8,
+        "pad": 0.8,
+        "transit": 1,
+        "industry": 0.6
+       }
+      },
+      {
+       "upTo": 9.99,
+       "kind": {
+        "tower": 0.3,
+        "hab": 1.6,
+        "market": 0.8,
+        "club": 0.6,
+        "park": 0.8,
+        "pad": 1.6,
+        "transit": 0.8,
+        "industry": 2.4
+       }
+      }
+     ]
+    },
+    "city_primitive": {
+     "plazas": [
+      "tr_plaza",
+      "tr_plaza_b"
+     ],
+     "plazaHeights": {
+      "tr_plaza": 16,
+      "tr_plaza_b": 16
+     },
+     "plazaHeight": 8,
+     "foundation": "minecraft:stone",
+     "biome": "stodd:tribal",
+     "templates": [
+      {
+       "id": "tr_huts_a",
+       "kind": "huts",
+       "weight": 9,
+       "height": 12
+      },
+      {
+       "id": "tr_huts_b",
+       "kind": "huts",
+       "weight": 8,
+       "height": 13
+      },
+      {
+       "id": "tr_huts_c",
+       "kind": "huts",
+       "weight": 7,
+       "height": 13
+      },
+      {
+       "id": "tr_hall",
+       "kind": "hall",
+       "weight": 6,
+       "height": 12
+      },
+      {
+       "id": "tr_farm",
+       "kind": "farm",
+       "weight": 7,
+       "height": 6
+      },
+      {
+       "id": "tr_pens",
+       "kind": "pens",
+       "weight": 7,
+       "height": 6
+      },
+      {
+       "id": "tr_smithy",
+       "kind": "craft",
+       "weight": 5,
+       "height": 7
+      },
+      {
+       "id": "tr_shaman",
+       "kind": "sacred",
+       "weight": 4,
+       "height": 14
+      },
+      {
+       "id": "tr_market",
+       "kind": "market",
+       "weight": 6,
+       "height": 6
+      },
+      {
+       "id": "tr_watch",
+       "kind": "tower",
+       "weight": 4,
+       "height": 26
+      },
+      {
+       "id": "tr_grove",
+       "kind": "park",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_ringhuts",
+       "kind": "huts",
+       "weight": 7,
+       "height": 11
+      },
+      {
+       "id": "tr_burial",
+       "kind": "sacred",
+       "weight": 4,
+       "height": 11
+      },
+      {
+       "id": "tr_arena",
+       "kind": "arena",
+       "weight": 3,
+       "height": 10
+      },
+      {
+       "id": "tr_orchard",
+       "kind": "farm",
+       "weight": 6,
+       "height": 11
+      },
+      {
+       "id": "tr_drying",
+       "kind": "craft",
+       "weight": 5,
+       "height": 6
+      },
+      {
+       "id": "tr_bigfire",
+       "kind": "sacred",
+       "weight": 3,
+       "height": 11
+      },
+      {
+       "id": "tr_stonering",
+       "kind": "sacred",
+       "weight": 3,
+       "height": 9
+      },
+      {
+       "id": "tr_stable",
+       "kind": "pens",
+       "weight": 5,
+       "height": 6
+      },
+      {
+       "id": "tr_huts_a_jun",
+       "kind": "huts",
+       "weight": 7,
+       "height": 12
+      },
+      {
+       "id": "tr_huts_a_sav",
+       "kind": "huts",
+       "weight": 7,
+       "height": 12
+      },
+      {
+       "id": "tr_huts_a_dusk",
+       "kind": "huts",
+       "weight": 6,
+       "height": 12
+      },
+      {
+       "id": "tr_huts_b_jun",
+       "kind": "huts",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_huts_b_sav",
+       "kind": "huts",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_huts_c_jun",
+       "kind": "huts",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_huts_c_sav",
+       "kind": "huts",
+       "weight": 6,
+       "height": 13
+      },
+      {
+       "id": "tr_hall_jun",
+       "kind": "hall",
+       "weight": 5,
+       "height": 12
+      },
+      {
+       "id": "tr_hall_sav",
+       "kind": "hall",
+       "weight": 5,
+       "height": 12
+      },
+      {
+       "id": "tr_hall_dusk",
+       "kind": "hall",
+       "weight": 4,
+       "height": 12
+      },
+      {
+       "id": "tr_farm_jun",
+       "kind": "farm",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_farm_sav",
+       "kind": "farm",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_pens_jun",
+       "kind": "pens",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_pens_sav",
+       "kind": "pens",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_smithy_jun",
+       "kind": "craft",
+       "weight": 4,
+       "height": 7
+      },
+      {
+       "id": "tr_smithy_sav",
+       "kind": "craft",
+       "weight": 4,
+       "height": 7
+      },
+      {
+       "id": "tr_smithy_dusk",
+       "kind": "craft",
+       "weight": 3,
+       "height": 7
+      },
+      {
+       "id": "tr_market_jun",
+       "kind": "market",
+       "weight": 5,
+       "height": 6
+      },
+      {
+       "id": "tr_market_sav",
+       "kind": "market",
+       "weight": 5,
+       "height": 6
+      },
+      {
+       "id": "tr_market_dusk",
+       "kind": "market",
+       "weight": 4,
+       "height": 6
+      },
+      {
+       "id": "tr_watch_jun",
+       "kind": "tower",
+       "weight": 3,
+       "height": 26
+      },
+      {
+       "id": "tr_watch_sav",
+       "kind": "tower",
+       "weight": 3,
+       "height": 26
+      },
+      {
+       "id": "tr_watch_dusk",
+       "kind": "tower",
+       "weight": 2,
+       "height": 26
+      },
+      {
+       "id": "tr_grove_jun",
+       "kind": "park",
+       "weight": 4,
+       "height": 13
+      },
+      {
+       "id": "tr_grove_sav",
+       "kind": "park",
+       "weight": 4,
+       "height": 13
+      },
+      {
+       "id": "tr_shaman_jun",
+       "kind": "sacred",
+       "weight": 3,
+       "height": 14
+      },
+      {
+       "id": "tr_shaman_sav",
+       "kind": "sacred",
+       "weight": 3,
+       "height": 14
+      }
+     ],
+     "zones": [
+      {
+       "upTo": 0.35,
+       "kind": {
+        "huts": 2,
+        "hall": 1.5,
+        "farm": 0.1,
+        "pens": 0.1,
+        "craft": 1.2,
+        "sacred": 1.6,
+        "market": 2,
+        "tower": 0.3,
+        "park": 0.5,
+        "arena": 0.8
+       }
+      },
+      {
+       "upTo": 0.7,
+       "kind": {
+        "huts": 1,
+        "hall": 1,
+        "farm": 1,
+        "pens": 1,
+        "craft": 1,
+        "sacred": 1,
+        "market": 1,
+        "tower": 1,
+        "park": 1,
+        "arena": 1
+       }
+      },
+      {
+       "upTo": 9.99,
+       "kind": {
+        "huts": 0.8,
+        "hall": 0.5,
+        "farm": 2.4,
+        "pens": 2.2,
+        "craft": 0.8,
+        "sacred": 0.6,
+        "market": 0.3,
+        "tower": 1.8,
+        "park": 1.6,
+        "arena": 0.5
+       }
+      }
+     ]
+    }
+   },
+   "villagers": 0.4,
+   "golems": 0.04
+  },
+  "deep": {
+   "villages": 0,
+   "villageStyle": "city_primitive",
+   "villageRadius": 140
+  },
+  "waystones": {
+   "worldgen": true,
+   "styles": {
+    "one_piece": "waystones:sandy_waystone",
+    "jujutsu": "waystones:blackstone_waystone",
+    "cyberpunk": "waystones:deepslate_waystone",
+    "arcane": "waystones:waystone",
+    "wild": "waystones:mossy_waystone",
+    "city": "waystones:deepslate_waystone",
+    "sky": "waystones:waystone",
+    "city_future": "waystones:waystone",
+    "city_primitive": "waystones:sandy_waystone",
+    "ember": "waystones:blackstone_waystone",
+    "sakura": "waystones:waystone",
+    "ruins": "waystones:mossy_waystone",
+    "crystal": "waystones:deepslate_waystone",
+    "skull": "waystones:sandy_waystone",
+    "deep": "waystones:deepslate_waystone"
+   }
+  },
+  "makeover": {
+   "enabled": true,
+   "cell": 48,
+   "radius": 330,
+   "landMargin": 0.06,
+   "cutCap": 148,
+   "biomeBelow": 12,
+   "biomeAbove": 60,
+   "landmarkDensity": 0.2,
+   "maxLandmarks": 40,
+   "foundationMax": 14,
+   "themes": {
+    "ember": {
+     "biome": "stodd:ember",
+     "foundation": "minecraft:blackstone",
+     "density": 1,
+     "paint": [
+      [
+       "minecraft:grass_block",
+       "minecraft:basalt"
+      ],
+      [
+       "minecraft:dirt",
+       "minecraft:blackstone"
+      ],
+      [
+       "minecraft:sand",
+       "minecraft:smooth_basalt"
+      ],
+      [
+       "#minecraft:leaves",
+       "minecraft:air"
+      ]
+     ],
+     "center": [
+      "ember_volcano",
+      "ember_caldera",
+      "ember_peak"
+     ],
+     "centerRot": -1,
+     "scatter": [
+      {
+       "id": "ember_vent",
+       "weight": 10
+      },
+      {
+       "id": "ember_forge",
+       "weight": 10
+      },
+      {
+       "id": "ember_spires",
+       "weight": 10
+      },
+      {
+       "id": "ember_henge",
+       "weight": 10
+      },
+      {
+       "id": "ember_lavalake",
+       "weight": 6
+      },
+      {
+       "id": "ember_tower",
+       "weight": 10
+      },
+      {
+       "id": "ember_vent_b",
+       "weight": 10
+      },
+      {
+       "id": "ember_spires_b",
+       "weight": 10
+      }
+     ]
+    },
+    "sakura": {
+     "biome": "stodd:sakura",
+     "foundation": "minecraft:stone_bricks",
+     "density": 1,
+     "paint": [
+      [
+       "#minecraft:leaves",
+       "minecraft:cherry_leaves[persistent=true]"
+      ],
+      [
+       "minecraft:grass_block",
+       "minecraft:moss_block"
+      ]
+     ],
+     "center": [
+      "sakura_shrine",
+      "sakura_garden"
+     ],
+     "centerRot": -1,
+     "scatter": [
+      {
+       "id": "sakura_torii",
+       "weight": 10
+      },
+      {
+       "id": "sakura_bigtree",
+       "weight": 10
+      },
+      {
+       "id": "sakura_teahouse",
+       "weight": 10
+      },
+      {
+       "id": "sakura_bamboo",
+       "weight": 10
+      },
+      {
+       "id": "sakura_zen",
+       "weight": 10
+      },
+      {
+       "id": "sakura_dojo",
+       "weight": 6
+      },
+      {
+       "id": "sakura_bridge",
+       "weight": 10
+      },
+      {
+       "id": "sakura_bigtree_b",
+       "weight": 10
+      }
+     ]
+    },
+    "ruins": {
+     "biome": "stodd:overgrown",
+     "foundation": "minecraft:mossy_stone_bricks",
+     "density": 1.1,
+     "paint": [
+      [
+       "minecraft:grass_block",
+       "minecraft:moss_block"
+      ],
+      [
+       "minecraft:sand",
+       "minecraft:mossy_cobblestone"
+      ]
+     ],
+     "center": [
+      "ruins_temple",
+      "ruins_rotunda"
+     ],
+     "centerRot": -1,
+     "scatter": [
+      {
+       "id": "ruins_arch",
+       "weight": 10
+      },
+      {
+       "id": "ruins_pillars",
+       "weight": 10
+      },
+      {
+       "id": "ruins_shrine",
+       "weight": 10
+      },
+      {
+       "id": "ruins_colonnade",
+       "weight": 6
+      },
+      {
+       "id": "ruins_well",
+       "weight": 10
+      },
+      {
+       "id": "ruins_statue",
+       "weight": 10
+      },
+      {
+       "id": "ruins_gate",
+       "weight": 10
+      },
+      {
+       "id": "ruins_arch_b",
+       "weight": 10
+      }
+     ]
+    },
+    "crystal": {
+     "biome": "stodd:crystal",
+     "foundation": "minecraft:smooth_basalt",
+     "density": 1,
+     "paint": [
+      [
+       "minecraft:grass_block",
+       "minecraft:calcite"
+      ],
+      [
+       "#minecraft:leaves",
+       "minecraft:flowering_azalea_leaves[persistent=true]"
+      ],
+      [
+       "minecraft:sand",
+       "minecraft:calcite"
+      ]
+     ],
+     "center": [
+      "crystal_heart",
+      "crystal_garden"
+     ],
+     "centerRot": -1,
+     "scatter": [
+      {
+       "id": "crystal_spire",
+       "weight": 10
+      },
+      {
+       "id": "crystal_geode",
+       "weight": 10
+      },
+      {
+       "id": "crystal_pool",
+       "weight": 10
+      },
+      {
+       "id": "crystal_arch",
+       "weight": 6
+      },
+      {
+       "id": "crystal_field",
+       "weight": 10
+      },
+      {
+       "id": "crystal_altar",
+       "weight": 10
+      },
+      {
+       "id": "crystal_geode_b",
+       "weight": 10
+      },
+      {
+       "id": "crystal_spire_b",
+       "weight": 10
+      }
+     ]
+    },
+    "skull": {
+     "biome": "stodd:skullcove",
+     "foundation": "minecraft:stone",
+     "density": 1,
+     "paint": [
+      [
+       "minecraft:grass_block",
+       "minecraft:coarse_dirt"
+      ],
+      [
+       "#minecraft:leaves",
+       "minecraft:air"
+      ]
+     ],
+     "center": [
+      "skull_fort",
+      "skull_harbour"
+     ],
+     "centerRot": -1,
+     "scatter": [
+      {
+       "id": "skull_wreck",
+       "weight": 6
+      },
+      {
+       "id": "skull_cave",
+       "weight": 10
+      },
+      {
+       "id": "skull_ribs",
+       "weight": 6
+      },
+      {
+       "id": "skull_gallows",
+       "weight": 10
+      },
+      {
+       "id": "skull_camp",
+       "weight": 6
+      },
+      {
+       "id": "skull_totems",
+       "weight": 10
+      },
+      {
+       "id": "skull_bones",
+       "weight": 10
+      },
+      {
+       "id": "skull_wreck_b",
+       "weight": 6
+      }
+     ]
+    },
+    "one_piece": {
+     "biome": null,
+     "foundation": "minecraft:sandstone",
+     "density": 0.8,
+     "paint": [],
+     "center": [
+      "op_marine_base",
+      "op_pirate_port"
+     ],
+     "centerRot": -1,
+     "scatter": [
+      {
+       "id": "op_drydock",
+       "weight": 6
+      },
+      {
+       "id": "op_wreck",
+       "weight": 8
+      },
+      {
+       "id": "op_pirate_camp",
+       "weight": 10
+      },
+      {
+       "id": "op_x_marks",
+       "weight": 8
+      },
+      {
+       "id": "op_crows_nest",
+       "weight": 8
+      },
+      {
+       "id": "op_tavern",
+       "weight": 8
+      },
+      {
+       "id": "op_bounty_board",
+       "weight": 10
+      },
+      {
+       "id": "op_cannon_battery",
+       "weight": 8
+      },
+      {
+       "id": "op_marine_post",
+       "weight": 8
+      },
+      {
+       "id": "op_tangerine_grove",
+       "weight": 6
+      }
+     ]
+    },
+    "jujutsu": {
+     "biome": null,
+     "foundation": "minecraft:stone_bricks",
+     "density": 0.8,
+     "paint": [],
+     "center": [
+      "jjk_malevolent_shrine",
+      "jjk_jujutsu_high"
+     ],
+     "centerRot": -1,
+     "scatter": [
+      {
+       "id": "jjk_torii_path",
+       "weight": 10
+      },
+      {
+       "id": "jjk_hokora",
+       "weight": 10
+      },
+      {
+       "id": "jjk_cursed_well",
+       "weight": 8
+      },
+      {
+       "id": "jjk_graveyard",
+       "weight": 8
+      },
+      {
+       "id": "jjk_curse_womb",
+       "weight": 6
+      },
+      {
+       "id": "jjk_finger_altar",
+       "weight": 6
+      },
+      {
+       "id": "jjk_ruined_dojo",
+       "weight": 8
+      },
+      {
+       "id": "jjk_veil",
+       "weight": 6
+      },
+      {
+       "id": "jjk_shibuya_exit",
+       "weight": 6
+      }
+     ]
+    }
+   },
+   "landmarks": {
+    "ember_volcano": {
+     "size": [
+      47,
+      30,
+      47
+     ],
+     "foot": 3
+    },
+    "ember_vent": {
+     "size": [
+      15,
+      9,
+      15
+     ],
+     "foot": 3
+    },
+    "ember_forge": {
+     "size": [
+      21,
+      13,
+      17
+     ],
+     "foot": 3
+    },
+    "ember_spires": {
+     "size": [
+      17,
+      13,
+      17
+     ],
+     "foot": 3
+    },
+    "sakura_shrine": {
+     "size": [
+      47,
+      38,
+      47
+     ],
+     "foot": 3
+    },
+    "sakura_torii": {
+     "size": [
+      17,
+      13,
+      13
+     ],
+     "foot": 3
+    },
+    "sakura_bigtree": {
+     "size": [
+      21,
+      23,
+      21
+     ],
+     "foot": 3
+    },
+    "sakura_teahouse": {
+     "size": [
+      21,
+      10,
+      19
+     ],
+     "foot": 3
+    },
+    "ruins_temple": {
+     "size": [
+      47,
+      24,
+      47
+     ],
+     "foot": 3
+    },
+    "ruins_arch": {
+     "size": [
+      15,
+      13,
+      9
+     ],
+     "foot": 3
+    },
+    "ruins_pillars": {
+     "size": [
+      17,
+      12,
+      17
+     ],
+     "foot": 3
+    },
+    "ruins_shrine": {
+     "size": [
+      15,
+      12,
+      15
+     ],
+     "foot": 3
+    },
+    "crystal_heart": {
+     "size": [
+      47,
+      30,
+      47
+     ],
+     "foot": 3
+    },
+    "crystal_spire": {
+     "size": [
+      15,
+      24,
+      15
+     ],
+     "foot": 3
+    },
+    "crystal_geode": {
+     "size": [
+      21,
+      12,
+      21
+     ],
+     "foot": 3
+    },
+    "crystal_pool": {
+     "size": [
+      19,
+      11,
+      19
+     ],
+     "foot": 3
+    },
+    "skull_fort": {
+     "size": [
+      47,
+      23,
+      47
+     ],
+     "foot": 3
+    },
+    "skull_wreck": {
+     "size": [
+      37,
+      20,
+      15
+     ],
+     "foot": 3
+    },
+    "skull_cave": {
+     "size": [
+      19,
+      12,
+      17
+     ],
+     "foot": 3
+    },
+    "skull_ribs": {
+     "size": [
+      25,
+      14,
+      13
+     ],
+     "foot": 3
+    },
+    "sky_ruin": {
+     "size": [
+      17,
+      12,
+      17
+     ],
+     "foot": 3
+    },
+    "sky_temple": {
+     "size": [
+      95,
+      80,
+      95
+     ],
+     "foot": 34
+    },
+    "sky_shrine": {
+     "size": [
+      15,
+      11,
+      15
+     ],
+     "foot": 3
+    },
+    "ember_henge": {
+     "size": [
+      21,
+      13,
+      21
+     ],
+     "foot": 3
+    },
+    "ember_lavalake": {
+     "size": [
+      27,
+      8,
+      23
+     ],
+     "foot": 3
+    },
+    "ember_tower": {
+     "size": [
+      15,
+      26,
+      15
+     ],
+     "foot": 3
+    },
+    "ember_vent_b": {
+     "size": [
+      15,
+      10,
+      15
+     ],
+     "foot": 3
+    },
+    "ember_spires_b": {
+     "size": [
+      17,
+      11,
+      17
+     ],
+     "foot": 3
+    },
+    "ember_caldera": {
+     "size": [
+      47,
+      20,
+      47
+     ],
+     "foot": 3
+    },
+    "ember_peak": {
+     "size": [
+      47,
+      38,
+      47
+     ],
+     "foot": 3
+    },
+    "sakura_bamboo": {
+     "size": [
+      19,
+      17,
+      19
+     ],
+     "foot": 3
+    },
+    "sakura_zen": {
+     "size": [
+      23,
+      9,
+      23
+     ],
+     "foot": 3
+    },
+    "sakura_dojo": {
+     "size": [
+      25,
+      14,
+      21
+     ],
+     "foot": 3
+    },
+    "sakura_bridge": {
+     "size": [
+      23,
+      10,
+      13
+     ],
+     "foot": 3
+    },
+    "sakura_bigtree_b": {
+     "size": [
+      21,
+      23,
+      21
+     ],
+     "foot": 3
+    },
+    "sakura_garden": {
+     "size": [
+      47,
+      38,
+      47
+     ],
+     "foot": 3
+    },
+    "ruins_colonnade": {
+     "size": [
+      31,
+      12,
+      13
+     ],
+     "foot": 3
+    },
+    "ruins_well": {
+     "size": [
+      17,
+      11,
+      17
+     ],
+     "foot": 3
+    },
+    "ruins_statue": {
+     "size": [
+      15,
+      13,
+      15
+     ],
+     "foot": 3
+    },
+    "ruins_gate": {
+     "size": [
+      17,
+      13,
+      7
+     ],
+     "foot": 3
+    },
+    "ruins_arch_b": {
+     "size": [
+      15,
+      13,
+      9
+     ],
+     "foot": 3
+    },
+    "ruins_rotunda": {
+     "size": [
+      47,
+      19,
+      47
+     ],
+     "foot": 3
+    },
+    "crystal_arch": {
+     "size": [
+      25,
+      20,
+      11
+     ],
+     "foot": 3
+    },
+    "crystal_field": {
+     "size": [
+      21,
+      18,
+      21
+     ],
+     "foot": 3
+    },
+    "crystal_altar": {
+     "size": [
+      19,
+      14,
+      19
+     ],
+     "foot": 3
+    },
+    "crystal_geode_b": {
+     "size": [
+      21,
+      12,
+      21
+     ],
+     "foot": 3
+    },
+    "crystal_spire_b": {
+     "size": [
+      15,
+      24,
+      15
+     ],
+     "foot": 3
+    },
+    "crystal_garden": {
+     "size": [
+      47,
+      43,
+      47
+     ],
+     "foot": 3
+    },
+    "skull_gallows": {
+     "size": [
+      17,
+      12,
+      15
+     ],
+     "foot": 3
+    },
+    "skull_camp": {
+     "size": [
+      27,
+      12,
+      23
+     ],
+     "foot": 3
+    },
+    "skull_totems": {
+     "size": [
+      21,
+      15,
+      21
+     ],
+     "foot": 3
+    },
+    "skull_bones": {
+     "size": [
+      19,
+      9,
+      19
+     ],
+     "foot": 3
+    },
+    "skull_wreck_b": {
+     "size": [
+      37,
+      20,
+      15
+     ],
+     "foot": 3
+    },
+    "skull_harbour": {
+     "size": [
+      47,
+      19,
+      47
+     ],
+     "foot": 3
+    },
+    "sky_obelisk": {
+     "size": [
+      11,
+      21,
+      11
+     ],
+     "foot": 3
+    },
+    "sky_hut": {
+     "size": [
+      13,
+      11,
+      13
+     ],
+     "foot": 3
+    },
+    "op_marine_base": {
+     "size": [
+      39,
+      25,
+      39
+     ],
+     "foot": 3
+    },
+    "op_pirate_port": {
+     "size": [
+      41,
+      15,
+      41
+     ],
+     "foot": 3
+    },
+    "op_drydock": {
+     "size": [
+      33,
+      24,
+      15
+     ],
+     "foot": 3
+    },
+    "op_wreck": {
+     "size": [
+      27,
+      7,
+      13
+     ],
+     "foot": 3
+    },
+    "op_pirate_camp": {
+     "size": [
+      21,
+      11,
+      19
+     ],
+     "foot": 3
+    },
+    "op_x_marks": {
+     "size": [
+      15,
+      12,
+      15
+     ],
+     "foot": 3
+    },
+    "op_crows_nest": {
+     "size": [
+      11,
+      27,
+      11
+     ],
+     "foot": 3
+    },
+    "op_tavern": {
+     "size": [
+      19,
+      14,
+      17
+     ],
+     "foot": 3
+    },
+    "op_bounty_board": {
+     "size": [
+      13,
+      8,
+      11
+     ],
+     "foot": 3
+    },
+    "op_cannon_battery": {
+     "size": [
+      19,
+      10,
+      13
+     ],
+     "foot": 3
+    },
+    "op_marine_post": {
+     "size": [
+      17,
+      13,
+      15
+     ],
+     "foot": 3
+    },
+    "op_tangerine_grove": {
+     "size": [
+      21,
+      9,
+      21
+     ],
+     "foot": 3
+    },
+    "jjk_malevolent_shrine": {
+     "size": [
+      41,
+      22,
+      41
+     ],
+     "foot": 3
+    },
+    "jjk_jujutsu_high": {
+     "size": [
+      43,
+      15,
+      43
+     ],
+     "foot": 3
+    },
+    "jjk_torii_path": {
+     "size": [
+      25,
+      11,
+      9
+     ],
+     "foot": 3
+    },
+    "jjk_hokora": {
+     "size": [
+      9,
+      10,
+      9
+     ],
+     "foot": 3
+    },
+    "jjk_cursed_well": {
+     "size": [
+      11,
+      8,
+      11
+     ],
+     "foot": 3
+    },
+    "jjk_graveyard": {
+     "size": [
+      19,
+      7,
+      17
+     ],
+     "foot": 3
+    },
+    "jjk_curse_womb": {
+     "size": [
+      15,
+      9,
+      15
+     ],
+     "foot": 3
+    },
+    "jjk_finger_altar": {
+     "size": [
+      13,
+      9,
+      13
+     ],
+     "foot": 3
+    },
+    "jjk_ruined_dojo": {
+     "size": [
+      19,
+      15,
+      15
+     ],
+     "foot": 3
+    },
+    "jjk_veil": {
+     "size": [
+      19,
+      12,
+      19
+     ],
+     "foot": 3
+    },
+    "jjk_shibuya_exit": {
+     "size": [
+      13,
+      7,
+      13
+     ],
+     "foot": 3
+    }
+   },
+   "sky": {
+    "enabled": true,
+    "biome": "",
+    "biomeLow": 80,
+    "biomeHigh": 318,
+    "perCell": 0,
+    "density": 0.9,
+    "foundation": "minecraft:stone",
+    "styles": [
+     {
+      "name": "meadow",
+      "features": [
+       [
+        "minecraft:oak",
+        3
+       ],
+       [
+        "minecraft:birch",
+        2
+       ],
+       [
+        "minecraft:fancy_oak",
+        1
+       ],
+       [
+        "minecraft:flower_default",
+        5
+       ],
+       [
+        "minecraft:patch_grass",
+        6
+       ],
+       [
+        "minecraft:forest_rock",
+        1
+       ]
+      ]
+     },
+     {
+      "name": "blossom",
+      "features": [
+       [
+        "minecraft:cherry",
+        4
+       ],
+       [
+        "minecraft:flower_cherry",
+        5
+       ],
+       [
+        "minecraft:patch_grass",
+        4
+       ],
+       [
+        "minecraft:flower_flower_forest",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "grove",
+      "features": [
+       [
+        "minecraft:azalea_tree",
+        3
+       ],
+       [
+        "minecraft:oak",
+        2
+       ],
+       [
+        "minecraft:patch_tall_grass",
+        3
+       ],
+       [
+        "minecraft:flower_default",
+        3
+       ],
+       [
+        "minecraft:forest_rock",
+        2
+       ]
+      ]
+     },
+     {
+      "name": "pines",
+      "features": [
+       [
+        "minecraft:spruce",
+        5
+       ],
+       [
+        "minecraft:patch_grass",
+        3
+       ],
+       [
+        "minecraft:forest_rock",
+        3
+       ],
+       [
+        "minecraft:flower_default",
+        1
+       ]
+      ]
+     }
+    ],
+    "scatter": [
+     {
+      "id": "sky_ruin",
+      "weight": 10
+     },
+     {
+      "id": "sky_shrine",
+      "weight": 10
+     },
+     {
+      "id": "sky_obelisk",
+      "weight": 10
+     },
+     {
+      "id": "sky_hut",
+      "weight": 10
+     }
+    ],
+    "temple": {
+     "enabled": true,
+     "id": "sky_temple",
+     "every": 15,
+     "minRadius": 72
+    }
+   }
+  },
+  "origins": {
+   "list": [
+    "human",
+    "devil_fruit_user",
+    "cyberware_user",
+    "swordsman",
+    "sorcerer",
+    "dark_magician",
+    "weakling",
+    "marksman",
+    "brawler",
+    "skyborn"
+   ],
+   "names": {
+    "human": "Standard Human",
+    "devil_fruit_user": "Devil Fruit User",
+    "cyberware_user": "Cyberware User",
+    "swordsman": "Swordsman",
+    "sorcerer": "Sorcerer",
+    "dark_magician": "Dark Magician",
+    "weakling": "Weakling",
+    "marksman": "Marksman",
+    "brawler": "Brawler",
+    "skyborn": "Skyborn"
+   },
+   "rules": {
+    "human": {
+     "fruit": false,
+     "sorcery": false,
+     "magic": false,
+     "cyber": true
+    },
+    "devil_fruit_user": {
+     "fruit": true,
+     "sorcery": false,
+     "magic": false,
+     "cyber": true
+    },
+    "cyberware_user": {
+     "fruit": true,
+     "sorcery": false,
+     "magic": false,
+     "cyber": true
+    },
+    "swordsman": {
+     "fruit": "path",
+     "sorcery": "path",
+     "magic": false,
+     "cyber": true
+    },
+    "sorcerer": {
+     "fruit": false,
+     "sorcery": true,
+     "magic": false,
+     "cyber": false
+    },
+    "dark_magician": {
+     "fruit": true,
+     "sorcery": false,
+     "magic": true,
+     "cyber": false
+    },
+    "weakling": {
+     "fruit": false,
+     "sorcery": false,
+     "magic": false,
+     "cyber": true
+    },
+    "marksman": {
+     "fruit": "path",
+     "sorcery": "path",
+     "magic": false,
+     "cyber": true
+    },
+    "brawler": {
+     "fruit": false,
+     "sorcery": true,
+     "magic": false,
+     "cyber": true
+    },
+    "skyborn": {
+     "fruit": false,
+     "sorcery": false,
+     "magic": false,
+     "cyber": false
+    }
+   },
+   "systemNames": {
+    "fruit": "Devil Fruit",
+    "sorcery": "Cursed Energy",
+    "magic": "Dark Magic"
+   },
+   "detect": {
+    "fruit": {
+     "names": {
+      "src": "prime ?piece",
+      "i": true
+     },
+     "ids": {
+      "src": "(true_?prime|prime_?piece|^tpp$)",
+      "i": true
+     },
+     "items": {
+      "src": "(no_mi|nomi|fruit)",
+      "i": false
+     }
+    },
+    "magic": {
+     "names": {
+      "src": "^malum$",
+      "i": true
+     },
+     "ids": {
+      "src": "^malum$",
+      "i": true
+     },
+     "items": {
+      "src": "^(totemic_staff|mnemonic_hex_staff|staff_of_the_auric_flame|erosion_scepter|crude_scythe|soul_stained_steel_scythe|edge_of_deliverance|weight_of_worlds|tyrving|creative_scythe|catalyst_lobber|lamplighters_tongs|spirit_pouch|poppet|spectral_lens|spectral_optic|the_device|the_vessel|void_tablet|soul_hunter_(cloak|robe|leggings|boots)|malignant_stronghold_(helmet|chestplate|leggings|boots)|(sacred|wicked|arcane|eldritch|aerial|aqueous|earthen|infernal|umbral)_spirit|encyclopedia_(arcana|esoterica)|rune_of_[a-z_]+|ring_of_[a-z_]+|necklace_of_[a-z_]+|belt_of_[a-z_]+|gilded_(ring|belt)|ornate_(ring|necklace)|(runic|elaborate|glass|gluttonous)_brooch)$",
+      "i": false
+     },
+     "blocks": {
+      "src": "^(spirit_altar|runic_workbench|spirit_crucible|spirit_catalyzer|repair_pylon|runewood_totem_base|soulwood_totem_base|ritual_plinth|weavers_workbench|spirit_jar|mending_diffuser|impurity_stabilizer|shielding_apparatus|warping_engine|accelerating_inlay|void_conduit|void_depot|runewood_obelisk|brilliant_obelisk)$",
+      "i": false
+     }
+    }
+   },
+   "sorcery": {
+    "items": [],
+    "namespaces": {
+     "src": "^(jujutsucraft|jjk_addon|sorceryfight|jujutsucrafts):",
+     "i": false
+    },
+    "bookId": {
+     "src": "(book|tome|scroll|grimoire|manual|technique|skill_select|selection|reroll)",
+     "i": false
+    },
+    "bookName": {
+     "src": "(cursed technique|technique (book|scroll|tome|selection)|(book|scroll|tome) of .*technique|skill selection)",
+     "i": true
+    },
+    "itemPattern": {
+     "src": "(?:^(jujutsucraft|jjk_addon|jujutsucrafts|sorceryfight):[a-z0-9_]*(technique|skill_selection|selection_book|skill_book|reroll)[a-z0-9_]*$)|(?:^(jujutsucraft|jjk_addon|jujutsucrafts|sorceryfight):[a-z0-9_]*(finger|sorcerer_shard|cursed_object|cursed_womb|death_painting)[a-z0-9_]*$)",
+     "i": false
+    }
+   },
+   "ripperdocBlocks": [
+    "project_edgerunner:ripperdoc"
+   ],
+   "ripperdocEntity": {
+    "src": "ripperdoc",
+    "i": false
+   },
+   "slotIds": [
+    "charm",
+    "hands",
+    "ring",
+    "necklace",
+    "head",
+    "back",
+    "belt",
+    "body",
+    "bracelet",
+    "feet",
+    "curio"
+   ],
+   "slots": {
+    "human": {
+     "charm": 7,
+     "hands": 4,
+     "ring": 4,
+     "necklace": 2,
+     "head": 1,
+     "back": 1,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 1,
+     "feet": 1,
+     "curio": 1
+    },
+    "swordsman": {
+     "charm": 5,
+     "hands": 4,
+     "ring": 4,
+     "necklace": 1,
+     "head": 1,
+     "back": 1,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 1,
+     "feet": 1,
+     "curio": 1
+    },
+    "sorcerer": {
+     "charm": 4,
+     "hands": 2,
+     "ring": 2,
+     "necklace": 1,
+     "head": 1,
+     "back": 1,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 0,
+     "feet": 1,
+     "curio": 0
+    },
+    "devil_fruit_user": {
+     "charm": 4,
+     "hands": 2,
+     "ring": 2,
+     "necklace": 1,
+     "head": 1,
+     "back": 0,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 0,
+     "feet": 1,
+     "curio": 0
+    },
+    "cyberware_user": {
+     "charm": 3,
+     "hands": 2,
+     "ring": 2,
+     "necklace": 0,
+     "head": 1,
+     "back": 1,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 0,
+     "feet": 1,
+     "curio": 0
+    },
+    "dark_magician": {
+     "charm": 4,
+     "hands": 2,
+     "ring": 4,
+     "necklace": 2,
+     "head": 1,
+     "back": 1,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 0,
+     "feet": 1,
+     "curio": 1
+    },
+    "marksman": {
+     "charm": 4,
+     "hands": 3,
+     "ring": 3,
+     "necklace": 1,
+     "head": 1,
+     "back": 1,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 1,
+     "feet": 1,
+     "curio": 1
+    },
+    "weakling": {
+     "charm": 0,
+     "hands": 0,
+     "ring": 1,
+     "necklace": 0,
+     "head": 0,
+     "back": 0,
+     "belt": 0,
+     "body": 0,
+     "bracelet": 0,
+     "feet": 0,
+     "curio": 0
+    },
+    "brawler": {
+     "charm": 3,
+     "hands": 4,
+     "ring": 2,
+     "necklace": 1,
+     "head": 1,
+     "back": 0,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 2,
+     "feet": 1,
+     "curio": 0
+    },
+    "skyborn": {
+     "charm": 4,
+     "hands": 3,
+     "ring": 3,
+     "necklace": 2,
+     "head": 1,
+     "back": 2,
+     "belt": 1,
+     "body": 1,
+     "bracelet": 1,
+     "feet": 1,
+     "curio": 1
+    }
+   },
+   "slotsByMilestone": {
+    "weakling": [
+     {
+      "charm": 0,
+      "hands": 0,
+      "ring": 1,
+      "necklace": 0,
+      "head": 0,
+      "back": 0,
+      "belt": 0,
+      "body": 0,
+      "bracelet": 0,
+      "feet": 0,
+      "curio": 0
+     },
+     {
+      "charm": 1,
+      "hands": 1,
+      "ring": 2,
+      "necklace": 1,
+      "head": 1,
+      "back": 0,
+      "belt": 0,
+      "body": 0,
+      "bracelet": 0,
+      "feet": 0,
+      "curio": 0
+     },
+     {
+      "charm": 2,
+      "hands": 2,
+      "ring": 2,
+      "necklace": 1,
+      "head": 1,
+      "back": 0,
+      "belt": 0,
+      "body": 0,
+      "bracelet": 0,
+      "feet": 1,
+      "curio": 0
+     },
+     {
+      "charm": 3,
+      "hands": 2,
+      "ring": 3,
+      "necklace": 1,
+      "head": 1,
+      "back": 0,
+      "belt": 1,
+      "body": 0,
+      "bracelet": 0,
+      "feet": 1,
+      "curio": 0
+     },
+     {
+      "charm": 4,
+      "hands": 3,
+      "ring": 3,
+      "necklace": 2,
+      "head": 1,
+      "back": 0,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 0,
+      "feet": 1,
+      "curio": 0
+     },
+     {
+      "charm": 5,
+      "hands": 3,
+      "ring": 4,
+      "necklace": 2,
+      "head": 1,
+      "back": 0,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 1,
+      "feet": 1,
+      "curio": 0
+     },
+     {
+      "charm": 6,
+      "hands": 4,
+      "ring": 4,
+      "necklace": 2,
+      "head": 1,
+      "back": 1,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 1,
+      "feet": 1,
+      "curio": 0
+     },
+     {
+      "charm": 7,
+      "hands": 4,
+      "ring": 4,
+      "necklace": 2,
+      "head": 1,
+      "back": 1,
+      "belt": 1,
+      "body": 1,
+      "bracelet": 1,
+      "feet": 1,
+      "curio": 1
+     }
+    ]
+   },
+   "slotMilestoneEvery": 5,
+   "cyberCapacity": {
+    "human": {
+     "base": 140,
+     "perLevel": 4
+    },
+    "devil_fruit_user": {
+     "base": 50,
+     "perLevel": 0
+    },
+    "swordsman": {
+     "base": 60,
+     "perLevel": 0
+    },
+    "cyberware_user": {
+     "base": 600,
+     "perLevel": 20
+    },
+    "sorcerer": {
+     "base": 0,
+     "perLevel": 0
+    },
+    "dark_magician": {
+     "base": 0,
+     "perLevel": 0
+    },
+    "marksman": {
+     "base": 220,
+     "perLevel": 6
+    },
+    "weakling": {
+     "base": 100,
+     "perLevel": 6
+    },
+    "brawler": {
+     "base": 180,
+     "perLevel": 5
+    },
+    "skyborn": {
+     "base": 0,
+     "perLevel": 0
+    }
+   },
+   "cyberCapacityCommands": [
+    "projectedgerunner cyberware capacity set {p} {v}",
+    "projectedgerunner cyberware capacity set {v} {p}",
+    "execute as {p} run projectedgerunner cyberware capacity set {v}"
+   ],
+   "jjcVariablesClass": "net.mcreator.jujutsucraft.network.JujutsucraftModVariables"
+  },
+  "sky": {
+   "enabled": true,
+   "minY": 150,
+   "probeY": 227,
+   "scanStep": 64,
+   "minRadius": 48
+  },
+  "logPose": {
+   "dwellTicks": 600,
+   "centerTicks": 60,
+   "centerRadius": 40,
+   "arriveRadius": 24,
+   "giveOnFirstJoin": true,
+   "maxRecorded": 96,
+   "searchRadii": [
+    800,
+    1500,
+    3000,
+    5000
+   ],
+   "skyMinY": 200,
+   "modes": [
+    {
+     "id": "next",
+     "name": "Next island",
+     "kind": "next",
+     "themes": []
+    }
+   ]
+  }
+ },
+ "titleDefaults": [
+  {
+   "boss": "minecraft:ender_dragon",
+   "title": "Dragonslayer"
+  },
+  {
+   "boss": "minecraft:wither",
+   "title": "Witherbane"
+  },
+  {
+   "boss": "minecraft:warden",
+   "title": "Silencer of the Deep"
+  },
+  {
+   "boss": "minecraft:elder_guardian",
+   "title": "Tidebreaker"
+  },
+  {
+   "boss": "twilightforest:naga",
+   "title": "Naga Hunter"
+  },
+  {
+   "boss": "twilightforest:lich",
+   "title": "Lichbreaker"
+  },
+  {
+   "boss": "twilightforest:minoshroom",
+   "title": "Labyrinth Victor"
+  },
+  {
+   "boss": "twilightforest:hydra",
+   "title": "Hydra Slayer"
+  },
+  {
+   "boss": "twilightforest:knight_phantom",
+   "title": "Phantom Breaker"
+  },
+  {
+   "boss": "twilightforest:ur_ghast",
+   "title": "Tyrant Ghastbane"
+  },
+  {
+   "boss": "twilightforest:alpha_yeti",
+   "title": "Yeti Hunter"
+  },
+  {
+   "boss": "twilightforest:snow_queen",
+   "title": "Queenbreaker"
+  },
+  {
+   "boss": "cataclysm:ignis",
+   "title": "Flamebreaker"
+  },
+  {
+   "boss": "cataclysm:netherite_monstrosity",
+   "title": "Monstrosity Slayer"
+  },
+  {
+   "boss": "cataclysm:ender_guardian",
+   "title": "Voidbreaker"
+  },
+  {
+   "boss": "cataclysm:the_harbinger",
+   "title": "Harbinger's End"
+  },
+  {
+   "boss": "cataclysm:the_leviathan",
+   "title": "Leviathan Slayer"
+  },
+  {
+   "boss": "cataclysm:ancient_remnant",
+   "title": "Remnant Breaker"
+  },
+  {
+   "boss": "cataclysm:maledictus",
+   "title": "Cursebreaker"
+  },
+  {
+   "boss": "cataclysm:scylla",
+   "title": "Stormbreaker"
+  },
+  {
+   "boss": "mowziesmobs:ferrous_wroughtnaut",
+   "title": "Ironclad"
+  },
+  {
+   "boss": "mowziesmobs:frostmaw",
+   "title": "Frostbreaker"
+  },
+  {
+   "boss": "mowziesmobs:umvuthi",
+   "title": "Sunslayer"
+  },
+  {
+   "boss": "bosses:lich",
+   "title": "Night Lich Slayer"
+  },
+  {
+   "boss": "bosses:obsidilith",
+   "title": "Obsidian Breaker"
+  },
+  {
+   "boss": "bosses:gauntlet",
+   "title": "Gauntlet Crusher"
+  },
+  {
+   "boss": "bosses:void_blossom",
+   "title": "Blossom Reaper"
+  },
+  {
+   "boss": "aether:slider",
+   "title": "Sliderbreaker"
+  },
+  {
+   "boss": "aether:valkyrie_queen",
+   "title": "Valkyrie's Bane"
+  },
+  {
+   "boss": "aether:sun_spirit",
+   "title": "Sunbringer"
+  },
+  {
+   "boss": "terramity:gob",
+   "title": "Gnome Kingslayer"
+  },
+  {
+   "boss": "terramity:super_sniffer",
+   "title": "Sniffer Buster"
+  },
+  {
+   "boss": "terramity:ultra_sniffer",
+   "title": "Limit Breaker"
+  },
+  {
+   "boss": "terramity:trial_guardian",
+   "title": "Spire Conqueror"
+  },
+  {
+   "boss": "terramity:enchanter_merlin",
+   "title": "Spellbreaker"
+  },
+  {
+   "boss": "terramity:sorceress_circe",
+   "title": "Hexbreaker"
+  },
+  {
+   "boss": "terramity:gundalf",
+   "title": "Archmage's Bane"
+  },
+  {
+   "boss": "stodd:vihitor",
+   "title": "Stronger Than the Strongest",
+   "bounty": 900000000,
+   "style": "legendary"
+  },
+  {
+   "boss": "stodd:ryomengyo",
+   "title": "King of Drowned Curses",
+   "bounty": 450000000,
+   "style": "cursed"
+  },
+  {
+   "boss": "stodd:vihitor_lesser",
+   "title": "Unmasker of the Pretender",
+   "bounty": 300000000,
+   "style": "legendary"
+  },
+  {
+   "boss": "stodd:ryomengyo_lesser",
+   "title": "Bane of the Drowned Prince",
+   "bounty": 150000000,
+   "style": "cursed"
+  },
+  {
+   "boss": "stodd:king_of_the_pirates",
+   "title": "King of the Pirates",
+   "style": "king"
+  }
+ ]
+}

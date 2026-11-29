@@ -1,0 +1,17 @@
+{
+ "name": "Chrome",
+ "icon": "minecraft:redstone",
+ "category": "stodd_core:powers",
+ "sortnum": 4,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Cyberware is fitted at a ripperdoc. Every origin has a $(thing)tolerance$(): the Cyberware User's is enormous (600, growing 20 a level), a human's light, a Devil Fruit User's almost nothing, and Sorcerers, Dark Magicians and Skyborn are refused outright.$(br2)Night City islands hold the ripperdocs, the dealers - and the gangs.",
+   "title": "Project: Edgerunner"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)Water shorts it out.$() Carry more than 200 load of chrome into water waist-deep and you short-circuit: you sink, and your implants switch off until you have been dry for five seconds.$(br2)A crewmate can right-click you to haul you out."
+  }
+ ]
+}

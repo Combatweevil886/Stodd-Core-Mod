@@ -1,0 +1,108 @@
+// Frostfang Isle (STODD Core 3.10): Shattered glaciers, ice spires and the camps of those who survived the storm.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "frost",
+  "order": 153,
+  "kind": "dressed",
+  "name": "Frostfang Isle",
+  "color": "aqua",
+  "weight": 3,
+  "minDistance": 28000,
+  "requiresMod": "/biomeswevegone|biomes ?we.?ve ?gone|oh the biomes/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Frostfang",
+    "Rime",
+    "Glacier",
+    "Hoarfrost",
+    "Icefall",
+    "Winterhold"
+  ],
+  "waystone": "waystones:deepslate_waystone",
+  "biome": "biomeswevegone:shattered_glacier",
+  "foundation": "minecraft:packed_ice",
+  "paint": [
+    [
+      "minecraft:grass_block",
+      "minecraft:snow_block"
+    ],
+    [
+      "minecraft:dirt",
+      "minecraft:packed_ice"
+    ]
+  ],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "frost_icespire",
+      "frost_frostcamp"
+    ],
+    "scatter": [
+      {
+        "id": "frost_spikes_ice",
+        "weight": 10
+      },
+      {
+        "id": "frost_hut",
+        "weight": 10
+      },
+      {
+        "id": "frost_camp",
+        "weight": 10
+      },
+      {
+        "id": "frost_obelisk",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "frost_icespire": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "frost_frostcamp": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "frost_spikes_ice": {
+      "size": [
+        17,
+        18,
+        17
+      ]
+    },
+    "frost_hut": {
+      "size": [
+        15,
+        14,
+        15
+      ]
+    },
+    "frost_camp": {
+      "size": [
+        15,
+        8,
+        15
+      ]
+    },
+    "frost_obelisk": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    }
+  }
+}

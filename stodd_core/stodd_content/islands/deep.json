@@ -1,0 +1,30 @@
+// SUNKEN ISLANDS (lowering): one of the normal islands sunk deep under the sea inside a dome of bubble.
+// Which islands: `share` of all islands (a word or 0-1), and per island type its `elevation` (see the other files).
+// Everything here applies to worlds created afterwards.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "deep",
+  "kind": "deep",
+  "name": "Sunken",
+  "color": "dark_aqua",
+  "enabled": true,
+  "share": "normal",
+  "names": ["Abyss", "Deep", "Grotto", "Trench", "Sunken Hold", "Pearl"],
+  "waystone": "waystones:deepslate_waystone",
+  "terrain": { "relief": 0.85 },
+  "dome": {
+    "base": 12,
+    "coastDepth": -3,
+    "waterAbove": 6,
+    "margin": 40,
+    "depthBelow": 24,
+    "slope": 64,
+    "lighting": 4,
+    "light": 13,
+    "breakable": false
+  },
+  "shafts": { "stream": true, "tube": true, "radius": 10 },
+  "village": { "share": 0, "style": "city_primitive", "radius": 140 }
+}

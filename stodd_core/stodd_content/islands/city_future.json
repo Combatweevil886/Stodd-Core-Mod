@@ -1,0 +1,110 @@
+// Neo City: spires, domes, maglev lines and hab stacks.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "city_future",
+  "order": 70,
+  "kind": "city",
+  "name": "Neo City",
+  "color": "aqua",
+  "share": 0.0125,            // 3.9.2: a quarter of 3.9.1's 0.05
+  "minDistance": 900,
+  "requiresMod": null,
+  "mobs": { "namespaces": [], "alsoFrom": ["cyberpunk"] },
+  "elevation": "any",
+  "names": ["Nexus", "Arcology", "Helix", "Orbital", "Prime", "Vector"],
+  "waystone": "waystones:waystone",
+  "locate": ["neocity", "future"],
+  "biome": "stodd:neo_city",
+  "foundation": "minecraft:light_gray_concrete",
+  "city": {
+    "plazas": ["nc_plaza", "nc_plaza_b"],
+    "plazaHeights": { "nc_plaza": 20, "nc_plaza_b": 25 },
+    "templates": [
+      { "id": "nc_spire_a", "kind": "tower", "weight": 7, "height": 104 },
+      { "id": "nc_spire_b", "kind": "tower", "weight": 6, "height": 90 },
+      { "id": "nc_ringtower", "kind": "tower", "weight": 6, "height": 96 },
+      { "id": "nc_terrace", "kind": "hab", "weight": 8, "height": 51 },
+      { "id": "nc_terrace_b", "kind": "hab", "weight": 6, "height": 42 },
+      { "id": "nc_dome", "kind": "dome", "weight": 6, "height": 17 },
+      { "id": "nc_reactor", "kind": "industry", "weight": 5, "height": 44 },
+      { "id": "nc_pads", "kind": "pad", "weight": 6, "height": 15 },
+      { "id": "nc_garden", "kind": "park", "weight": 6, "height": 18 },
+      { "id": "nc_transit", "kind": "transit", "weight": 5, "height": 21 },
+      { "id": "nc_campus", "kind": "lowrise", "weight": 8, "height": 23 },
+      { "id": "nc_arc", "kind": "tower", "weight": 5, "height": 81 },
+      { "id": "nc_stack", "kind": "hab", "weight": 6, "height": 46 },
+      { "id": "nc_nightmarket", "kind": "market", "weight": 6, "height": 16 },
+      { "id": "nc_arcology", "kind": "tower", "weight": 4, "height": 76 },
+      { "id": "nc_helix", "kind": "tower", "weight": 4, "height": 110 },
+      { "id": "nc_stadium", "kind": "arena", "weight": 3, "height": 28 },
+      { "id": "nc_cargo", "kind": "industry", "weight": 4, "height": 24 },
+      { "id": "nc_solar", "kind": "energy", "weight": 4, "height": 31 },
+      { "id": "nc_spire_a_sun", "kind": "tower", "weight": 4, "height": 104 },
+      { "id": "nc_spire_b_vio", "kind": "tower", "weight": 4, "height": 90 },
+      { "id": "nc_ringtower_ver", "kind": "tower", "weight": 4, "height": 96 },
+      { "id": "nc_terrace_sun", "kind": "hab", "weight": 5, "height": 51 },
+      { "id": "nc_terrace_b_rose", "kind": "hab", "weight": 4, "height": 42 },
+      { "id": "nc_dome_vio", "kind": "dome", "weight": 4, "height": 17 },
+      { "id": "nc_campus_sun", "kind": "lowrise", "weight": 5, "height": 23 },
+      { "id": "nc_campus_ver", "kind": "lowrise", "weight": 4, "height": 23 },
+      { "id": "nc_garden_vio", "kind": "park", "weight": 4, "height": 18 },
+      { "id": "nc_pads_sun", "kind": "pad", "weight": 4, "height": 15 },
+      { "id": "nc_reactor_vio", "kind": "industry", "weight": 3, "height": 44 },
+      { "id": "nc_transit_sun", "kind": "transit", "weight": 3, "height": 21 },
+      { "id": "nc_spire_a_ver", "kind": "tower", "weight": 3, "height": 104 },
+      { "id": "nc_terrace_ver", "kind": "hab", "weight": 4, "height": 51 }
+    ],
+    "zones": [
+      {
+        "upTo": 0.35,
+        "kind": {
+          "tower": 2.6,
+          "hab": 1.2,
+          "dome": 1.5,
+          "industry": 0.1,
+          "pad": 0.4,
+          "park": 0.8,
+          "transit": 1.5,
+          "lowrise": 0.8,
+          "market": 1.2,
+          "arena": 0.5,
+          "energy": 0.1
+        }
+      },
+      {
+        "upTo": 0.7,
+        "kind": {
+          "tower": 1,
+          "hab": 1,
+          "dome": 1,
+          "industry": 1,
+          "pad": 1,
+          "park": 1,
+          "transit": 1,
+          "lowrise": 1,
+          "market": 1,
+          "arena": 1,
+          "energy": 1
+        }
+      },
+      {
+        "upTo": 9.99,
+        "kind": {
+          "tower": 0.3,
+          "hab": 1.4,
+          "dome": 0.8,
+          "industry": 2,
+          "pad": 1.8,
+          "park": 1.3,
+          "transit": 0.8,
+          "lowrise": 1.3,
+          "market": 0.7,
+          "arena": 1.2,
+          "energy": 2.4
+        }
+      }
+    ]
+  }
+}

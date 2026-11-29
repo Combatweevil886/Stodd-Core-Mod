@@ -1,0 +1,22 @@
+{
+ "name": "Haki",
+ "icon": "minecraft:iron_ingot",
+ "category": "stodd_core:powers",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Haki runs on True Prime Piece and is unlocked by your STODD level, whatever your origin:$(br2)$(li)$(thing)Observation$() from level 1: dodge charges (1, then 2, 3 and 5), with Future Sight once mastered.$(li)$(thing)Armament$() at level 10: your blows land on Logia users.$(li)$(thing)Ryou and Conqueror's$() at level 15.$(li)Everything maxed at level 20.",
+   "title": "Open to everyone"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "Conqueror's Haki judges every Domain Expansion within 24 blocks by level.$(br2)$(li)Higher level than the domain's caster: the domain shatters.$(li)The same level: a 60-second clash; whoever keeps the larger share of their health wins, and a tie keeps the domain.$(li)Lower: your Haki breaks against it.",
+   "title": "Conqueror's against domains"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(#1565c0)/stodd haki$() shows what you have unlocked."
+  }
+ ]
+}

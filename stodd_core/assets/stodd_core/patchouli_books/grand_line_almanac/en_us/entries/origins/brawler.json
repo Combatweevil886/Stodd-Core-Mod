@@ -1,0 +1,22 @@
+{
+ "name": "Brawler",
+ "icon": "minecraft:leather",
+ "category": "stodd_core:origins",
+ "sortnum": 9,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "A hand-to-hand fighter with the toughest body of any origin. Bare fists hit like a weapon and swing fast, and can carry Cursed Energy. Poor with arrows and guns.$(br2)$(thing)Paths$(): Fruit: no. Cursed Energy: yes. Dark Magic: no. Chrome: some (180, +5 a level).",
+   "title": "Brawler"
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Signature",
+   "text": "$(thing)War Cry$(): Active (Primary key, 40 s): Strength II and Resistance for 10 s; every hostile within 10 blocks is Weakened and Slowed."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)Combo$(): Bare-handed hits within 2 s of each other stack +10% each; the fifth throws a Shockwave that hits and hurls everything round the target.$(br2)$(thing)Iron Body$(): Takes 15% less melee damage and barely budges (30% knockback resistance). Low on health: Second Wind (Regeneration III and Resistance II), once a minute."
+  }
+ ]
+}

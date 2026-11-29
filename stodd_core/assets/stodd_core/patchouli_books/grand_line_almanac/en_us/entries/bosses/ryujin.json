@@ -1,0 +1,43 @@
+{
+ "name": "Ryujin, Sovereign of the Last Sea",
+ "icon": "minecraft:dragon_head",
+ "category": "stodd_core:bosses",
+ "sortnum": 4,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "title": "The last guardian",
+   "text": "At the centre of Laugh Tale stands a podium. Touch it and $(thing)Ryujin$() rises from the sea: a giant ten blocks tall, his skin black ash split by fire, horned and crowned with a broken halo, one arm chrome and one arm demon - who ate the fruit of the dragon.$(br2)He fights in three bodies, and each one is worse."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Haki",
+   "text": "The strongest you will meet, and no Observation at all: he never dodges.$(br2)$(thing)Armament$() is always on him, and his heaviest blows go through armour. His $(thing)Conqueror's$() presence alone weighs on anyone below level 15. $(thing)Sovereign's Will$() drops everyone round him to their knees; $(thing)Heaven Splitter$() is a blow coated in it."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Dark magic",
+   "text": "$(thing)Hellfire$(): pillars of soul fire under your feet. $(thing)Abyssal Chains$(): rooted, then dragged to him. $(thing)Soul Rend$(): a mark that bursts for part of your life.$(br2)$(thing)Infinity$(): part of every blow never reaches him. Armament Haki goes straight through it."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "I. The Sovereign",
+   "text": "Quick, sharp moves: a mantis blade sweep, a slam, a Sandevistan blink that puts him behind you, a missile barrage, $(thing)Blue$() that drags you in and $(thing)Red$() that throws you out."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "II. The Half-Wyrm",
+   "text": "At half his strength he grows scales, a tail and great demon wings, calls up the $(thing)Legion of the Damned$(), and opens his $(thing)Domain Expansion: the Boundless Void$(). Inside it, every few seconds, everyone is overwhelmed - frozen, blind, too heavy to swing.$(br2)Only here does Infinity fall: hit him hard while you can."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "III. The Boundless Dragon",
+   "text": "At a quarter he becomes a winged dragon and takes to the air: breath that burns along a line, storms of lightning, the Tatsumaki whirlwind, dives, $(thing)Hollow Purple$() - when the sky turns red and blue, get out of its line - and the $(thing)Black Sun$(), a falling sky of black fire.$(br2)Infinity returns. His domain does not."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "The prize",
+   "text": "He grows stronger for every fighter who stands against him. When he falls, the podium opens into the chest of the $(l:laughtale/one_piece)One Piece$().$(br2)Beating him earns the title $(thing)Sovereign Breaker$() and 3 billion Berries of bounty.$(br2)$(#1565c0)/stodd ryujin$() shows how the fight stands; operators can start a test fight with $(#1565c0)/stodd ryujin summon$()."
+  }
+ ]
+}

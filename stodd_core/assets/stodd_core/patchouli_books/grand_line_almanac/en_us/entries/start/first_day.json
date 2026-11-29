@@ -1,0 +1,21 @@
+{
+ "name": "Your first day",
+ "icon": "minecraft:oak_boat",
+ "category": "stodd_core:start",
+ "sortnum": 0,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "You wake on $(thing)Dawn Island$(), the first island of the route. It has a village to trade in, a $(l:world/waystones)waystone$() at its centre and nothing that wants you dead yet.$(br2)First, $(l:origins/choosing)choose your origin$(). It decides what powers you may ever hold, so read before you pick.",
+   "title": "Dawn Island"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "You were handed two things: this book and a $(l:logpose/basics)Log Pose$(). Hold the Log Pose: its needle points at the next island, and the bar above your hotbar names it.$(br2)Stand by the waystone for three seconds and Dawn Island is $(thing)recorded$(). The needle then swings to the first island of one of the six chains. While you hold the pose, the $(l:world/levels)voyage bar$() at the top of your screen shows how far you have come."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "Build a boat - or better, a real ship (Eureka / Valkyrien Skies) - and follow the needle. Islands lie about 900 to 1,400 blocks apart.$(br2)Every island has a waystone at its centre, so anywhere you have been you can return to. Push on down your chain, read the $(l:poneglyphs/poneglyphs)Poneglyphs$() you find, and grow stronger: the far end of the sea is not kind."
+  }
+ ]
+}

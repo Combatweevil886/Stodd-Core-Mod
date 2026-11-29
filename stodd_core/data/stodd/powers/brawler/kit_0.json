@@ -1,0 +1,5 @@
+{
+  "type": "origins:simple",
+  "name": "Combo",
+  "description": "Bare-handed hits within 2 s of each other stack +10% each; the fifth throws a Shockwave that hits and hurls everything round the target."
+}

@@ -1,0 +1,13 @@
+{
+ "name": "On Raftel",
+ "icon": "minecraft:spyglass",
+ "category": "stodd_core:logpose",
+ "sortnum": 2,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Stand on Raftel without all four Road Poneglyphs and your Log Pose finds nothing. The bar reads $(thing)Road Poneglyphs read: n/4$().$(br2)Read the fourth and the needle swings out to sea: to $(l:laughtale/island)Laugh Tale$().",
+   "title": "The needle that will not settle"
+  }
+ ]
+}

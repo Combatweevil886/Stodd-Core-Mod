@@ -1,0 +1,17 @@
+{
+ "name": "Road Poneglyphs",
+ "icon": "minecraft:red_nether_bricks",
+ "category": "stodd_core:poneglyphs",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Four Road Poneglyphs exist, deep red cubes of the same size, on four $(thing)different$() chains. The first lies about a fifth of the way down the route, the second two fifths, the third three fifths and the last four fifths.$(br2)Each lies in a boss's lair, locked behind iron bars. Beat its $(l:bosses/guardians)guardian$() and the bars fall; then right-click the stone.",
+   "title": "The four red stones"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "Reading is personal: each pirate must read all four themselves to be let through the $(l:laughtale/fog)fog$() alone. The server is told when someone completes the set.$(br2)$(#1565c0)/stodd poneglyph$() shows which of the four you have read.$(br2)A crew needs only one member who has read all four - if they stay close together."
+  }
+ ]
+}

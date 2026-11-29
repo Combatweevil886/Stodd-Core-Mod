@@ -1,0 +1,5 @@
+{
+  "type": "origins:simple",
+  "name": "Long Shot",
+  "description": "Projectiles hit for +35% from 24 blocks or more, and +20% while you sneak."
+}

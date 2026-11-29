@@ -1,0 +1,17 @@
+{
+ "name": "Sunken islands",
+ "icon": "minecraft:prismarine",
+ "category": "stodd_core:world",
+ "sortnum": 3,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "About one island in ten lies on the sea floor inside a giant dome of bubble. You pass through the bubble; water does not. Inside it is dry, lit, and alive: grass, trees and animals under a roof of sea.$(br2)Ships get in by the $(thing)bubble tube$(), a shaft of air down through the roof, and out by the knock up stream inside.",
+   "title": "Under the bubble"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "The Log Pose points at sunken islands like any other; when it says you have arrived and you see only water, look down.$(br2)$(l:bosses/ryomengyo)Ryomen-Gyo's$() Drowned Shrines are not down here: they guard Road Poneglyphs."
+  }
+ ]
+}

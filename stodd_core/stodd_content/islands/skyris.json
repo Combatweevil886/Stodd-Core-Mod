@@ -1,0 +1,99 @@
+// Skyris Heights (STODD Core 3.10): White spires among the clouds of a high vale: a temple to those who climbed first.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "skyris",
+  "order": 161,
+  "kind": "dressed",
+  "name": "Skyris Heights",
+  "color": "white",
+  "weight": 2,
+  "minDistance": 64000,
+  "requiresMod": "/biomeswevegone|biomes ?we.?ve ?gone|oh the biomes/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Heights",
+    "Vale",
+    "Spires",
+    "Highreach",
+    "Crown",
+    "Zenith"
+  ],
+  "waystone": "waystones:waystone",
+  "biome": "biomeswevegone:skyris_vale",
+  "foundation": "minecraft:smooth_quartz",
+  "paint": [],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "skyris_temple",
+      "skyris_observatory"
+    ],
+    "scatter": [
+      {
+        "id": "skyris_arch",
+        "weight": 10
+      },
+      {
+        "id": "skyris_obelisk",
+        "weight": 10
+      },
+      {
+        "id": "skyris_statue",
+        "weight": 10
+      },
+      {
+        "id": "skyris_pagoda",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "skyris_temple": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "skyris_observatory": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "skyris_arch": {
+      "size": [
+        13,
+        12,
+        7
+      ]
+    },
+    "skyris_obelisk": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    },
+    "skyris_statue": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    },
+    "skyris_pagoda": {
+      "size": [
+        13,
+        20,
+        13
+      ]
+    }
+  }
+}

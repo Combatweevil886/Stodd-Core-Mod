@@ -1,0 +1,101 @@
+#!/bin/sh
+# STODD Core build (3.9+): sh stodd_dev/build.sh <tree = the jar unzipped> <out.jar>
+# Compiles stodd.core.content into the tree, regenerates the files made from the content definitions
+# (01_content.js's built-in copy, stodd_world.json), runs every check, and zips the tree into the jar.
+# See stodd_dev/DEVELOPING.md.
+set -e
+TREE=$(cd "$1" && pwd)
+OUT=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
+DEV="$TREE/stodd_dev"
+J="env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS"
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+SCRIPTS="$TREE/embedded/kubejs/server_scripts/stodd"
+FAIL=0
+
+echo "== compiling stodd.core.content, the ground tidier (gen/Smooth, mc/Tidy against stodd_dev/stubs), the Log Pose hook, Patch392 to Patch395"
+$J javac -nowarn --release 17 -cp "$TREE" -d "$TREE" "$DEV"/src/stodd/core/content/*.java "$DEV"/src/stodd/core/gen/*.java
+$J javac -nowarn --release 17 -d "$TMP/stubs" $(find "$DEV/stubs" -name '*.java')
+$J javac -nowarn --release 17 -cp "$TMP/stubs:$TREE" -d "$TREE" "$DEV"/src/stodd/core/mc/*.java
+ASMX="--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree.analysis=ALL-UNNAMED"
+$J javac $ASMX -nowarn -d "$TMP/patch" "$DEV/src/patch/Patch392.java" "$DEV/src/patch/Patch393.java" "$DEV/src/patch/Patch394.java" "$DEV/src/patch/Patch395.java" "$DEV/tools/McRefCheck.java" && $J java $ASMX -cp "$TMP/patch" Patch392 "$TREE"
+$J java $ASMX -cp "$TMP/patch" Patch393 "$TREE"
+$J java $ASMX -cp "$TMP/patch" Patch394 "$TREE"
+$J java $ASMX -cp "$TMP/patch" Patch395 "$TREE"
+MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.class stodd/core/mc/LogPoseText.class)
+$J java $ASMX -cp "$TMP/patch" McRefCheck "$TREE" $MINE || { echo "BUILD FAILED: a Minecraft name in stodd_dev/stubs is not one the jar already uses"; exit 1; }
+$J javac -nowarn -cp "$TREE" -d "$TMP/t" "$DEV"/test/*.java
+
+echo "== the built-in content definitions"
+$J java -cp "$TMP/t:$TREE" Dump "$TMP/empty-root" report 2>/dev/null | head -1
+$J java -cp "$TMP/t:$TREE" Dump > "$TMP/builtin.json"
+python3 - "$TMP/builtin.json" <<'EOF'
+import json, sys
+d = json.load(open(sys.argv[1]))
+bad = [p for p in d['problems'] if p['level'] != 'note']
+for p in bad: print('  ', p['level'], p['where'], p['text'])
+if bad: sys.exit(1)
+EOF
+python3 "$DEV/tools/make_01.py" "$DEV/src/scripts/01_content.template.js" "$TMP/builtin.json" "$SCRIPTS/01_content.js"
+
+echo "== scripts parse"
+for f in "$TREE"/embedded/kubejs/server_scripts/stodd/*.js "$TREE"/embedded/kubejs/startup_scripts/*.js "$TREE"/embedded/kubejs/client_scripts/*.js; do
+  node -e "require('vm').createScript(require('fs').readFileSync(process.argv[1],'utf8'),{filename:process.argv[1]})" "$f" || FAIL=1
+done
+
+echo "== the script config and the world rules (stodd_world.json)"
+node "$DEV/tools/load_cfg.js" "$SCRIPTS" "$TMP/builtin.json" > "$TMP/cfg.json"
+node "$DEV/tools/load_cfg.js" "$SCRIPTS" > "$TMP/cfg-fallback.json"
+python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
+import json, sys
+json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
+EOF
+echo "-- against the last release (stodd_dev/baseline/cfg-3.11.0.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.11.0.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
+[ -n "$KEEP" ] && cp "$TMP/cfg.json" "$DEV/baseline/cfg-new.json" && echo "   kept as stodd_dev/baseline/cfg-new.json"
+
+echo "== Java tests (StoddConfig + content, the world generator's sky / sunken shares)"
+CP="$TMP/t:$TREE"
+run() {
+  name=$1; shift
+  if out=$($J java -Xverify:all -cp "$CP" "$@" 2>&1); then st=0; else st=1; FAIL=1; fi
+  echo "$out" | grep -E "^FAIL|checks" | sed "s/^/   $name: /"
+  [ $st = 0 ] || echo "$out" | tail -20
+}
+mkdir -p "$TMP/root-fresh" "$TMP/root-user" "$TMP/root-world" "$TMP/root-old/config/stodd"
+cp "$DEV"/test/fixtures/old-3.8.8/*.toml "$TMP/root-old/config/stodd/"
+run "fresh config" ConfigTest fresh "$TMP/root-fresh"
+run "user content" ConfigTest user "$TMP/root-user"
+run "old .toml moved" ConfigTest old "$TMP/root-old"
+run "world generator" WorldTest "$TMP/root-world"
+run "ground tidier" TidyTest
+run "road guardian sites" GuardTest "$TREE"
+
+echo "== script mock: custom bosses, route tiers, island-type encounters, roaming bosses"
+mkdir -p "$TMP/root-boss/config/stodd/content/bosses"
+cat > "$TMP/root-boss/config/stodd/content/bosses/abyss.json" <<'EOF2'
+{ "kind": "custom", "name": "The Abyss Warden", "entity": "minecraft:warden", "health": 1500, "attack": 40, "title": "Abyss Breaker",
+  "loot": [ { "item": "minecraft:echo_shard", "min": 4, "max": 8 } ], "spawn": { "islandTypes": ["skull"], "chance": 0.5, "routeTiers": [5], "tier": 4 } }
+EOF2
+echo '{ "id": "cataclysm:ignis", "spawn": { "routeTiers": [6] } }' > "$TMP/root-boss/config/stodd/content/bosses/ignis.json"
+$J java -cp "$CP" Dump "$TMP/root-boss" > "$TMP/boss-content.json" 2>/dev/null
+node "$DEV/tools/load_cfg.js" "$SCRIPTS" "$TMP/boss-content.json" > "$TMP/boss-cfg.json"
+if out=$(node "$DEV/test/boss_mock.js" "$SCRIPTS" "$TMP/boss-cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+
+echo "== script mock: Poneglyphs (which islands, where they stand)"
+if out=$(node "$DEV/test/poneglyph_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+echo "== script mock: origin kits (traits, actives, saves) and boss credit (titles and bounties)"
+if out=$(node "$DEV/test/kits_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+echo "== script mock: Ryujin, the final boss of Laugh Tale (podium, three forms, domain, the chest)"
+if out=$(node "$DEV/test/ryujin_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+echo "== script mock: the road guardians (the Drunken Captain at his wreck, the Ruined Sorcerer at his castle)"
+if out=$(node "$DEV/test/guardians_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+
+if [ "$FAIL" != 0 ]; then echo "BUILD FAILED (see above): no jar written"; exit 1; fi
+echo "== jar"
+rm -f "$OUT"
+(cd "$TREE" && zip -qX "$OUT" META-INF/MANIFEST.MF && zip -qrX "$OUT" . -x META-INF/MANIFEST.MF -x '*.tmp')
+ASM="--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED"
+$J javac $ASM -d "$TMP/rc" "$DEV/tools/RefCheck.java" && $J java $ASM -cp "$TMP/rc" RefCheck "$OUT" || { echo "BUILD FAILED: a reference into a STODD class does not resolve"; rm -f "$OUT"; exit 1; }
+ls -l "$OUT"

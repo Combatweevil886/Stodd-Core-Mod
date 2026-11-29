@@ -1,0 +1,18 @@
+{
+ "name": "Swordsman",
+ "icon": "minecraft:iron_sword",
+ "category": "stodd_core:origins",
+ "sortnum": 4,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "A blade master. Faster on their feet and deadly with any sword. Walks exactly ONE other path: a Devil Fruit or Cursed Energy.$(br2)$(thing)Paths$(): Fruit OR Cursed Energy (the first you take locks the other). Dark Magic: no. Chrome: very little (60).",
+   "title": "Swordsman"
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Signature",
+   "text": "$(thing)Flying Slash$(): Active (Primary key, 10 s, sword in hand): a crescent of air cuts everything in a line 14 blocks ahead for 150% of your attack damage.$(br2)$(thing)Riposte$(): Struck in melee? Your next sword hit within 3 s deals +60%.$(br2)$(thing)Bleeding Edge$(): From level 10, sword hits wither the target for 3 s."
+  }
+ ]
+}

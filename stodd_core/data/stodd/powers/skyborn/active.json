@@ -1,0 +1,18 @@
+{
+  "type": "origins:active_self",
+  "name": "Gale Leap",
+  "description": "Active (Primary key, 8 s): a burst of wind throws you forward and up, then you float down.",
+  "entity_action": {
+    "type": "origins:execute_command",
+    "command": "tag @s add stodd_act"
+  },
+  "cooldown": 160,
+  "hud_render": {
+    "should_render": true,
+    "sprite_location": "origins:textures/gui/resource_bar.png",
+    "bar_index": 4
+  },
+  "key": {
+    "key": "key.origins.primary_active"
+  }
+}

@@ -1,0 +1,27 @@
+{
+ "name": "Vihitor the Strongest",
+ "icon": "stodd:sacred_charm",
+ "category": "stodd_core:bosses",
+ "sortnum": 2,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "The Sacred Temple on the island of the fourth Road Poneglyph. Under its floor waits Vihitor the Strongest: Gura Gura no Mi, a Sandevistan, and all three kinds of Haki.$(br2)Hold a $(item)Sacred Charm$() and it points to the nearest temple. Offer it at the Pedestal of the Strongest and the secret floor gives way.",
+   "title": "The last guardian"
+  },
+  {
+   "type": "patchouli:crafting",
+   "recipe": "stodd:sacred_charm",
+   "text": "A diamond, four gold ingots and four lapis lazuli. Cheap on purpose: a lost fight spends it."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "He fights in two phases, dodges with Observation, cuts through Logia bodies with Armament, and his Conqueror's Haki drops the weak where they stand.$(br2)Beat him for a 900,000,000 Berry bounty and the title $(thing)Stronger Than the Strongest$()."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Found in chests",
+   "text": "A $(item)Sacred Charm$() also turns up in old chests: now and then in dungeons, mineshafts, temples and wrecks, more often in strongholds, mansions, bastions and end cities, and most of all in the chests of the islands' landmarks."
+  }
+ ]
+}

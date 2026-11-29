@@ -1,0 +1,13 @@
+{
+ "name": "The Calm Belt",
+ "icon": "minecraft:heart_of_the_sea",
+ "category": "stodd_core:world",
+ "sortnum": 6,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Along both long sides of the world runs the Calm Belt, 200 blocks wide. The wind dies there and the warnings start.$(br2)Nobody crosses its outer edge: players are put back inside, and ships with them. There is nothing beyond it but Sea Kings.",
+   "title": "The edges of the sea"
+  }
+ ]
+}

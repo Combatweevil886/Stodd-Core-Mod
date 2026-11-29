@@ -1,0 +1,17 @@
+{
+ "name": "For operators",
+ "icon": "minecraft:command_block",
+ "category": "stodd_core:commands",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(#1565c0)/stodd config$(): every setting (also in config/stodd/*.toml)$(li)$(#1565c0)/stodd world$(): world check$(li)$(#1565c0)/stodd route info$(): the layout and key coordinates$(li)$(#1565c0)/stodd poneglyph grant|reset|locate|build$()$(li)$(#1565c0)/stodd test$(): test commands (teleports, Road Poneglyphs, the fog, the One Piece)$(li)$(#1565c0)/stodd plaza$(): a waystone's plaza now",
+   "title": "Running the server"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(#1565c0)/stodd bosses spawn|reset$()$(li)$(#1565c0)/stodd onepiece reset$()$(li)$(#1565c0)/stodd vihitor$(), $(#1565c0)/stodd pretender$(), $(#1565c0)/stodd ryomengyo$(), $(#1565c0)/stodd prince$()$(li)$(#1565c0)/stodd guardians build|lock|unlock$()$(li)$(#1565c0)/stodd bounty set <player> <amount>$()$(br2)The route is laid out from the world seed when a world is created; the [route] settings only affect new worlds."
+  }
+ ]
+}

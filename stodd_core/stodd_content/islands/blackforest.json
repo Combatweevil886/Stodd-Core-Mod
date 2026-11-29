@@ -1,0 +1,99 @@
+// Black Forest (STODD Core 3.10): A forest so thick the sun gives up. A chapel stands where no one prays any more.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "blackforest",
+  "order": 158,
+  "kind": "dressed",
+  "name": "Black Forest",
+  "color": "dark_gray",
+  "weight": 3,
+  "minDistance": 48000,
+  "requiresMod": "/biomeswevegone|biomes ?we.?ve ?gone|oh the biomes/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Blackwood",
+    "Gloom",
+    "Hunter",
+    "Ravens",
+    "Thicket",
+    "Grim"
+  ],
+  "waystone": "waystones:deepslate_waystone",
+  "biome": "biomeswevegone:black_forest",
+  "foundation": "minecraft:cobbled_deepslate",
+  "paint": [],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "blackforest_chapel",
+      "blackforest_deadtower"
+    ],
+    "scatter": [
+      {
+        "id": "blackforest_ruin",
+        "weight": 10
+      },
+      {
+        "id": "blackforest_camp",
+        "weight": 10
+      },
+      {
+        "id": "blackforest_ring",
+        "weight": 10
+      },
+      {
+        "id": "blackforest_statue",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "blackforest_chapel": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "blackforest_deadtower": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "blackforest_ruin": {
+      "size": [
+        15,
+        9,
+        15
+      ]
+    },
+    "blackforest_camp": {
+      "size": [
+        15,
+        8,
+        15
+      ]
+    },
+    "blackforest_ring": {
+      "size": [
+        17,
+        9,
+        17
+      ]
+    },
+    "blackforest_statue": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    }
+  }
+}

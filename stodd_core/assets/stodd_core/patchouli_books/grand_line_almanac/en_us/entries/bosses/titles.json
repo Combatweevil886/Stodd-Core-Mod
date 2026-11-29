@@ -1,0 +1,21 @@
+{
+ "name": "Titles and bounties",
+ "icon": "minecraft:name_tag",
+ "category": "stodd_core:bosses",
+ "sortnum": 4,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Your name tag reads $(thing)[Title] Name B30M$(). The title comes from the strongest boss you have helped kill - until then you are a Rookie - and its colour from your level.$(br2)$(#1565c0)/stodd title$() lists every title you have earned; click one to wear it.",
+   "title": "What they call you"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)Bounty.$() A boss pays its health x 100,000 Berries to its killer, half to anyone who hit it in the last 30 seconds, and a quarter for a boss you have already beaten.$(br2)$(thing)Pirates hunt pirates.$() Kill another player and you earn 5M plus 1M per level of theirs, and take a quarter of their bounty - once per ten minutes for the same victim."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(#1565c0)/stodd bounty$() shows yours, $(#1565c0)/stodd bounty top$() the ten most wanted."
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "name": "Choosing an origin",
+ "icon": "minecraft:player_head",
+ "category": "stodd_core:origins",
+ "sortnum": 0,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Your origin is chosen once, on your first join. It sets your health, your accessory (Curios) slots, how much chrome your body tolerates, and which of the three power systems you may use:$(br2)$(li)$(l:powers/devil_fruits)Devil Fruits$()$(li)$(l:powers/cursed_energy)Cursed Energy$()$(li)$(l:powers/dark_magic)Dark Magic$()",
+   "title": "Ten origins"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "The rules are enforced: an item of a power you may not hold cannot be eaten, used or kept. $(thing)Swordsmen$() and $(thing)Marksmen$() may walk one path - a Devil Fruit OR Cursed Energy - and the first they take locks the other.$(br2)$(l:powers/haki)Haki$() is open to every origin, and grows with your level."
+  }
+ ]
+}

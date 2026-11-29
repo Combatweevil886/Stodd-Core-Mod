@@ -1,0 +1,532 @@
+# ======================================================================================================================
+#  STODD Core - the island world   (config/stodd/world.toml)
+#  The island world: the spawn islands and their spacing, the sky islands (normal islands lifted into the sky), the sunken
+#  islands (sunk deep under the sea inside a bubble dome), how often an
+#  island is a city or a dressed island, island themes and names, waystones, the Log Pose and /stodd locate.
+#  World generation settings apply to worlds created afterwards (spawnIslands needs a game restart first); the rest after /reload.
+#
+#  STODD Core writes this file from its defaults and keeps your values when a new version adds settings (it rewrites the
+#  file then, so keep your own notes elsewhere). Delete a line, or the whole file, to get the default back.
+#  Text goes in quotes: "text". Regular expressions go in single quotes: '/^malum$/i'. Lists: [1, 2]. Tables: { a = 1 }.
+#  In the game: /stodd config set <setting> <value>, /stodd config get <setting>, /stodd config reload,
+#  or Mods > STODD Core > Config.
+# ======================================================================================================================
+islandSyllables = [
+  "ka", "ro", "mi", "ze", "tsu", "na", "vel", "dor", "shi", "ra", "ku", "lo", "bel", "yu", "gan", "te", "mor",
+  "ai",
+]
+
+# Ocean counts as One Piece water (Sea Kings, marine ships), nothing else.
+oceanTheme = "one_piece"
+islandLandThreshold = -0.19   # continentalness above this is land/coast
+islandPeakStep = 32   # hill-climb step (blocks) used to find an island's centre; it is refined down to 8
+islandMergeRadius = 170   # two hill-tops closer than this are the same island
+islandLinkRadius = 460   # ...or this close AND joined by land
+islandScanStep = 48   # sample spacing when looking for island centres (islands are 280+ blocks across)
+islandThemeCell = 1400   # only used when the world has no noise router (flat worlds): coarse themed regions
+
+# ---- THE ROUTE (the island world itself, STODD Core 3.8)
+# The world is one long strip of sea, width x length blocks. It starts with one island at 0,0 (with a village); from it
+# `chains` island chains fan out, run the length of the world side by side and close in on Raftel - a fake-out: the real end,
+# Laugh Tale, lies beyond it inside a ring of deep fog that only lets through players who have read all four Road Poneglyphs.
+# The long sides are the Calm Belt. Read by the world generator when a world is created: change these for a NEW world only.
+[route]
+width = 8000   # blocks from one Calm Belt to the other
+length = 100000   # blocks from the back of the start island's sea to the far end, past Laugh Tale
+behindStart = 2000   # how much sea lies behind the start island (z < 0)
+chains = 6   # island chains between the start island and Raftel (1-12)
+gapMin = 900   # distance from one island of a chain to the next, in blocks: at least...
+gapMax = 1400   # ...and at most
+radiusMin = 110   # radius of an island's land, in blocks: smallest...
+radiusMax = 250   # ...and largest (one in ten is a third bigger)
+startRadius = 230   # the start island
+fakeFinalRadius = 300   # Raftel
+laughTaleRadius = 270   # Laugh Tale
+poneglyphEvery = 5   # a Poneglyph on every this many islands of each chain (0 = none)
+roadPoneglyphs = 4   # Road Poneglyphs to read before Laugh Tale opens (on that many different chains)
+calmBelt = 200   # width of the Calm Belt along each long side (warnings start there; nobody passes the edge)
+biomeContrast = 1   # every island its own climate: 1 = full (a desert island, then a snowy one...), 0 = the old climate
+startName = "Dawn Island"
+fakeFinalName = "Raftel"
+laughTaleName = "Laugh Tale"
+
+# ---- SPAWN ISLANDS (worlds made before STODD Core 3.8)
+# NOT USED since 3.8: the islands come from [route] above. Kept for older worlds; Survival Island must still be installed.
+[spawnIslands]
+preset = "default"
+islandSize = 0   # radius of an island's land, in blocks (0 = from the preset)
+islandSeparation = 0   # distance from one island's middle to the next (0 = from the preset); at least 2.5 x islandSize
+underwaterFalloff = 9   # how far the sea floor keeps rising towards an island, in island radii (1-30): lower = deeper water closer in
+coastA = { min = -0.5, max = 0.9 }   # continentalness range of an island, end A (min below 0, max above 0; higher max = more mountains)
+coastB = { min = -1, max = 1.4 }   # ...and end B (islands vary between A and B)
+
+# ---- SKY ISLANDS (world generation)
+# A sky island is one of the normal islands, on the normal spacing, lifted into the sky: the same outline, the same kind of
+# terrain (hills, cliffs, beaches round the rim), the same biomes with their trees, grass and mobs, just up in the air with an
+# underside hanging below it. Where it would have stood there is a shallow sea. The island at the world spawn is never lifted.
+# Changes apply to worlds created afterwards (and to new chunks of an existing world, which would not match the old ones).
+[skyIslands]
+enabled = true
+
+# share of the islands that are lifted:  none (0)  very_rare (5%)  rare (10%)  normal (18%)  common (30%)  very_common (45%)
+rarity = "rare"
+chance = -1   # exact share instead of the rarity, 0 to 1 (-1 = use rarity)
+height = 222   # height of a sky island's coast (its beaches); hills rise above it
+heightVariation = 12   # each island sits up to this much higher or lower
+# how far the underside hangs below the coast in the middle of an average island (bigger islands hang deeper; it always stays well above the sea)
+thickness = 48
+spikes = 10   # extra length of the rocky spikes under the island
+relief = 0.85   # how tall the hills are compared with the same island on the ground (1 = the same, 0.5 = half)
+maxHeight = 316   # nothing of a sky island is higher than this (the world ends at 320)
+minSpawnDistance = 700   # islands whose middle is closer than this to 0,0 always stay on the ground
+minRadius = 40   # smaller islands always stay on the ground
+biome = "natural"   # natural = the biomes the island would have had on the ground; or one biome id for every sky island (e.g. 'stodd:sky_meadow')
+# true = sandy beach biomes round the rim like on the ground (they also bring beached shipwrecks and buried treasure up there); false = the rim is the island's inland biome
+beaches = false
+landmarks = true   # the odd sky ruin / shrine from the landmark lists
+landmarkDensity = 0.9   # how many of them (1 = as many as a dressed island)
+extraPlants = 0   # extra trees / flowers / rocks per 48 x 48 cell, on top of the biome's own (the old sky-meadow dressing used 5)
+
+# the cloud sea: a sea of dense cloud round every sky island, at its coast, that boats and Valkyrien Skies / Eureka ships sail on
+cloudSea = true
+cloudWidth = 56   # how far it reaches out from the coast, in blocks (its edge is ragged)
+# gap between the island's outer coast and the cloud, in blocks: the cloud only hugs the island's edge, never lies on its land (0 to 64; new chunks only)
+cloudEdge = 3
+cloudDepth = 6   # how deep it is, in blocks (deeper holds heavier ships)
+cloudSinkers = ["devil_fruit_user"]   # origins that sink in the cloud as in the sea (they cannot swim in it and fall through it)
+
+# knock up streams: a column of rising water from the sea up to the cloud sea, that carries ships, boats, players and mobs up
+streams = 1   # how many per sky island (0 = none, at most 8)
+streamRadius = 10   # how wide each one is (radius in blocks: make it wider than your ships)
+
+# Vihitor's Sacred Temple (56_vihitor.js): a 95 x 95 temple over a battle arena, in the middle of one sky island in templeEvery
+temples = true
+templeEvery = 15   # worlds made before 3.8: one sky island in this many carries Vihitor's temple (with the route there is exactly one, near the end)
+templeMinRadius = 72   # smaller sky islands never do (the temple needs room)
+
+# ---- SUNKEN ISLANDS (world generation)
+# A sunken island is one of the normal islands, on the normal spacing, sunk deep under the sea inside a giant dome of
+# bubble (stodd_core:bubble): you walk and swim through the bubble, water cannot. Inside the dome the island is dry, with its
+# own biomes, grass, trees and animals, on a flat floor; the whole dome stays under the sea (it never reaches the surface).
+# Never the island at the spawn, never a sky island. Changes apply to worlds created afterwards.
+[deepIslands]
+enabled = true
+
+# share of the islands that are sunk:  none (0)  very_rare (3%)  rare (6%)  normal (10%)  common (18%)  very_common (30%)
+rarity = "normal"
+chance = -1   # exact share instead of the rarity, 0 to 1 (-1 = use rarity)
+domeBase = 12   # height of the dome's widest point: its curved roof rises from here to waterAbove under the sea (63); its wall goes straight down below it
+coastDepth = -3   # height of the island's coast inside the dome and of the water round it in there: under domeBase, so the hills have room under the roof
+waterAbove = 6   # at least this much water over the top of the dome (at least 4: the dome never reaches the surface)
+relief = 0.85   # how tall the hills are compared with the same island on the ground (as on sky islands); they always stay under the roof
+margin = 40   # room between the island's coast and the dome's wall: the shallow sea round the island in there
+depthBelow = 24   # how far the dome reaches under the inner sea (coastDepth; at least 20, the sea in there is at most 18 deep)
+slope = 64   # round the dome the sea floor is lowered to its foot and rises back over this many blocks (0 = no hollow)
+stream = true   # a knock up stream inside every dome: from its sea up through the roof to the surface, so ships that came down get back up
+tube = true   # a bubble tube into every dome: an open shaft of air from the surface down through the roof, so ships sail in and drop into its sea
+streamRadius = 10   # how wide the stream and the tube are (radius in blocks, like the sky islands' streams: make it wider than your ships)
+# an invisible full-strength light every this many blocks over the island and its sea, as daylight does not reach that deep (0 = none: dark, mobs spawn)
+lighting = 4
+bubbleLight = 13   # light given off by the bubble itself, 0 to 15 (needs a game restart)
+bubbleBreakable = false   # true: the bubble can be broken like glass (and the dome flooded); false: unbreakable (needs a game restart)
+villages = 0   # share of sunken islands with a village round their middle (0 = none, 1 = all). Off since 3.8
+villageStyle = "city_primitive"   # the city style its houses come from (city, city_future, city_primitive); only what fits under the roof is used
+villageRadius = 140   # how far from the middle the village reaches
+
+# ---- CITY ISLANDS (49_city.js)
+# Three kinds of city island: a grid of 48 x 48 block city blocks over the whole island, from a central plaza (where the
+# island's waystone stands) outwards over land only; the middle gets the showpieces, the outskirts farms / warehouses / pads.
+# STODD Core generates them with the chunks; the pace settings (budgetMs, step..., trigger...) only matter for land that was
+# generated before it was installed.
+# city            modern metropolis (Metropolis biome)       - 14 block types
+# city_future     NEO CITY: spires, domes, maglev, hab stacks - 33 block types, several colour schemes
+# city_primitive  TRIBAL TOWN: huts, longhouses, totems       - 38 block types, three wood / wall styles
+# The lists of block templates, their weights and the zone multipliers are in 01_content.js (generated by the structure
+# generators, so edit them there or re-run the generators); everything else is here.
+[city]
+enabled = true
+nightCity = true   # every Night City island is a cyberpunk city (megabuildings, neon, night markets)
+
+# how often an island is a city (each of the three kinds):  none  very_rare (x0.25)  rare (x0.5)  normal  common (x1.75)  very_common (x2.5)
+# or a number (1.5 = one and a half times as often). The exact share of each kind is its `chance` under [islandThemes.<kind>].
+rarity = "normal"
+scriptBuilder = false   # true: the scripts also build cities on land generated before STODD Core 3 (the 2.3.0 way)
+villagers = 0.4   # villagers per 48 x 48 city block on average (some with a trade, some looking for a job), in sunken villages too
+golems = 0.04   # iron golems per city block on average
+minOriginDistance = 900   # islands closer than this to 0,0 are never cities, so the first island you meet is an ordinary one
+cell = 48   # the templates are 48 x 48; do not change this unless you redraw the templates
+radius = 300   # city blocks are built up to this far from the island's centre (the island's own coast cuts it earlier)
+landMargin = 0.04   # a block is built only if its centre and four corners are this far above the shore line (continentalness)
+baseMin = 66   # street level is the typical ground height of the island, held between these
+baseMax = 78   # street level is the typical ground height of the island, held between these
+sampleStep = 28   # spacing of the ground-height samples used to pick the street level
+foundationMax = 40   # the slab under a block reaches down at most this far (so the coast is a sea wall)
+floorMin = -58   # never fill below this
+generate = true   # build a city block as soon as all its chunks have been GENERATED (like a structure), long before a player walks in
+approachFallback = true   # ...and also, for land that was generated earlier, when a player comes within triggerRadius of the island's centre
+budgetMs = 8   # at most this many milliseconds of commands per server tick while building (0 = the old pace below)
+chunksPerTick = 24   # newly generated chunks examined per tick
+queueMax = 4000   # newly generated chunks remembered while waiting to be examined
+lean = true   # clear only down to the real surface and found only where the ground is lower (fewer, smaller /fill commands)
+triggerRadius = 200   # approach fallback: building starts when a player is this close to the island's centre
+stepEvery = 2   # old pace (budgetMs 0): one /fill, /place or /fillbiome command every this many ticks (a city block takes 6-15 of them)
+stepsPerTick = 1   # ...and this many at a time
+cutCap = 148   # clearing for a city block never reaches above this height
+scanEvery = 40   # ticks between checks for a city island near each player
+maxRingsAhead = 99   # how many city blocks out from the plaza may be queued at a time (99 = whole island)
+biomeBelow = 8   # the style's biome is applied from this far under street level...
+biomeAbove = 104   # ...to this far above it
+maxTemplateFailures = 3   # a template that fails to place this many times is dropped from the draw
+
+# ---- DRESSED ISLANDS (52_makeover.js)
+# Five themes that are not cities are dressed up the same slow way: Ember Isle (volcano), Sakura Isle (shrine garden),
+# Overgrown Ruins (jungle temple), Crystal Isle (amethyst spires) and Skull Cove (a giant skull and a pirate camp). Each island
+# gets (1) its ground repainted with `paint`, (2) its own biome, (3) a centrepiece landmark around the waystone and
+# (4) a scatter of smaller landmarks, chosen from a big list so no two islands look alike. STODD Core generates them with the
+# chunks; the pace settings (triggerRadius, step...) only matter for land generated before it was installed. (Sky islands:
+# see skyIslands.)
+[makeover]
+enabled = true
+
+# how often an island is dressed (Ember, Sakura, Ruins, Crystal, Skull Cove): the same words or a number as city.rarity
+rarity = "normal"
+scriptBuilder = false   # true: the scripts also dress islands on land generated before STODD Core 3 (the 2.3.0 way)
+cell = 48
+radius = 330   # dressed up to this far from the island's centre (the coast cuts it earlier)
+landMargin = 0.06
+triggerRadius = 220   # dressing starts when a player is this close to the island's centre
+stepEvery = 2
+stepsPerTick = 2
+scanEvery = 40
+cutCap = 148
+biomeBelow = 12
+biomeAbove = 60
+landmarkDensity = 0.2   # about this share of an island's 48 x 48 cells gets a landmark (never two side by side)
+maxLandmarks = 40
+maxTemplateFailures = 3
+foundationMax = 14   # landmark foundations reach no further down than this
+
+# per theme: biome, paint rules [from, to] (/fill ... replace), density multiplier. The landmark lists (center, scatter) are
+# added by 01_content.js.
+[makeover.themes]
+
+[makeover.themes.ember]
+biome = "stodd:ember"
+foundation = "minecraft:blackstone"
+density = 1
+paint = [
+  ["minecraft:grass_block", "minecraft:basalt"],
+  ["minecraft:dirt", "minecraft:blackstone"],
+  ["minecraft:sand", "minecraft:smooth_basalt"],
+  ["#minecraft:leaves", "minecraft:air"],
+]
+
+[makeover.themes.sakura]
+biome = "stodd:sakura"
+foundation = "minecraft:stone_bricks"
+density = 1
+paint = [
+  ["#minecraft:leaves", "minecraft:cherry_leaves[persistent=true]"],
+  ["minecraft:grass_block", "minecraft:moss_block"],
+]
+
+[makeover.themes.ruins]
+biome = "stodd:overgrown"
+foundation = "minecraft:mossy_stone_bricks"
+density = 1.1
+paint = [["minecraft:grass_block", "minecraft:moss_block"], ["minecraft:sand", "minecraft:mossy_cobblestone"]]
+
+[makeover.themes.crystal]
+biome = "stodd:crystal"
+foundation = "minecraft:smooth_basalt"
+density = 1
+paint = [
+  ["minecraft:grass_block", "minecraft:calcite"],
+  ["#minecraft:leaves", "minecraft:flowering_azalea_leaves[persistent=true]"],
+  ["minecraft:sand", "minecraft:calcite"],
+]
+
+[makeover.themes.skull]
+biome = "stodd:skullcove"
+foundation = "minecraft:stone"
+density = 1
+paint = [["minecraft:grass_block", "minecraft:coarse_dirt"], ["#minecraft:leaves", "minecraft:air"]]
+
+# ---- ISLANDS
+# Each theme's mobs may ONLY spawn on islands of that theme. A theme is used only when its mod is actually installed
+# (found by `mods`, a regex on the mod's name or id; `namespaces` are extra entity namespaces to claim).
+# 'wild' is always on and carries no power-system mobs, so it is the "ordinary island".
+[islandThemes.one_piece]
+name = "One Piece"
+color = "gold"
+weight = 24
+mods = "/prime ?piece|true_?prime/i"
+namespaces = []
+
+[islandThemes.jujutsu]
+name = "Jujutsu"
+color = "dark_purple"
+weight = 18
+mods = "/jujutsu|sorcery ?fight/i"
+namespaces = ["jjk_addon", "sorceryfight"]
+
+[islandThemes.cyberpunk]
+name = "Night City"
+color = "aqua"
+weight = 18
+mods = "/edgerunner|night ?city|cyberpunk/i"
+namespaces = ["edgerunner_nightcity_mobs", "cyberpunk_armor", "nightcity", "project_edgerunner", "edgerunner_extras"]
+
+[islandThemes.arcane]
+name = "Arcane"
+color = "blue"
+weight = 10
+mods = "/^malum/i"
+namespaces = ["malum"]
+
+[islandThemes.wild]
+name = "Wild"
+color = "green"
+weight = 22
+mods = ""
+namespaces = []
+
+# Special themes: each owns a slice of one extra roll per island (city 0.000-0.125, Neo City 0.125-0.175, ...), `chance` is
+# the share of ALL islands. New themes are appended so existing worlds never reshuffle; islands that were already
+# registered keep the theme they had. Night City's mobs also walk the modern city's streets (hosts).
+[islandThemes.city]
+name = "City"
+color = "gray"
+chance = 0.125
+mods = ""
+namespaces = []
+hosts = ["cyberpunk"]
+
+[islandThemes.city_future]
+name = "Neo City"
+color = "aqua"
+chance = 0.05
+mods = ""
+namespaces = []
+hosts = ["cyberpunk"]
+minOriginDistance = 900
+
+[islandThemes.city_primitive]
+name = "Tribal Town"
+color = "gold"
+chance = 0.04
+mods = ""
+namespaces = []
+minOriginDistance = 700
+
+[islandThemes.ember]
+name = "Ember Isle"
+color = "red"
+chance = 0.09
+mods = ""
+namespaces = []
+minOriginDistance = 600
+
+[islandThemes.sakura]
+name = "Sakura Isle"
+color = "light_purple"
+chance = 0.04
+mods = ""
+namespaces = []
+minOriginDistance = 600
+
+[islandThemes.ruins]
+name = "Overgrown Ruins"
+color = "dark_green"
+chance = 0.04
+mods = ""
+namespaces = []
+minOriginDistance = 600
+
+[islandThemes.crystal]
+name = "Crystal Isle"
+color = "dark_purple"
+chance = 0.04
+mods = ""
+namespaces = []
+minOriginDistance = 600
+
+[islandThemes.skull]
+name = "Skull Cove"
+color = "white"
+chance = 0.04
+mods = ""
+namespaces = []
+minOriginDistance = 600
+
+# Island names: a made-up word from these syllables plus a word that fits the theme (40_islands.js, and the Java Log Pose).
+[islandNames]
+one_piece = ["Isle", "Atoll", "Reef", "Harbor", "Cove", "Key"]
+jujutsu = ["Domain", "Shrine", "Barrier", "Veil", "Precinct", "Grounds"]
+cyberpunk = ["Sprawl", "Grid", "District", "Arcology", "Block", "Zone"]
+arcane = ["Grove", "Hollow", "Sanctum", "Spire", "Cairn", "Altar"]
+wild = ["Wilds", "Holm", "Skerry", "Thicket", "Highland", "Wilderness"]
+city = ["City", "Metropolis", "Downtown", "Skyline", "Megacity", "Borough"]
+city_future = ["Nexus", "Arcology", "Helix", "Orbital", "Prime", "Vector"]
+city_primitive = ["Camp", "Hollow", "Moot", "Kraal", "Tribe", "Hearth"]
+ember = ["Caldera", "Cinder", "Forge", "Pyre", "Ashfall", "Magma"]
+sakura = ["Blossom", "Grove", "Hanami", "Petal", "Shrine", "Garden"]
+ruins = ["Ruins", "Temple", "Overgrowth", "Lost Court", "Vault", "Citadel"]
+crystal = ["Spires", "Geode", "Prism", "Lode", "Shard", "Cluster"]
+skull = ["Cove", "Bay", "Wreck", "Skull Rock", "Gallows", "Deadwater"]
+sky = ["Drift", "Perch", "Aerie", "Cloudhold", "Float", "Eyrie"]
+deep = ["Abyss", "Deep", "Grotto", "Trench", "Sunken Hold", "Pearl"]
+
+# ---- WORLD SPAWN (47_spawn.js)
+# The map is mostly sea, so on a brand-new world the spawn point is moved to the nearest island, inland.
+[spawn]
+ringStep = 192   # the search goes outwards from 0,0 in rings this far apart
+maxRadius = 24000   # ...up to this far
+inland = 0.22   # how far inland the spawn must be (continentalness above the shore)
+
+# ---- ISLAND WAYSTONES (45_waystones.js)
+# Every island, on the ground, in the sky or sunk under a dome, gets ONE waystone at its centre, generated with the world
+# (named after the island, styled after its theme). The settings below are for the scripts, which only place stones on
+# islands whose middle was generated before STODD Core 3.1 (or when `worldgen` is false).
+[waystones]
+worldgen = true   # true = the stone is generated with the island's middle chunk (every island, no exceptions)
+minPlayerDistance = 10   # never build the stone closer than this to any player
+minSpawnDistance = 12   # ...or to the world spawn point
+arrivalTicks = 400   # wait this long after a player joins before the first island waystone is placed
+placeDistance = 192   # the central waystone is built once a player is within this many blocks of the island's centre
+centerSearch = 60   # if the exact centre is a lake / cliff / forest, look for the nearest good ground within this radius
+maxAttempts = 40   # placement tries per island per session
+skyPlaceDistance = 112   # a sky island's waystone is built when a player standing on it is this close to its centre
+
+# block used for each island theme (any waystones:* worldgen feature id)
+[waystones.styleByTheme]
+one_piece = "waystones:sandy_waystone"
+jujutsu = "waystones:blackstone_waystone"
+cyberpunk = "waystones:deepslate_waystone"
+arcane = "waystones:waystone"
+wild = "waystones:mossy_waystone"
+city = "waystones:deepslate_waystone"
+sky = "waystones:waystone"
+city_future = "waystones:waystone"
+city_primitive = "waystones:sandy_waystone"
+ember = "waystones:blackstone_waystone"
+sakura = "waystones:waystone"
+ruins = "waystones:mossy_waystone"
+crystal = "waystones:deepslate_waystone"
+skull = "waystones:sandy_waystone"
+deep = "waystones:deepslate_waystone"
+
+# ---- LOG POSE
+# A compass that points at the NEXT island of the route. Stand on an island 30 s (or 3 s near its waystone) to record it.
+# /stodd logpose list shows your recorded islands, /stodd logpose set <number> points it back at one until you arrive,
+# /stodd logpose next goes back to the next island. On Raftel it finds Laugh Tale only after all four Road Poneglyphs.
+[logPose]
+dwellTicks = 600   # time to stand anywhere on an island before it is recorded (30 s)
+centerTicks = 60   # ...or standing near its middle (3 s)
+centerRadius = 40   # "near the middle" = within this many blocks of the island's centre / waystone
+arriveRadius = 24   # "You have arrived" message inside this distance of the target
+giveOnFirstJoin = true   # every player gets one the first time they join
+maxRecorded = 96   # how many recorded islands a player remembers (oldest are forgotten, so far-away islands become targets again)
+searchRadii = [800, 1500, 3000, 5000]   # worlds made before 3.8 only: how far it looks for the nearest unrecorded island
+scanBudget = 4   # worlds made before 3.8 only: map cells (512 x 512 blocks) scanned per second per player
+# in "next island" mode a player at or above this height (and not on a ground island) is "up in the sky" and is pointed at the next unrecorded SKY island; 0 = just under the sky islands' height
+skyMinY = 0
+recipe = ["minecraft:compass", "minecraft:amethyst_shard", "minecraft:glass_pane"]
+
+# the pose has one mode since 3.8
+[logPose.modes.next]
+name = "Next island"
+kind = "next"
+
+# ---- LOCATE (53_locate.js)
+# /stodd locate <city|neocity|tribal|sky|sunken|ember|sakura|ruins|crystal|skull|island|<theme>> [list|tp]
+# Finds the nearest matching island by reading the world's terrain function (nothing has to be explored first).
+# Meant for testing: set `everyone` to false to make it operator-only.
+[locate]
+everyone = true   # true = every player may use /stodd locate; false = operators only (/stodd locate ... tp is always operators only)
+radii = [1000, 2000, 4000, 8000]   # search radius steps, in blocks
+cellsPerTick = 3   # map cells (512 x 512 blocks) scanned per server tick while a search runs
+listCount = 5   # how many results "list" shows
+tpHeight = 262   # /stodd locate ... tp puts you this high with slow falling, so the chunks load before you land
+
+# names accepted after /stodd locate (each maps to island themes; 'sky' is special)
+[locate.groups]
+city = ["city", "city_future", "city_primitive"]
+modern = ["city"]
+neocity = ["city_future"]
+future = ["city_future"]
+tribal = ["city_primitive"]
+primitive = ["city_primitive"]
+ember = ["ember"]
+sakura = ["sakura"]
+ruins = ["ruins"]
+crystal = ["crystal"]
+skull = ["skull"]
+onepiece = ["one_piece"]
+jujutsu = ["jujutsu"]
+cyberpunk = ["cyberpunk"]
+arcane = ["arcane"]
+wild = ["wild"]
+
+# ---- WORLD CHECK (54_world.js)
+# /stodd world measures what the world function really generates and says ISLANDS or NOT ISLANDS; the same report is written to the log at start-up.
+[world]
+logOnStart = true
+gridHalf = 12   # samples each way from 0,0 ...
+gridStep = 128   # ... this many blocks apart (12 x 128 = a 3 km square)
+maxLandFraction = 0.4   # more land than this, or one landmass bigger than maxBlobCells samples: NOT ISLANDS
+maxBlobCells = 80
+
+# ---- THE ROUTE'S WORLD (61_route_world.js)
+# The world border (set to the route's length), the Calm Belt along the long sides and Dawn Island's village.
+[routeWorld]
+border = true   # set the vanilla world border to the route's length
+calmBelt = true   # close the long sides: players and ships past the edge are put back
+calmBeltDamage = 0   # damage per second inside the Calm Belt (0 = warnings only)
+village = true   # place a village on the start island (once per world)
+villageDistance = 100   # how far from the island's centre
+villageType = "auto"   # auto = by biome; or plains / desert / savanna / snowy / taiga
+
+# ---- PONEGLYPHS (62_poneglyphs.js)
+# Stones on the Poneglyph islands of the route; reading one sets the Log Pose on a Road Poneglyph's island.
+[poneglyphs]
+enabled = true
+buildRange = 64   # a stone is built once a player is this close to its island's centre
+minDistance = 8   # a Poneglyph stands this far from the island's waystone (just outside its plaza)...
+maxDistance = 14   # ...up to this far
+roadMinDistance = 9   # the same for a Road Poneglyph...
+roadMaxDistance = 16   # ...up to this far
+waitForWaystone = 20   # tries to wait for the island's waystone before building without it
+setLock = true   # reading a Poneglyph sets the Log Pose on the Road Poneglyph's island
+announce = true   # tell the server when someone has read all four Road Poneglyphs
+
+# ---- WAYSTONE PLAZAS (69_waystone_plaza.js)
+# The central waystone of every island stands on a small plaza in the island's style (city islands keep their own plaza).
+[waystonePlaza]
+enabled = true
+range = 72   # built once a player is this close to the waystone
+radius = 5   # half the plaza's width (3-8)
+maxCentreOffset = 48   # only waystones this close to their island's centre get a plaza
+
+# ---- THE DEEP FOG ROUND LAUGH TALE (66_laugh_fog.js)
+# Nobody passes the ring of fog without all four Road Poneglyphs, except beside a player who has them.
+[laughFog]
+enabled = true
+beltOutside = 150   # the fog starts this far outside the ring...
+beltInside = 250   # ...and reaches this far inside it
+wall = 60   # nobody unworthy gets further in than this past the ring
+pushOut = 40   # they are put back this far outside the ring
+crewRange = 12   # a player this close to one who has read all four passes with them
+shipCrewRange = 48   # a ship with such a player within this of its middle passes
+blindWorthy = false   # false = players who have read all four see through the fog
+haki = true   # the fog's Conqueror's Haki crushes anyone in it who has not read all four Road Poneglyphs (and is not with someone who has)
+hakiEvery = 40   # ticks between waves of Haki (20 = 1 second)
+# a wave's damage as a share of max health at the fog's inner line (half that at its outer edge); armour does not help. It knocks out, never kills
+hakiDamage = 0.3
+hakiKnockback = 2.4   # how hard a wave throws you back out to sea
+hakiShips = true   # ships with nobody worthy aboard are shoved back out of the fog's inner half
+opsPass = false   # true = creative / spectator players are never turned back
+
+# ---- THE GUIDE BOOK (65_guide.js)
+[guide]
+giveOnFirstJoin = true   # every player gets The Grand Line Almanac the first time they join

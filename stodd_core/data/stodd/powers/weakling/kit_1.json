@@ -1,0 +1,5 @@
+{
+  "type": "origins:simple",
+  "name": "Underdog",
+  "description": "+30% damage against anything with more health than you; below a quarter of your health, +25% more and Speed."
+}

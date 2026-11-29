@@ -1,0 +1,22 @@
+{
+ "name": "Standard Human",
+ "icon": "minecraft:leather_chestplate",
+ "category": "stodd_core:origins",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "An ordinary person with extraordinary pockets. The most accessory slots of any origin and a sturdy body, but no fruit, no cursed energy and only light chrome.$(br2)$(thing)Paths$(): Fruit: no. Cursed Energy: no. Dark Magic: no. Chrome: light (140, +4 a level).",
+   "title": "Standard Human"
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Signature",
+   "text": "$(thing)Rally$(): Active (Primary key, 60 s): you and every player within 12 blocks regain a quarter of your health and get Speed I and Strength I for 8 s."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)Adaptable$(): +20% power XP from everything.$(br2)$(thing)Indomitable Will$(): A blow that would kill you leaves you at 1 health with Resistance III and Regeneration II instead. Once every 5 minutes (3 from level 10)."
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+  "type": "origins:simple",
+  "name": "Riposte",
+  "description": "Struck in melee? Your next sword hit within 3 s deals +60%."
+}

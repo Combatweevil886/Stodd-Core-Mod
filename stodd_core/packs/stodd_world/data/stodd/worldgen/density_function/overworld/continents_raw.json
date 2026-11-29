@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "stodd_core:route",
+    "noise": "stodd:sky_detail"
+  }
+}

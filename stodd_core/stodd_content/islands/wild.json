@@ -1,0 +1,17 @@
+// Wild islands: the ordinary island. Always on, no power-system mobs, natural terrain.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "wild",
+  "order": 50,
+  "kind": "plain",
+  "name": "Wild",
+  "color": "green",
+  "weight": 22,
+  "requiresMod": null,
+  "mobs": { "namespaces": [] },
+  "elevation": "any",
+  "names": ["Wilds", "Holm", "Skerry", "Thicket", "Highland", "Wilderness"],
+  "waystone": "waystones:mossy_waystone"
+}

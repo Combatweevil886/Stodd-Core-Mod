@@ -1,0 +1,99 @@
+// Maple Isle (STODD Core 3.10): Red and orange maples, hunting lodges and a harvest shrine.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "maple",
+  "order": 143,
+  "kind": "dressed",
+  "name": "Maple Isle",
+  "color": "gold",
+  "weight": 3,
+  "minDistance": 4000,
+  "requiresMod": "/biomesoplenty|biomes ?o.? ?plenty/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Maples",
+    "Amber",
+    "Rustwood",
+    "Hollow",
+    "Embers",
+    "Copse"
+  ],
+  "waystone": "waystones:mossy_waystone",
+  "biome": "biomesoplenty:maple_woods",
+  "foundation": "minecraft:mossy_cobblestone",
+  "paint": [],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "maple_lodge",
+      "maple_ringwood"
+    ],
+    "scatter": [
+      {
+        "id": "maple_hut",
+        "weight": 10
+      },
+      {
+        "id": "maple_camp",
+        "weight": 10
+      },
+      {
+        "id": "maple_ring",
+        "weight": 10
+      },
+      {
+        "id": "maple_tree",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "maple_lodge": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "maple_ringwood": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "maple_hut": {
+      "size": [
+        15,
+        14,
+        15
+      ]
+    },
+    "maple_camp": {
+      "size": [
+        15,
+        8,
+        15
+      ]
+    },
+    "maple_ring": {
+      "size": [
+        17,
+        9,
+        17
+      ]
+    },
+    "maple_tree": {
+      "size": [
+        15,
+        16,
+        15
+      ]
+    }
+  }
+}

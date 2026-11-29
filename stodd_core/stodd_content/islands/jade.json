@@ -1,0 +1,99 @@
+// Jade Peaks (STODD Core 3.10): Sheer green cliffs, pagodas and a monastery of masters.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "jade",
+  "order": 148,
+  "kind": "dressed",
+  "name": "Jade Peaks",
+  "color": "green",
+  "weight": 3,
+  "minDistance": 16000,
+  "requiresMod": "/biomesoplenty|biomes ?o.? ?plenty/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Peaks",
+    "Terrace",
+    "Monastery",
+    "Jade",
+    "Summit",
+    "Crane"
+  ],
+  "waystone": "waystones:waystone",
+  "biome": "biomesoplenty:jade_cliffs",
+  "foundation": "minecraft:stone_bricks",
+  "paint": [],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "jade_pagoda_big",
+      "jade_monastery"
+    ],
+    "scatter": [
+      {
+        "id": "jade_pagoda",
+        "weight": 10
+      },
+      {
+        "id": "jade_arch",
+        "weight": 10
+      },
+      {
+        "id": "jade_ring",
+        "weight": 10
+      },
+      {
+        "id": "jade_statue",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "jade_pagoda_big": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "jade_monastery": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "jade_pagoda": {
+      "size": [
+        13,
+        20,
+        13
+      ]
+    },
+    "jade_arch": {
+      "size": [
+        13,
+        12,
+        7
+      ]
+    },
+    "jade_ring": {
+      "size": [
+        17,
+        9,
+        17
+      ]
+    },
+    "jade_statue": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    }
+  }
+}

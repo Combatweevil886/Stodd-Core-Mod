@@ -1,0 +1,18 @@
+{
+ "name": "Dark Magician",
+ "icon": "minecraft:ender_eye",
+ "category": "stodd_core:origins",
+ "sortnum": 6,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "The only one who can wield the dark arts of Malum: spirit altars, staves, scythes and runes. Hits hardest with spells and can still eat a Devil Fruit.$(br2)$(thing)Paths$(): Fruit: yes. Cursed Energy: no. Dark Magic: yes. Chrome: none.",
+   "title": "Dark Magician"
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Signature",
+   "text": "$(thing)Soul Harvest$(): Every kill restores 3 health plus 5% of the victim's max health (15% from a boss) and grants Strength for 5 s.$(br2)$(thing)Spirit Ward$(): Takes 25% less damage from magic and withering."
+  }
+ ]
+}

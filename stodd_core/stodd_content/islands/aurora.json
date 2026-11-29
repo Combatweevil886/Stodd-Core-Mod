@@ -1,0 +1,99 @@
+// Aurora Isle (STODD Core 3.10): Pastel snow under a sky that never stops shimmering; the observatory watches it.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "aurora",
+  "order": 155,
+  "kind": "dressed",
+  "name": "Aurora Isle",
+  "color": "aqua",
+  "weight": 2,
+  "minDistance": 32000,
+  "requiresMod": "/biomesoplenty|biomes ?o.? ?plenty/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Aurora",
+    "Lights",
+    "Northlight",
+    "Starfall",
+    "Glow",
+    "Polaris"
+  ],
+  "waystone": "waystones:waystone",
+  "biome": "biomesoplenty:auroral_garden",
+  "foundation": "minecraft:snow_block",
+  "paint": [],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "aurora_observatory",
+      "aurora_icespire"
+    ],
+    "scatter": [
+      {
+        "id": "aurora_obelisk",
+        "weight": 10
+      },
+      {
+        "id": "aurora_ring",
+        "weight": 10
+      },
+      {
+        "id": "aurora_spikes_ice",
+        "weight": 10
+      },
+      {
+        "id": "aurora_hut",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "aurora_observatory": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "aurora_icespire": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "aurora_obelisk": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    },
+    "aurora_ring": {
+      "size": [
+        17,
+        9,
+        17
+      ]
+    },
+    "aurora_spikes_ice": {
+      "size": [
+        17,
+        18,
+        17
+      ]
+    },
+    "aurora_hut": {
+      "size": [
+        15,
+        14,
+        15
+      ]
+    }
+  }
+}

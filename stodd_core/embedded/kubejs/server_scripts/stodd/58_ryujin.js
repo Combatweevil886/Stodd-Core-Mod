@@ -1,0 +1,942 @@
+// priority: 565
+// RYUJIN, SOVEREIGN OF THE LAST SEA (STODD Core 3.10) - the final boss of Laugh Tale
+//   Laugh Tale's podium (the Altar of Laugh Tale at the centre of the island) wakes him when a player clicks it. Once he
+//   falls, the podium becomes the Chest of the One Piece (63_laugh_tale.js) and the One Piece can be claimed.
+//   He is a giant of about ten blocks with three bodies, one health pool:
+//     I   THE SOVEREIGN (full health to hybridAt): cyberware and the Limitless, small and quick moves -
+//         Mantis Blade sweeps, the Gorilla Slam, a Sandevistan blink behind you, a missile barrage, Blue (pulls you in)
+//         and Red (throws you back). INFINITY turns aside part of every blow (Armament Haki goes straight through it).
+//     II  THE HALF-WYRM (hybridAt to dragonAt): half dragon, half giant, with his DOMAIN EXPANSION - the Boundless Void -
+//         open for this whole stretch and only this one: every few seconds everyone inside is overwhelmed for a moment
+//         (frozen, blinded, too heavy to swing), and his Blue and Red cannot miss there. Thunder Bagua, Boro Breath, claws.
+//     III THE BOUNDLESS DRAGON (dragonAt to nothing): the full Eastern dragon, in the air: fire beams, lightning storms,
+//         the Tatsumaki whirlwind, dives, Blue and Red again, Infinity again, and HOLLOW PURPLE. No domain.
+//   3.11 - the demon under the crown (his bodies were redrawn: ash-black skin split by fire, horns, a broken halo; the
+//   half-dragon and the dragon have great demon wings):
+//     HAKI, at its strongest, and no Observation at all:
+//       ARMAMENT   always on: his blows reach logia users, and the heaviest of them (Ryuo) go through armour
+//       CONQUEROR'S  his presence alone weighs on anyone below level 15 and makes weak creatures faint; Sovereign's Will
+//                  (a burst that drops everyone round him to their knees) and Heaven Splitter (a blow coated in it: black
+//                  lightning, a shockwave, the sky torn open above it)
+//     DARK MAGIC and DEMONIC POWERS: Hellfire (soul-fire pillars under your feet), Abyssal Chains (rooted, then dragged to
+//       him), Soul Rend (a mark that bursts for part of your life), the Legion of the Damned (phase two), and the dragon's
+//       Black Sun (a falling sky of black fire)
+//   His title (Sovereign Breaker) and bounty come from config/stodd/content/bosses/ryujin.json (32_bounty.js).
+//   /stodd ryujin            the state of the fight
+//   /stodd ryujin summon [sovereign|hybrid|dragon]   operators (3.11): a test fight where you stand, in that form; his
+//                            fall marks nothing slain and opens no chest. A plain /summon stodd:ryujin (or
+//                            stodd:ryujin_hybrid, stodd:ryujin_dragon) does the same where it was summoned
+//   /stodd ryujin reset      operators: end a fight (he leaves) and wake the podium again
+//   Laugh Tale lets nothing spawn on it (63_laugh_tale.js); his bodies and the Legion of the Damned are let through
+//   (3.11: in 3.10 the rule took his body too, so the podium woke nothing)
+// Settings: ryujin in 00_config.js (and laughTale.finalBoss).
+;(function () {
+  let S = global.stodd
+  if (!S || !S.ready) { console.error('[STODD] 05_util.js failed to load - 58_ryujin.js disabled'); return }
+  let R = Object.assign({
+    enabled: true,
+    health: 50000, healthPerExtraPlayer: 0.5, armor: 24, toughness: 14, attack: 28, speed: 0.3,
+    infinity: 0.4, hybridAt: 0.5, dragonAt: 0.25, damage: 1.0,
+    arenaRadius: 60, leaveAfterTicks: 2400,
+    domainRadius: 34, domainEvery: 140, domainTicks: 30,
+    name: 'Ryujin', titleName: 'Ryujin, Sovereign of the Last Sea'
+  }, S.cfg.ryujin || {})
+  if (R.enabled === false) { console.info('[STODD] Ryujin is switched off (ryujin.enabled = false)'); return }
+  let num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d)
+  let Vec3 = Java.loadClass('net.minecraft.world.phys.Vec3')
+  let Pose = Java.loadClass('net.minecraft.world.entity.Pose')
+  let MobEffectInstance = Java.loadClass('net.minecraft.world.effect.MobEffectInstance')
+  let BuiltInRegistries = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
+  let ResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
+  let Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+  let InteractionHand = Java.loadClass('net.minecraft.world.InteractionHand')
+  let MotionPacket = null, DefaultAttributes = null
+  try { MotionPacket = Java.loadClass('net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket') } catch (e) { }
+  try { DefaultAttributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.DefaultAttributes') } catch (e) { }
+  let BOSS_ID = 'stodd:ryujin', TAG = 'stodd_ryujin'
+  let BODIES = { 1: 'stodd:ryujin', 2: 'stodd:ryujin_hybrid', 3: 'stodd:ryujin_dragon' }
+  let FALLBACK = { 1: 'minecraft:husk', 2: 'minecraft:husk', 3: 'minecraft:husk' }
+  let NAMES = { 1: R.name + ', Sovereign of the Last Sea', 2: R.name + ', the Half-Wyrm', 3: R.name + ', the Boundless Dragon' }
+  let BAR = 'stodd:ryujin'
+
+  function rl(id) { return new ResourceLocation(id) }
+  function P(e) { return { x: Number(e.getX()), y: Number(e.getY()), z: Number(e.getZ()) } }
+  function hd(a, b) { let dx = a.x - b.x, dz = a.z - b.z; return Math.sqrt(dx * dx + dz * dz) }
+  function d3(a, b) { let dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z; return Math.sqrt(dx * dx + dy * dy + dz * dz) }
+  function f1(v) { return Number(v).toFixed(1) }
+  function run(f, cmd) { S.run(f.server, 'execute in minecraft:overworld run ' + cmd) }
+  function sound(f, id, at, vol, pitch) { run(f, 'playsound ' + id + ' hostile @a ' + f1(at.x) + ' ' + f1(at.y) + ' ' + f1(at.z) + ' ' + (vol || 2) + ' ' + (pitch || 1)) }
+  function part(f, id, at, dx, dy, dz, sp, n) { run(f, 'particle ' + id + ' ' + f1(at.x) + ' ' + f1(at.y) + ' ' + f1(at.z) + ' ' + dx + ' ' + dy + ' ' + dz + ' ' + sp + ' ' + n + ' force') }
+  function effectOf(id) { try { let k = rl(id); return BuiltInRegistries.MOB_EFFECT.containsKey(k) ? BuiltInRegistries.MOB_EFFECT.get(k) : null } catch (e) { return null } }
+  function effect(e, id, ticks, amp) {
+    let eff = effectOf(id)
+    if (eff == null) return
+    try { e.addEffect(new MobEffectInstance(eff, ticks, amp, false, true, true)) } catch (x) { }
+  }
+  function push(e, vx, vy, vz) {
+    try {
+      try { e.setDeltaMovement(new Vec3(vx, vy, vz)) } catch (x) { e.setMotion(vx, vy, vz) }
+      try { e.hurtMarked = true } catch (x) { }
+      if (e.isPlayer() && MotionPacket != null) { try { e.connection.send(new MotionPacket(e)) } catch (x) { } }
+    } catch (x) { }
+  }
+  function alive(p) { try { return p != null && p.isAlive() && !p.isSpectator() && !p.isCreative() } catch (x) { return false } }
+  function faceYaw(e, yaw) {
+    try { e.setYRot(yaw) } catch (x) { }
+    try { e.yBodyRot = yaw; e.yHeadRot = yaw } catch (x) { }
+  }
+  function face(e, to) { let b = P(e); faceYaw(e, Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / Math.PI) }
+  function lookVec(e) { let y = Number(e.getYRot()) * Math.PI / 180; return { x: -Math.sin(y), z: Math.cos(y) } }
+  function hasHaki(p) { try { let eff = effectOf('trueprimepiecetwo:busohaki'); return eff != null && p.hasEffect(eff) } catch (x) { return false } }
+
+  // ------------------------------------------------------------------ the fight
+  let fight = null     // one per world: Laugh Tale is unique
+  function store(server) {
+    let pd = server.persistentData
+    if (!pd.contains('stodd_ryujin')) pd.put('stodd_ryujin', new (S.J.CompoundTag)())
+    return pd.getCompound('stodd_ryujin')
+  }
+  function players(f) {
+    let out = []
+    try { f.level.getPlayers().forEach(p => { if (alive(p) && hd(P(p), f.c) <= R.arenaRadius && Math.abs(Number(p.getY()) - f.c.y) < 60) out.push(p) }) } catch (x) { }
+    return out
+  }
+  function nearest(f, list, from) {
+    let best = null, bd = 1e9
+    list.forEach(p => { let d = d3(P(p), from); if (d < bd) { bd = d; best = p } })
+    return best
+  }
+  function pick(list) { return list.length ? list[Math.floor(Math.random() * list.length)] : null }
+  function srcOf(f) {
+    try { return f.boss.damageSources().mobAttack(f.boss) } catch (e) { }
+    try { return f.level.damageSources().mobAttack(f.boss) } catch (e) { }
+    return null
+  }
+  // o.ryuo: Armament Haki at its height - the blow goes through armour (magic damage from him); every blow of his carries
+  // Conqueror's Haki's black lightning
+  function hit(f, p, amount, o) {
+    if (p == null || f.boss == null) return
+    let src = null
+    if (o && o.ryuo) { try { src = f.boss.damageSources().indirectMagic(f.boss, f.boss) } catch (e) { } }
+    if (src == null) src = srcOf(f)
+    if (src == null) return
+    amount = amount * num(R.damage, 1)
+    try { p.attack(src, amount) } catch (e) { try { p.hurt(src, amount) } catch (x) { } }
+    if (o && o.ryuo) { try { let q = P(p); part(f, 'minecraft:dust 0.08 0 0 1.8', { x: q.x, y: q.y + 1, z: q.z }, 0.4, 0.8, 0.4, 0, 10); part(f, 'minecraft:electric_spark', { x: q.x, y: q.y + 1, z: q.z }, 0.3, 0.6, 0.3, 0.2, 6) } catch (e) { } }
+  }
+  function bodyType(phase) {
+    let ids = [BODIES[phase], FALLBACK[phase]]
+    for (let i = 0; i < ids.length; i++) {
+      try {
+        let k = rl(ids[i])
+        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(k)) continue
+        let t = BuiltInRegistries.ENTITY_TYPE.get(k)
+        if (DefaultAttributes != null && ids[i].indexOf('minecraft:') !== 0) {
+          let ok = true
+          try { ok = !!DefaultAttributes.hasSupplier(t) } catch (e) { }
+          if (!ok) continue
+        }
+        return { id: ids[i], type: t, custom: ids[i].indexOf('minecraft:') !== 0 }
+      } catch (e) { }
+    }
+    return null
+  }
+  function setBase(e, attr, v) { try { let a = e.getAttribute(attr); if (a != null) a.setBaseValue(v) } catch (x) { } }
+  function makeBody(f, phase, at, health) {
+    let bt = bodyType(phase)
+    if (bt == null) { console.error('[STODD] Ryujin: no body for phase ' + phase); return null }
+    let e = bt.type.create(f.level)
+    if (e == null) return null
+    let pd = e.getPersistentData()
+    pd.putBoolean(TAG, true)
+    pd.putString('stodd_boss_id', BOSS_ID)
+    pd.putString('stodd_boss_name', R.name)
+    pd.putString('stodd_bname', NAMES[phase])
+    pd.putInt('stodd_blvl', 1)
+    pd.putBoolean('stodd_fixedlvl', true)
+    // 3.11: Laugh Tale lets nothing spawn on it (63_laugh_tale.js) but what carries stodd_allow - 3.10 forgot him, so the
+    // podium woke nothing
+    pd.putBoolean('stodd_allow', true)
+    try { e.addTag('stodd_allow') } catch (x) { }
+    try { e.moveTo(at.x, at.y, at.z, 180, 0) } catch (x) { try { e.setPos(at.x, at.y, at.z) } catch (x2) { } }
+    setBase(e, Attributes.MAX_HEALTH, f.max)
+    setBase(e, Attributes.ATTACK_DAMAGE, num(R.attack, 28) * (phase === 2 ? 1.25 : 1))
+    setBase(e, Attributes.ARMOR, num(R.armor, 24))
+    setBase(e, Attributes.ARMOR_TOUGHNESS, num(R.toughness, 14))
+    setBase(e, Attributes.MOVEMENT_SPEED, num(R.speed, 0.3) * (phase === 2 ? 1.15 : 1))
+    setBase(e, Attributes.KNOCKBACK_RESISTANCE, 1)
+    setBase(e, Attributes.FOLLOW_RANGE, 96)
+    try { setBase(e, Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0) } catch (x) { }
+    try { e.setHealth(Math.max(1, Math.min(f.max, health))) } catch (x) { }
+    try { e.setCustomName(Text.gold(NAMES[phase]).bold()) } catch (x) { }
+    try { e.setCustomNameVisible(true) } catch (x) { }
+    try { e.setPersistenceRequired() } catch (x) { }
+    try { e.setBaby(false) } catch (x) { }
+    try { e.setCanPickUpLoot(false) } catch (x) { }
+    if (phase === 3) { try { e.setNoGravity(true) } catch (x) { } }
+    if (!bt.custom) S.run(f.server, 'scale set pehkui:base ' + (phase === 3 ? 3 : 4) + ' ' + S.uuidOf(e))
+    let ok = null
+    try { ok = f.level.addFreshEntity(e) } catch (x) { console.error('[STODD] Ryujin spawn: ' + x) }
+    if (ok === false || String(ok) === 'false') return null
+    return e
+  }
+  function ground(level, x, z, y0) {
+    try { if (S.routeBuild && S.routeBuild.surfaceY) { let y = S.routeBuild.surfaceY(level, Math.floor(x), Math.floor(z)); if (y != null) return Number(y) } } catch (e) { }
+    return y0
+  }
+
+  // the boss bar (vanilla /bossbar, so it survives anything a script might trip on)
+  function bar(f, cmd) { S.run(f.server, 'bossbar ' + cmd) }
+  function barShow(f) {
+    bar(f, 'add ' + BAR + ' ' + JSON.stringify({ text: NAMES[f.phase], color: f.phase === 2 ? 'dark_purple' : 'gold', bold: true }))
+    bar(f, 'set ' + BAR + ' name ' + JSON.stringify({ text: NAMES[f.phase], color: f.phase === 2 ? 'dark_purple' : 'gold', bold: true }))
+    bar(f, 'set ' + BAR + ' color ' + (f.phase === 1 ? 'yellow' : (f.phase === 2 ? 'purple' : 'red')))
+    bar(f, 'set ' + BAR + ' style notched_10')
+    bar(f, 'set ' + BAR + ' max 1000')
+  }
+  function barTick(f) {
+    let v = 0
+    try { v = Math.round(1000 * Math.max(0, Number(f.boss.getHealth())) / f.max) } catch (e) { }
+    bar(f, 'set ' + BAR + ' value ' + v)
+    bar(f, 'set ' + BAR + ' players @a[x=' + Math.floor(f.c.x) + ',y=' + Math.floor(f.c.y - 40) + ',z=' + Math.floor(f.c.z) + ',distance=..' + Math.round(R.arenaRadius + 30) + ']')
+  }
+  function barDrop(f) { bar(f, 'remove ' + BAR) }
+
+  function say(f, text, color) {
+    try { f.level.getPlayers().forEach(p => { if (hd(P(p), f.c) <= R.arenaRadius + 80) p.tell(Text.of(text).color(color || 'gold')) }) } catch (e) { }
+  }
+  function title(f, t, sub, color) {
+    try {
+      f.level.getPlayers().forEach(p => {
+        if (hd(P(p), f.c) > R.arenaRadius + 80) return
+        S.run(f.server, 'title ' + p.username + ' times 10 70 20')
+        S.run(f.server, 'title ' + p.username + ' subtitle ' + JSON.stringify({ text: sub, color: 'gray' }))
+        S.run(f.server, 'title ' + p.username + ' title ' + JSON.stringify({ text: t, color: color || 'gold', bold: true }))
+      })
+    } catch (e) { }
+  }
+
+  // ------------------------------------------------------------------ starting (from the podium, 63_laugh_tale.js)
+  S.ryujinState = function (server) {
+    if (fight != null) return 'fighting'
+    return store(server).getBoolean('slain') ? 'slain' : 'asleep'
+  }
+  S.ryujinStart = function (player, pos) {
+    if (fight != null) { player.tell(Text.gold('[Laugh Tale] ').append(Text.white(R.name + ' is already here.'))); return false }
+    if (store(player.server).getBoolean('slain')) return false
+    return startAt(player.server, player.level, pos, player.username, {})
+  }
+  // o.test (3.11, /stodd ryujin summon and a plain /summon of his body): a test fight wherever it is - his fall marks
+  // nothing slain and opens no chest; o.phase 2 or 3 starts him in that form
+  function startAt(server, level, pos, starter, o) {
+    let n = 1
+    try { level.getPlayers().forEach(p => { if (p.username !== starter && alive(p) && hd(P(p), pos) <= R.arenaRadius) n++ }) } catch (e) { }
+    fight = { server: server, level: level, c: { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, podium: { x: pos.x, y: pos.y, z: pos.z },
+      phase: 1, t: 0, boss: null, cd: {}, move: null, max: Math.round(num(R.health, 50000) * (1 + num(R.healthPerExtraPlayer, 0.5) * (n - 1))),
+      lonely: 0, lock: 0, starter: starter, test: !!o.test, testPhase: Math.max(1, Math.min(3, Math.round(num(o.phase, 1)))) }
+    let f = fight
+    title(f, R.name.toUpperCase(), f.test ? 'Sovereign of the Last Sea (a test fight)' : 'Sovereign of the Last Sea', 'gold')
+    say(f, f.test ? '[Laugh Tale] The sky goes black. ' + R.name + ' rises for a test fight: his fall marks nothing slain and opens no chest.'
+      : '[Laugh Tale] The podium shudders and the sky goes black. Something vast and wrong rises from the sea to guard the One Piece.', 'gold')
+    sound(f, 'minecraft:entity.ender_dragon.growl', f.c, 4, 0.5)
+    sound(f, 'minecraft:entity.lightning_bolt.thunder', f.c, 4, 0.7)
+    S.run(server, 'weather thunder 6000')
+    part(f, 'minecraft:explosion_emitter', { x: f.c.x, y: f.c.y + 4, z: f.c.z - 16 }, 2, 2, 2, 0, 6)
+    console.info('[STODD] Ryujin: ' + (f.test ? 'test fight (form ' + f.testPhase + ') for ' : 'woken by ') + starter + ' at ' + Math.floor(pos.x) + ' ' + Math.floor(pos.y) + ' ' + Math.floor(pos.z) + ' (' + n + ' fighter' + (n > 1 ? 's' : '') + ', ' + f.max + ' health)')
+    f.lock = 60     // the entrance: he appears after 3 s
+    return true
+  }
+  function appear(f) {
+    let at = { x: f.c.x, z: f.c.z - 16 }
+    at.y = ground(f.level, at.x, at.z, f.c.y) + 0.1
+    let e = makeBody(f, 1, at, f.max)
+    if (e == null) { say(f, '[Laugh Tale] ' + R.name + ' could not take form (see the log).', 'red'); end(f, false); return }
+    f.boss = e
+    barShow(f)
+    sound(f, 'minecraft:entity.wither.spawn', at, 4, 0.6)
+    part(f, 'minecraft:cloud', at, 3, 4, 3, 0.05, 120)
+    // a test fight in a later form: straight into it
+    if (f.testPhase >= 2 && fight === f) transform(f, 2)
+    if (f.testPhase >= 3 && fight === f) transform(f, 3)
+  }
+
+  // ------------------------------------------------------------------ the three bodies
+  function transform(f, phase) {
+    let old = f.boss, at = P(old), hp = Number(old.getHealth())
+    f.phase = phase
+    f.move = null
+    f.lock = 70
+    let target = phase === 2 ? f.max * num(R.hybridAt, 0.5) : f.max * num(R.dragonAt, 0.25)
+    hp = Math.min(hp, target)
+    try { old.getPersistentData().putBoolean('stodd_ryujin_swap', true) } catch (e) { }
+    try { old.discard() } catch (e) { try { old.remove('discarded') } catch (x) { } }
+    if (phase === 3) at.y += 6
+    let e = makeBody(f, phase, at, Math.max(1, hp))
+    if (e == null) { say(f, '[Laugh Tale] ' + R.name + ' could not take his next form (see the log).', 'red'); end(f, false); return }
+    f.boss = e
+    try { e.setPose(Pose.EMERGING) } catch (x) { }
+    barShow(f)
+    if (phase === 2) {
+      title(f, 'DOMAIN EXPANSION', 'Boundless Void', 'dark_purple')
+      say(f, '[' + R.name + '] "You stand inside me now. Everything, all at once."', 'light_purple')
+      sound(f, 'minecraft:block.end_portal.spawn', at, 4, 0.6)
+      f.domainAt = f.t
+    } else {
+      title(f, 'THE BOUNDLESS DRAGON', 'Ryujin takes his true form', 'red')
+      say(f, '[' + R.name + '] "Enough. See what the sea made of me."', 'red')
+      sound(f, 'minecraft:entity.ender_dragon.growl', at, 5, 0.4)
+    }
+    part(f, 'minecraft:explosion_emitter', at, 2, 3, 2, 0, 4)
+    console.info('[STODD] Ryujin: phase ' + phase + ' at ' + Math.round(hp) + '/' + f.max)
+  }
+
+  // ------------------------------------------------------------------ his moves
+  // each: { phases, cd, weight, start(f, m) (false = cannot now), tick(f, m) -> true when done }
+  function cone(f, range, deg, fn) {
+    let b = P(f.boss), l = lookVec(f.boss)
+    players(f).forEach(p => {
+      let q = P(p), dx = q.x - b.x, dz = q.z - b.z, d = Math.sqrt(dx * dx + dz * dz)
+      if (d > range || Math.abs(q.y - b.y) > 12) return
+      let dot = d < 0.01 ? 1 : (dx * l.x + dz * l.z) / d
+      if (Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI <= deg / 2) fn(p, d)
+    })
+  }
+  function within(f, at, r, fn) { players(f).forEach(p => { let d = d3(P(p), at); if (d <= r) fn(p, d) }) }
+  function away(from, p, h, up) {
+    let q = P(p), dx = q.x - from.x, dz = q.z - from.z, d = Math.sqrt(dx * dx + dz * dz) || 1
+    push(p, dx / d * h, up, dz / d * h)
+  }
+  function pose(f, name) { try { f.boss.setPose(Pose[name]) } catch (e) { } }
+  function line(f, from, to, step, fn) {
+    let dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
+    for (let t = 0; t <= L; t += step) fn({ x: from.x + dx * t / L, y: from.y + dy * t / L, z: from.z + dz * t / L })
+  }
+  function headOf(f) { let b = P(f.boss), l = lookVec(f.boss); return f.phase === 3 ? { x: b.x + l.x * 3.5, y: b.y + 2.5, z: b.z + l.z * 3.5 } : { x: b.x, y: b.y + 8.5, z: b.z } }
+  let MOVES = {
+    mantis: { phases: [1, 2], cd: 60, weight: 4, start: (f, m) => { m.p = nearest(f, players(f), P(f.boss)); if (m.p == null || d3(P(m.p), P(f.boss)) > 9) return false; face(f.boss, P(m.p)); f.boss.swing(InteractionHand.MAIN_HAND) },
+      tick: (f, m) => {
+        if (m.t === 8) {
+          cone(f, 8, 140, p => { hit(f, p, f.phase === 2 ? 22 : 18, { ryuo: true }); effect(p, 'minecraft:wither', 60, 0) })
+          let b = P(f.boss), l = lookVec(f.boss)
+          part(f, 'minecraft:sweep_attack', { x: b.x + l.x * 4, y: b.y + 3, z: b.z + l.z * 4 }, 2, 0.5, 2, 0, 8)
+          part(f, 'minecraft:dust 1 0.15 0.1 2', { x: b.x + l.x * 4, y: b.y + 3, z: b.z + l.z * 4 }, 2, 0.6, 2, 0, 30)
+          sound(f, 'minecraft:entity.player.attack.sweep', b, 3, 0.6)
+        }
+        return m.t >= 16
+      } },
+    slam: { phases: [1, 2], cd: 120, weight: 3, start: (f, m) => { pose(f, 'LONG_JUMPING'); sound(f, 'minecraft:entity.ravager.roar', P(f.boss), 3, 0.6) },
+      tick: (f, m) => {
+        if (m.t === 18) {
+          let b = P(f.boss), r = f.phase === 2 ? 11 : 9
+          within(f, b, r, p => { hit(f, p, f.phase === 2 ? 30 : 22, { ryuo: true }); away(b, p, 1.3, 0.9) })
+          for (let a = 0; a < 360; a += 30) part(f, 'minecraft:explosion', { x: b.x + Math.cos(a * Math.PI / 180) * r * 0.6, y: b.y + 0.5, z: b.z + Math.sin(a * Math.PI / 180) * r * 0.6 }, 0.5, 0.2, 0.5, 0, 1)
+          if (f.phase === 2) { part(f, 'minecraft:electric_spark', b, r / 2, 2, r / 2, 0.4, 200); sound(f, 'minecraft:entity.lightning_bolt.thunder', b, 4, 1.2) }
+          sound(f, 'minecraft:entity.generic.explode', b, 4, 0.6)
+        }
+        return m.t >= 30
+      } },
+    sandevistan: { phases: [1], cd: 220, weight: 2, start: (f, m) => { if (players(f).length === 0) return false; pose(f, 'SPIN_ATTACK'); sound(f, 'minecraft:block.beacon.activate', P(f.boss), 3, 2) },
+      tick: (f, m) => {
+        if (m.t % 12 === 0 && m.t <= 24) {
+          let p = pick(players(f))
+          if (p != null) {
+            let q = P(p), y = Number(p.getYRot()) * Math.PI / 180
+            let to = { x: q.x + Math.sin(y) * 3, y: q.y, z: q.z - Math.cos(y) * 3 }
+            line(f, P(f.boss), to, 2, a => part(f, 'minecraft:electric_spark', { x: a.x, y: a.y + 4, z: a.z }, 0.6, 2, 0.6, 0, 6))
+            try { f.boss.teleportTo(to.x, to.y, to.z) } catch (e) { }
+            face(f.boss, q)
+            f.boss.swing(InteractionHand.MAIN_HAND)
+            hit(f, p, 14)
+            sound(f, 'minecraft:entity.player.attack.strong', to, 3, 1.4)
+          }
+        }
+        return m.t >= 34
+      } },
+    missiles: { phases: [1], cd: 180, weight: 2, start: (f, m) => {
+        let ps = players(f); if (ps.length === 0) return false
+        pose(f, 'SNIFFING'); m.at = []
+        for (let i = 0; i < Math.min(8, 3 + ps.length * 2); i++) { let q = P(ps[i % ps.length]); m.at.push({ x: q.x + (Math.random() - 0.5) * 6, y: q.y, z: q.z + (Math.random() - 0.5) * 6 }) }
+        sound(f, 'minecraft:block.note_block.bit', P(f.boss), 3, 0.5)
+      },
+      tick: (f, m) => {
+        if (m.t < 30 && m.t % 4 === 0) m.at.forEach(a => part(f, 'minecraft:dust 1 0 0 2.5', { x: a.x, y: a.y + 0.2, z: a.z }, 1.2, 0, 1.2, 0, 12))
+        if (m.t === 30) m.at.forEach(a => {
+          part(f, 'minecraft:explosion', { x: a.x, y: a.y + 1, z: a.z }, 0.6, 0.6, 0.6, 0, 2)
+          sound(f, 'minecraft:entity.generic.explode', a, 2, 1.1)
+          within(f, a, 3.5, p => { hit(f, p, 16); away(a, p, 0.6, 0.4) })
+        })
+        return m.t >= 34
+      } },
+    blue: { phases: [1, 2, 3], cd: 160, weight: 2, start: (f, m) => {
+        let ps = players(f); if (ps.length === 0) return false
+        m.p = pick(ps); pose(f, 'USING_TONGUE'); face(f.boss, P(m.p))
+        say(f, '[' + R.name + '] "Lapse: Blue."', 'aqua')
+      },
+      tick: (f, m) => {
+        if (m.t === 10) { let q = P(m.p); m.at = { x: q.x, y: q.y + 1.5, z: q.z } }
+        if (m.at && m.t >= 10 && m.t <= 54) {
+          part(f, 'minecraft:dust 0.15 0.35 1 3', m.at, 0.8, 0.8, 0.8, 0, 20)
+          part(f, 'minecraft:portal', m.at, 1.5, 1.5, 1.5, 0.6, 20)
+          let r = f.phase === 2 ? 40 : 13
+          within(f, m.at, r, p => {
+            let q = P(p), dx = m.at.x - q.x, dy = m.at.y - q.y, dz = m.at.z - q.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
+            push(p, dx / d * 0.42, dy / d * 0.3 + 0.05, dz / d * 0.42)
+            if (m.t % 10 === 0 && d < 3) hit(f, p, f.phase === 3 ? 6 : 4)
+          })
+        }
+        return m.t >= 56
+      } },
+    red: { phases: [1, 2, 3], cd: 140, weight: 2, start: (f, m) => { if (players(f).length === 0) return false; pose(f, 'USING_TONGUE'); say(f, '[' + R.name + '] "Reversal: Red."', 'red') },
+      tick: (f, m) => {
+        let h = headOf(f)
+        if (m.t < 16 && m.t % 2 === 0) part(f, 'minecraft:dust 1 0.1 0.1 3', h, 0.4, 0.4, 0.4, 0, 10)
+        if (m.t === 16) {
+          let r = f.phase === 2 ? 40 : 15
+          within(f, h, r, p => { hit(f, p, f.phase === 3 ? 24 : 18); away(h, p, 2.4, 0.7) })
+          part(f, 'minecraft:explosion_emitter', h, 0, 0, 0, 0, 1)
+          part(f, 'minecraft:dust 1 0.1 0.1 4', h, 4, 2, 4, 0, 120)
+          sound(f, 'minecraft:entity.generic.explode', h, 4, 0.8)
+        }
+        return m.t >= 24
+      } },
+    claws: { phases: [2], cd: 70, weight: 3, start: (f, m) => { m.p = nearest(f, players(f), P(f.boss)); if (m.p == null || d3(P(m.p), P(f.boss)) > 10) return false },
+      tick: (f, m) => {
+        if (m.t % 7 === 0 && m.t <= 14) {
+          if (m.p != null) face(f.boss, P(m.p))
+          f.boss.swing(m.t % 14 === 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND)
+          cone(f, 8, 160, p => hit(f, p, 14, { ryuo: true }))
+          let b = P(f.boss), l = lookVec(f.boss)
+          part(f, 'minecraft:sweep_attack', { x: b.x + l.x * 4, y: b.y + 3, z: b.z + l.z * 4 }, 2, 1, 2, 0, 6)
+          sound(f, 'minecraft:entity.ravager.attack', b, 3, 0.8)
+        }
+        return m.t >= 22
+      } },
+    breath: { phases: [2, 3], cd: 150, weight: 3, start: (f, m) => {
+        m.p = pick(players(f)); if (m.p == null) return false
+        pose(f, 'DIGGING'); face(f.boss, P(m.p)); say(f, '[' + R.name + '] "Boro Breath!"', 'gold')
+        sound(f, 'minecraft:entity.blaze.shoot', P(f.boss), 4, 0.5)
+      },
+      tick: (f, m) => {
+        if (m.p != null && alive(m.p)) face(f.boss, P(m.p))
+        let h = headOf(f), to = m.p != null ? P(m.p) : P(f.boss)
+        if (f.phase === 3 && m.p != null) {
+          // a beam: everything along it burns
+          line(f, h, { x: to.x, y: to.y + 1, z: to.z }, 1.5, a => { if (m.t % 2 === 0) part(f, 'minecraft:flame', a, 0.4, 0.4, 0.4, 0.02, 4) })
+          if (m.t % 5 === 0) players(f).forEach(p => {
+            let q = P(p), dx = to.x - h.x, dy = to.y + 1 - h.y, dz = to.z - h.z, L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
+            let t = ((q.x - h.x) * dx + (q.y + 1 - h.y) * dy + (q.z - h.z) * dz) / (L * L)
+            if (t < 0 || t > 1.3) return
+            let px = h.x + dx * t, py = h.y + dy * t, pz = h.z + dz * t
+            if (Math.sqrt((q.x - px) * (q.x - px) + (q.y + 1 - py) * (q.y + 1 - py) + (q.z - pz) * (q.z - pz)) <= 2.2) { hit(f, p, 8); try { p.setSecondsOnFire(4) } catch (x) { } }
+          })
+        } else {
+          let l = lookVec(f.boss)
+          for (let k = 2; k <= 12; k += 2) part(f, 'minecraft:flame', { x: h.x + l.x * k, y: h.y - k * 0.5, z: h.z + l.z * k }, k * 0.15, 0.4, k * 0.15, 0.03, 8)
+          if (m.t % 5 === 0) cone(f, 13, 70, p => { hit(f, p, 5); try { p.setSecondsOnFire(4) } catch (x) { } })
+        }
+        return m.t >= 40
+      } },
+    // the dragon's own
+    storm: { phases: [3], cd: 160, weight: 3, start: (f, m) => {
+        let ps = players(f); if (ps.length === 0) return false
+        pose(f, 'EMERGING'); m.at = ps.map(p => P(p)).concat(ps.map(p => { let q = P(p); return { x: q.x + (Math.random() - 0.5) * 10, y: q.y, z: q.z + (Math.random() - 0.5) * 10 } }))
+        say(f, '[' + R.name + '] "Thunder Bagua!"', 'yellow')
+      },
+      tick: (f, m) => {
+        if (m.t < 20 && m.t % 4 === 0) m.at.forEach(a => part(f, 'minecraft:electric_spark', { x: a.x, y: a.y + 6, z: a.z }, 0.3, 6, 0.3, 0, 16))
+        if (m.t === 20) m.at.forEach(a => {
+          part(f, 'minecraft:flash', { x: a.x, y: a.y + 1, z: a.z }, 0, 0, 0, 0, 1)
+          part(f, 'minecraft:electric_spark', { x: a.x, y: a.y + 4, z: a.z }, 0.4, 5, 0.4, 0.5, 80)
+          sound(f, 'minecraft:entity.lightning_bolt.thunder', a, 3, 1)
+          within(f, a, 3.2, p => hit(f, p, 20))
+        })
+        return m.t >= 26
+      } },
+    tatsumaki: { phases: [3], cd: 220, weight: 2, start: (f, m) => { pose(f, 'SITTING'); say(f, '[' + R.name + '] "Tatsumaki!"', 'white'); sound(f, 'minecraft:item.elytra.flying', P(f.boss), 4, 0.5) },
+      tick: (f, m) => {
+        let b = P(f.boss)
+        if (m.t % 2 === 0) for (let k = 0; k < 3; k++) { let a = (m.t * 18 + k * 120) * Math.PI / 180, r = 4 + (m.t % 20) / 2; part(f, 'minecraft:cloud', { x: b.x + Math.cos(a) * r, y: b.y - 4 + (m.t % 20), z: b.z + Math.sin(a) * r }, 0.3, 0.3, 0.3, 0.02, 4) }
+        within(f, b, 18, p => {
+          let q = P(p), dx = b.x - q.x, dz = b.z - q.z, d = Math.sqrt(dx * dx + dz * dz) || 1
+          push(p, dx / d * 0.25 - dz / d * 0.35, 0.18, dz / d * 0.25 + dx / d * 0.35)
+          if (m.t % 10 === 0) hit(f, p, 3)
+        })
+        return m.t >= 60
+      } },
+    purple: { phases: [3], cd: 320, weight: 2, start: (f, m) => {
+        m.p = pick(players(f)); if (m.p == null) return false
+        pose(f, 'ROARING'); title(f, 'HOLLOW PURPLE', 'Run.', 'dark_purple')
+        sound(f, 'minecraft:block.beacon.power_select', P(f.boss), 4, 0.5)
+      },
+      tick: (f, m) => {
+        let h = headOf(f), l = lookVec(f.boss)
+        if (m.t < 50) {
+          if (m.p != null && alive(m.p)) face(f.boss, P(m.p))
+          let s = m.t / 50
+          part(f, 'minecraft:dust 0.15 0.35 1 3', { x: h.x + l.z * (3 - 3 * s), y: h.y, z: h.z - l.x * (3 - 3 * s) }, 0.3, 0.3, 0.3, 0, 6)
+          part(f, 'minecraft:dust 1 0.1 0.1 3', { x: h.x - l.z * (3 - 3 * s), y: h.y, z: h.z + l.x * (3 - 3 * s) }, 0.3, 0.3, 0.3, 0, 6)
+          if (m.t === 30) pose(f, 'CROUCHING')
+        }
+        if (m.t === 50) {
+          let to = m.p != null ? P(m.p) : { x: h.x + l.x * 40, y: h.y, z: h.z + l.z * 40 }
+          let dx = to.x - h.x, dy = to.y + 1 - h.y, dz = to.z - h.z, L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
+          let end = { x: h.x + dx / L * 56, y: h.y + dy / L * 56, z: h.z + dz / L * 56 }
+          line(f, h, end, 2, a => part(f, 'minecraft:dust 0.6 0.1 0.9 4', a, 1.2, 1.2, 1.2, 0, 14))
+          line(f, h, end, 8, a => part(f, 'minecraft:explosion', a, 0.5, 0.5, 0.5, 0, 1))
+          players(f).forEach(p => {
+            let q = P(p), t = ((q.x - h.x) * dx + (q.y + 1 - h.y) * dy + (q.z - h.z) * dz) / (L * L)
+            if (t < 0) return
+            let px = h.x + dx * t, py = h.y + dy * t, pz = h.z + dz * t
+            if (Math.sqrt((q.x - px) * (q.x - px) + (q.y + 1 - py) * (q.y + 1 - py) + (q.z - pz) * (q.z - pz)) <= 3.2) { hit(f, p, 45); away(h, p, 2, 0.6) }
+          })
+          sound(f, 'minecraft:entity.generic.explode', h, 5, 0.5)
+          sound(f, 'minecraft:entity.wither.break_block', h, 4, 0.5)
+        }
+        return m.t >= 60
+      } },
+    dive: { phases: [3], cd: 120, weight: 3, start: (f, m) => { m.p = pick(players(f)); if (m.p == null) return false; m.to = P(m.p); sound(f, 'minecraft:entity.ender_dragon.flap', P(f.boss), 4, 0.6) },
+      tick: (f, m) => {
+        let b = P(f.boss), to = m.to
+        face(f.boss, to)
+        let dx = to.x - b.x, dy = to.y + 1 - b.y, dz = to.z - b.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
+        try { f.boss.setDeltaMovement(new Vec3(dx / d * 1.3, dy / d * 1.3, dz / d * 1.3)) } catch (e) { }
+        within(f, b, 4.5, p => { if (!m.hitOnce) { hit(f, p, 26, { ryuo: true }); away(b, p, 1.6, 0.8); m.hitOnce = true } })
+        return d < 2.5 || m.t >= 40
+      } },
+    // ---- 3.11: Conqueror's Haki
+    will: { phases: [1, 2, 3], cd: 520, weight: 2, start: (f, m) => {
+        if (players(f).length === 0) return false
+        pose(f, 'ROARING'); title(f, 'CONQUEROR\'S HAKI', 'Sovereign\'s Will', 'dark_red')
+        sound(f, 'minecraft:entity.warden.sonic_charge', P(f.boss), 4, 0.5)
+        run(f, 'photon fx photon:conqstartup entity ' + S.uuidOf(f.boss) + ' 0 4 0 0 0 0 0 false true')
+      },
+      tick: (f, m) => {
+        let b = P(f.boss)
+        if (m.t < 30 && m.t % 3 === 0) {
+          part(f, 'minecraft:dust 0.1 0 0 3', { x: b.x, y: b.y + 5, z: b.z }, 4, 4, 4, 0, 30)
+          let a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 20
+          line(f, { x: b.x, y: b.y + 8, z: b.z }, { x: b.x + Math.cos(a) * r, y: b.y, z: b.z + Math.sin(a) * r }, 1.2, q => part(f, 'minecraft:dust 0.05 0 0 1.6', q, 0.1, 0.1, 0.1, 0, 1))
+        }
+        if (m.t === 30) {
+          within(f, b, R.arenaRadius, p => {
+            hit(f, p, 14, { ryuo: true }); away(b, p, 1.1, 0.5)
+            effect(p, 'minecraft:slowness', 60, 4); effect(p, 'minecraft:weakness', 80, 2); effect(p, 'minecraft:nausea', 100, 0); effect(p, 'minecraft:mining_fatigue', 80, 2)
+            p.setStatusMessage(Text.darkRed('Conqueror\'s Haki: your mind goes white and your knees hit the ground'))
+            run(f, 'photon fx photon:conqhakiimpactt entity ' + S.uuidOf(p) + ' 0 1 0 0 0 0 0 false true')
+          })
+          faint(f, b, 40)
+          for (let k = 0; k < 8; k++) { let a = k * Math.PI / 4; part(f, 'minecraft:electric_spark', { x: b.x + Math.cos(a) * 10, y: b.y + 2, z: b.z + Math.sin(a) * 10 }, 1, 3, 1, 0.5, 30) }
+          part(f, 'minecraft:explosion_emitter', { x: b.x, y: b.y + 3, z: b.z }, 0, 0, 0, 0, 1)
+          sound(f, 'minecraft:entity.lightning_bolt.thunder', b, 5, 0.6)
+          run(f, 'photon fx photon:conqred entity ' + S.uuidOf(f.boss) + ' 0 4 0 0 0 0 0 false true')
+          run(f, 'playsound trueprimepiecetwo:conqburstsfx hostile @a ' + f1(b.x) + ' ' + f1(b.y) + ' ' + f1(b.z) + ' 4 0.8')
+        }
+        return m.t >= 40
+      } },
+    splitter: { phases: [1, 2], cd: 300, weight: 3, start: (f, m) => {
+        m.p = nearest(f, players(f), P(f.boss)); if (m.p == null || d3(P(m.p), P(f.boss)) > 14) return false
+        pose(f, 'ROARING'); face(f.boss, P(m.p))
+        say(f, '[' + R.name + '] "Conqueror\'s coating... Heaven Splitter."', 'dark_red')
+        sound(f, 'minecraft:block.beacon.power_select', P(f.boss), 3, 0.4)
+      },
+      tick: (f, m) => {
+        let b = P(f.boss)
+        if (m.t < 22) {
+          if (alive(m.p)) face(f.boss, P(m.p))
+          part(f, 'minecraft:dust 0.05 0 0 2', { x: b.x, y: b.y + 7, z: b.z }, 1.5, 3, 1.5, 0, 16)
+          part(f, 'minecraft:electric_spark', { x: b.x, y: b.y + 7, z: b.z }, 1.5, 3, 1.5, 0.3, 6)
+          if (m.t === 18) pose(f, 'CROUCHING')
+        }
+        if (m.t === 22) {
+          f.boss.swing(InteractionHand.MAIN_HAND)
+          let l = lookVec(f.boss), at = { x: b.x + l.x * 6, y: b.y, z: b.z + l.z * 6 }
+          within(f, at, 4, p => { hit(f, p, f.phase === 2 ? 38 : 30, { ryuo: true }); away(at, p, 2.2, 1.0) })
+          within(f, at, 12, p => { if (d3(P(p), at) > 4) { hit(f, p, 12, { ryuo: true }); away(at, p, 1.4, 0.6) } })
+          line(f, at, { x: at.x, y: at.y + 60, z: at.z }, 1.5, q => part(f, 'minecraft:dust 0.1 0 0 3', q, 0.4, 0.4, 0.4, 0, 3))
+          line(f, at, { x: at.x, y: at.y + 60, z: at.z }, 4, q => part(f, 'minecraft:electric_spark', q, 1, 1, 1, 0.5, 8))
+          for (let a = 0; a < 360; a += 24) part(f, 'minecraft:explosion', { x: at.x + Math.cos(a * Math.PI / 180) * 6, y: at.y + 0.5, z: at.z + Math.sin(a * Math.PI / 180) * 6 }, 0.4, 0.2, 0.4, 0, 1)
+          sound(f, 'minecraft:entity.lightning_bolt.thunder', at, 5, 0.5)
+          sound(f, 'minecraft:entity.generic.explode', at, 4, 0.5)
+        }
+        return m.t >= 32
+      } },
+    // ---- 3.11: dark magic and demonic powers
+    hellfire: { phases: [1, 2, 3], cd: 180, weight: 3, start: (f, m) => {
+        let ps = players(f); if (ps.length === 0) return false
+        pose(f, 'USING_TONGUE'); m.at = ps.map(p => P(p))
+        if (f.phase > 1) ps.forEach(p => { let q = P(p); m.at.push({ x: q.x + (Math.random() - 0.5) * 8, y: q.y, z: q.z + (Math.random() - 0.5) * 8 }) })
+        say(f, '[' + R.name + '] "Burn in the fire under the sea."', 'dark_red')
+      },
+      tick: (f, m) => {
+        if (m.t < 24 && m.t % 3 === 0) m.at.forEach(a => { for (let k = 0; k < 12; k++) { let t = k * Math.PI / 6; part(f, 'minecraft:soul_fire_flame', { x: a.x + Math.cos(t) * 2.2, y: a.y + 0.1, z: a.z + Math.sin(t) * 2.2 }, 0, 0, 0, 0, 1) } })
+        if (m.t === 24) m.at.forEach(a => {
+          for (let y = 0; y < 8; y++) part(f, 'minecraft:soul_fire_flame', { x: a.x, y: a.y + y, z: a.z }, 0.8, 0.4, 0.8, 0.05, 14)
+          part(f, 'minecraft:lava', a, 1, 0.2, 1, 0, 6)
+          sound(f, 'minecraft:entity.blaze.shoot', a, 2, 0.5)
+          within(f, a, 2.6, p => { hit(f, p, 16, { ryuo: true }); try { p.setSecondsOnFire(5) } catch (x) { } effect(p, 'minecraft:wither', 60, 1) })
+        })
+        return m.t >= 30
+      } },
+    chains: { phases: [1, 2, 3], cd: 240, weight: 2, start: (f, m) => {
+        let ps = players(f); if (ps.length === 0) return false
+        m.ps = ps.slice(0, 3); pose(f, 'USING_TONGUE')
+        say(f, '[' + R.name + '] "Abyssal Chains."', 'dark_gray')
+        sound(f, 'minecraft:block.chain.place', P(f.boss), 3, 0.4)
+      },
+      tick: (f, m) => {
+        m.ps.forEach(p => {
+          if (!alive(p)) return
+          let q = P(p)
+          if (m.t <= 40) {
+            if (m.t % 4 === 0) for (let k = 0; k < 4; k++) { let a = k * Math.PI / 2 + m.t * 0.1; line(f, { x: q.x + Math.cos(a) * 3, y: q.y, z: q.z + Math.sin(a) * 3 }, { x: q.x, y: q.y + 1.2, z: q.z }, 0.5, c => part(f, 'minecraft:dust 0.35 0.35 0.4 1', c, 0, 0, 0, 0, 1)) }
+            if (m.t % 10 === 0) { effect(p, 'minecraft:slowness', 14, 10); effect(p, 'minecraft:jump_boost', 14, 250) }
+            if (m.t === 2) p.setStatusMessage(Text.darkGray('Chains of the abyss hold you fast'))
+          }
+          if (m.t === 40) {
+            let b = P(f.boss), dx = b.x - q.x, dz = b.z - q.z, d = Math.sqrt(dx * dx + dz * dz) || 1
+            push(p, dx / d * Math.min(3, d * 0.2), 0.6, dz / d * Math.min(3, d * 0.2))
+            hit(f, p, 12, { ryuo: true })
+            sound(f, 'minecraft:block.chain.break', q, 2, 0.5)
+          }
+        })
+        return m.t >= 46
+      } },
+    rend: { phases: [2, 3], cd: 260, weight: 2, start: (f, m) => {
+        m.p = pick(players(f)); if (m.p == null) return false
+        pose(f, 'USING_TONGUE')
+        say(f, '[' + R.name + '] "I mark your soul, ' + m.p.username + '."', 'dark_purple')
+        m.p.setStatusMessage(Text.darkPurple('A demon\'s sigil burns on your chest - get away from it, or endure it'))
+      },
+      tick: (f, m) => {
+        if (!alive(m.p)) return true
+        let q = P(m.p)
+        if (m.t < 40 && m.t % 2 === 0) { let a = m.t * 0.6; part(f, 'minecraft:soul', { x: q.x + Math.cos(a) * 1.2, y: q.y + 1 + (m.t % 10) / 10, z: q.z + Math.sin(a) * 1.2 }, 0, 0, 0, 0, 1) }
+        if (m.t === 40) {
+          let mx = 20
+          try { mx = Number(m.p.getMaxHealth()) } catch (e) { }
+          hit(f, m.p, Math.max(10, mx * 0.12) / num(R.damage, 1), { ryuo: true })
+          effect(m.p, 'minecraft:darkness', 80, 0)
+          part(f, 'minecraft:sculk_soul', { x: q.x, y: q.y + 1, z: q.z }, 0.5, 0.8, 0.5, 0.05, 30)
+          sound(f, 'minecraft:entity.warden.sonic_boom', q, 2, 1.2)
+        }
+        return m.t >= 44
+      } },
+    legion: { phases: [2], cd: 700, weight: 2, start: (f, m) => {
+        if (damnedNear(f) >= 8 || players(f).length === 0) return false
+        pose(f, 'ROARING'); say(f, '[' + R.name + '] "Rise, legion. Your master is hungry."', 'dark_red')
+        sound(f, 'minecraft:entity.wither.ambient', P(f.boss), 3, 0.5)
+      },
+      tick: (f, m) => {
+        if (m.t === 20) {
+          let b = P(f.boss), n = Math.min(8 - damnedNear(f), 3 + players(f).length)
+          for (let i = 0; i < n; i++) {
+            let a = i * 2 * Math.PI / n, at = { x: b.x + Math.cos(a) * 7, y: b.y + 0.5, z: b.z + Math.sin(a) * 7 }
+            let id = i % 2 ? 'minecraft:vex' : 'minecraft:wither_skeleton'
+            run(f, 'summon ' + id + ' ' + f1(at.x) + ' ' + f1(at.y) + ' ' + f1(at.z) + ' {Tags:["stodd_ryujin_damned","stodd_allow"],ForgeData:{stodd_allow:1b},PersistenceRequired:1b,CustomName:\'{"text":"Damned Soul","color":"dark_red"}\'' + (id === 'minecraft:wither_skeleton' ? ',HandItems:[{id:"minecraft:netherite_sword",Count:1b},{}]' : '') + '}')
+            part(f, 'minecraft:soul_fire_flame', at, 0.4, 1, 0.4, 0.05, 20)
+          }
+        }
+        return m.t >= 30
+      } },
+    eclipse: { phases: [3], cd: 480, weight: 2, start: (f, m) => {
+        if (players(f).length === 0) return false
+        pose(f, 'ROARING'); title(f, 'BLACK SUN', 'The sky falls.', 'dark_red')
+        m.sun = { x: f.c.x, y: f.c.y + 30, z: f.c.z }
+        sound(f, 'minecraft:block.end_portal.spawn', m.sun, 4, 0.4)
+      },
+      tick: (f, m) => {
+        if (m.t < 60 && m.t % 4 === 0) {
+          for (let i = 0; i < 24; i++) { let u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s2 = Math.sqrt(1 - u * u), r = 2 + m.t / 15
+            part(f, i % 3 ? 'minecraft:dust 0.05 0 0 3' : 'minecraft:flame', { x: m.sun.x + r * s2 * Math.cos(th), y: m.sun.y + r * u, z: m.sun.z + r * s2 * Math.sin(th) }, 0, 0, 0, 0, 1) }
+        }
+        if (m.t === 60) { m.at = []; players(f).forEach(p => { let q = P(p); m.at.push(q); for (let i = 0; i < 2; i++) m.at.push({ x: q.x + (Math.random() - 0.5) * 12, y: q.y, z: q.z + (Math.random() - 0.5) * 12 }) }) }
+        if (m.at && m.t > 60 && m.t < 90 && m.t % 3 === 0) m.at.forEach(a => line(f, m.sun, { x: a.x, y: a.y + 1, z: a.z }, 6, q => part(f, 'minecraft:flame', q, 0.3, 0.3, 0.3, 0.02, 2)))
+        if (m.t === 90) m.at.forEach(a => {
+          part(f, 'minecraft:explosion', a, 1, 0.3, 1, 0, 3); part(f, 'minecraft:soul_fire_flame', a, 1.5, 0.5, 1.5, 0.05, 20)
+          sound(f, 'minecraft:entity.generic.explode', a, 3, 0.7)
+          within(f, a, 4, p => { hit(f, p, 18, { ryuo: true }); try { p.setSecondsOnFire(6) } catch (x) { } })
+        })
+        return m.t >= 96
+      } }
+  }
+  // Conqueror's Haki: creatures too weak to stand his will faint (not bosses)
+  function faint(f, at, r) {
+    try {
+      f.level.getEntities().forEach(e => {
+        try {
+          if (e.isPlayer() || e === f.boss || !e.isLiving() || e.getPersistentData().contains('stodd_boss_id')) return
+          if (d3(P(e), at) > r || Number(e.getMaxHealth()) > 60) return
+          effect(e, 'minecraft:slowness', 300, 6); effect(e, 'minecraft:weakness', 300, 4); effect(e, 'trueprimepiecetwo:sleepeffect', 300, 0)
+        } catch (x) { }
+      })
+    } catch (e) { }
+  }
+  function damnedNear(f) {
+    let n = 0
+    try { f.level.getEntities().forEach(e => { try { if (!e.isPlayer() && e.isAlive() && e.getTags().contains('stodd_ryujin_damned')) n++ } catch (x) { } }) } catch (e) { }
+    return n
+  }
+  // his presence: Armament Haki never leaves him; anyone below level 15 near him feels the weight of his Conqueror's Haki
+  function presence(f) {
+    if (f.t % 100 === 3) effect(f.boss, 'trueprimepiecetwo:busohaki', 140, 0)
+    if (f.t % 120 === 7) {
+      players(f).forEach(p => {
+        let lv = 99
+        try { lv = S.getLevel ? Number(S.getLevel(p)) : 99 } catch (e) { }
+        if (lv >= num(R.presenceLevel, 15)) return
+        effect(p, 'minecraft:slowness', 130, 0); effect(p, 'minecraft:mining_fatigue', 130, 0)
+        p.setStatusMessage(Text.darkRed('The weight of his will presses you down (below level ' + num(R.presenceLevel, 15) + ')'))
+      })
+      faint(f, P(f.boss), 30)
+    }
+  }
+  function chooseMove(f) {
+    let list = []
+    Object.keys(MOVES).forEach(k => {
+      let mv = MOVES[k]
+      if (mv.phases.indexOf(f.phase) < 0) return
+      if ((f.cd[k] || 0) > f.t) return
+      list.push(k)
+    })
+    if (list.length === 0) return null
+    let total = 0
+    list.forEach(k => total += MOVES[k].weight)
+    let r = Math.random() * total
+    for (let i = 0; i < list.length; i++) { r -= MOVES[list[i]].weight; if (r <= 0) return list[i] }
+    return list[list.length - 1]
+  }
+  function moveTick(f) {
+    if (f.move != null) {
+      let m = f.move, mv = MOVES[m.k]
+      m.t++
+      let done = true
+      try { done = mv.tick(f, m) } catch (e) { console.error('[STODD] Ryujin ' + m.k + ': ' + e) }
+      if (done) { f.move = null; f.gap = f.t + (f.phase === 1 ? 26 : 18); try { f.boss.setPose(Pose.STANDING) } catch (e) { } }
+      return
+    }
+    if ((f.gap || 0) > f.t) return
+    let k = chooseMove(f)
+    if (k == null) return
+    let m = { k: k, t: 0 }
+    let ok = true
+    try { ok = MOVES[k].start(f, m) !== false } catch (e) { ok = false; console.error('[STODD] Ryujin ' + k + ': ' + e) }
+    f.cd[k] = f.t + MOVES[k].cd * (f.phase === 3 ? 0.8 : 1)
+    if (ok) f.move = m
+  }
+
+  // the dragon flies: round the island's centre high up, closing on the players between his moves
+  function fly(f) {
+    if (f.phase !== 3 || f.boss == null) return
+    if (f.move != null && f.move.k === 'dive') return
+    let b = P(f.boss), ps = players(f)
+    let a = f.t * 0.02
+    let target = { x: f.c.x + Math.cos(a) * 20, y: f.c.y + 14 + Math.sin(f.t * 0.05) * 3, z: f.c.z + Math.sin(a) * 20 }
+    if (f.move != null && ps.length) { let q = P(nearest(f, ps, b)); target = { x: (q.x + b.x) / 2, y: q.y + 10, z: (q.z + b.z) / 2 } }
+    let dx = target.x - b.x, dy = target.y - b.y, dz = target.z - b.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
+    let sp = Math.min(0.7, d * 0.08)
+    try { f.boss.setDeltaMovement(new Vec3(dx / d * sp, dy / d * sp, dz / d * sp)) } catch (e) { }
+    if (f.move == null) faceYaw(f.boss, Math.atan2(-dx, dz) * 180 / Math.PI)
+    try { f.boss.setNoGravity(true) } catch (e) { }
+    try { f.boss.getNavigation().stop() } catch (e) { }
+  }
+
+  // the Boundless Void: open for the whole of phase two and only then
+  function domain(f) {
+    if (f.phase !== 2 || f.boss == null) return
+    let r = num(R.domainRadius, 34), b = P(f.boss)
+    if (f.t % 10 === 0) {
+      for (let i = 0; i < 40; i++) {
+        let u = Math.random() * 2 - 1, th = Math.random() * 2 * Math.PI, s = Math.sqrt(1 - u * u)
+        part(f, i % 3 === 0 ? 'minecraft:end_rod' : 'minecraft:squid_ink', { x: b.x + r * s * Math.cos(th), y: b.y + Math.abs(r * u) * 0.6, z: b.z + r * s * Math.sin(th) }, 0.2, 0.2, 0.2, 0, 1)
+      }
+    }
+    within(f, b, r, p => { if (f.t % 40 === 0) effect(p, 'minecraft:darkness', 60, 0) })
+    let every = Math.max(40, num(R.domainEvery, 140)), len = Math.max(10, num(R.domainTicks, 30))
+    if ((f.t - (f.domainAt || 0)) % every === every - 20) within(f, b, r, p => p.setStatusMessage(Text.lightPurple('The void stirs...')))
+    if ((f.t - (f.domainAt || 0)) % every === 0) {
+      let n = 0
+      within(f, b, r, p => {
+        effect(p, 'minecraft:slowness', len, 6); effect(p, 'minecraft:mining_fatigue', len, 4); effect(p, 'minecraft:weakness', len, 2)
+        effect(p, 'minecraft:jump_boost', len, 250); effect(p, 'minecraft:blindness', Math.min(len, 25), 0)
+        p.setStatusMessage(Text.darkPurple('Infinite information floods your mind'))
+        n++
+      })
+      if (n > 0) { pose(f, 'CROAKING'); sound(f, 'minecraft:ambient.cave', b, 4, 0.5); part(f, 'minecraft:end_rod', { x: b.x, y: b.y + 8, z: b.z }, r / 3, 6, r / 3, 0.02, 200) }
+    }
+  }
+
+  // ------------------------------------------------------------------ the tick
+  ServerEvents.tick(event => {
+    let f = fight
+    if (f == null) return
+    try {
+      f.t++
+      if (f.boss == null) {
+        if (--f.lock <= 0) appear(f)
+        return
+      }
+      if (!f.boss.isAlive()) return     // the death handler takes it from here
+      try { f.boss.clearFire() } catch (e) { }
+      if (f.t % 10 === 0) barTick(f)
+      let ps = players(f)
+      if (ps.length === 0) {
+        f.lonely += 1
+        if (f.lonely >= num(R.leaveAfterTicks, 2400)) { say(f, '[Laugh Tale] ' + R.name + ' sinks back beneath the sea. The podium waits.', 'gray'); end(f, false); return }
+      } else f.lonely = 0
+      // never leave the island
+      let b = P(f.boss)
+      if (hd(b, f.c) > R.arenaRadius + 12 || b.y < f.c.y - 30) { try { f.boss.teleportTo(f.c.x, f.c.y + (f.phase === 3 ? 14 : 1), f.c.z - 10) } catch (e) { } }
+      if (f.lock > 0) { f.lock--; return }
+      fly(f)
+      domain(f)
+      presence(f)
+      moveTick(f)
+      // the giant forms walk at the nearest fighter between moves (Zombie AI), kept honest
+      if (f.phase !== 3 && f.move == null && ps.length && f.t % 20 === 0) {
+        let q = nearest(f, ps, b)
+        try { f.boss.setTarget(q) } catch (e) { }
+        try { f.boss.getNavigation().moveTo(q, 1.0) } catch (e) { }
+      }
+    } catch (e) { console.error('[STODD] Ryujin tick: ' + e) }
+  })
+
+  // ------------------------------------------------------------------ damage: Infinity, and the thresholds between bodies
+  function isRyujin(e) { try { return e != null && !e.isPlayer() && e.getPersistentData().getBoolean(TAG) } catch (x) { return false } }
+  let prevHurt = S.bossHurtHook
+  S.bossHurtHook = function (event) {
+    if (prevHurt) { try { prevHurt(event) } catch (e) { } }
+    let v = event.getEntity()
+    if (!isRyujin(v) || fight == null) return
+    if (fight.lock > 0) { event.setAmount(0); return }
+    if (fight.phase === 2) return       // inside his own domain the Limitless is turned inward
+    let p = S.responsiblePlayer(event.getSource())
+    if (p != null && hasHaki(p)) return  // Armament Haki touches what Infinity keeps away
+    let inf = Math.max(0, Math.min(0.95, num(R.infinity, 0.4)))
+    event.setAmount(Number(event.getAmount()) * (1 - inf))
+    if (Math.random() < 0.3) { try { part(fight, 'minecraft:end_rod', P(v), 1.5, 3, 1.5, 0.01, 6) } catch (e) { } }
+  }
+  let prevDamage = S.bossDamageHook
+  S.bossDamageHook = function (event) {
+    if (prevDamage) { try { prevDamage(event) } catch (e) { } }
+    let v = event.getEntity(), f = fight
+    if (!isRyujin(v) || f == null || v !== f.boss) return
+    let left = Number(v.getHealth()) - Number(event.getAmount())
+    let next = f.phase === 1 ? f.max * num(R.hybridAt, 0.5) : (f.phase === 2 ? f.max * num(R.dragonAt, 0.25) : -1)
+    if (next > 0 && left <= next) {
+      event.setAmount(Math.max(0, Number(v.getHealth()) - next))
+      let ph = f.phase + 1
+      f.server.scheduleInTicks(1, () => { try { if (fight === f && f.phase === ph - 1) transform(f, ph) } catch (e) { console.error('[STODD] Ryujin transform: ' + e) } })
+    }
+  }
+  EntityEvents.death(event => {
+    let v = event.entity, f = fight
+    if (!isRyujin(v)) return
+    if (f == null || v !== f.boss) return
+    if (f.phase < 3) {
+      // a blow that got past the threshold (a /kill, another mod's damage): he changes form instead
+      f.server.scheduleInTicks(1, () => { try { if (fight === f) transform(f, f.phase + 1) } catch (e) { } })
+      return
+    }
+    f.server.scheduleInTicks(2, () => { try { victory(f) } catch (e) { console.error('[STODD] Ryujin victory: ' + e) } })
+  })
+  function victory(f) {
+    if (fight !== f) return
+    let at = P(f.boss)
+    if (f.test) {
+      title(f, R.name.toUpperCase() + ' HAS FALLEN', 'A test fight: nothing is marked slain', 'gold')
+      part(f, 'minecraft:totem_of_undying', at, 4, 4, 4, 0.4, 300)
+      sound(f, 'minecraft:ui.toast.challenge_complete', f.c, 4, 0.7)
+      S.run(f.server, 'weather clear 6000')
+      console.info('[STODD] Ryujin: test fight won')
+      end(f, true)
+      return
+    }
+    store(f.server).putBoolean('slain', true)
+    store(f.server).putLong('slainAt', Date.now())
+    title(f, R.name.toUpperCase() + ' HAS FALLEN', 'The One Piece awaits on the podium', 'gold')
+    try { f.server.tell(Text.gold('[Laugh Tale] ').append(Text.yellow(R.name + ', Sovereign of the Last Sea')).append(Text.white(' has fallen. The podium opens: the One Piece is there for the taking.'))) } catch (e) { }
+    part(f, 'minecraft:totem_of_undying', at, 4, 4, 4, 0.4, 300)
+    sound(f, 'minecraft:ui.toast.challenge_complete', f.c, 4, 0.7)
+    S.run(f.server, 'weather clear 6000')
+    try { if (S.laughTaleUnlock) S.laughTaleUnlock(f.level, f.podium) } catch (e) { console.error('[STODD] Ryujin: opening the chest: ' + e) }
+    console.info('[STODD] Ryujin: slain; the podium is now the chest of the One Piece')
+    end(f, true)
+  }
+  function end(f, won) {
+    barDrop(f)
+    run(f, 'kill @e[tag=stodd_ryujin_damned,x=' + Math.floor(f.c.x) + ',y=' + Math.floor(f.c.y) + ',z=' + Math.floor(f.c.z) + ',distance=..' + Math.round(R.arenaRadius + 40) + ']')
+    if (!won && f.boss != null) { try { f.boss.discard() } catch (e) { } }
+    try { f.level.getPlayers().forEach(p => { if (hd(P(p), f.c) < R.arenaRadius + 40) { ['minecraft:darkness', 'minecraft:jump_boost'].forEach(id => { let eff = effectOf(id); if (eff != null) { try { p.removeEffect(eff) } catch (x) { } } }) } }) } catch (e) { }
+    fight = null
+  }
+  // a Ryujin left in the world with no fight (a restart mid-fight): he goes, and the podium can wake him again
+  let RAW = {}
+  Object.keys(BODIES).forEach(k => { RAW[BODIES[k]] = Number(k); RAW[BODIES[k].replace('stodd:', 'kubejs:')] = Number(k) })
+  EntityEvents.spawned(event => {
+    let e = event.entity
+    let server = event.server
+    // 3.11: a plain /summon stodd:ryujin (or ryujin_hybrid, ryujin_dragon) - a body that is not one of a fight's - becomes
+    // a test fight where it was summoned: the bare body has none of his fight in it
+    if (!isRyujin(e)) {
+      let raw = null
+      try { raw = RAW[String(S.typeId(e))] } catch (x) { }
+      if (raw == null) return
+      let at = null
+      try { at = { x: Number(e.getX()), y: Number(e.getY()), z: Number(e.getZ()) } } catch (x) { }
+      server.scheduleInTicks(1, () => {
+        try { e.discard() } catch (x) { }
+        if (fight != null || at == null) return
+        let lv = null
+        try { lv = e.level } catch (x) { }
+        if (lv == null) return
+        // he appears 16 blocks north of the fight's centre: put the centre 16 blocks south of the summon
+        startAt(server, lv, { x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z) + 16 }, '/summon', { test: true, phase: raw })
+      })
+      return
+    }
+    if (fight != null && e === fight.boss) return
+    server.scheduleInTicks(2, () => { try { if (fight == null || e !== fight.boss) e.discard() } catch (x) { } })
+  })
+
+  // ------------------------------------------------------------------ /stodd ryujin
+  // 3.11: /stodd ryujin summon [sovereign|hybrid|dragon] - a test fight where you stand, anywhere (Laugh Tale or not,
+  // slain or not); he rises 16 blocks north of you
+  function summonCmd(ctx, phase) {
+    let src = ctx.source, server = src.server
+    if (fight != null) { src.sendSystemMessage(Text.gold('[Laugh Tale] ').append(Text.white(R.name + ' is already here: /stodd ryujin reset ends that fight.'))); return 0 }
+    let p = null
+    try { p = src.getPlayer() } catch (e) { }
+    if (p == null) { try { p = src.player } catch (e) { } }
+    let level = null, pos = null
+    try { level = src.getLevel() } catch (e) { }
+    try { let v = src.getPosition(); pos = { x: Math.floor(Number(v.x())), y: Math.floor(Number(v.y())), z: Math.floor(Number(v.z())) } } catch (e) { }
+    if ((level == null || pos == null) && p != null) { level = p.level; pos = { x: Math.floor(Number(p.getX())), y: Math.floor(Number(p.getY())), z: Math.floor(Number(p.getZ())) } }
+    if (level == null || pos == null) { src.sendSystemMessage(Text.red('[Laugh Tale] Run this where you stand in the world.')); return 0 }
+    startAt(server, level, pos, p != null ? p.username : 'the console', { test: true, phase: phase })
+    src.sendSystemMessage(Text.gold('[Laugh Tale] ').append(Text.white('A test fight with ' + NAMES[phase] + ': he rises 16 blocks north of you in 3 s. /stodd ryujin reset ends it.')))
+    return 1
+  }
+  ServerEvents.commandRegistry(event => {
+    let Cm = event.commands
+    event.register(Cm.literal('stodd').then(Cm.literal('ryujin')
+      .executes(ctx => {
+        let src = ctx.source, server = src.server, f = fight
+        if (f == null) src.sendSystemMessage(Text.gold('[Laugh Tale] ').append(Text.white(R.name + ' is ' + (store(server).getBoolean('slain') ? 'slain: the podium is the chest of the One Piece.' : 'asleep beneath the podium.'))))
+        else src.sendSystemMessage(Text.gold('[Laugh Tale] ').append(Text.white(NAMES[f.phase] + ': ' + (f.boss ? Math.round(Number(f.boss.getHealth())) : f.max) + ' / ' + f.max + (f.move ? ' (' + f.move.k + ')' : ''))))
+        return 1
+      })
+      .then(Cm.literal('summon').requires(s => s.hasPermission(2))
+        .executes(ctx => summonCmd(ctx, 1))
+        .then(Cm.literal('sovereign').executes(ctx => summonCmd(ctx, 1)))
+        .then(Cm.literal('hybrid').executes(ctx => summonCmd(ctx, 2)))
+        .then(Cm.literal('dragon').executes(ctx => summonCmd(ctx, 3))))
+      .then(Cm.literal('reset').requires(s => s.hasPermission(2)).executes(ctx => {
+        if (fight != null) end(fight, false)
+        store(ctx.source.server).putBoolean('slain', false)
+        try { if (S.laughTaleRelock) S.laughTaleRelock(ctx.source.server) } catch (e) { }
+        ctx.source.sendSystemMessage(Text.gold('[Laugh Tale] ').append(Text.white(R.name + ' sleeps again; the podium will wake him.')))
+        return 1
+      }))))
+  })
+  S.ryujinTest = { get: () => fight, MOVES: MOVES, transform: transform, victory: victory, end: end, store: store, startAt: startAt, summonCmd: summonCmd }
+})()

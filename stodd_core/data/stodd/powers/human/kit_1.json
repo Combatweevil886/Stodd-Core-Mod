@@ -1,0 +1,5 @@
+{
+  "type": "origins:simple",
+  "name": "Indomitable Will",
+  "description": "A blow that would kill you leaves you at 1 health with Resistance III and Regeneration II instead. Once every 5 minutes (3 from level 10)."
+}

@@ -1,0 +1,18 @@
+{
+  "type": "origins:active_self",
+  "name": "Mark Target",
+  "description": "Active (Primary key, 25 s): the creature you look at (64 blocks) glows for 12 s and takes +40% damage from you.",
+  "entity_action": {
+    "type": "origins:execute_command",
+    "command": "tag @s add stodd_act"
+  },
+  "cooldown": 500,
+  "hud_render": {
+    "should_render": true,
+    "sprite_location": "origins:textures/gui/resource_bar.png",
+    "bar_index": 4
+  },
+  "key": {
+    "key": "key.origins.primary_active"
+  }
+}

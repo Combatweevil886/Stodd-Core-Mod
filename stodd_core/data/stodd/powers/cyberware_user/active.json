@@ -1,0 +1,18 @@
+{
+  "type": "origins:active_self",
+  "name": "Overclock",
+  "description": "Active (Primary key, 45 s): 10 s of Speed II, Haste II, Strength II, Resistance and Jump Boost, and your Kiroshis light up every hostile within 24 blocks. From level 10 your hits are EMPs (Slowness II); from level 15 you also regenerate. A 3 s heat-sink slow follows.",
+  "entity_action": {
+    "type": "origins:execute_command",
+    "command": "tag @s add stodd_act"
+  },
+  "cooldown": 900,
+  "hud_render": {
+    "should_render": true,
+    "sprite_location": "origins:textures/gui/resource_bar.png",
+    "bar_index": 4
+  },
+  "key": {
+    "key": "key.origins.primary_active"
+  }
+}

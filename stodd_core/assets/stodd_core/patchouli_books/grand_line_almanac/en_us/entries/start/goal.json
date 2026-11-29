@@ -1,0 +1,17 @@
+{
+ "name": "The goal",
+ "icon": "minecraft:gold_ingot",
+ "category": "stodd_core:start",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Six island chains leave Dawn Island and run the whole length of the world. All six meet again at $(thing)Raftel$(), which every map calls the last island.$(br2)It is not. Beyond Raftel, inside a ring of deep fog, lies $(l:laughtale/island)Laugh Tale$() - and on it the $(l:laughtale/one_piece)One Piece$().",
+   "title": "To the end of the sea"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "The fog only opens for someone who has read all four $(l:poneglyphs/road)Road Poneglyphs$(). They stand on four different chains, each deeper into the route than the last, and each is guarded.$(br2)There is only one One Piece. What it does to whoever claims it, nobody living can tell you. Only one ever may."
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+  "type": "origins:simple",
+  "name": "Black Flash",
+  "description": "Every melee hit has a 6% chance (+0.3% a level) to land as a Black Flash: x2.5 damage and Strength for 5 s."
+}

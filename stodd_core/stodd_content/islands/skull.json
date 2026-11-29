@@ -1,0 +1,47 @@
+// Skull Cove: a giant skull, a pirate camp and wrecks.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "skull",
+  "order": 130,
+  "kind": "dressed",
+  "name": "Skull Cove",
+  "color": "white",
+  "share": 0.04,
+  "minDistance": 600,
+  "requiresMod": null,
+  "mobs": { "namespaces": [] },
+  "elevation": "any",
+  "names": ["Cove", "Bay", "Wreck", "Skull Rock", "Gallows", "Deadwater"],
+  "waystone": "waystones:sandy_waystone",
+  "biome": "stodd:skullcove",
+  "foundation": "minecraft:stone",
+  "paint": [["minecraft:grass_block", "minecraft:coarse_dirt"], ["#minecraft:leaves", "minecraft:air"]],
+  "landmarks": {
+    "density": 1,
+    "center": ["skull_fort", "skull_harbour"],
+    "scatter": [
+      { "id": "skull_wreck", "weight": 6 },
+      { "id": "skull_cave", "weight": 10 },
+      { "id": "skull_ribs", "weight": 6 },
+      { "id": "skull_gallows", "weight": 10 },
+      { "id": "skull_camp", "weight": 6 },
+      { "id": "skull_totems", "weight": 10 },
+      { "id": "skull_bones", "weight": 10 },
+      { "id": "skull_wreck_b", "weight": 6 }
+    ]
+  },
+  "templates": {
+    "skull_fort": { "size": [47, 23, 47] },
+    "skull_harbour": { "size": [47, 19, 47] },
+    "skull_wreck": { "size": [37, 20, 15] },
+    "skull_cave": { "size": [19, 12, 17] },
+    "skull_ribs": { "size": [25, 14, 13] },
+    "skull_gallows": { "size": [17, 12, 15] },
+    "skull_camp": { "size": [27, 12, 23] },
+    "skull_totems": { "size": [21, 15, 21] },
+    "skull_bones": { "size": [19, 9, 19] },
+    "skull_wreck_b": { "size": [37, 20, 15] }
+  }
+}

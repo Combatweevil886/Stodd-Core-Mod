@@ -1,0 +1,13 @@
+{
+  "name": "The Grand Line Almanac",
+  "landing_text": "Everything a pirate needs between $(l:world/route)Dawn Island$() and the end of the sea: your origin and its powers, the route and its islands, the Log Pose, the Poneglyphs, the bosses in your way and what waits on Laugh Tale.$(br2)New here? Start with $(l:start/first_day)Your first day$().",
+  "version": "3.8.8",
+  "subtitle": "STODD Core 3.8.8",
+  "creative_tab": "minecraft:tools_and_utilities",
+  "model": "patchouli:book_brown",
+  "book_texture": "patchouli:textures/gui/book_brown.png",
+  "show_progress": false,
+  "use_resource_pack": true,
+  "i18n": false,
+  "dont_generate_book": false
+}

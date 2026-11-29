@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stodd:block/shrine_seal",
+    "bottom": "stodd:block/shrine_seal_side",
+    "side": "stodd:block/shrine_seal_side"
+  }
+}

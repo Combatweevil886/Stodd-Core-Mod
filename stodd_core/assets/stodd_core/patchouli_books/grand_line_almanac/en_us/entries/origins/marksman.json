@@ -1,0 +1,18 @@
+{
+ "name": "Marksman",
+ "icon": "minecraft:crossbow",
+ "category": "stodd_core:origins",
+ "sortnum": 8,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "A ranged specialist: deadly with bows, crossbows, thrown weapons and guns. Walks exactly ONE other path: a Devil Fruit or Cursed Energy.$(br2)$(thing)Paths$(): Fruit OR Cursed Energy. Dark Magic: no. Chrome: moderate (220, +6 a level).",
+   "title": "Marksman"
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Signature",
+   "text": "$(thing)Mark Target$(): Active (Primary key, 25 s): the creature you look at (64 blocks) glows for 12 s and takes +40% damage from you.$(br2)$(thing)Long Shot$(): Projectiles hit for +35% from 24 blocks or more, and +20% while you sneak."
+  }
+ ]
+}

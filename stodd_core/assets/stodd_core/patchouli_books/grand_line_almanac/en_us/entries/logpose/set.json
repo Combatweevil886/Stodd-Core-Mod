@@ -1,0 +1,17 @@
+{
+ "name": "Setting it by hand",
+ "icon": "minecraft:compass",
+ "category": "stodd_core:logpose",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "$(#1565c0)/stodd logpose list$() lists every island you have recorded, newest first, with distance and direction. Click a line, or use$(br2)$(#1565c0)/stodd logpose set <number>$()$(br)and the needle points at that island until you arrive. Then it returns to the route by itself.",
+   "title": "Back to a recorded island"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(#1565c0)/stodd logpose next$() drops the setting at once.$(br2)Reading a $(l:poneglyphs/poneglyphs)Poneglyph$() sets your pose the same way - on the island of a Road Poneglyph - even though you have never been there.$(br2)The pose remembers your last 96 islands. $(#1565c0)/stodd logpose reset$() forgets them all."
+  }
+ ]
+}

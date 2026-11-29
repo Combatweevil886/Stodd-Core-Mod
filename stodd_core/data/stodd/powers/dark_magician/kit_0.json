@@ -1,0 +1,5 @@
+{
+  "type": "origins:simple",
+  "name": "Soul Harvest",
+  "description": "Every kill restores 3 health plus 5% of the victim's max health (15% from a boss) and grants Strength for 5 s."
+}

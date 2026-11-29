@@ -1,0 +1,18 @@
+{
+ "name": "Sorcerer",
+ "icon": "minecraft:amethyst_shard",
+ "category": "stodd_core:origins",
+ "sortnum": 5,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "A wielder of Cursed Energy. Strong and durable, but their body rejects both Devil Fruits and cyberware.$(br2)$(thing)Paths$(): Fruit: no. Cursed Energy: yes. Dark Magic: no. Chrome: none - ripperdocs refuse them.",
+   "title": "Sorcerer"
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Signature",
+   "text": "$(thing)Black Flash$(): Every melee hit has a 6% chance (+0.3% a level) to land as a Black Flash: x2.5 damage and Strength for 5 s."
+  }
+ ]
+}

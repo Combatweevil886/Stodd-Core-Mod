@@ -1,0 +1,146 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "side": "stodd:block/bride_coffin_side",
+  "top": "stodd:block/bride_coffin_top",
+  "particle": "stodd:block/bride_coffin_side"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    4
+   ],
+   "to": [
+    14,
+    16,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#side",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      4,
+      0,
+      12,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      4,
+      0,
+      12,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#top",
+     "uv": [
+      2,
+      4,
+      14,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#top",
+     "uv": [
+      2,
+      4,
+      14,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    13,
+    3
+   ],
+   "to": [
+    15,
+    15,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#top",
+     "uv": [
+      1,
+      1,
+      15,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#top",
+     "uv": [
+      1,
+      1,
+      15,
+      3
+     ]
+    },
+    "east": {
+     "texture": "#top",
+     "uv": [
+      3,
+      1,
+      13,
+      3
+     ]
+    },
+    "west": {
+     "texture": "#top",
+     "uv": [
+      3,
+      1,
+      13,
+      3
+     ]
+    },
+    "up": {
+     "texture": "#top",
+     "uv": [
+      1,
+      3,
+      15,
+      13
+     ]
+    },
+    "down": {
+     "texture": "#top",
+     "uv": [
+      1,
+      3,
+      15,
+      13
+     ]
+    }
+   }
+  }
+ ]
+}

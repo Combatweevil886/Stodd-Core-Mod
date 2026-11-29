@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KIK",
+    "BRB",
+    " G "
+  ],
+  "key": {
+    "K": { "item": "minecraft:kelp" },
+    "I": { "item": "minecraft:ink_sac" },
+    "B": { "item": "minecraft:bone" },
+    "R": { "item": "minecraft:rotten_flesh" },
+    "G": { "item": "minecraft:gold_ingot" }
+  },
+  "result": { "item": "stodd:drowned_finger", "count": 1 }
+}

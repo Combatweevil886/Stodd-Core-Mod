@@ -1,0 +1,17 @@
+{
+ "name": "Devil Fruits",
+ "icon": "minecraft:chorus_fruit",
+ "category": "stodd_core:powers",
+ "sortnum": 0,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Devil Fruits come from True Prime Piece. Eat one and its power is yours for good - one fruit per person. Fruits turn up in chests, on monsters and on fishing lines; the Devil Fruit User origin finds them more often.$(br2)Who may eat one: Devil Fruit User, Cyberware User, Dark Magician, and Swordsmen or Marksmen who have not taken Cursed Energy.",
+   "title": "True Prime Piece"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)The sea rejects you.$() A fruit user cannot swim: in water they sink and cannot move, and they fall straight through the cloud sea round a sky island (a floor of Super Dense Cloud catches them).$(br2)A crewmate can right-click you to carry you out. Logia users are untouchable to anyone without $(l:powers/haki)Armament Haki$()."
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "origins:active_self",
+  "name": "Rally",
+  "description": "Active (Primary key, 60 s): you and every player within 12 blocks regain a quarter of your health and get Speed I and Strength I for 8 s.",
+  "entity_action": {
+    "type": "origins:execute_command",
+    "command": "tag @s add stodd_act"
+  },
+  "cooldown": 1200,
+  "hud_render": {
+    "should_render": true,
+    "sprite_location": "origins:textures/gui/resource_bar.png",
+    "bar_index": 4
+  },
+  "key": {
+    "key": "key.origins.primary_active"
+  }
+}

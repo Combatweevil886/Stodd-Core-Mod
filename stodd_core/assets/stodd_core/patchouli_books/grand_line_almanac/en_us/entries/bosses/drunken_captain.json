@@ -1,0 +1,38 @@
+{
+ "name": "The Drunken Captain",
+ "icon": "stodd:rum",
+ "category": "stodd_core:bosses",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "title": "The Captain's Wreck",
+   "text": "On the island of the second Road Poneglyph, a galleon ran aground long ago, right in the middle of the land. Its main mast lies snapped on the sand; the Road Poneglyph sits caged in its hold, behind the breach in its side.$(br2)Its captain never left. He sleeps in the cabin at the stern, snoring in his chair beside the $(thing)Captain's Keg$()."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Last orders",
+   "text": "Offer him some booze. Right-click the keg - or the snoring captain - holding a bottle of $(item)Rum$(), and he wakes up for a fight. Ale, beer, wine, mead or sake from other mods will do too; anything else gets a rude answer.$(br2)$(item)Rum$(): a glass bottle, three sugar cane and sugar. It also turns up in shipwrecks, buried treasure and fishermen's chests."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "The man",
+   "text": "A scarred old swordsman, one eye gone under a patch, a chrome forearm with a pistol in it. Haki is his whole art: $(thing)Armament$() on his black blade, $(thing)Observation$() that sways him out of your blows like a drunk falling over - sometimes into a riposte - and $(thing)Conqueror's$() at the end."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "How he fights",
+   "text": "A three-cut combo, $(thing)Black Crescent$() flying slashes, a drunken lunge, a spinning maelstrom. From the arm: flintlock shots and a chain hook that drags you in. And bottles of burning rum.$(br2)At half health, $(thing)Last Call$(): the patch tears off, a red optic burns in the socket, and his Conqueror's Haki makes everyone reel."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Drinking with him",
+   "text": "Right-click him with booze mid-fight and he drinks it: a moment he can't defend, and he takes more damage meanwhile. Then he's drunker - he hits harder and dodges more, but his aim wanders.$(br2)Low on health he takes a long swig from his flask to patch himself up. Hit him hard enough and it goes flying."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "The prize",
+   "text": "When he falls the bars round Road Poneglyph II fall too. His $(item)Captain's Cutlass$() is often among the loot, and the keg goes quiet for a while.$(br2)Title: $(thing)Drank the Captain Under the Table$(). Bounty: 300,000,000 Berries.$(br2)$(#1565c0)/stodd captain$() shows how the fight stands."
+  }
+ ]
+}

@@ -1,8 +1,8 @@
-build/
-run/
-run-data/
-.gradle/
 out/
-stubs/
+dist/
+__pycache__/
+*.pyc
+*.tmp
 *.iml
 .idea/
+.vscode/

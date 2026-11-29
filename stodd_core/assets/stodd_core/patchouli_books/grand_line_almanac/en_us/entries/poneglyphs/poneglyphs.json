@@ -1,0 +1,17 @@
+{
+ "name": "Poneglyphs",
+ "icon": "minecraft:chiseled_deepslate",
+ "category": "stodd_core:poneglyphs",
+ "sortnum": 0,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "On every island with a $(l:bosses/route_bosses)boss$() - boss islands and roaming bosses' lairs alike - stands a Poneglyph: a great cube of dark stone, three blocks every way, carved with red glyphs, sitting on the ground near the island's waystone. Nothing breaks one.$(br2)$(thing)Right-click it to read it.$() Every Poneglyph speaks of one of the four Road Poneglyphs: the nearest one you have not read yet.",
+   "title": "Stones that cannot be broken"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "It tells you the Road Poneglyph's number, the name of its island, how far and which way - and it $(thing)sets your Log Pose$() on that island until you arrive.$(br2)Read another later and it will name the next one you still need. Once you have all four, the Poneglyphs only say what you already know: the way lies past Raftel."
+  }
+ ]
+}

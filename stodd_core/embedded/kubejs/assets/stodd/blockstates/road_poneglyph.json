@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stodd:block/road_poneglyph_block"
+      },
+      {
+        "model": "stodd:block/road_poneglyph_block_b"
+      }
+    ]
+  }
+}

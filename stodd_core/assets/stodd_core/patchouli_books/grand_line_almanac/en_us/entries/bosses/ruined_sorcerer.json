@@ -1,0 +1,38 @@
+{
+ "name": "The Ruined Sorcerer",
+ "icon": "stodd:promise_ring",
+ "category": "stodd_core:bosses",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "title": "The Ruined Castle",
+   "text": "On the island of the first Road Poneglyph stands a castle that fell long ago: broken walls, two towers down, graves and dead trees in the courtyard, where the Road Poneglyph waits in its cage.$(br2)In the roofless throne hall, before a cracked throne, lies a sealed coffin - the $(thing)Bride's Coffin$() - with four cold soul-fire wards round it."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "The rite",
+   "text": "Light the four wards (flint and steel, a fire charge). Each one that catches wakes the castle's dead: a wave of them climbs out of the floor round it, stronger with every ward.$(br2)When all four burn, the coffin trembles. Return what was promised: right-click it with a $(item)Promise Ring$() and the Ruined Sorcerer rises. The wards go cold again if nobody stays near them."
+  },
+  {
+   "type": "patchouli:crafting",
+   "recipe": "stodd:promise_ring",
+   "text": "A diamond on a gold band round an amethyst. Also found, now and then, in the islands' old chests."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Dark magic and venom",
+   "text": "Shadow bolts, fangs that rise from the grave, a soul drain, a shadow step behind you, the castle's dead raised again. And venom: hydra heads that chase you and clouds of poison.$(br2)At half health he becomes the $(thing)Venom Demon$(): striking him up close poisons you, his blows wither, and venom rains down."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "The ring's curse",
+   "text": "$(thing)Copy$(): he answers the hardest blow you dealt him with your own. $(thing)Cursed speech$(): \"Don't move.\" \"Blast away.\" $(thing)Reverse cursed technique$(): he heals himself, twice a fight.$(br2)And from half health, the $(thing)Bride$() herself: a towering curse who fights beside him for half a minute at a time. Nothing touches her - but while she's out, he takes more damage."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Haki, in bursts",
+   "text": "Only Armament Haki, and not always: while his arms are black he takes much less damage, hits harder and reaches logia users. Between bursts is your moment.$(br2)When he falls, the bars round Road Poneglyph I fall too, and he often leaves his $(item)Oathbound Katana$(). Title: $(thing)Kept the Sorcerer's Promise$(). Bounty: 150,000,000 Berries. $(#1565c0)/stodd sorcerer$()"
+  }
+ ]
+}

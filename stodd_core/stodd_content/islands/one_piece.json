@@ -1,0 +1,51 @@
+// One Piece islands: True Prime Piece's mobs live here (only when True Prime Piece is installed).
+// Dressed with marine bases, pirate ports, wrecks, taverns and tangerine groves.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "one_piece",
+  "order": 10,
+  "kind": "dressed",
+  "name": "One Piece",
+  "color": "gold",
+  "weight": 24,
+  "requiresMod": "/prime ?piece|true_?prime/i",
+  "mobs": { "namespaces": [] },
+  "elevation": "any",
+  "names": ["Isle", "Atoll", "Reef", "Harbor", "Cove", "Key"],
+  "waystone": "waystones:sandy_waystone",
+  "biome": null,
+  "foundation": "minecraft:sandstone",
+  "paint": [],
+  "landmarks": {
+    "density": 0.8,
+    "center": ["op_marine_base", "op_pirate_port"],
+    "scatter": [
+      { "id": "op_drydock", "weight": 6 },
+      { "id": "op_wreck", "weight": 8 },
+      { "id": "op_pirate_camp", "weight": 10 },
+      { "id": "op_x_marks", "weight": 8 },
+      { "id": "op_crows_nest", "weight": 8 },
+      { "id": "op_tavern", "weight": 8 },
+      { "id": "op_bounty_board", "weight": 10 },
+      { "id": "op_cannon_battery", "weight": 8 },
+      { "id": "op_marine_post", "weight": 8 },
+      { "id": "op_tangerine_grove", "weight": 6 }
+    ]
+  },
+  "templates": {
+    "op_marine_base": { "size": [39, 25, 39] },
+    "op_pirate_port": { "size": [41, 15, 41] },
+    "op_drydock": { "size": [33, 24, 15] },
+    "op_wreck": { "size": [27, 7, 13] },
+    "op_pirate_camp": { "size": [21, 11, 19] },
+    "op_x_marks": { "size": [15, 12, 15] },
+    "op_crows_nest": { "size": [11, 27, 11] },
+    "op_tavern": { "size": [19, 14, 17] },
+    "op_bounty_board": { "size": [13, 8, 11] },
+    "op_cannon_battery": { "size": [19, 10, 13] },
+    "op_marine_post": { "size": [17, 13, 15] },
+    "op_tangerine_grove": { "size": [21, 9, 21] }
+  }
+}

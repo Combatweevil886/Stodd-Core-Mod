@@ -1,0 +1,18 @@
+{
+ "name": "Devil Fruit User",
+ "icon": "minecraft:chorus_fruit",
+ "category": "stodd_core:origins",
+ "sortnum": 2,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Born to eat a Devil Fruit. Hits harder and takes more punishment than a normal person, at the cost of accessory space and almost no tolerance for chrome. Finds Devil Fruits more often.$(br2)$(thing)Paths$(): Fruit: yes. Cursed Energy: no. Dark Magic: no. Chrome: almost none (50). Sinks in water and in the cloud sea.",
+   "title": "Devil Fruit User"
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Signature",
+   "text": "$(thing)Devil's Vigor$(): Hits that are not a melee swing (your Devil Fruit powers) heal you for 6% of their damage.$(br2)$(thing)Overflowing$(): +10% damage while at full health."
+  }
+ ]
+}

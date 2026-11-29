@@ -1,0 +1,18 @@
+{
+  "type": "origins:active_self",
+  "name": "War Cry",
+  "description": "Active (Primary key, 40 s): Strength II and Resistance for 10 s; every hostile within 10 blocks is Weakened and Slowed.",
+  "entity_action": {
+    "type": "origins:execute_command",
+    "command": "tag @s add stodd_act"
+  },
+  "cooldown": 800,
+  "hud_render": {
+    "should_render": true,
+    "sprite_location": "origins:textures/gui/resource_bar.png",
+    "bar_index": 4
+  },
+  "key": {
+    "key": "key.origins.primary_active"
+  }
+}

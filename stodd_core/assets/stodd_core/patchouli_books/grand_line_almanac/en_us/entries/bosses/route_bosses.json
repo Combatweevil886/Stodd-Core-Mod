@@ -1,0 +1,26 @@
+{
+ "name": "Boss islands",
+ "icon": "minecraft:wither_skeleton_skull",
+ "category": "stodd_core:bosses",
+ "sortnum": 0,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "About every seventh island of a chain is a boss island. Come within 70 blocks of its centre or its waystone and a ring of braziers marks the ground (where the island has no open ground, the braziers alone), the island is announced, and five seconds later its guardian arrives.$(br2)Each island's fight happens once per world. Win, and a reward chest is left in the ring.",
+   "title": "Something stirs"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "Fights come in $(thing)tiers$() by how deep the island lies, and every guardian takes its $(l:world/levels)island's level$() plus one:$(li)Tier 1-2 near Dawn Island: pirate captains, mutants, raiding parties.$(li)Tier 3-4 in the middle of the route: true bosses.$(li)Tier 5 near the end: the worst the sea has.$(br2)Road Poneglyph islands have $(l:bosses/guardians)guardians of their own$(). $(thing)Raftel$() holds tier 6: the last guardians, more than one."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Roaming bosses",
+   "text": "About one ordinary island in eight is home to a $(thing)roaming boss$() from the pack's monster mods, met in the same ring of braziers. It takes its $(l:world/levels)island's level$(), and each one only lives where the levels suit it: the gentler ones early, the worst near Raftel.$(br2)Cities are left alone, except by those who belong there."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(#1565c0)/stodd bosses$() lists the boss islands and roaming bosses ahead of you, whether they have been beaten, and why one has not come yet. $(#1565c0)/stodd bosses roaming$() shows who roams which levels.$(br2)Every guardian counts as a boss for $(l:bosses/titles)titles and bounties$()."
+  }
+ ]
+}

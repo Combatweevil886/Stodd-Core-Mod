@@ -1,0 +1,27 @@
+{
+ "name": "The Log Pose",
+ "icon": "stodd_core:log_pose",
+ "category": "stodd_core:logpose",
+ "sortnum": 0,
+ "pages": [
+  {
+   "type": "patchouli:spotlight",
+   "item": "stodd_core:log_pose",
+   "title": "Log Pose",
+   "text": "Its needle points at the $(thing)next island$() of your route. Hold it and the bar above your hotbar names that island and the way to it, nothing more. An island lifted into the sky or sunk beneath the sea says so in its name."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)Recording.$() Stand anywhere on an island for 30 seconds, or beside its waystone for 3, and the pose records it (\"Island recorded\"). The needle then moves on to the island after it on the same chain.$(br2)On Dawn Island it picks the nearest first island of the six chains that you have not recorded. On the last island of a chain it points at Raftel."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "At sea it keeps pointing where it pointed when you left land, so a storm or a detour cannot confuse it.$(br2)It only works in the overworld, and it has one mode: next. To go back somewhere, $(l:logpose/set)set it$()."
+  },
+  {
+   "type": "patchouli:crafting",
+   "recipe": "stodd_core:log_pose",
+   "text": "Everyone is given one on first join. $(#1565c0)/stodd logpose$() hands you another if you carry none."
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+  "type": "origins:simple",
+  "name": "Subdermal Armor",
+  "description": "Takes 10% less damage from everything, 0.5% more a level (19.5% at level 20). More health, armour and toughness every level."
+}

@@ -1,0 +1,17 @@
+{
+ "name": "Sky islands",
+ "icon": "minecraft:white_wool",
+ "category": "stodd_core:world",
+ "sortnum": 2,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "About one island in six is lifted to around y 190: the same island, its hills and biomes intact, hanging in the air with spikes of rock beneath.$(br2)Round its shore lies a $(thing)cloud sea$() that boats and ships sail on. Reach it by the island's $(thing)knock up stream$(), a column of rising water from the sea below.",
+   "title": "Islands in the sky"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "Devil Fruit users sink through the cloud and land on the Super Dense Cloud under it; they can walk to shore from there.$(br2)Sky ruins, shrines and obelisks dot these islands. $(l:bosses/vihitor)Vihitor's Sacred Temple$() is not up here: it guards a Road Poneglyph."
+  }
+ ]
+}

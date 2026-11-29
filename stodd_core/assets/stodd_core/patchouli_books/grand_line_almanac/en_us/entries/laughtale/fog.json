@@ -1,0 +1,21 @@
+{
+ "name": "The deep fog",
+ "icon": "minecraft:white_stained_glass",
+ "category": "stodd_core:laughtale",
+ "sortnum": 0,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Laugh Tale lies inside a ring of fog about 840 blocks out from its centre. Sail into it and the world goes dark and white.$(br2)The fog is full of $(thing)Conqueror's Haki$(). Without all four $(l:poneglyphs/road)Road Poneglyphs$() read, it crushes you the deeper you go - slowness, weakness, sickness - and every two seconds a wave of it hits through any armour and throws you back.",
+   "title": "A wall you cannot see"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "It does not kill: it knocks you out, and you wake up far out at sea. Nobody unworthy gets past it however they came - by ship, on wings, by pearl or by waystone - and $(thing)ships are shoved back out$(), with or without you aboard."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "One who has read all four sees through the fog and sails straight in. Their crew passes with them as long as they stay within a dozen blocks - on the same deck - and their ship with them.$(br2)Beyond the fog there is no shore to land on. Look up."
+  }
+ ]
+}

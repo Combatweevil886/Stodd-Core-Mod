@@ -1,0 +1,104 @@
+// Palm Atoll (STODD Core 3.10): White sand, palms and tiki huts round a turquoise lagoon.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "tropics",
+  "order": 142,
+  "kind": "dressed",
+  "name": "Palm Atoll",
+  "color": "aqua",
+  "weight": 4,
+  "minDistance": 0,
+  "requiresMod": "/biomesoplenty|biomes ?o.? ?plenty/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Atoll",
+    "Lagoon",
+    "Shoal",
+    "Palms",
+    "Reef",
+    "Sands"
+  ],
+  "waystone": "waystones:sandy_waystone",
+  "biome": "biomesoplenty:tropics",
+  "foundation": "minecraft:sandstone",
+  "paint": [
+    [
+      "minecraft:grass_block",
+      "minecraft:sand"
+    ]
+  ],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "tropics_tiki",
+      "tropics_lighthouse"
+    ],
+    "scatter": [
+      {
+        "id": "tropics_hut",
+        "weight": 10
+      },
+      {
+        "id": "tropics_camp",
+        "weight": 10
+      },
+      {
+        "id": "tropics_tree",
+        "weight": 10
+      },
+      {
+        "id": "tropics_well",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "tropics_tiki": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "tropics_lighthouse": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "tropics_hut": {
+      "size": [
+        15,
+        14,
+        15
+      ]
+    },
+    "tropics_camp": {
+      "size": [
+        15,
+        8,
+        15
+      ]
+    },
+    "tropics_tree": {
+      "size": [
+        15,
+        16,
+        15
+      ]
+    },
+    "tropics_well": {
+      "size": [
+        11,
+        9,
+        11
+      ]
+    }
+  }
+}

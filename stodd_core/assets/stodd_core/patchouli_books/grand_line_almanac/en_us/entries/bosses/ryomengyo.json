@@ -1,0 +1,27 @@
+{
+ "name": "Ryomen-Gyo",
+ "icon": "stodd:drowned_finger",
+ "category": "stodd_core:bosses",
+ "sortnum": 3,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "His Drowned Shrine stands on the island of the third Road Poneglyph. Use a $(item)Drowned Finger$() on its altar and the floor opens onto Ryomen-Gyo: a four-armed shark fishman who cuts, cleaves and, below half health, opens Malevolent Shrine.$(br2)Holding the finger points the way to the nearest shrine.",
+   "title": "The Drowned King"
+  },
+  {
+   "type": "patchouli:crafting",
+   "recipe": "stodd:drowned_finger",
+   "text": "Kelp, an ink sac, bones, rotten flesh and a gold ingot: easy to make again after a lost fight."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "A player above level 20 shatters his domain with Conqueror's Haki; at level 20 exactly the two clash.$(br2)He is worth 450,000,000 Berries and the title $(thing)King of Drowned Curses$()."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Found in chests",
+   "text": "A $(item)Drowned Finger$() also turns up in old chests: now and then in dungeons, mineshafts, temples and wrecks, more often in strongholds, mansions, bastions and end cities, and most of all in the chests of the islands' landmarks."
+  }
+ ]
+}

@@ -1,0 +1,234 @@
+# Developing STODD Core (read this first)
+
+STODD Core is ONE jar: Java classes (no Java sources survive except the ones in this kit), KubeJS scripts it installs,
+data packs and assets. This kit (`stodd_dev/` inside the jar) has everything needed to change it from the jar alone:
+the sources of the 3.9 classes, the bytecode patcher, the build script, the tests and this guide.
+
+## Start of a session
+
+```sh
+mkdir tree && cd tree && unzip -q ../stodd_core-X.jar      # the jar from the project files
+sh stodd_dev/build.sh . ../stodd_core-NEW.jar              # rebuilds, runs every check, writes the jar
+```
+
+`build.sh` needs `java`/`javac` 17+ (21 is fine), `node` and `python3`. Network is not needed.
+
+## Where things live
+
+| what | where |
+|---|---|
+| **island types** (built-in) | `stodd_content/islands/*.json` - one file per type, listed in `stodd_content/index.txt` |
+| **bosses** (built-in) | `stodd_content/bosses/*.json` |
+| the field reference users read | `stodd_content/README.md` (copied to `config/stodd/content/README.md`) |
+| examples | `stodd_content/examples/` (+ `index.txt`) |
+| every other setting's default | `embedded/kubejs/server_scripts/stodd/00_config.js` **and** `stodd_config/schema.json` (keep both in step: the schema is what the .toml files and the Config screen show) |
+| the scripts | `embedded/kubejs/server_scripts/stodd/*.js` (installed to `kubejs/` on start, listed in `embedded/index.txt`: `S` = replaced every start, `C` = config, kept when edited) |
+| structure templates | `data/stodd/structures/city/*.nbt` (city blocks), `data/stodd/structures/isle/*.nbt` (landmarks) |
+| biomes, worldgen JSON | `data/stodd/worldgen/`, `packs/stodd_world/` (the island world pack), `embedded/kubejs/data/` |
+| the guide book | `assets/stodd_core/patchouli_books/grand_line_almanac/` |
+| version | `META-INF/mods.toml`, `META-INF/MANIFEST.MF`, `embedded/version.txt` |
+
+### How a setting reaches the code
+
+```
+00_config.js defaults ── .toml files (config/stodd/*.toml, read by Java StoddConfig) ──┐
+                                                                                        ├─► global.stodd.cfg (scripts)
+stodd_content/ + config/stodd/content/ ── Java stodd.core.content.Content ──────────────┘    │
+        │                                       │                                            └─► 02_rules.js → StoddApi.configure
+        │                                       ├─► StoddConfig.value(path)  (Java readers: SkyField params, ...)   → WorldRules (Java)
+        │                                       └─► TypeRules (world generator: sky / sunken share per type, city kind)
+```
+
+* `Content` compiles every definition into the settings the code already read before 3.9 ("the overlay"):
+  `islandThemes`, `islandNames`, `waystones.styleByTheme`, `makeover.themes/landmarks/sky.*`, `city.styles`, `locate.groups`,
+  `skyIslands`, `deepIslands`, `vihitor`, `ryomengyo`, `vihitorLesser`, `ryomengyoLesser`, `drunken_captain`,
+  `ruined_sorcerer` (3.11; a scripted boss's `tuning`, flattened), `roadGuardians.bosses`,
+  `bounty.bossTitles`, plus `islandTypes` (id → whole definition) and `bossDefs` (custom / spawning bosses).
+  These paths are **owned** by the content (`Content.OWNED`): they are not in the .toml files.
+* `01_content.js` lays `Content.scriptJson()` over the script config after the .toml values, then runs `stoddDerive`.
+  Without Java (tests) it uses the built-in copy that `build.sh` writes into it.
+* Java code that reads an owned path gets it through the patched `StoddConfig.value()`.
+
+### Java packages (in the jar; no sources except `stodd/core/content`)
+
+| package | what |
+|---|---|
+| `stodd.core.gen` | pure Java, no Minecraft: `Route` (the 8000 x 100000 route, its nodes), `SkyField` (lifted / sunken islands, cloud sea, streams), `IslandFinder`, `WorldRules` (themes, bands, city styles, isle themes - built from 02_rules.js), `IslePlanner`, `CityPlanner`, `GuardianPlan`, `LogPoseBrain`, `OriginRules` |
+| `stodd.core.mc` | Minecraft-bound: structures (`IsleStructure` kinds waystone/deep/cloud/sky/isle, `CityStructure`, `GuardianStructure`), pieces, density functions (`SkyDensity`, `RouteDensity`), blocks, Log Pose item, commands |
+| `stodd.core.config` | `StoddConfig` (the .toml files, schema.json), `Toml`, `Json` |
+| `stodd.core.content` | **3.9, sources here**: `Content`, `TypeRules`, `Lenient` (JSON with comments), `Nbt` (template sizes) |
+| `stodd.core.gen.Smooth` | **3.9.2, source here**: the ground tidier's rules (blend round a flattened rectangle, clear leaves no log holds), pure Java, tested by `test/TidyTest.java` |
+| `stodd.core.mc.Tidy` | **3.9.2, source here**: hands Smooth the world; called from `CellGroundPiece` / `GuardianPiece` (Patch392, through `TidyHook`) and from the scripts (`S.tidyGround`); compiled against `stubs/` |
+| `stodd.core.mc.TidyHook` | **3.9.3, source here**: what the pieces actually call - Object parameters, catches every Throwable (even `Tidy` failing to load or link), so world generation never breaks because of the tidier |
+| `stodd.core.mc.LogPoseHook` | **3.9.4, source here**: what a right click with the Log Pose does (Patch393): nothing with one mode, and never from the off hand |
+| `stodd.core.mc.LogPoseText` / `stodd.core.gen.PoseWords` | **3.10, source here**: the Log Pose bar (Patch394): the next island's name (a lifted / sunken one says so) and its compass direction, nothing else |
+| `stodd.core.gen.GuardianSpecs` | **3.11, source here**: the road guardian sites added after 3.10 - the Captain's Wreck (`drunken_captain`) and the Ruined Castle (`ruined_sorcerer`): template, cage, size, pedestal, cage and arena offsets. `GuardianPlan.specOf` asks it first (Patch395) |
+| `stodd.core.api` | `StoddApi`: what the scripts call |
+| `stodd.core.addon` | origins / power-mod rules enforced in Java |
+
+The `gen` and `config` classes load without Minecraft: they can be run in tests (see `test/WorldTest.java`).
+
+### The scripts
+
+| script | |
+|---|---|
+| 00_config | defaults of every non-content setting; lays the .toml values over them |
+| 01_content | lays the content definitions over the config; derives settings (`stoddDerive`) |
+| 02_rules | builds the world rules handed to Java (`StoddApi.configure`) |
+| 05_util / 06_discover | shared helpers (`global.stodd`), which power-system mods are installed, active island types |
+| 10-35 | origins, chrome, water, powers, levels (3.10: the apex, levels 15-20), mastery, haki/sorcery, level links, domain clash, 26_origin_kits (3.10: each origin's signature traits and its Active Power key ability), combat (3.10: no player damage cap), bounty (3.10: a boss always pays), skyborn |
+| 40_islands | island registry, themes of islands, mob culling by theme, "Now entering" |
+| 45-54 | waystones, spawn, Log Pose, cities (old script builder), ore tiers, makeover (old builder), locate, world check |
+| 55_fight_kit | 3.11: `S.fightKit(opt)` - what a scripted fight needs (positions, hits, cones, bodies, the boss bar, moves as little state machines with `choose` / `moveTick`, bolts, loot, the pedestal cooldown); the 3.11 guardians are written with it |
+| 56 / 57 / 58 | Vihitor / Ryomen-Gyo fights (and their lesser copies, since 3.11 only for older worlds' temples and shrines); 58_ryujin (3.10, redone in 3.11): Ryujin, the final boss of Laugh Tale - the podium wakes him, three bodies, his domain, the chest after; 3.11 added his Haki (Armament always, Conqueror's presence, Sovereign's Will, Heaven Splitter; no Observation) and dark magic (Hellfire, Abyssal Chains, Soul Rend, the Legion of the Damned, the Black Sun) |
+| 58_ryujin, testing (3.11) | `/stodd ryujin summon [sovereign\|hybrid\|dragon]` (op) starts a test fight where you stand, anywhere; a plain `/summon stodd:ryujin` (or `_hybrid`, `_dragon`) becomes one where it was summoned. A test win marks nothing slain and opens no chest. Laugh Tale's no-spawning rule (63_laugh_tale.js `quiet`, also `S.laughQuiet`) lets through `stodd_allow` (persistent data or tag), his bodies and the Legion of the Damned |
+| 59_captain / 59_sorcerer | 3.11: the guardians of Roads II and I - the Drunken Captain (booze at the Captain's Keg in his wreck) and the Ruined Sorcerer (the four wards and the Promise Ring at the Bride's Coffin in his castle; the Bride fights beside him) |
+| 60-70 | downgrade template, route world, poneglyphs, Laugh Tale, route bosses (boss islands, island-type fights and the 3.9.1 roaming bosses), guide, fog, test commands, island levels, waystone plazas, road guardians (70: which boss guards which road, its site, the cage; `S.roadGuardianSites(server, boss)` for the fight scripts, `S.roadGuardianBeaten` to free the road) |
+| 71_custom_bosses | custom bosses from `bosses/*.json` (kind custom): spawning, boss bar, loot, `/stodd boss` |
+| 72_content | `/stodd content` |
+| 73_summon_loot | 3.10: summoning items (ours and the boss mods') in natural chests (`ServerEvents.chestLootTables`) |
+
+## Common changes
+
+### A new built-in island type
+The 23 island types of 3.10 and their 132 landmark templates come from `tools/gen_isles.py` (run it from the tree:
+`python3 -I stodd_dev/tools/gen_isles.py .`; it rewrites their templates and island files). A template has three full
+ground layers (y 0-2, y 2 the surface) and the building from y 3; a centrepiece is 47 x 47 with the middle 5 x 5 open for
+the waystone. Chests in them use `stodd:chests/isle_early|mid|late`. Leaves must be within 6 of a log (the tidier clears
+the others). By hand instead:
+1. Add `stodd_content/islands/<id>.json` (copy a similar one; see the README for fields). Give it the next `order`
+   (after the last: new types must come AFTER the existing ones or existing worlds' islands change type).
+2. Add `islands/<id>.json` to `stodd_content/index.txt`.
+3. New landmark / city templates: the .nbt files in `data/stodd/structures/isle|city/`; sizes are read from them.
+4. New biome: `data/stodd/worldgen/biome/<id>.json` (+ the island world pack if it must be in the biome source).
+5. `build.sh`. The equivalence check will list the new settings (expected), nothing else.
+
+### A new built-in boss
+* **A boss another mod adds**, met along the route: one line in `stodd_content/bosses/route_bosses.json`
+  (`entity`, `title`, `spawn.levels` = the island levels it fits, `spawn.prefers` = island types; `bossBar` if its mod
+  draws none). Pick the levels by its strength: base health ~150 → levels 2-8, ~300 → 6-12, ~500 → 10-16, 800+ → 14-20.
+  `build.sh`'s mock checks every level keeps enough bosses. Read entity ids from the mod's jar (`assets/<ns>/lang/en_us.json`
+  keys `entity.<ns>.<id>`), never guess them.
+* A boss that is "an entity with stats, loot, title, where it appears": a `kind: custom` file in `stodd_content/bosses/`.
+  No script needed (71_custom_bosses.js runs it; 64_route_bosses.js places it).
+* A boss with its own abilities: a script on `55_fight_kit.js` like 59_captain.js (or 58_ryujin.js: one health pool
+  over several bodies). Give it `stodd_boss_id` / `stodd_boss_name` in its persistent data (bounty and title),
+  `stodd_fixedlvl` if boss levels must not change it, and a `kind: scripted` entry (add its id and config section to
+  `Content.SCRIPTED`, the section to `Content.OWNED`; its file's `tuning` becomes `cfg.<section>`, `xp` → `xpOrbs`).
+  Register its entity in `startup_scripts/stodd_startup.js` (`createCustom` on a Zombie base, a pose → animation map,
+  `stoddLesserTexture` for a `_p2` texture once the name carries ✦, `newGlowingGeoLayer` for `<tex>_glowmask.png`).
+* Its model (3.11): `tools/geomodel.py` - bones, cubes, per-face UVs at a reduced texel density and painted materials
+  (cloth, scales, metal with circuit lines, hair, skin, membrane, bone, fire; ragged or seamed edges, runes, glow), one
+  call writes the geo, the texture, its `_p2` variants and the glow mask. `tools/gen_guardians.py` (the captain, the
+  sorcerer, the Bride, their blocks and items) and `tools/gen_ryujin.py` (his three bodies, the wings) use it; run them
+  from the tree with `python3 -I`. `tools/preview_geo.py <geo> <texture> <out.png>` renders front, 3/4, side and back
+  views - look at every change. GeckoLib, as these tools write it: the model faces north (-z), its right side is -x,
+  and a bone's rotation is applied X first as Rz(-rz)·Ry(ry)·Rx(-rx) (`geomodel.rot` does the same); an animation's
+  rotation adds to the bone's rest rotation; animations naming a bone the model lacks are dropped.
+
+### A new road guardian
+Roads I and II are guarded since 3.11 by the Ruined Sorcerer and the Drunken Captain; III and IV still by Ryomen-Gyo and
+Vihitor. To give a road a guardian of its own:
+1. Its site: a 47 x 47 template with three ground layers and the floor at y 3 (`tools/gen_guard_sites.py` builds the
+   wreck and the castle and checks the pedestal block, the empty 5 x 5 x 5 cage room and the wards), and its numbers in
+   `GuardianSpecs.java` (`Spec(kind, template, cage, size, foot, clearAbove, maxSlope, pedestal, cage, arena)`) **and**
+   `SPEC` / `BOSS` in 70_road_guardians.js. The world generator places it with rotation 0.
+2. Its boss file in `stodd_content/bosses/` with `guardsRoad` (1-4), and its fight script: find its sites with
+   `S.roadGuardianSites(server, boss)`, and on its fall call `S.roadGuardianBeaten(server, boss, f)` and set the pedestal
+   cooldown (`K.setCooldown`: pd `stodd_<boss>.cooldowns['minecraft:overworld|x|y|z']` is what proves the win).
+3. Older worlds keep what they built: `roadGuardianAt` reads the built record first, so a temple or shrine that already
+   stands still wakes the boss it was built for.
+4. `test/GuardTest.java` (the spec against its template) and a mock like `test/guardians_mock.js`.
+
+### A new field in island type / boss files
+1. `Content.java`: add it to `FIELDS` (so it is not reported as unknown) and to `compile()` / `compileSky()` /
+   `compileDeep()` / `compileBosses()` with `put(path, value, kind, id, field)` (the provenance lets old .toml values
+   and `/stodd config set` messages find it).
+2. Document it in `stodd_content/README.md`.
+3. The code reads it from `cfg.<path>` (scripts) or `StoddConfig.get().value("<path>")` (Java).
+
+### A new structure built by a script
+Call `S.tidyGround(level, x0, z0, x1, z1, groundY, margin)` (62_poneglyphs.js) after building it: the ground round the
+rectangle is blended in and the leaves of the trees it replaced are cleared. A worldgen piece that flattens ground: call
+`TidyHook` (never `Tidy` directly) at the end of its `postProcess` (see Patch392).
+
+A script that builds something only when a player arrives (the route boss ring, Poneglyphs) must never wait silently for
+perfect ground: look further out, then settle for less (the boss ring's light ring), and record why it is waiting where a
+command shows it (`/stodd bosses`, `/stodd poneglyphs`) and in the log. 3.9.3 fixed route bosses that never came because
+the ring wanted flat, open, dry ground and gave up without a word on cities, centrepieces and hills.
+
+### A new setting that is not about island types or bosses
+Add it to `00_config.js` (default + comment) and to `stodd_config/schema.json` (the same default and comment) so it
+appears in the .toml files. Or, for a script-only list that need not be in the .toml, just `00_config.js` (users can
+still change it with a tweak file).
+
+### Changing a Java class without its source
+There is no decompiler and no Minecraft on the build machine. Three ways that work:
+* **New code in a new class** (`stodd.core.content` style), compiled against the jar (`javac -cp <tree>`). It may use
+  `gen`/`config` classes.
+* **New code that uses Minecraft** (`stodd.core.mc.Tidy`): compile against `stodd_dev/stubs/` - tiny stand-ins for the
+  Minecraft / Forge classes with only the members called, by their SRG names (`m_8055_` = getBlockState ...). Take the
+  names from the jar's own classes (`javap -c -p` one that does the same thing): `build.sh` runs `tools/McRefCheck.java`,
+  which fails the build if a stub-compiled class uses a Minecraft name no other class in the jar uses. Keep the pure logic
+  in a `gen` class (testable offline, like `Smooth`) and the Minecraft side thin; catch `Throwable` round it so a wrong
+  name switches the feature off instead of breaking world generation. Call it from world generation through a small
+  hook class with Object parameters (`TidyHook`): an error loading or linking the real class is thrown at the call, so
+  only the caller can catch it. Package-private fields of `stodd.core.mc` pieces can be read from a class in the same
+  package.
+* **Patch the bytecode** with the JDK's own ASM (`jdk.internal.org.objectweb.asm`, see `src/patch/Patch390.java`):
+  find the exact instructions, insert a call to your new class, fail loudly if they are not found. Read classes with
+  `EXPAND_FRAMES`, write with `COMPUTE_MAXS`; a new branch target needs an `F_NEW` frame. Look at code with
+  `javap -c -p -cp <tree> <class>`. Patch390 was applied to 3.8.8's classes once; the 3.9 jar already contains its
+  result - write a new PatchNNN for new patches and run it on the current classes. Make a new patch idempotent (it sees its
+  own call and does nothing) so `build.sh` can run it every time, as it does `Patch395` (`GuardianPlan.specOf` asks
+  `GuardianSpecs.specOf` first: 3.11's guardian sites), `Patch394` (the Log Pose bar through
+  LogPoseText), `Patch392` (TidyHook at the end of
+  `CellGroundPiece.postProcess` and `GuardianPiece.postProcess`; on 3.9.2's classes it moves the direct Tidy calls over)
+  and `Patch393` (`LogPoseItem.use` calls `LogPoseHook.use(player, sneaking, hand)` in place of `LogPose.cycle`). A patch
+  that pushes a value must raise `maxStack` before ASM's analysis (`COMPUTE_MAXS` sets it again on writing).
+* Classes in `gen` / `config` can then be loaded and exercised in a test (they verify on load: `java -Xverify:all`).
+
+### A new setting in the .toml files
+`tools/schema_add.py <schema.json> <after-path> <entries.json>` inserts keys into `stodd_config/schema.json` after an
+existing one, keeping the file's exact format. A default written into players' .toml files stays there: to change a
+shipped default that existing files already hold, add the change as a new key (as 3.10 did with `originKits`), or retire
+the old value in `StoddConfig.RETIRED` (numbers only).
+
+## Checks (`build.sh` runs them all)
+* every script parses (`node`), every class in `stodd_content` compiles;
+* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-3.11.0.json`
+  (the last release's). It prints every setting that changed - read the list, it should be what you meant; when it is,
+  `KEEP=1 sh stodd_dev/build.sh ...` keeps the new one as `baseline/cfg-new.json`: rename it to the new version's name
+  and point `build.sh` at it;
+* `test/ConfigTest.java` (fresh config, user files, migration of an old .toml) and `test/WorldTest.java` (the sky /
+  sunken share per island type on a synthetic island field, city kind);
+* `test/boss_mock.js`: 71_custom_bosses.js and 64_route_bosses.js with a mock game (route tiers, island-type
+  encounters, the summon command, and the 3.9.1 roaming bosses: which islands get one, which boss fits the island's level
+  and type, the encounter, its level, bar and chest; 3.9.3: a ring on an island with no open ground, all water, chunks not
+  loaded, a boss that does not appear, Peaceful);
+* `test/kits_mock.js` (3.10): every origin kit's traits, the six actives, the last-stand saves, Soul Harvest, the XP
+  bonus; a boss pays its title and bounty when its damage names nobody, when it vanishes without a death event, once only,
+  and not when it only unloaded;
+* `test/ryujin_mock.js` (3.10): the podium wakes Ryujin once, his health for the fighters, Infinity and Armament Haki,
+  every move of each form without an error, the thresholds between bodies (a huge blow stops there), the domain only in
+  the second form, the flying dragon, his fall opening the chest, a fight nobody stays for ending; 3.11: his demonic
+  moves across the three forms;
+* `test/guardians_mock.js` (3.11): the Drunken Captain (what counts as booze, the sleeper, the keg, every move, his
+  Observation dodges, booze mid-fight, Last Call, the swig, his fall: loot, the cooldown, the road freed; nobody staying)
+  and the Ruined Sorcerer (the wards and their waves of dead, the ring, every move, Copy, Armament bursts, reverse cursed
+  technique twice, the Venom Demon, the Bride, his fall: the wards doused, the dead gone);
+* `test/GuardTest.java` (3.11): the patched `GuardianPlan.specOf` for the new and the old guardians, and each spec
+  against its template (size, pedestal, cage, arena);
+* `test/TidyTest.java`: the ground tidier on a synthetic hillside (slopes, leaves, a house and a pond left alone, chunk by
+  chunk in any order = all at once; `TidyHook` never throws, even with no Minecraft classes to load; 3.10: the Log Pose's
+  words - a lifted or sunken island's name, compass directions);
+* `test/poneglyph_mock.js`: which islands get a Poneglyph, and where it stands when the ground by the waystone is built on
+  or wooded;
+* `tools/McRefCheck.java`: the stub-compiled classes use only Minecraft names the jar already uses;
+* `tools/RefCheck.java`: every field / method reference into a STODD class resolves (catches a patch or a new class
+  calling something that is not there).
+Nothing here runs Minecraft: anything that needs the game (placing structures, a fight) must be tried in game.
+
+## Releasing
+Bump the version in `META-INF/mods.toml`, `META-INF/MANIFEST.MF` and `embedded/version.txt`, build, and write a change
+note `claude/stodd-core-<version>-changes.md` in the project (what changed, how it was checked, what was not tested in game).

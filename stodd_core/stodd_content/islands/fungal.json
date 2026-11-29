@@ -1,0 +1,104 @@
+// Mushroom Reach (STODD Core 3.10): Mushrooms the size of towers glowing over a spore-thick jungle.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "fungal",
+  "order": 146,
+  "kind": "dressed",
+  "name": "Mushroom Reach",
+  "color": "light_purple",
+  "weight": 3,
+  "minDistance": 10000,
+  "requiresMod": "/biomesoplenty|biomes ?o.? ?plenty/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Spores",
+    "Caps",
+    "Mycel",
+    "Toadstool",
+    "Gills",
+    "Sporefall"
+  ],
+  "waystone": "waystones:deepslate_waystone",
+  "biome": "biomesoplenty:fungal_jungle",
+  "foundation": "minecraft:mud_bricks",
+  "paint": [
+    [
+      "minecraft:grass_block",
+      "minecraft:mycelium"
+    ]
+  ],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "fungal_shroomgrove",
+      "fungal_shroomtower"
+    ],
+    "scatter": [
+      {
+        "id": "fungal_shroom",
+        "weight": 10
+      },
+      {
+        "id": "fungal_shroomb",
+        "weight": 10
+      },
+      {
+        "id": "fungal_ring",
+        "weight": 10
+      },
+      {
+        "id": "fungal_camp",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "fungal_shroomgrove": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "fungal_shroomtower": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "fungal_shroom": {
+      "size": [
+        13,
+        16,
+        13
+      ]
+    },
+    "fungal_shroomb": {
+      "size": [
+        13,
+        16,
+        13
+      ]
+    },
+    "fungal_ring": {
+      "size": [
+        17,
+        9,
+        17
+      ]
+    },
+    "fungal_camp": {
+      "size": [
+        15,
+        8,
+        15
+      ]
+    }
+  }
+}

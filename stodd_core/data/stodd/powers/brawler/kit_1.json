@@ -1,0 +1,5 @@
+{
+  "type": "origins:simple",
+  "name": "Iron Body",
+  "description": "Takes 15% less melee damage and barely budges (30% knockback resistance). Low on health: Second Wind (Regeneration III and Resistance II), once a minute."
+}

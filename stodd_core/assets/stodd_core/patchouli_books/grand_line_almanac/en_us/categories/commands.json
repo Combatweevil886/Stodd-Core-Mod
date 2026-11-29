@@ -1,0 +1,6 @@
+{
+ "name": "Commands",
+ "description": "Every player command of STODD Core in one place.",
+ "icon": "minecraft:writable_book",
+ "sortnum": 8
+}

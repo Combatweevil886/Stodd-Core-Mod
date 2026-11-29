@@ -1,0 +1,17 @@
+{
+ "name": "The One Piece",
+ "icon": "minecraft:nether_star",
+ "category": "stodd_core:laughtale",
+ "sortnum": 2,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "There is one One Piece in the world, and it rests at the centre of Laugh Tale, in the podium that $(l:bosses/ryujin)Ryujin$() guards. Beat him and the podium becomes its chest.$(br2)What it does, this book will not say. Those who wrote it never held it. Those who did, never wrote anything down again.",
+   "title": "It is real"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "It answers only once. Whoever claims it first is changed for good; anyone after them is told only that it has already chosen.$(br2)$(#1565c0)/stodd onepiece$() tells anyone who found it, and who it chose."
+  }
+ ]
+}

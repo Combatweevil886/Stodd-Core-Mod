@@ -1,0 +1,108 @@
+// Cursed Wastes (STODD Core 3.10): Nothing grows. The dead are restless and the old citadel is not empty.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "wasteland",
+  "order": 160,
+  "kind": "dressed",
+  "name": "Cursed Wastes",
+  "color": "dark_red",
+  "weight": 3,
+  "minDistance": 60000,
+  "requiresMod": "/biomesoplenty|biomes ?o.? ?plenty/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "any",
+  "names": [
+    "Wastes",
+    "Blight",
+    "Ruin",
+    "Barrens",
+    "Desolation",
+    "Graves"
+  ],
+  "waystone": "waystones:blackstone_waystone",
+  "biome": "biomesoplenty:wasteland",
+  "foundation": "minecraft:cracked_stone_bricks",
+  "paint": [
+    [
+      "minecraft:grass_block",
+      "minecraft:coarse_dirt"
+    ],
+    [
+      "minecraft:sand",
+      "minecraft:gravel"
+    ]
+  ],
+  "landmarks": {
+    "density": 1,
+    "center": [
+      "wasteland_citadel",
+      "wasteland_graveyard"
+    ],
+    "scatter": [
+      {
+        "id": "wasteland_ruin",
+        "weight": 10
+      },
+      {
+        "id": "wasteland_bones",
+        "weight": 10
+      },
+      {
+        "id": "wasteland_obelisk",
+        "weight": 10
+      },
+      {
+        "id": "wasteland_statue",
+        "weight": 10
+      }
+    ]
+  },
+  "templates": {
+    "wasteland_citadel": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "wasteland_graveyard": {
+      "size": [
+        47,
+        34,
+        47
+      ]
+    },
+    "wasteland_ruin": {
+      "size": [
+        15,
+        9,
+        15
+      ]
+    },
+    "wasteland_bones": {
+      "size": [
+        23,
+        12,
+        11
+      ]
+    },
+    "wasteland_obelisk": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    },
+    "wasteland_statue": {
+      "size": [
+        9,
+        16,
+        9
+      ]
+    }
+  }
+}

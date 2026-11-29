@@ -1,0 +1,17 @@
+// Arcane islands: Malum's spirits live here (only when Malum is installed). Natural terrain.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "arcane",
+  "order": 40,
+  "kind": "plain",
+  "name": "Arcane",
+  "color": "blue",
+  "weight": 10,
+  "requiresMod": "/^malum/i",
+  "mobs": { "namespaces": ["malum"] },
+  "elevation": "any",
+  "names": ["Grove", "Hollow", "Sanctum", "Spire", "Cairn", "Altar"],
+  "waystone": "waystones:waystone"
+}

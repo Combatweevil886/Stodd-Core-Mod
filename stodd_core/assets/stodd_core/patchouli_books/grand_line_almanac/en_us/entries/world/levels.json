@@ -1,0 +1,17 @@
+{
+ "name": "Island levels and the voyage",
+ "icon": "minecraft:experience_bottle",
+ "category": "stodd_core:world",
+ "sortnum": 5,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Every island has a level. Dawn Island is $(thing)level 1$(); the islands grow stronger the further down the route they lie, up to $(thing)level 20$() on Raftel. At sea the level follows how far along you are.$(br2)Monsters and bosses take that level when they appear: more health, harder hits - and more Power XP for you. None is ever above level 20, whatever your own level.",
+   "title": "The sea gets harder"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)The voyage bar.$() Hold your Log Pose and a bar at the top of the screen shows how far along the way to Raftel you are, and the level of the waters you are in.$(br2)$(#1565c0)/stodd route$() gives the same, with the island's level."
+  }
+ ]
+}

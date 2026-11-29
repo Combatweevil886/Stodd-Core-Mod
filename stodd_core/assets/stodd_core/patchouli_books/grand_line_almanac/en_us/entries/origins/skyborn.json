@@ -1,0 +1,18 @@
+{
+ "name": "Skyborn",
+ "icon": "minecraft:feather",
+ "category": "stodd_core:origins",
+ "sortnum": 10,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "Born among the clouds. Never takes fall damage, jumps higher, glides down slowly while sneaking and hits harder from a dive. Lives on gear: 20 accessory slots.$(br2)$(thing)Paths$(): No Devil Fruit, no Cursed Energy, no dark magic and no chrome.",
+   "title": "Skyborn"
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Signature",
+   "text": "$(thing)Gale Leap$(): Active (Primary key, 8 s): a burst of wind throws you forward and up, then you float down."
+  }
+ ]
+}

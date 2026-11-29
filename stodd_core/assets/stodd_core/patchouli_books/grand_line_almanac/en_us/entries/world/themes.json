@@ -1,0 +1,61 @@
+{
+ "name": "Kinds of island",
+ "icon": "minecraft:grass_block",
+ "category": "stodd_core:world",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "An island's theme decides what lives on it and what is built there. Each power system's creatures only spawn on its own islands.$(br2)$(li)$(thing)One Piece$(): marine bases, pirate ports, wrecks, taverns and treasure.$(li)$(thing)Jujutsu$(): shrines, torii paths, cursed wells and graveyards.$(li)$(thing)Arcane$(): Malum's spirits.$(li)$(thing)Wild$(): ordinary, quiet islands.",
+   "title": "Every island is something"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)Night City$() islands are cyberpunk cities from shore to shore: neon megabuildings and spires, capsule stacks and alleys, night markets, clubs, holograms, AV pads and a monorail - and the chrome, gangs and ripperdocs that go with them."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "Rarer islands are dressed from shore to shore:$(li)$(thing)Cities$(): a modern city, Neo City or a Tribal Town.$(li)$(thing)Ember Isle$(): a volcano.$(li)$(thing)Sakura Isle$(): shrine gardens.$(li)$(thing)Overgrown Ruins$(): a jungle temple.$(li)$(thing)Crystal Isle$(): amethyst spires.$(li)$(thing)Skull Cove$(): a pirate fort.$(br2)Islands are named: a made-up word plus one that fits the theme. Your Log Pose shows both."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "New shores",
+   "text": "Twenty-three more kinds of island now lie along the route, dressed with the biomes of the world's wilder lands. The gentle ones come first; the strange and dangerous ones wait further out, and the bosses who roam the route like to haunt the islands that suit them."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(thing)Lavender Isle$(): Purple fields as far as the eye can see, beehives and windmills: a gentle first stop.$(li)$(thing)Orchard Isle$(): Fruit trees in tidy rows, a farmstead and a cider press.$(li)$(thing)Palm Atoll$(): White sand, palms and tiki huts round a turquoise lagoon.$(li)$(thing)Maple Isle$(): Red and orange maples, hunting lodges and a harvest shrine.",
+   "title": "Early in the voyage"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(thing)Bayou$(): Cypress swamp, stilt shacks and a witch who knows what she is doing.$(li)$(thing)Redwood Isle$(): Giant red trees, a lumber camp and a house in the canopy.$(li)$(thing)Mushroom Reach$(): Mushrooms the size of towers glowing over a spore-thick jungle."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(thing)Pumpkin Hollow$(): Endless pumpkins, scarecrows that watch you and lanterns lit at noon.$(li)$(thing)Jade Peaks$(): Sheer green cliffs, pagodas and a monastery of masters.$(li)$(thing)Geyser Isle$(): Hot springs and roaring geysers; the bathhouse is open.$(li)$(thing)Dune Isle$(): Rolling dunes, a buried pyramid and an oasis that might be a mirage.",
+   "title": "The middle seas"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(thing)Pirate Haven$(): A free port of the swashbucklers: taverns, cannons and buried gold.$(li)$(thing)Red Rock Mesa$(): Red canyons, a frontier saloon and the bones of something big.$(li)$(thing)Frostfang Isle$(): Shattered glaciers, ice spires and the camps of those who survived the storm."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(thing)Mystic Grove$(): Pink trees, fairy rings and a moon tower that hums at night.$(li)$(thing)Aurora Isle$(): Pastel snow under a sky that never stops shimmering; the observatory watches it."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(thing)Spider Hollow$(): Dead trees strung with silk. Something in the middle is still spinning.$(li)$(thing)Witchwood$(): A coven lives here. The trees weep; do not ask why.$(li)$(thing)Black Forest$(): A forest so thick the sun gives up. A chapel stands where no one prays any more.",
+   "title": "Near the end"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(thing)Enchanted Tangle$(): Blue woods alive with old enchantments, runestones and a tower of the moon.$(li)$(thing)Cursed Wastes$(): Nothing grows. The dead are restless and the old citadel is not empty.$(li)$(thing)Skyris Heights$(): White spires among the clouds of a high vale: a temple to those who climbed first."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(li)$(thing)Dragon's Rest$(): Where old dragons came to die: their bones, their hoard, and a warning of what waits at the end."
+  }
+ ]
+}

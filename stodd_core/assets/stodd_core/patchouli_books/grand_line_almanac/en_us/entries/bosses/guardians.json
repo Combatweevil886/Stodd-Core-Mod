@@ -1,0 +1,22 @@
+{
+ "name": "The four guardians",
+ "icon": "minecraft:iron_bars",
+ "category": "stodd_core:bosses",
+ "sortnum": 1,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "title": "Behind iron bars",
+   "text": "Every Road Poneglyph is locked in a cage of iron bars in its guardian's lair. Nobody reads it, nobody breaks the bars - they grow back - until its guardian falls.$(br2)$(li)Road I: $(l:bosses/ruined_sorcerer)$(thing)the Ruined Sorcerer$()$(/l), at a ruined castle$(li)Road II: $(l:bosses/drunken_captain)$(thing)the Drunken Captain$()$(/l), at a wrecked ship$(li)Road III: $(thing)Ryomen-Gyo the Drowned King$()$(li)Road IV: $(thing)Vihitor the Strongest$()"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "Each guardian is woken in its own way: booze for the Captain, a rite and a ring for the Sorcerer, a $(item)Drowned Finger$() at the Drowned Shrine's altar for Ryomen-Gyo, a $(item)Sacred Charm$() at the Sacred Temple's pedestal for Vihitor.$(br2)Each lair is part of its island from the moment the world makes it, a little way off the waystone: no city block or tree takes its place. $(#1565c0)/stodd guardians$() shows where all four are."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Older worlds",
+   "text": "A world made before 3.11 keeps whatever it already built: a Sacred Temple or Drowned Shrine already standing on Road I or II still wakes the Pretender or the Drowned Prince who guarded it then.$(br2)Land the game has not built yet gets the new wreck and castle. For the new guardians everywhere, start a new world."
+  }
+ ]
+}
