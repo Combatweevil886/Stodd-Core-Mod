@@ -1,6 +1,6 @@
-# STODD Core 3.13.1
+# STODD Core 3.14.0
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.13.1.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.14.0.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,13 +31,13 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.13.1.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.14.0.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-3.13.1.jar` in `mods/`.
+1. Put `stodd_core-3.14.0.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
@@ -45,11 +45,28 @@ Each run under Actions also has it, as the artifact `stodd_core`.
 **Optional:** `stodd_chrome-1.0.1.jar`, the Project: Edgerunner addon with eleven more implants. It is on the `dist`
 branch too (see `chrome/README.md`).
 
-## What's new in 3.13.1
+## What's new in 3.14.0
 
-All the details are in [changes/3.13.1.md](changes/3.13.1.md) and [changes/3.13.0.md](changes/3.13.0.md); 3.12.1's are in
-[changes/3.12.1.md](changes/3.12.1.md), 3.12.0's in [changes/3.12.0.md](changes/3.12.0.md) and 3.11's in
-[changes/3.11.0.md](changes/3.11.0.md).
+All the details are in [changes/3.14.0.md](changes/3.14.0.md); 3.13's are in [changes/3.13.1.md](changes/3.13.1.md) and
+[changes/3.13.0.md](changes/3.13.0.md), 3.12's and 3.11's in `changes/` too.
+
+**The dimension isles.** The Twilight Forest, the Aether and the Distortion come out to sea as islands, as the Nether and
+the End did in 3.12:
+- **Twilight Isle**: the Twilight Forest's forests.
+- **Twilight Wilds**: its Dark Forest, swamps, glaciers, highlands and deadrock plateau.
+- **Aether Isle**: always floating; skyroot and Aether Redux's biomes on Aether grass and holystone.
+- **Blighted Isle**: the Blight, floating.
+- **Distortion Isle**: orderless stone, tentacles and the cursed nest.
+
+Their ground is the dimension's own blocks, swapped in as the island is made (new `ground` field, `stodd_core:island_ground`).
+Biomes whose features are in another order than the overworld's are now sorted into it instead of being left out.
+
+**Every other dimension is sealed** (`75_dimension_lock.js`, `[dimensions]` in `world.toml`). Portals and teleports into
+any dimension but the overworld take no one, the player is told where its islands are, and anyone found in one is sent
+home. Two mechanic dimensions stay open: Jujutsu Craft's spirit storage and Edgerunner's dream.
+
+**Fixed:** 3.12.1's sky-island streams script was never installed (missing from the install list); ships and players are
+now carried onto the clouds, and the build checks the list.
 
 **3.13.1: Conqueror's Haki breaks Ryujin's domain,** by the same rule as the Drowned King's Malevolent Shrine. His
 domain stands at level 20 (`ryujin.domainLevel`). A higher level shatters it for 30 seconds; at level 20 the two clash
@@ -99,7 +116,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.13.1.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.14.0.jar
 ```
 
 The script does the following:

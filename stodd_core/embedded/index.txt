@@ -162,6 +162,8 @@ S	kubejs/server_scripts/stodd/70_road_guardians.js
 S	kubejs/server_scripts/stodd/71_custom_bosses.js
 S	kubejs/server_scripts/stodd/72_content.js
 S	kubejs/server_scripts/stodd/73_summon_loot.js
+S	kubejs/server_scripts/stodd/74_sky_streams.js
+S	kubejs/server_scripts/stodd/75_dimension_lock.js
 S	kubejs/assets/stodd/blockstates/bride_coffin.json
 S	kubejs/assets/stodd/blockstates/captains_keg.json
 S	kubejs/assets/stodd/models/block/bride_coffin.json

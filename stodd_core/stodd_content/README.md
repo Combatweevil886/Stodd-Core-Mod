@@ -82,6 +82,7 @@ is left out (with a warning), and a `"kind"` makes it a type of your own again.
 | field | what it does |
 |---|---|
 | `climate` | the island's **temperature** and **humidity** everywhere on it, so the overworld fills it with the biomes of that climate (vanilla's and every TerraBlender biome mod's: Biomes O' Plenty, Biomes We've Gone, Nature's Spirit ...). A band - temperature `frozen`, `cold`, `temperate`, `warm`, `hot`; humidity `arid`, `dry`, `neutral`, `humid`, `wet` - or two as a range (`["arid", "wet"]`), or numbers `[-0.2, 0.1]` (-1 to 1). Left out: the climate the route gives that sea |
+| `ground` | (3.14) the blocks the island is made of, for biomes of another dimension: vanilla block -> that dimension's block, `{ "minecraft:grass_block": "aether:aether_grass_block[double_drops=true]", "minecraft:stone": "aether:holystone" }`, plus `"depth"` (how far down from the top, default 72) and `"biomes"`: a biome id -> its own map over the type's. The overworld's surface rule can only name vanilla blocks, so the island is made of grass, dirt and stone and these are swapped in as it is made, before its ores, plants and trees (`stodd_core:island_ground`). A block of a mod that is not installed is left as the vanilla one |
 | `biomes` | OR a list of biome ids - any biome, the Nether's and the End's too - that the island is made of, in patches of about 144 blocks: `["minecraft:crimson_forest", { "id": "betternether:nether_jungle", "weight": 3 }]`. A biome that is not installed is left out. The sea round the island (and under a floating one) keeps its own biomes. With a list, `climate` is only what the island has in a world made before 3.12 |
 
 | id | name | climate / biomes | weight / share | elevation |
@@ -100,6 +101,11 @@ is left out (with a warning), and a `"kind"` makes it a type of your own again.
 | `desert` | Desert Isle | hot: deserts, badlands, dunes, mesas | 6 | any |
 | `nether` | Nether Isle | the Nether's biomes: vanilla's five, Better Nether's 23, Biomes O' Plenty's and Nether Expansion's | share 0.05, from 4000 | **ground** |
 | `end` | Ender Isle | the End's: Endergetic's poise forest, chorus highlands (`stodd:chorus_highlands`), midlands, barrens | share 0.04, from 6000 | **always floats** |
+| `twilight` | Twilight Isle | (3.14) the Twilight Forest's forests: twilight oak and dense forest, firefly, enchanted, mushroom and dense mushroom forests, spooky forest, clearing, oak savannah, lakes | share 0.04, from 2500 | **ground** |
+| `twilight_wilds` | Twilight Wilds | (3.14) its far lands: the Dark Forest and its heart, swamp, fire swamp, snowy forest, glacier, highlands, thornlands and final plateau (deadrock: `ground`) | share 0.025, from 5000 | **ground** |
+| `aether` | Aether Isle | (3.14) the Aether's skyroot meadows, groves, woodlands and forests, Aether Redux's skyfields, shrublands, gilded groves and grasslands, frosted forests, glacial tundra and cloudcaps; Aether grass and dirt over holystone (`ground`) | share 0.035, from 3500 | **always floats** |
+| `blight` | Blighted Isle | (3.14) Aether Redux's Blight, with cloudcaps: blighted grass and blightmoss holystone | share 0.015, from 7000 | **always floats** |
+| `distortion` | Distortion Isle | (3.14) Threateningly Mobs' Distortion: distortion lands, the cursed nest, the star desert; orderless stone, hollow soil and fodder, cursed clumps | share 0.015, from 8000 | **ground** |
 
 * **The ground** of a Nether island is netherrack, with crimson / warped nylium, soul sand, basalt and gravel where its
   biomes have them; an Ender island is end stone. (The Nether's and End's own ground rules belong to their dimensions.)
@@ -110,6 +116,13 @@ is left out (with a warning), and a `"kind"` makes it a type of your own again.
 * STODD's own structures (the waystone, Poneglyphs, the road guardians' lairs) stand on these islands too: their biome
   tag `#stodd:has_structure/cells` holds the Nether's and the End's biomes since 3.12, and they never start in the
   Nether or the End themselves.
+* **3.14, the dimension isles**: the Twilight Forest, the Aether (with Aether Redux) and the Distortion come out to sea
+  the same way, and their dimensions are sealed (`dimensions` in `world.toml`: portals and teleports into any dimension
+  but the overworld take no one). Their ground is the dimension's own (`ground`), so the Aether's ores, trees and
+  creatures take to it. A biome brought in whose features are in another order than the overworld's (the Twilight
+  Forest's forests) has them sorted into the overworld's order (the same features), so no mod's biomes have to be left
+  out. Whether their own structures (the Twilight Forest's landmarks, the Aether's dungeons, the Distortion's dungeon)
+  come with them depends on each mod's placement: not tried in game.
 * The biome layer is the overworld's biome source wrapped once at server start (`stodd_core:islands` in level.dat). If it
   cannot be put in, the log says so and the Nether and Ender isles keep their `climate` (hot and dry / temperate and dry).
 

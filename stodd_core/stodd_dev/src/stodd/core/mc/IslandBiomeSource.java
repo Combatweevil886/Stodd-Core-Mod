@@ -1,12 +1,15 @@
 package stodd.core.mc;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,10 +19,12 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -54,6 +59,13 @@ import stodd.core.gen.SkyField;
  *       for its biomes plus these (a mod whose features cannot be ordered with the overworld's is left out, and said);</li>
  *   <li>the overworld chunk generator's biome source and features-per-step are swapped for these.</li>
  * </ol>
+ * 3.14: a biome brought in from another dimension may list the overworld's own features in another order (the Twilight
+ * Forest's forests do), and one order must fit every biome. A chunk places its features in that one order, asking a biome
+ * only whether it has each, so the brought-in biomes' lists are first sorted to agree with the overworld's (their own
+ * features after, in their own order) and the chunk generator is handed those sorted settings: the same features, the
+ * same biomes, and an order that fits. Blueprint's later re-sorting (its ModdedBiomeSource) asks the generator too, so it
+ * sees them as well. Only when that still fails is a mod's group of biomes left out, as before.
+ * <p>
  * Anything failing leaves the overworld exactly as it was (the island types then keep their "climate"). Saved worlds:
  * the wrapper is written into level.dat as {"type": "stodd_core:islands", "base": ...} and read back as the base alone,
  * which this then wraps again.
@@ -239,7 +251,13 @@ public final class IslandBiomeSource extends BiomeSource {
         fGen.setAccessible(true);
         fSteps.setAccessible(true);
         fSource.setAccessible(true);
-        Function<Holder<Biome>, BiomeGenerationSettings> settings = (Function<Holder<Biome>, BiomeGenerationSettings>) fGen.get(gen);
+        Function<Holder<Biome>, BiomeGenerationSettings> original = (Function<Holder<Biome>, BiomeGenerationSettings>) fGen.get(gen);
+        // 3.14: the brought-in biomes' features in the overworld's order (see above)
+        Map<Holder<Biome>, BiomeGenerationSettings> sortedSettings = agree(new ArrayList<>(known), extraById.values(), original);
+        Function<Holder<Biome>, BiomeGenerationSettings> settings = sortedSettings.isEmpty() ? original : h -> {
+            BiomeGenerationSettings g = sortedSettings.get(h);
+            return g != null ? g : original.apply(h);
+        };
         Map<String, List<String>> groups = new LinkedHashMap<>();
         for (String id : extraById.keySet()) groups.computeIfAbsent(id.substring(0, Math.max(0, id.indexOf(':'))), k -> new ArrayList<>()).add(id);
         List<String> dropped = new ArrayList<>();
@@ -286,17 +304,77 @@ public final class IslandBiomeSource extends BiomeSource {
         IslandBiomeSource ours = new IslandBiomeSource(base, seed, Collections.unmodifiableMap(lists), Collections.unmodifiableList(extra));
         final List<?> done = steps;
         Object oldSteps = fSteps.get(gen);
+        boolean newGetter = !sortedSettings.isEmpty();
+        if (newGetter) fGen.set(gen, settings);
         fSteps.set(gen, (Supplier<Object>) () -> done);
         try {
             fSource.set(gen, ours);
         } catch (Throwable t) {
             fSteps.set(gen, oldSteps);
+            if (newGetter) fGen.set(gen, original);
             throw t;
         }
+        if (newGetter) System.out.println("[STODD Core] island biomes: " + sortedSettings.size() + " brought-in biome(s) had their features put in the overworld's order");
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Holder<Biome>[]> e : lists.entrySet()) sb.append(sb.length() == 0 ? "" : ", ").append(e.getKey()).append(" ").append(e.getValue().length);
         System.out.println("[STODD Core] island biomes: on (" + sb + " biomes; " + extra.size() + " brought into the overworld)");
     }
 
     static String ns(String id) { int i = id.indexOf(':'); return i < 0 ? id : id.substring(0, i); }
+
+    /**
+     * 3.14: for each brought-in biome whose features are not already in the order of the overworld's own biomes, its
+     * settings with every step sorted that way (features the overworld does not have keep their own order, after the
+     * others). Empty when nothing needs it, or when the settings cannot be rebuilt (then the old way: groups left out).
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static Map<Holder<Biome>, BiomeGenerationSettings> agree(List<Holder<Biome>> known, java.util.Collection<Holder<Biome>> extra,
+                                                            Function<Holder<Biome>, BiomeGenerationSettings> settings) {
+        Map<Holder<Biome>, BiomeGenerationSettings> out = new HashMap<>();
+        if (extra.isEmpty()) return out;
+        try {
+            List<?> base = FeatureSorter.m_220603_(known, b -> (List<?>) settings.apply(b).m_47818_(), true);
+            List<Map<Object, Integer>> index = new ArrayList<>();
+            for (Object step : base) {
+                RecordComponent[] rc = step.getClass().getRecordComponents();
+                List<?> feats = (List<?>) rc[0].getAccessor().invoke(step);   // StepFeatureData(features, indexMapping)
+                Map<Object, Integer> m = new IdentityHashMap<>();
+                for (int i = 0; i < feats.size(); i++) m.put(feats.get(i), i);
+                index.add(m);
+            }
+            Constructor<?> make = null;
+            for (Constructor<?> c : BiomeGenerationSettings.class.getDeclaredConstructors()) {
+                Class<?>[] p = c.getParameterTypes();
+                if (p.length == 2 && p[0] == Map.class && p[1] == List.class) make = c;
+            }
+            Field carvers = null;
+            for (Field f : BiomeGenerationSettings.class.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) || f.getType() != Map.class) continue;
+                if (carvers != null) return out;   // not the class this was written for: leave it
+                carvers = f;
+            }
+            if (make == null || carvers == null) return out;
+            make.setAccessible(true);
+            carvers.setAccessible(true);
+            for (Holder<Biome> h : extra) {
+                BiomeGenerationSettings s = settings.apply(h);
+                List<?> steps = s.m_47818_();
+                List<Object> sorted = new ArrayList<>();
+                boolean changed = false;
+                for (int i = 0; i < steps.size(); i++) {
+                    List<Holder<Object>> hs = ((HolderSet<Object>) steps.get(i)).m_203614_().collect(Collectors.toList());
+                    Map<Object, Integer> ix = i < index.size() ? index.get(i) : Collections.emptyMap();
+                    List<Holder<Object>> by = new ArrayList<>(hs);
+                    by.sort(Comparator.comparingInt(x -> ix.getOrDefault(x.m_203334_(), Integer.MAX_VALUE)));   // stable
+                    if (!by.equals(hs)) changed = true;
+                    sorted.add(HolderSet.m_205800_(by));
+                }
+                if (changed) out.put(h, (BiomeGenerationSettings) make.newInstance(carvers.get(s), sorted));
+            }
+        } catch (Throwable t) {
+            System.err.println("[STODD Core] island biomes: could not put the brought-in biomes' features in order (" + t + ")");
+            out.clear();
+        }
+        return out;
+    }
 }

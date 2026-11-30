@@ -841,6 +841,18 @@ global.stodd.cfg = {
     leash: 64,                  // run farther than this from the other side and you lose the clash
     mobLevel: 10                // the level of a creature's domain when it has no STODD boss level (3.13.1: stodd_domain_level in its persistent data comes first)
   },
+  // ------------------------------------------------------- THE SEALED DIMENSIONS (75_dimension_lock.js, STODD Core 3.14)
+  // The Grand Line is the only world: every other dimension (the Nether, the End, the Twilight Forest, the Aether, the
+  // Distortion, any mod's) is sealed, and its land lies out at sea as islands. Portals and teleports into a sealed dimension
+  // take no one; anyone found in one is sent home (their respawn point, else the world spawn).
+  dimensions: {
+    lock: true,                 // false = every dimension is open again
+    // dimensions that stay open besides the overworld ("ns:*" = every dimension of a mod); by default the two that are part
+    // of a mod's working, not places: Jujutsu Craft's cursed spirit storage and Edgerunner's dream
+    allow: ['jujutsucraft:cursed_spirit_manipulation_dimension', 'project_edgerunner:dream'],
+    bypassCreative: true,       // players in creative or spectator mode pass
+    sendHome: true              // send home anyone found in a sealed dimension (checked every 2 s)
+  },
   // ------------------------------------------------------- THE CUSTOM BOSSES (56_vihitor.js, 57_ryomengyo.js, 70_road_guardians.js)
   // Since STODD Core 3.9 every boss is one file in config/stodd/content/bosses: vihitor.json, ryomengyo.json,
   // vihitor_lesser.json, ryomengyo_lesser.json (their stats, loot, title, bounty, lair and which Road Poneglyph they

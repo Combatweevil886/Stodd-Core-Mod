@@ -1,0 +1,36 @@
+// Twilight Isle (STODD Core 3.14): the Twilight Forest brought out to sea - its forests over the whole island: the
+// twilight oak forest and dense forest, the firefly forest, the enchanted forest's rainbow oaks, the mushroom forests'
+// giant caps, the spooky forest, clearings, oak savannah and lakes - with their trees, plants and creatures. On the
+// ground, in the sea like any island. The Twilight Forest dimension itself is sealed (dimensions.lock).
+// "biomes": any biome ids (missing ones are left out); "climate" is what the island has if the biome layer is off.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "twilight",
+  "order": 320,
+  "kind": "plain",
+  "name": "Twilight Isle",
+  "color": "dark_green",
+  "share": 0.04,
+  "minDistance": 2500,
+  "requiresMod": "/^twilightforest$/i",
+  "mobs": {"namespaces": ["twilightforest"]},
+  "elevation": "ground",
+  "names": ["Twilight", "Glimmerwood", "Firefly", "Hollowhill", "Mazewood", "Canopy"],
+  "waystone": "waystones:mossy_waystone",
+  "locate": ["twilight", "tf", "twilight_forest"],
+  "climate": {"temperature": "temperate", "humidity": "humid"},
+  "biomes": [
+    {"id": "twilightforest:forest", "weight": 3},
+    {"id": "twilightforest:dense_forest", "weight": 2},
+    {"id": "twilightforest:firefly_forest", "weight": 2},
+    {"id": "twilightforest:enchanted_forest", "weight": 2},
+    "twilightforest:mushroom_forest",
+    "twilightforest:dense_mushroom_forest",
+    "twilightforest:spooky_forest",
+    "twilightforest:clearing",
+    "twilightforest:oak_savannah",
+    "twilightforest:lake"
+  ]
+}

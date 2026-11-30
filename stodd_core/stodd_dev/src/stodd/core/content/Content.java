@@ -101,6 +101,8 @@ public final class Content {
     final Map<String, double[]> climates = new LinkedHashMap<>();
     /** 3.12: island type id -> its biomes (IslandBiomes: the Nether and End islands) */
     final Map<String, List<String>> biomeLists = new LinkedHashMap<>();
+    /** 3.14: island type id -> its ground (IslandBiomes.setGrounds: the blocks of another dimension's islands) */
+    final Map<String, Map<String, Object>> grounds = new LinkedHashMap<>();
     final List<String> builtinFiles = new ArrayList<>();
     final Map<String, String> builtinText = new LinkedHashMap<>();
     long stamp;
@@ -551,7 +553,7 @@ public final class Content {
     static {
         String[] common = {"id", "order", "kind", "enabled", "name", "color", "weight", "share", "minDistance", "requiresMod", "mobs",
             "elevation", "names", "waystone", "locate", "hidden", "templates"};
-        fields("island.plain", concat(common, "city", "biome", "foundation", "climate", "biomes"));
+        fields("island.plain", concat(common, "city", "biome", "foundation", "climate", "biomes", "ground"));
         fields("island.dressed", concat(common, "biome", "foundation", "paint", "landmarks", "city", "climate"));
         fields("island.city", concat(common, "biome", "foundation", "city", "landmarks", "paint"));
         fields("island.sky", "id", "order", "kind", "enabled", "name", "color", "share", "minDistance", "minRadius", "names", "waystone",
@@ -693,6 +695,29 @@ public final class Content {
                 if (o instanceof Map && asMap(o).get("weight") != null && !(asMap(o).get("weight") instanceof Number)) ok = false;
             }
             if (!ok) problem("error", w, "biomes should be a list of biome ids [\"minecraft:crimson_forest\", { \"id\": \"betternether:gloomwood\", \"weight\": 2 }]");
+        }
+        // 3.14: the ground of an island of another dimension's biomes
+        if (t.get("ground") != null) {
+            boolean ok = t.get("ground") instanceof Map;
+            String bad = null;
+            if (ok) for (Map.Entry<String, Object> e : asMap(t.get("ground")).entrySet()) {
+                String k = e.getKey();
+                Object v = e.getValue();
+                if (k.equals("depth")) { if (!(v instanceof Number)) bad = "depth should be a number of blocks"; continue; }
+                if (k.equals("biomes")) {
+                    if (!(v instanceof Map)) { bad = "biomes should map a biome id to its own blocks"; continue; }
+                    for (Map.Entry<String, Object> b : asMap(v).entrySet()) {
+                        if (!b.getKey().matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || !(b.getValue() instanceof Map)) { bad = "biomes." + b.getKey() + " should be a biome id with a map of blocks"; continue; }
+                        for (Map.Entry<String, Object> x : asMap(b.getValue()).entrySet())
+                            if (!blockSpec(x.getKey()) || !(x.getValue() instanceof String) || !blockSpec((String) x.getValue())) bad = "biomes." + b.getKey() + "." + x.getKey() + " should map a block id to a block id";
+                    }
+                    continue;
+                }
+                if (!blockSpec(k) || !(v instanceof String) || !blockSpec((String) v)) bad = k + " should map a block id to a block id (\"ns:id\" or \"ns:id[prop=value]\")";
+            }
+            if (!ok) problem("error", w, "ground should map vanilla blocks to the blocks of the island's dimension {\"minecraft:grass_block\": \"aether:aether_grass_block\"}");
+            else if (bad != null) problem("error", w, "ground: " + bad);
+            if (t.get("biomes") == null) problem("note", w, "a ground but no biomes: it only changes islands of the listed biomes");
         }
         if (kind.equals("dressed") && !(t.get("landmarks") instanceof Map) && t.get("paint") == null && t.get("biome") == null)
             problem("note", w, "kind dressed but no landmarks, paint or biome: nothing will change on its islands");
@@ -839,6 +864,7 @@ public final class Content {
                     for (int k = 0; k < wt; k++) ids.add(bid);
                 }
                 if (on && !ids.isEmpty()) biomeLists.put(id, ids);
+                if (on && t.get("ground") instanceof Map) grounds.put(id, asMap(t.get("ground")));
                 put(pre + "biomes", t.get("biomes"), "islands", id, "biomes");
                 e.put("biomes", ids.size());
             }
@@ -1206,6 +1232,8 @@ public final class Content {
         return Lenient.write(out);
     }
 
+    static boolean blockSpec(String s) { return s != null && s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+(\\[[a-z0-9_]+=[a-z0-9_]+(,[a-z0-9_]+=[a-z0-9_]+)*\\])?"); }
+
     Set<String> knownTypes = new HashSet<>(), cityTypes = new HashSet<>();
 
     /** Only the live definitions reach the world generator (not the built-in-only copies made for comparing). */
@@ -1215,6 +1243,7 @@ public final class Content {
         IslandClimates.set(climates, bool(at(overlay, "skyIslands.thaw"), true), num(at(overlay, "skyIslands.thawTemperature"), -0.4),
             (int) num(at(overlay, "skyIslands.thawReach"), 112));
         IslandBiomes.set(biomeLists, 144);
+        IslandBiomes.setGrounds(grounds);
     }
 
     private void log() {

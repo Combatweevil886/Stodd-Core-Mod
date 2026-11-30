@@ -30,6 +30,15 @@
   {
    "type": "patchouli:text",
    "text": "Further still, $(thing)Ender Isles$() float in the sky: end stone, chorus, the poise forests and the barrens under a black sky, endermen everywhere - and now and then a city of the End.$(br2)Reach them by their knock up streams like any sky island."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "The other worlds",
+   "text": "There is only one world now: the Grand Line. Every other dimension is sealed - portals light but take no one - and their lands lie out at sea instead.$(br2)$(thing)Twilight Isles$(): the Twilight Forest's forests, fireflies, rainbow oaks and giant mushrooms. Far out, the $(thing)Twilight Wilds$(): the Dark Forest, swamps, glaciers, highlands and the deadrock plateau."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)Aether Isles$() float high above the sea: skyroot meadows and forests on Aether grass and holystone, with gilded groves, frosted forests and cloudcaps.$(br2)Rarer and further, $(thing)Blighted Isles$(): a piece of the Aether gone rotten.$(br2)And at the edge of the map, $(thing)Distortion Isles$(): orderless stone, tentacles and a sick sky."
   }
  ]
 }

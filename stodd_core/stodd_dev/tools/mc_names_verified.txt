@@ -20,3 +20,9 @@ net/minecraft/world/level/dimension/LevelStem.f_63975_()Lnet/minecraft/core/Hold
 net/minecraft/world/level/dimension/LevelStem.f_63976_()Lnet/minecraft/world/level/chunk/ChunkGenerator;   # bclib.jar org/betterx/bclib/api/v2/levelgen/LevelGenEvents.class
 net/minecraft/world/level/levelgen/WorldOptions.m_245499_()J   # tb.jar terrablender/util/LevelUtils.class
 net/minecraft/world/level/storage/WorldData.m_246337_()Lnet/minecraft/world/level/levelgen/WorldOptions;   # tb.jar terrablender/util/LevelUtils.class
+# STODD Core 3.14: the island ground feature (mc/IslandGround) and the brought-in biomes' feature order (IslandBiomeSource.agree).
+# Checked with the same owner and descriptor in BCLib 20.0.16, Aether Redux 2.0.19 and Twilight Forest 4.3.2508.
+net/minecraft/core/HolderSet.m_203614_()Ljava/util/stream/Stream;   # bclib.jar org/betterx/bclib/api/v2/levelgen/biomes/BiomeAPI.class
+net/minecraft/core/HolderSet.m_205800_(Ljava/util/List;)Lnet/minecraft/core/HolderSet$Direct;   # bclib.jar org/betterx/bclib/api/v2/levelgen/biomes/BiomeAPI.class
+net/minecraft/resources/ResourceLocation.<init>(Ljava/lang/String;)V   # twilightforest-1.20.1-4.3.2508-universal.jar twilightforest/TFTickHandler.class
+net/minecraft/world/level/levelgen/feature/configurations/NoneFeatureConfiguration.f_67815_Lcom/mojang/serialization/Codec;   # redux.jar net/zepalesque/redux/world/feature/ReduxFeatures.class

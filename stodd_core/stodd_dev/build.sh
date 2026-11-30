@@ -24,7 +24,7 @@ $J java $ASMX -cp "$TMP/patch" Patch394 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch395 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch396 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch397 "$TREE"
-MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.class stodd/core/mc/LogPoseText.class stodd/core/mc/IslandBiome*.class stodd/core/mc/OverworldOnly.class)
+MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.class stodd/core/mc/LogPoseText.class stodd/core/mc/IslandBiome*.class stodd/core/mc/IslandGround*.class stodd/core/mc/OverworldOnly.class)
 $J java $ASMX -cp "$TMP/patch" McRefCheck "$TREE" "$DEV/tools/mc_names_verified.txt" $MINE || { echo "BUILD FAILED: a Minecraft name in stodd_dev/stubs is not one the jar already uses"; exit 1; }
 $J javac -nowarn -cp "$TREE" -d "$TMP/t" "$DEV"/test/*.java
 
@@ -44,6 +44,10 @@ echo "== scripts parse"
 for f in "$TREE"/embedded/kubejs/server_scripts/stodd/*.js "$TREE"/embedded/kubejs/startup_scripts/*.js "$TREE"/embedded/kubejs/client_scripts/*.js; do
   node -e "require('vm').createScript(require('fs').readFileSync(process.argv[1],'utf8'),{filename:process.argv[1]})" "$f" || FAIL=1
 done
+# 3.14: the installer copies only what embedded/index.txt lists (3.12.1's 74_sky_streams.js was left out of it)
+(cd "$TREE/embedded" && awk '{print $2}' index.txt | sort > "$TMP/listed.txt" && find kubejs -type f | sort > "$TMP/embedded.txt")
+UNLISTED=$(comm -23 "$TMP/embedded.txt" "$TMP/listed.txt")
+if [ -n "$UNLISTED" ]; then echo "   NOT in embedded/index.txt, so never installed: $UNLISTED"; FAIL=1; else echo "   every embedded file is in embedded/index.txt"; fi
 
 echo "== the script config and the world rules (stodd_world.json)"
 node "$DEV/tools/load_cfg.js" "$SCRIPTS" "$TMP/builtin.json" > "$TMP/cfg.json"
@@ -52,8 +56,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-3.13.1.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.13.1.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-3.14.0.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.14.0.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 [ -n "$KEEP" ] && cp "$TMP/cfg.json" "$DEV/baseline/cfg-new.json" && echo "   kept as stodd_dev/baseline/cfg-new.json"
 
@@ -91,6 +95,8 @@ echo "== script mock: origin kits (traits, actives, saves) and boss credit (titl
 if out=$(node "$DEV/test/kits_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Ryujin, the final boss of Laugh Tale (podium, three forms, domain, the chest)"
 if out=$(node "$DEV/test/ryujin_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+echo "== script mock: the sealed dimensions (3.14: every dimension but the overworld; the open ones; sent home)"
+if out=$(node "$DEV/test/dimension_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Conqueror's Haki against every domain (3.13.1: one rule for Jujutsu Craft's domains and the bosses' own)"
 if out=$(node "$DEV/test/domain_clash_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Ryujin with Jujutsu Craft (3.13: its Blue, Red, Hollow Purple and Unlimited Void; true damage; the fallback)"

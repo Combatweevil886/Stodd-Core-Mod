@@ -14,5 +14,11 @@ public final class IslandBiomesHook {
         } catch (Throwable t) {
             System.err.println("[STODD Core] island biomes: off (" + t + ")");
         }
+        // 3.14: the ground of islands of another dimension's biomes (the feature type stodd_core:island_ground)
+        try {
+            IslandGround.register((net.minecraftforge.eventbus.api.IEventBus) modBus);
+        } catch (Throwable t) {
+            System.err.println("[STODD Core] island ground: off (" + t + ")");
+        }
     }
 }

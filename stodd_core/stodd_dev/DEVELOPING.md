@@ -65,7 +65,8 @@ stodd_content/ + config/stodd/content/ ── Java stodd.core.content.Content �
 | `stodd.core.mc.LogPoseText` / `stodd.core.gen.PoseWords` | **3.10, source here**: the Log Pose bar (Patch394): the next island's name (a lifted / sunken one says so) and its compass direction, nothing else |
 | `stodd.core.gen.IslandClimates` | **3.12, source here**: the biome families. A type's `climate` becomes a temperature / humidity band (`band()`), and `value()` puts every point of its islands inside it (smooth noise, so the family still varies); the land and sea round a lifted or sunken island are never colder than `thaw` (-0.4: no ice). `RouteClimate.compute` ends in `adjust()` and `SkyDensity.fieldFor` hands each world's `SkyField` to `track()` (both Patch396). Also `laughStreamGap()` for Patch396's Laugh Tale part. Pure Java, tested in `test/WorldTest.java` |
 | `stodd.core.gen.IslandBiomes` | **3.12, source here**: a type's `biomes` list (the Nether and Ender isles): `typeAt()` (which listed type the island at x z is), `pick()` (which biome of the list: a warped Voronoi of ~144-block patches). Pure Java |
-| `stodd.core.mc.IslandBiomeSource` / `IslandBiomesHook` | **3.12, source here, against `stubs/`**: a `BiomeSource` wrapping the overworld's own (vanilla multi-noise + TerraBlender). Registered as `stodd_core:islands` from `StoddRegistry.register` (Patch396, through the hook, which catches everything); at `ServerAboutToStartEvent` (HIGH, before any level exists) it runs TerraBlender's `LevelUtils.initializeBiomes` itself, looks the lists up in the biome registry, builds the chunk generator's features-per-step for its biomes plus these (a mod whose features cannot be ordered is left out, and logged), and swaps the generator's biome source and features-per-step by reflection. It answers with the base biome except on the land of a listed island (ocean ids are kept, so the sea round an island and under a floating one stays). Its codec writes `{type: stodd_core:islands, base: ...}` and reads back the base alone. Any failure leaves the overworld as it was |
+| `stodd.core.mc.IslandBiomeSource` / `IslandBiomesHook` | **3.12, source here, against `stubs/`**: a `BiomeSource` wrapping the overworld's own (vanilla multi-noise + TerraBlender). Registered as `stodd_core:islands` from `StoddRegistry.register` (Patch396, through the hook, which catches everything); at `ServerAboutToStartEvent` (HIGH, before any level exists) it runs TerraBlender's `LevelUtils.initializeBiomes` itself, looks the lists up in the biome registry, builds the chunk generator's features-per-step for its biomes plus these (a mod whose features cannot be ordered is left out, and logged), and swaps the generator's biome source and features-per-step by reflection. It answers with the base biome except on the land of a listed island (ocean ids are kept, so the sea round an island and under a floating one stays). Its codec writes `{type: stodd_core:islands, base: ...}` and reads back the base alone. Any failure leaves the overworld as it was. **3.14** (`agree`): a brought-in biome whose features are in another order than the overworld's (the Twilight Forest's forests) has each step sorted to the overworld's order (its own features after, stable) and the chunk generator's settings getter is swapped for one that returns those sorted settings: decoration places features in one global order and only asks a biome whether it has each, so the same features land, and Blueprint's later re-sort (it asks the generator's getter) sees the sorted lists too. Only if the sort still fails is a namespace dropped, as in 3.12 |
+| `stodd.core.mc.IslandGround` | **3.14, source here, against `stubs/`**: the feature `stodd_core:island_ground` (registered from `IslandBiomesHook.register`, a `DeferredRegister` on `ForgeRegistries.FEATURES`), added first-come to the raw-generation step of every biome by `data/stodd/forge/biome_modifier/island_ground.json` (`forge:any`). In a chunk with a biome that has a ground (`IslandBiomes.groundByBiome()`: an island type's `ground` over its `biomes`) it swaps the vanilla blocks of the surface rule for the dimension's own, column by column from the top down `depth`, only where the biome at that height is the island's. Blocks are looked up at run time (`ForgeRegistries.BLOCKS`, `"ns:id[prop=value]"`): a missing mod leaves the vanilla block, logged once. 16 biome cells are looked at first, so a chunk without such an island costs almost nothing. Any Throwable switches it off |
 | `stodd.core.mc.OverworldOnly` | **3.12, source here**: `CellGridPlacement.isStructureChunk` asks it first (Patch396): STODD's cell structures start only in the overworld. Needed since `#stodd:has_structure/cells` holds the Nether's and End's biomes for the Nether / Ender isles. **3.12.1**: a dimension is the overworld if its noise router has the sky-island density (`Worlds.skyField`) **or** its biome source is the one `IslandBiomeSource` remembered at server start (3.12 asked only the source, so a mod rebuilding the overworld's generator later switched every STODD cell structure off: no cloud seas, domes, waystones or cities). Each decision is logged once: `[STODD Core] cell structures (...): ON/off for a dimension with <source class> (...)`. Pure reflection |
 | `stodd.core.gen.SkyStreams` | **3.12.1, source here**: a sky island's Knock-Up Streams outside its cloud sea. `SkyField.skyStreams` asks `along()` how far out a stream's centre goes (until its nearest land is `cloudWidth` + 1 + `skyIslands.streamGap` + its radius away) and `check()` whether the spot will do (Patch397); a negative gap gives the old placement. `near(field, x, z, R)` gives the scripts each stream round a point with the spot on the clouds where its top sets you down (9 ints a stream). Pure Java, tested in `test/WorldTest.java` |
 | `stodd.core.gen.GuardianSpecs` | **3.11, source here**: the road guardian sites added after 3.10 - the Captain's Wreck (`drunken_captain`) and the Ruined Castle (`ruined_sorcerer`): template, cage, size, pedestal, cage and arena offsets. `GuardianPlan.specOf` asks it first (Patch395) |
@@ -95,7 +96,8 @@ The `gen` and `config` classes load without Minecraft: they can be run in tests 
 | 71_custom_bosses | custom bosses from `bosses/*.json` (kind custom): spawning, boss bar, loot, `/stodd boss` |
 | 72_content | `/stodd content` |
 | 73_summon_loot | 3.10: summoning items (ours and the boss mods') in natural chests (`ServerEvents.chestLootTables`) |
-| 74_sky_streams | 3.12.1: the sky islands' Knock-Up Streams (outside the cloud sea since 3.12.1): `liftShips` carries a Valkyrien Skies ship in a stream up 6 blocks a step and at the top sets it down on the clouds with its crew; `carryOff` throws a player (and their boat) at the top onto the clouds. Streams from `SkyStreams.near` through `Worlds.of(level).skyField`; an older stream inside the clouds is left alone. `/stodd test sky` (op): the lifted island, cloud sea, streams and dome round you |
+| 75_dimension_lock | 3.14: every dimension but the overworld is sealed. `global.stoddTravel` (Forge's `EntityTravelToDimensionEvent`, forwarded from `stodd_startup.js`) cancels travel into a sealed dimension for anything (a player, a vehicle with one, a mob) and tells the players where that world's islands are; every 40 ticks a player in a sealed dimension is sent home (`execute in <dim> run tp`: their respawn point if its dimension is open, else the world spawn). `dimensions.allow` (exact ids or `ns:*`) stays open: by default Jujutsu Craft's cursed spirit storage and Edgerunner's dream, which are part of those mods' working. `bypassCreative`, `sendHome`, `lock` |
+| 74_sky_streams | 3.12.1 (**installed only since 3.14**: it was missing from `embedded/index.txt`; `build.sh` now fails when an embedded file is not listed): the sky islands' Knock-Up Streams (outside the cloud sea since 3.12.1): `liftShips` carries a Valkyrien Skies ship in a stream up 6 blocks a step and at the top sets it down on the clouds with its crew; `carryOff` throws a player (and their boat) at the top onto the clouds. Streams from `SkyStreams.near` through `Worlds.of(level).skyField`; an older stream inside the clouds is left alone. `/stodd test sky` (op): the lifted island, cloud sea, streams and dome round you |
 
 ## Common changes
 
@@ -155,6 +157,21 @@ Vihitor. To give a road a guardian of its own:
    `staleRec` / `retire` in 70_road_guardians.js): the old cage and pedestal go and the new site is built by commands.
    A road already won keeps its record (`roadGuardianAt` reads the built record first).
 4. `test/GuardTest.java` (the spec against its template) and a mock like `test/guardians_mock.js`.
+
+### A new dimension isle (3.14)
+The Twilight, Twilight Wilds, Aether, Blighted and Distortion isles are the pattern:
+1. An island type with a `biomes` list of the dimension's biome ids (read them from the mod's jar:
+   `data/<ns>/worldgen/biome/*.json`), `requiresMod`, and `elevation` (the Aether floats). A new `order` after the last.
+2. Its ground. The overworld's surface rule names vanilla blocks only - a block of a missing mod in
+   `noise_settings/overworld.json` breaks the whole world - so a dimension whose ground is vanilla (the Twilight Forest
+   but for deadrock) gets its biome-gated rules copied in, vanilla blocks only (all three copies), and a dimension with
+   its own blocks gets a `ground` map in the type (vanilla block -> its block; per biome under `"biomes"`), swapped in by
+   `IslandGround` before ores and plants.
+3. The biomes into `#stodd:has_structure/cells` (`{"id": ..., "required": false}`), so waystones and cloud seas start there.
+4. Feature order: `tools/featorder_fix.py --base <overworld biome mods' jars> --add <the mod's jar>` says whether its
+   biomes conflict with the overworld's order and whether `IslandBiomeSource.agree`'s sort clears it (offline, from the
+   jars: BOP, BWG, Regions Unexplored, Nature's Spirit and The Great Outdoors stand in for vanilla's order).
+5. Its dimension's name and where its islands are in `WHERE` in 75_dimension_lock.js (the message), and the README.
 
 ### A new field in island type / boss files
 1. `Content.java`: add it to `FIELDS` (so it is not reported as unknown) and to `compile()` / `compileSky()` /
@@ -221,8 +238,9 @@ shipped default that existing files already hold, add the change as a new key (a
 the old value in `StoddConfig.RETIRED` (numbers only).
 
 ## Checks (`build.sh` runs them all)
-* every script parses (`node`), every class in `stodd_content` compiles;
-* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-3.13.1.json`
+* every script parses (`node`), every class in `stodd_content` compiles; 3.14: every file under `embedded/kubejs` is
+  in `embedded/index.txt` (the installer copies only what it lists);
+* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-3.14.0.json`
   (the last release's). It prints every setting that changed - read the list, it should be what you meant; when it is,
   `KEEP=1 sh stodd_dev/build.sh ...` keeps the new one as `baseline/cfg-new.json`: rename it to the new version's name
   and point `build.sh` at it;
@@ -237,6 +255,13 @@ the old value in `StoddConfig.RETIRED` (numbers only).
   moved into it; 3.12.1: the old shrine razed first - air above its ground, its arena stone, grass on top - and on a
   road 3.12 already handed over the leftover shrine found by its seal floor and razed, the castle untouched); a beaten
   old road left alone; a road an older version gave up on tried again once;
+* `test/dimension_mock.js` (3.14): 75_dimension_lock.js - travel into the Nether, End, Twilight Forest, Aether, Distortion,
+  Another Overworld and any mod's dimension cancelled, the player told (once in chat, every time on the action bar); the
+  overworld and the allowed dimensions open; a mob and a boat with a player stopped; creative and spectator pass;
+  players found in a sealed dimension sent to their bed, to the world spawn without one or with a Nether anchor; `ns:*`,
+  `bypassCreative`, `sendHome`, `lock` off. `test/WorldTest.java` (3.14): the dimension isles' lists, every isle with a
+  list named by `typeAt`, and `IslandBiomes.groundByBiome` (a biome's own ground over its type's, depth, biomes with
+  nothing to swap left out);
 * `test/sky_mock.js` (3.12.1): 74_sky_streams.js - a player and a player in a boat at the top of a sky island's stream
   set down on the clouds, a ship rising 6 blocks a step with its crew and set down deeper in at the top; a player still
   rising, one beside the stream, a horse, a ship beside it and an older stream in the clouds left alone; the settings;

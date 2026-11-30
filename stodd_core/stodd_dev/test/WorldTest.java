@@ -198,11 +198,29 @@ public class WorldTest {
             String th = (String) v[0];
             IslandFinder.Island isl = (IslandFinder.Island) v[3];
             String t = IslandBiomes.typeAt(sf, isl.cx, isl.cz);
-            boolean want = th.equals("nether") || th.equals("end");
+            boolean want = IslandBiomes.listOf(th) != null;
             if (want) typed++;
             if (want != th.equals(t)) typedBad++;
         }
-        check(typed > 5 && typedBad == 0, "typeAt names exactly the Nether and End isles: " + typedBad + " wrong of " + base.size());
+        check(typed > 5 && typedBad == 0, "typeAt names exactly the islands with a biome list (the Nether, End and dimension isles): " + typedBad + " wrong of " + base.size());
+        // 3.14: the dimension isles and their ground (IslandGround swaps these blocks in as the island is made)
+        List<String> tl = IslandBiomes.listOf("twilight"), al = IslandBiomes.listOf("aether");
+        check(tl != null && tl.contains("twilightforest:enchanted_forest") && IslandBiomes.listOf("twilight_wilds").contains("twilightforest:final_plateau"), "the Twilight isles' lists");
+        check(al != null && al.contains("aether:skyroot_meadow") && al.contains("aether_redux:gilded_groves") && IslandBiomes.listOf("blight").contains("aether_redux:the_blight")
+            && IslandBiomes.listOf("distortion").contains("threateningly_mobs:cursed_nest"), "the Aether, Blighted and Distortion isles' lists");
+        Map<String, Map<String, Object>> g = IslandBiomes.groundByBiome();
+        Map<String, Object> meadow = g.get("aether:skyroot_meadow"), blight = g.get("aether_redux:the_blight"), caps = g.get("aether_redux:cloudcaps");
+        check(meadow != null && "aether:aether_grass_block[double_drops=true]".equals(meadow.get("minecraft:grass_block")) && "aether:holystone[double_drops=true]".equals(meadow.get("minecraft:stone"))
+            && Integer.valueOf(72).equals(meadow.get("depth")), "an Aether isle's ground: Aether grass over holystone, 72 deep: " + meadow);
+        check(blight != null && "aether_redux:blighted_aether_grass_block".equals(blight.get("minecraft:grass_block")) && "aether:quicksoil[double_drops=true]".equals(blight.get("minecraft:sand")),
+            "a biome's own ground over its type's (the Blight's grass, the type's quicksoil): " + blight);
+        check(caps != null && "aether:aether_grass_block[double_drops=true]".equals(caps.get("minecraft:grass_block")), "the cloudcaps on a Blighted isle keep the type's Aether grass: " + caps);
+        check(g.get("twilightforest:thornlands") != null && "twilightforest:deadrock".equals(g.get("twilightforest:thornlands").get("minecraft:stone"))
+            && Integer.valueOf(64).equals(g.get("twilightforest:thornlands").get("depth")), "the thornlands are deadrock");
+        check(!g.containsKey("twilightforest:dark_forest") && !g.containsKey("twilightforest:forest") && !g.containsKey("minecraft:crimson_forest"),
+            "biomes with nothing to swap are left alone (the Dark Forest, the Twilight Isle, the Nether)");
+        check("threateningly_mobs:cursed_clump".equals(g.get("threateningly_mobs:cursed_nest").get("minecraft:grass_block"))
+            && "threateningly_mobs:orderless_stone".equals(g.get("threateningly_mobs:distortion_land").get("minecraft:stone")), "the Distortion's ground");
         int n = 6, changes = 0;
         int[] seen = new int[n];
         int prev = IslandBiomes.pick(SEED, 0, 0, n);

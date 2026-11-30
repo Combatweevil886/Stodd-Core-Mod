@@ -1,0 +1,42 @@
+// Twilight Wilds (STODD Core 3.14): the Twilight Forest's far, dangerous lands on one island - the Dark Forest and its
+// heart, the swamp and the burning fire swamp, the snowy forest, the glacier, the highlands, the thornlands and the
+// final plateau of deadrock - each where it lies, patch by patch. The ground is the Twilight Forest's: podzol and coarse
+// dirt on the highlands, snow, glacier gravel, and deadrock on the thornlands and the plateau ("ground", swapped in as the
+// island is made). On the ground, far out. The Twilight Forest dimension itself is sealed (dimensions.lock).
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "twilight_wilds",
+  "order": 330,
+  "kind": "plain",
+  "name": "Twilight Wilds",
+  "color": "dark_aqua",
+  "share": 0.025,
+  "minDistance": 5000,
+  "requiresMod": "/^twilightforest$/i",
+  "mobs": {"namespaces": [], "alsoFrom": ["twilight"]},
+  "elevation": "ground",
+  "names": ["Thornwild", "Darkwood", "Highmoor", "Rimeglade", "Fenmire", "Deadrock"],
+  "waystone": "waystones:deepslate_waystone",
+  "locate": ["twilight_wilds", "wilds", "darkwood", "thornlands"],
+  "climate": {"temperature": "cold", "humidity": "wet"},
+  "biomes": [
+    {"id": "twilightforest:dark_forest", "weight": 2},
+    "twilightforest:dark_forest_center",
+    "twilightforest:swamp",
+    "twilightforest:fire_swamp",
+    "twilightforest:snowy_forest",
+    "twilightforest:glacier",
+    {"id": "twilightforest:highlands", "weight": 2},
+    "twilightforest:thornlands",
+    "twilightforest:final_plateau"
+  ],
+  "ground": {
+    "depth": 64,
+    "biomes": {
+      "twilightforest:thornlands": {"minecraft:grass_block": "twilightforest:weathered_deadrock", "minecraft:dirt": "twilightforest:deadrock", "minecraft:stone": "twilightforest:deadrock", "minecraft:gravel": "twilightforest:cracked_deadrock", "minecraft:sand": "twilightforest:cracked_deadrock"},
+      "twilightforest:final_plateau": {"minecraft:grass_block": "twilightforest:weathered_deadrock", "minecraft:dirt": "twilightforest:deadrock", "minecraft:stone": "twilightforest:deadrock", "minecraft:gravel": "twilightforest:cracked_deadrock", "minecraft:sand": "twilightforest:cracked_deadrock"}
+    }
+  }
+}

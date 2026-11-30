@@ -183,6 +183,56 @@
       "hidden": false,
       "active": true,
       "minOriginDistance": 6000
+    },
+    {
+      "id": "twilight",
+      "name": "Twilight Isle",
+      "color": "dark_green",
+      "weight": 0,
+      "chance": 0.04,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 2500
+    },
+    {
+      "id": "twilight_wilds",
+      "name": "Twilight Wilds",
+      "color": "dark_aqua",
+      "weight": 0,
+      "chance": 0.025,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 5000
+    },
+    {
+      "id": "aether",
+      "name": "Aether Isle",
+      "color": "white",
+      "weight": 0,
+      "chance": 0.035,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 3500
+    },
+    {
+      "id": "blight",
+      "name": "Blighted Isle",
+      "color": "dark_purple",
+      "weight": 0,
+      "chance": 0.015,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 7000
+    },
+    {
+      "id": "distortion",
+      "name": "Distortion Isle",
+      "color": "light_purple",
+      "weight": 0,
+      "chance": 0.015,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 8000
     }
   ],
   "bands": [
@@ -219,6 +269,41 @@
       "lo": 0.10375000000000001,
       "hi": 0.14375000000000002,
       "minOriginDistance": 6000,
+      "on": true
+    },
+    {
+      "id": "twilight",
+      "lo": 0.14375000000000002,
+      "hi": 0.18375000000000002,
+      "minOriginDistance": 2500,
+      "on": true
+    },
+    {
+      "id": "twilight_wilds",
+      "lo": 0.18375000000000002,
+      "hi": 0.20875000000000002,
+      "minOriginDistance": 5000,
+      "on": true
+    },
+    {
+      "id": "aether",
+      "lo": 0.20875000000000002,
+      "hi": 0.24375000000000002,
+      "minOriginDistance": 3500,
+      "on": true
+    },
+    {
+      "id": "blight",
+      "lo": 0.24375000000000002,
+      "hi": 0.25875000000000004,
+      "minOriginDistance": 7000,
+      "on": true
+    },
+    {
+      "id": "distortion",
+      "lo": 0.25875000000000004,
+      "hi": 0.27375000000000005,
+      "minOriginDistance": 8000,
       "on": true
     }
   ],
@@ -367,6 +452,46 @@
       "Starfall",
       "Shulk",
       "Purpur"
+    ],
+    "twilight": [
+      "Twilight",
+      "Glimmerwood",
+      "Firefly",
+      "Hollowhill",
+      "Mazewood",
+      "Canopy"
+    ],
+    "twilight_wilds": [
+      "Thornwild",
+      "Darkwood",
+      "Highmoor",
+      "Rimeglade",
+      "Fenmire",
+      "Deadrock"
+    ],
+    "aether": [
+      "Skyroot",
+      "Holystone",
+      "Aerglow",
+      "Cloudrest",
+      "Ambrosia",
+      "Zanite"
+    ],
+    "blight": [
+      "Blightfall",
+      "Rotroot",
+      "Sickglow",
+      "Mirewing",
+      "Hollowsky",
+      "Wither"
+    ],
+    "distortion": [
+      "Orderless",
+      "Riftmaw",
+      "Tendril",
+      "Voidscar",
+      "Paradox",
+      "Hollow"
     ],
     "sky": [
       "Drift",
@@ -1572,6 +1697,11 @@
       "desert": "waystones:sandy_waystone",
       "nether": "waystones:blackstone_waystone",
       "end": "waystones:deepslate_waystone",
+      "twilight": "waystones:mossy_waystone",
+      "twilight_wilds": "waystones:deepslate_waystone",
+      "aether": "waystones:waystone",
+      "blight": "waystones:blackstone_waystone",
+      "distortion": "waystones:blackstone_waystone",
       "sky": "waystones:waystone",
       "deep": "waystones:deepslate_waystone"
     }

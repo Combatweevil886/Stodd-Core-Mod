@@ -31,6 +31,58 @@ public final class IslandBiomes {
 
     public static Map<String, List<String>> lists() { return lists; }
 
+    /**
+     * 3.14: an island type's "ground" (config/stodd/content/islands): which blocks its land is made of, for islands of
+     * another dimension's biomes (the Aether's grass and holystone, the Twilight Forest's deadrock). Block id -> block
+     * ("ns:id" or "ns:id[prop=value,...]"), "depth" (how far down from the top, default 72), "biomes": biome id -> its own
+     * block map over the type's. Read by stodd.core.mc.IslandGround; a block of a mod that is not installed is left out.
+     */
+    private static volatile Map<String, Map<String, Object>> grounds = Collections.emptyMap();
+    private static volatile int groundStamp;
+
+    public static void setGrounds(Map<String, Map<String, Object>> m) {
+        Map<String, Map<String, Object>> c = new LinkedHashMap<>();
+        if (m != null) for (Map.Entry<String, Map<String, Object>> e : m.entrySet())
+            if (e.getValue() != null && !e.getValue().isEmpty()) c.put(e.getKey(), Collections.unmodifiableMap(new LinkedHashMap<>(e.getValue())));
+        grounds = Collections.unmodifiableMap(c);
+        groundStamp++;
+    }
+
+    public static Map<String, Map<String, Object>> grounds() { return grounds; }
+
+    public static int groundStamp() { return groundStamp; }
+
+    /**
+     * For each biome of a type with a ground: block id -> block, the type's map with the biome's own over it, plus
+     * "depth" (Integer). Pure: tested offline.
+     */
+    @SuppressWarnings("unchecked")
+    public static Map<String, Map<String, Object>> groundByBiome() {
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Map<String, Object>> g : grounds.entrySet()) {
+            List<String> biomes = lists.get(g.getKey());
+            if (biomes == null) continue;
+            Map<String, Object> base = new LinkedHashMap<>();
+            int depth = 72;
+            Map<String, Object> per = Collections.emptyMap();
+            for (Map.Entry<String, Object> e : g.getValue().entrySet()) {
+                if (e.getKey().equals("depth") && e.getValue() instanceof Number) depth = Math.max(1, Math.min(320, ((Number) e.getValue()).intValue()));
+                else if (e.getKey().equals("biomes") && e.getValue() instanceof Map) per = (Map<String, Object>) e.getValue();
+                else if (e.getValue() instanceof String) base.put(e.getKey(), e.getValue());
+            }
+            for (String b : biomes) {
+                if (out.containsKey(b)) continue;
+                Map<String, Object> m = new LinkedHashMap<>(base);
+                Object own = per.get(b);
+                if (own instanceof Map) for (Map.Entry<?, ?> e : ((Map<?, ?>) own).entrySet())
+                    if (e.getValue() instanceof String) m.put(String.valueOf(e.getKey()), e.getValue());
+                m.put("depth", depth);
+                if (m.size() > 1) out.put(b, m);
+            }
+        }
+        return out;
+    }
+
     public static List<String> listOf(String type) { return lists.get(type); }
 
     public static int patchSize() { return patch; }

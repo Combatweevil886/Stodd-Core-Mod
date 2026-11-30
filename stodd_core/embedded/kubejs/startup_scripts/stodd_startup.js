@@ -527,6 +527,8 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingAttackEvent', 
 
 // Skyborn: no fall damage
 ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingFallEvent', e => stoddForward('stoddFall', e))
+// 3.14: the sealed dimensions (75_dimension_lock.js): anything about to travel into a sealed dimension does not
+ForgeEvents.onEvent('net.minecraftforge.event.entity.EntityTravelToDimensionEvent', e => stoddForward('stoddTravel', e))
 // 3.10: Forge's own death event - a second way for a boss to pay its title and bounty (32_bounty.js)
 ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDeathEvent', e => stoddForward('stoddBossDeath', e))
 

@@ -16,6 +16,11 @@ islands/savanna.json
 islands/desert.json
 islands/nether.json
 islands/end.json
+islands/twilight.json
+islands/twilight_wilds.json
+islands/aether.json
+islands/blight.json
+islands/distortion.json
 islands/sky.json
 islands/deep.json
 bosses/other_mods.json

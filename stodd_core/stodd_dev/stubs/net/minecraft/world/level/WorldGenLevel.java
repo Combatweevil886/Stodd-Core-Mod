@@ -9,4 +9,5 @@ public interface WorldGenLevel {
     int m_6924_(Heightmap.Types type, int x, int z);               // getHeight
     int m_141937_();                                               // getMinBuildHeight
     int m_151558_();                                               // getMaxBuildHeight
+    net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> m_204166_(BlockPos pos);   // getBiome
 }
