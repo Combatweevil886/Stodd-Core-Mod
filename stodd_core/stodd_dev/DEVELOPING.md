@@ -244,7 +244,10 @@ the old value in `StoddConfig.RETIRED` (numbers only).
   (the last release's). It prints every setting that changed - read the list, it should be what you meant; when it is,
   `KEEP=1 sh stodd_dev/build.sh ...` keeps the new one as `baseline/cfg-new.json`: rename it to the new version's name
   and point `build.sh` at it;
-* `test/ConfigTest.java` (fresh config, user files, migration of an old .toml; 3.12: retired types stay retired) and
+* `test/ConfigTest.java` (fresh config, user files, migration of an old .toml; 3.12: retired types stay retired; 3.14.1: `old-guardians` - an old
+  road list's `ryomengyo_lesser` / `vihitor_lesser` read as `ruined_sorcerer` / `drunken_captain` (`Content.RETIRED_GUARDIANS`,
+  `migrateRoads`), and `pinned-guardians` - `repairRetiredGuardians` takes the `guardsRoad` off the files 3.11-3.14's move
+  wrote (their `// Moved here` header), never off a hand-written one, which gets a warning instead) and
   `test/WorldTest.java` (the sky / sunken share per island type on a synthetic island field, city kind; 3.12: every point
   of a family island in its band, frostbound / nether on the ground and end always floating, no frozen land or sea at a
   raised island, the band parser, `IslandBiomes.typeAt` / `pick`; 3.12.1: every sky island has its stream, none in the
