@@ -1,17 +1,17 @@
 {
- "name": "Ships and the sea",
- "icon": "minecraft:spruce_boat",
- "category": "stodd_core:start",
- "sortnum": 2,
- "pages": [
-  {
-   "type": "patchouli:text",
-   "text": "A rowing boat will get you there. A built ship (Eureka's ship helm on a hull you assemble) carries your crew, your chests and your cannons.$(br2)$(l:world/sky)Sky islands$() are reached by their $(thing)knock up streams$(): a column of rising water that lifts ships to the cloud sea. $(l:world/sunken)Sunken islands$() have a bubble tube down through the dome's roof.",
-   "title": "Sailing"
-  },
-  {
-   "type": "patchouli:text",
-   "text": "The sea is dangerous for some. $(l:powers/devil_fruits)Devil Fruit users$() cannot swim and sink like stones. Heavy $(l:powers/chrome)chrome$() short-circuits in water deeper than your waist.$(br2)Anyone can save them: right-click a sinking crewmate to grab them and carry them out."
-  }
- ]
+  "name": "Ships and the sea",
+  "icon": "minecraft:spruce_boat",
+  "category": "stodd_core:start",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A rowing boat will get you there. A built ship (Eureka's ship helm on a hull you assemble) carries your crew, your chests and your cannons.$(br2)$(l:world/sky)Sky islands$() are reached by their $(thing)knock up streams$(): a column of rising water just outside the clouds that lifts ships up and sets them down on the cloud sea. $(l:world/sunken)Sunken islands$() have a bubble tube down through the dome's roof.",
+      "title": "Sailing"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The sea is dangerous for some. $(l:powers/devil_fruits)Devil Fruit users$() cannot swim and sink like stones. Heavy $(l:powers/chrome)chrome$() short-circuits in water deeper than your waist.$(br2)Anyone can save them: right-click a sinking crewmate to grab them and carry them out."
+    }
+  ]
 }

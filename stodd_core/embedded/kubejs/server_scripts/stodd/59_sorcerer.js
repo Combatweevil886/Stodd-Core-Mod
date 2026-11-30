@@ -161,15 +161,16 @@
     let rec = recFor(server, coffin)
     let c = rec ? { x: rec.ax, y: rec.ay, z: rec.az } : { x: coffin.x + 0.5, y: coffin.y, z: coffin.z + 0.5 }
     let n = 1
-    try { level.getPlayers().forEach(p => { if (p !== player && K.alive(p) && hd(P(p), c) <= num(C.arenaRadius, 32)) n++ }) } catch (e) { }
+    try { level.getPlayers().forEach(p => { if (!K.same(p, player) && K.alive(p) && hd(P(p), c) <= num(C.arenaRadius, 32)) n++ }) } catch (e) { }
     let f = { server: server, level: level, c: c, coffin: coffin, key: key(coffin), rec: rec, phase: 1, t: 0, boss: null, cd: {}, move: null,
       max: Math.round(num(C.health, 1000) * (1 + num(C.healthPerExtraPlayer, 0.35) * (n - 1))), lonely: 0, lock: 50, mult: 1, bolts: [],
       recent: [], rctDone: {}, bride: null, brideNext: 0, hakiNext: 200, hakiUntil: 0, starter: player.username }
     fight = f
     let at = { x: coffin.x + 0.5, y: coffin.y, z: coffin.z + 2.0 }
-    let e = K.makeBody(f, [ENTITY, C.fallbackEntity], at, { max: f.max, health: f.max, attack: num(C.attack, 12), armor: num(C.armor, 6), toughness: num(C.toughness, 2),
+    let e = null
+    try { e = K.makeBody(f, [ENTITY, C.fallbackEntity], at, { max: f.max, health: f.max, attack: num(C.attack, 12), armor: num(C.armor, 6), toughness: num(C.toughness, 2),
       speed: num(C.speed, 0.28), name: Text.darkPurple(NAME).bold(), yaw: 0, scale: 1.4,
-      data: { stodd_ruined_sorcerer: true, stodd_boss_id: BOSS_ID, stodd_boss_name: NAME, stodd_bname: NAME, stodd_blvl: 1, stodd_fixedlvl: true } })
+      data: { stodd_ruined_sorcerer: true, stodd_boss_id: BOSS_ID, stodd_boss_name: NAME, stodd_bname: NAME, stodd_blvl: 1, stodd_fixedlvl: true } }) } catch (x) { console.error('[STODD] ' + NAME + ' body: ' + x) }
     if (e == null) { fight = null; K.status(player, NAME + ' could not rise (see the log).', 'red'); return false }
     f.boss = e
     K.pose(f, 'EMERGING')
@@ -504,11 +505,16 @@
   })
 
   // ------------------------------------------------------------------ the coffin
+  // 3.12: KubeJS 6's cancel() leaves the handler at once - 3.11 cancelled first, so the coffin never answered and the
+  // ring never woke him. The work is done in coffinClick, the click is cancelled last.
   BlockEvents.rightClicked(COFFIN, event => {
     let player = event.player, block = event.block
     if (player == null || block == null) return
     try { if (String(event.hand) !== 'MAIN_HAND') return } catch (e) { }
-    event.cancel()
+    try { coffinClick(player, block) } catch (e) { console.error('[STODD] ' + NAME + ' coffin: ' + e); K.status(player, NAME + ': something went wrong (see the log).', 'red') }
+    event.cancel()     // last: it leaves the handler
+  })
+  function coffinClick(player, block) {
     let coffin = { x: Number(block.x), y: Number(block.y), z: Number(block.z) }
     let level = player.level
     if (recFor(player.server, coffin) == null) handCoffins[key(coffin)] = coffin
@@ -527,7 +533,7 @@
     if (start(player, coffin)) {
       try { if (!player.isCreative()) player.getMainHandItem().shrink(1) } catch (e) { }
     }
-  })
+  }
 
   // ------------------------------------------------------------------ damage
   let prevHurt = S.bossHurtHook
@@ -541,7 +547,7 @@
       if (pl != null) K.status(pl, 'Your blow passes through the Bride. Strike the Sorcerer!', 'white')
       return
     }
-    if (!isSorc(v) || v !== f.boss) return
+    if (!isSorc(v) || !K.same(v, f.boss)) return
     if (f.lock > 0) { event.setAmount(0); return }
     let a = Number(event.getAmount())
     let src = event.getSource(), pl = S.responsiblePlayer(src)
@@ -562,7 +568,7 @@
   S.bossDamageHook = function (event) {
     if (prevDamage) { try { prevDamage(event) } catch (e) { } }
     let v = event.getEntity(), f = fight
-    if (!isSorc(v) || f == null || v !== f.boss || f.phase !== 1) return
+    if (!isSorc(v) || f == null || !K.same(v, f.boss) || f.phase !== 1) return
     let left = Number(v.getHealth()) - Number(event.getAmount()), at = f.max * num(C.venomDemonAt, 0.5)
     if (left <= at) {
       event.setAmount(Math.max(0, Number(v.getHealth()) - at))
@@ -584,7 +590,7 @@
   }
   EntityEvents.death(event => {
     let v = event.entity, f = fight
-    if (!isSorc(v) || f == null || v !== f.boss) return
+    if (!isSorc(v) || f == null || !K.same(v, f.boss)) return
     f.server.scheduleInTicks(2, () => { try { victory(f) } catch (e) { console.error('[STODD] The Ruined Sorcerer victory: ' + e) } })
   })
   function victory(f) {
@@ -615,8 +621,9 @@
   EntityEvents.spawned(event => {
     let e = event.entity
     if (!isSorc(e) && !isBride(e)) return
-    if (fight != null && (e === fight.boss || (fight.bride && e === fight.bride.e))) return
-    event.server.scheduleInTicks(2, () => { try { if (fight == null || (e !== fight.boss && !(fight.bride && e === fight.bride.e))) e.discard() } catch (x) { } })
+    if (K.isSpawning()) return     // the body makeBody is adding right now
+    if (fight != null && (K.same(e, fight.boss) || (fight.bride && K.same(e, fight.bride.e)))) return
+    event.server.scheduleInTicks(2, () => { try { if (fight == null || (!K.same(e, fight.boss) && !(fight.bride && K.same(e, fight.bride.e)))) e.discard() } catch (x) { } })
   })
 
   // ------------------------------------------------------------------ the Promise Ring, and the katana he drops

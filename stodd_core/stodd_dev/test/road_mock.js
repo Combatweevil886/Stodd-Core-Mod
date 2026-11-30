@@ -54,7 +54,7 @@ function run(c) {
       for (const [k, id] of [...blocks]) {
         const [x, y, z] = k.split('|').map(Number)
         if (!inBox(x, y, z)) continue
-        if (only ? id === only : b === 'minecraft:air') blocks.set(k, b)
+        if (only ? id === only : true) blocks.set(k, b)      // 3.12.1: a big fill sets every block this mock keeps
       }
       return
     }
@@ -161,8 +161,12 @@ poneStore.put('n' + n0.id, ost)
 genSite(0, 'ruined_sorcerer', 'castle', n0.x + 50, 61, n0.z + 50)
 check(RG.staleRec(server, 0) === old, 'Road I\'s record names a guardian it no longer has')
 check(S.roadGuardianLock(server, 0) != null, 'and keeps the stone locked')
+// the old shrine itself: a wall above its ground and the hollow arena under it (3.12.1: both go)
+setBlock(oox + 5, 70, ooz + 5, 'minecraft:deepslate_bricks')
+setBlock(oox + 23, ooy + 8, ooz + 23, 'minecraft:air')
+setBlock(oox + 23, ooy + 27, ooz + 23, 'stodd:shrine_seal')
 players = [Player('Zoro', n0.x, n0.z)]
-ticks(200)
+ticks(400)
 let t0 = store().getCompound('n' + n0.id)
 check(t0.getString('state') === 'built' && t0.getString('boss') === 'ruined_sorcerer' && t0.getString('kind') === 'castle', 'Road I is handed to the Ruined Sorcerer: ' + JSON.stringify(t0.m))
 check(cmds.some(c => /place template stodd:isle\/guard_castle /.test(c)), 'his castle built by commands')
@@ -180,6 +184,37 @@ check(blockAt(t0.getInt('cx0') + 1, t0.getInt('cy'), t0.getInt('cz0') + 1) === '
 check(S.roadGuardianSites(server, 'ruined_sorcerer').length === 1, 'the sorcerer finds his coffin')
 check(S.roadGuardianAt(level, n0.x, n0.z) === 'ruined_sorcerer', 'the island\'s guardian is the sorcerer now')
 check(S.roadGuardianStale(server, 0) == null, 'nothing stale is left')
+// 3.12.1: the old shrine came down before the castle went up
+const ox1 = oox + 46, oz1 = ooz + 46
+const razeFill = cmds.findIndex(c => c.includes('fill ' + oox + ' ' + (ooy + 24) + ' ' + ooz + ' ' + ox1 + ' ') && / minecraft:air$/.test(c))
+const castleAt = cmds.findIndex(c => /place template stodd:isle\/guard_castle /.test(c))
+check(razeFill >= 0 && castleAt > razeFill, 'the old shrine is razed before the castle is built: ' + razeFill + ' / ' + castleAt)
+check(cmds.some(c => c.includes('fill ' + oox + ' ' + ooy + ' ' + ooz + ' ' + ox1 + ' ') && / minecraft:stone$/.test(c)), 'its underground arena is filled with stone')
+check(cmds.some(c => c.includes('fill ' + oox + ' ' + (ooy + 23) + ' ' + ooz + ' ' + ox1 + ' ' + (ooy + 23) + ' ' + oz1 + ' minecraft:grass_block')), 'and topped with the island\'s ground')
+check(blockAt(oox + 5, 70, ooz + 5) === 'minecraft:air' && blockAt(oox + 23, ooy + 27, ooz + 23) === 'minecraft:air', 'nothing of it stands above the ground')
+check(blockAt(oox + 23, ooy + 8, ooz + 23) === 'minecraft:stone', 'and its arena is solid: ' + blockAt(oox + 23, ooy + 8, ooz + 23))
+check(Object.keys(RG.razing).length === 0, 'the job is finished: ' + Object.keys(RG.razing))
+check(cmds.some(c => /forceload add /.test(c)) && cmds.some(c => /forceload remove /.test(c)), 'its chunks were kept loaded while it came down')
+
+// ---------------------------------------------------------------- 2b. a road 3.12 already handed over: the shrine still stands
+// (its record is the castle's, built by commands; the old shrine is found by its seal floor and razed, once)
+ticks(400)
+check(t0.getInt('razed') === 1, 'a fresh castle record is looked round once and marked: ' + t0.getInt('razed'))
+t0.putInt('razed', 0)
+cmds.length = 0
+const scx = n0.x - 102, scz = n0.z + 90, sox = scx - 23, soy = 42, soz = scz - 23
+for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) if (i * i + j * j <= 30) setBlock(scx + i, soy + 27, scz + j, 'stodd:shrine_seal')
+setBlock(sox + osp.ped[0], soy + osp.ped[1], soz + osp.ped[2], 'minecraft:cracked_stone_bricks')
+setBlock(sox + 40, soy + 40, soz + 3, 'minecraft:deepslate_bricks')
+setBlock(t0.getInt('px'), t0.getInt('py'), t0.getInt('pz'), 'stodd:bride_coffin')
+ticks(900)
+check(cmds.some(c => c.includes('fill ' + sox + ' ' + (soy + 24) + ' ' + soz + ' ' + (sox + 46) + ' ') && / minecraft:air$/.test(c)), 'the leftover shrine is found by its seal floor and razed: ' + cmds.filter(c => /fill/.test(c)).slice(0, 2).join(' ; '))
+check(blockAt(scx, soy + 27, scz) === 'minecraft:air' && blockAt(sox + 40, soy + 40, soz + 3) === 'minecraft:air', 'nothing of it is left')
+check(t0.getInt('razed') === 1, 'and the road is marked, so it is never looked for again')
+check(blockAt(t0.getInt('px'), t0.getInt('py'), t0.getInt('pz')) === 'stodd:bride_coffin', 'the new castle is untouched')
+cmds.length = 0
+ticks(200)
+check(!cmds.some(c => /fill/.test(c) && !/replace minecraft:air$/.test(c)), 'nothing more happens there (but the cage keeping its bars): ' + cmds.filter(c => /fill/.test(c) && !/replace minecraft:air$/.test(c)).slice(0, 2).join(' ; '))
 
 // ---------------------------------------------------------------- 3. a beaten old road stays as it is
 const beaten = new Tag()

@@ -499,7 +499,8 @@
     ['tp start|village|raftel|laughtale|chest|ring|stream|fog|vihitor|poneglyph|next', 'go there'], ['tp road <1-4> | boss [tier] | island <id> | chain <1-6> <n>', 'go there'],
     ['read <1-4|all|none>', 'your Road Poneglyphs'], ['fog', 'what the fog makes of you'], ['fogpass on|off', 'never turned back'],
     ['build', 'build this island\'s stone / find the chest now'], ['boss [reset]', 'this island\'s fight now'], ['onepiece give|reset', 'the treasure'],
-    ['king | unking', 'the crown'], ['record', 'record this island'], ['logpose', 'raw Log Pose data']
+    ['king | unking', 'the crown'], ['record', 'record this island'], ['logpose', 'raw Log Pose data'],
+    ['sky', 'the lifted island, cloud sea, Knock-Up Streams and bubble dome round you (3.12.1)']
   ]
 
   ServerEvents.commandRegistry(event => {

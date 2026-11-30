@@ -10,6 +10,7 @@ let fails = 0, checks = 0
 function check(ok, what) { checks++; if (!ok) { fails++; console.log('FAIL ' + what) } }
 
 const cmds = [], errors = [], status = [], said = []
+const EXIT = { kubejs: 'EventExit' }
 const handlers = {}
 function on(name) { return (a, b) => { const fn = typeof a === 'function' ? a : b; (handlers[name] = handlers[name] || []).push({ id: typeof a === 'string' ? a : null, fn }) } }
 function txt(...a) { const t = { text: a.join(''), append(x) { this.text += (x && x.text) || ''; return this }, color() { return this }, bold() { return this } }; return t }
@@ -38,15 +39,20 @@ function Player(name, x, y, z) {
 const players = []
 const level = {
   getPlayers: () => players, getServer: () => server, getGameTime: () => gameTime, hasChunk: () => true,
-  addFreshEntity: e => { entities.push(e); return true }, damageSources: () => ({ mobAttack: () => ({ m: 1 }) }),
+  // as in the game: the spawned event fires while the body is being added, and KubeJS hands it a NEW wrapper of the
+  // same entity (e === body is false; the UUID is the same)
+  addFreshEntity: e => { entities.push(e); (handlers.spawned || []).forEach(h => h.fn({ entity: wrap(e), server, cancel() { throw EXIT } })); return true },
+  damageSources: () => ({ mobAttack: () => ({ m: 1 }) }),
   getEntities: () => entities.filter(e => !e.removed),
   getBlock(x, y, z) { const b = blocks[bk(x, y, z)]; return { properties: { get: k => (b && k === 'lit' ? String(!!b.lit) : null) } } }
 }
 let made = 0
+function wrap(e) { return new Proxy(e, { get: (t, k) => k === 'isWrapper' ? true : (typeof t[k] === 'function' ? t[k].bind(t) : t[k]) }) }
 function Body(id) {
   const a = {}
   const attr = k => (a[k] = a[k] || { v: 0, setBaseValue(v) { this.v = v } })
-  return { id, n: ++made, pd: new Tag(), x: 0, y: 0, z: 0, hp: 1, removed: false, pose: 'STANDING', yaw: 0, name: '', noAi: false, inv: false, fx: {}, tags: new Set(),
+  const uuid = 'mock-' + (made + 1) + '-uuid'
+  return { id, n: ++made, getStringUUID: () => uuid, getUUID: () => uuid, pd: new Tag(), x: 0, y: 0, z: 0, hp: 1, removed: false, pose: 'STANDING', yaw: 0, name: '', noAi: false, inv: false, fx: {}, tags: new Set(),
     isPlayer: () => false, isLiving: () => true, getPersistentData() { return this.pd }, moveTo(x, y, z, yaw) { this.x = x; this.y = y; this.z = z; this.yaw = yaw || 0 },
     getAttribute: k => attr(k), setHealth(h) { this.hp = h }, getHealth() { return this.hp }, getMaxHealth: () => attr('MAX_HEALTH').v, heal(h) { this.hp = Math.min(attr('MAX_HEALTH').v, this.hp + h) },
     setCustomName(t) { this.name = t && t.text }, setCustomNameVisible() { }, setPersistenceRequired() { }, setBaby() { }, setCanPickUpLoot() { }, setNoGravity() { },
@@ -120,13 +126,14 @@ function hurt(v, amount, player, kind) {
 // a blow he cannot sway out of (his Observation Haki dodges by chance)
 function sure(v, amount, player) { const cf = CT.get(); if (cf) cf.kenUntil = 1e9; return hurt(v, amount, player) }
 function click(p, pos, id) {
+  // KubeJS 6: cancel() leaves the handler at once (it throws); anything after it in the handler never runs
   let canceled = false
-  handlers.click.filter(h => h.id === id).forEach(h => h.fn({ player: p, block: pos, hand: 'MAIN_HAND', cancel() { canceled = true } }))
+  handlers.click.filter(h => h.id === id).forEach(h => { try { h.fn({ player: p, block: pos, hand: 'MAIN_HAND', cancel() { canceled = true; throw EXIT } }) } catch (x) { if (x !== EXIT) throw x } })
   return canceled
 }
 function interact(p, target) {
   let canceled = false
-  handlers.interact.forEach(h => h.fn({ player: p, target, hand: 'MAIN_HAND', cancel() { canceled = true } }))
+  handlers.interact.forEach(h => { try { h.fn({ player: p, target, hand: 'MAIN_HAND', cancel() { canceled = true; throw EXIT } }) } catch (x) { if (x !== EXIT) throw x } })
   return canceled
 }
 

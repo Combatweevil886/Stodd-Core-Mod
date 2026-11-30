@@ -1,6 +1,6 @@
-# STODD Core 3.12.0
+# STODD Core 3.12.1
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.12.0.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.12.1.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,13 +31,13 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.12.0.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.12.1.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-3.12.0.jar` in `mods/`.
+1. Put `stodd_core-3.12.1.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
@@ -45,23 +45,24 @@ Each run under Actions also has it, as the artifact `stodd_core`.
 **Optional:** `stodd_chrome-1.0.1.jar`, the Project: Edgerunner addon with eleven more implants. It is on the `dist`
 branch too (see `chrome/README.md`).
 
-## What's new in 3.12.0
+## What's new in 3.12.1
 
-All the details are in [changes/3.12.0.md](changes/3.12.0.md); 3.11's are in [changes/3.11.0.md](changes/3.11.0.md).
+All the details are in [changes/3.12.1.md](changes/3.12.1.md); 3.12.0's are in [changes/3.12.0.md](changes/3.12.0.md)
+and 3.11's in [changes/3.11.0.md](changes/3.11.0.md).
 
-- **The new guardians of Roads I and II now appear in older worlds.** A road still held by the Drowned Prince or the
-  Pretender, never beaten, passes to the Ruined Sorcerer or the Drunken Captain when a player comes near: the old cage
-  and pedestal go, and the Castle or the Wreck is built.
-- **Islands are biome families:** Frostbound, Boreal, Old Growth, Gloomwood, Woodland, Meadow, Highland, Jungle,
-  Savanna, Desert and Wild. Each one's climate covers the whole island, with the biome mods' own trees, mobs and
-  structures. The themed and dressed island types are gone; cities and Night City are unchanged.
-- **Nether Isles** (on the ground) and **Ender Isles** (floating), made of the real Nether and End biomes of vanilla
-  and the pack's mods, through a biome layer over the overworld's own.
-- **No ice round sky and sunken islands,** so no icebergs block their streams and drop points.
-- **Laugh Tale's Knock-Up Streams rise clear of the cloud ring.** At the top, ships, players and boats are carried
-  across onto the ring.
+- **The Captain's Keg and the Bride's Coffin wake their bosses again.** Under KubeJS 6 the coffin's click never ran, and
+  both bosses were removed two ticks after they appeared. Ryujin had the same bug, also fixed.
+- **Sky islands' Knock-Up Streams rise outside the cloud sea,** 24 blocks clear of it, so big ships do not stick. A
+  ship in a stream is carried up and set down on the clouds with its crew; a player or a boat at the top is thrown onto
+  the clouds. `/stodd test sky` shows the island, its clouds and its streams.
+- **The Drowned Prince's old shrine (and the Pretender's temple) comes down** on a road handed over to its new
+  guardian, including roads 3.12 already handed over.
+- **Cloud seas and bubble domes:** the 3.12 check that keeps STODD's island structures in the overworld could switch
+  them all off if another mod rebuilt the overworld's generator; it now also recognises the overworld by its terrain,
+  and logs what it decided.
 
-**Start a new world for the new islands.** A world opened with 3.12 needs 3.12 or later (`stodd_core:islands` in
+3.12.0 made islands biome families, added the Nether and Ender Isles, kept ice away from sky and sunken islands and
+moved Laugh Tale's streams clear of its ring. **A world opened with 3.12 needs 3.12 or later** (`stodd_core:islands` in
 level.dat).
 
 ## What is in this repository
@@ -85,7 +86,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.12.0.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.12.1.jar
 ```
 
 The script does the following:

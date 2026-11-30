@@ -128,7 +128,7 @@
     let c = rec ? { x: rec.ax, y: rec.ay, z: rec.az } : { x: keg.x + 0.5, y: keg.y, z: keg.z + 0.5 }
     let deck = rec ? { x: keg.x + 14.5, y: keg.y, z: keg.z + 0.5 } : { x: keg.x + 0.5, y: keg.y, z: keg.z + 2.5 }
     let n = 1
-    try { level.getPlayers().forEach(p => { if (p !== player && K.alive(p) && hd(P(p), c) <= num(C.arenaRadius, 32)) n++ }) } catch (e) { }
+    try { level.getPlayers().forEach(p => { if (!K.same(p, player) && K.alive(p) && hd(P(p), c) <= num(C.arenaRadius, 32)) n++ }) } catch (e) { }
     let f = { server: server, level: level, c: c, keg: keg, kegKey: K.cooldownKey(keg), deck: deck, rec: rec, phase: 1, t: 0, boss: null, cd: {}, move: null,
       max: Math.round(num(C.health, 1600) * (1 + num(C.healthPerExtraPlayer, 0.35) * (n - 1))), lonely: 0, lock: 44, drunk: 0, mult: 1, bolts: [],
       swig: false, starter: player.username }
@@ -136,9 +136,10 @@
     let s = sleepers[f.kegKey]
     let at = s != null && s.isAlive() ? P(s) : seat(keg)
     if (s != null) { try { s.discard() } catch (e) { } delete sleepers[f.kegKey] }
-    let e = K.makeBody(f, [ENTITY, C.fallbackEntity], at, { max: f.max, health: f.max, attack: num(C.attack, 18), armor: num(C.armor, 12), toughness: num(C.toughness, 6),
+    let e = null
+    try { e = K.makeBody(f, [ENTITY, C.fallbackEntity], at, { max: f.max, health: f.max, attack: num(C.attack, 18), armor: num(C.armor, 12), toughness: num(C.toughness, 6),
       speed: num(C.speed, 0.3), name: Text.gold(NAME).bold(), yaw: -90, scale: 1.3,
-      data: { stodd_drunken_captain: true, stodd_boss_id: BOSS_ID, stodd_boss_name: NAME, stodd_bname: NAME, stodd_blvl: 1, stodd_fixedlvl: true } })
+      data: { stodd_drunken_captain: true, stodd_boss_id: BOSS_ID, stodd_boss_name: NAME, stodd_bname: NAME, stodd_blvl: 1, stodd_fixedlvl: true } }) } catch (x) { console.error('[STODD] ' + NAME + ' body: ' + x) }
     if (e == null) { fight = null; K.status(player, NAME + ' could not wake (see the log).', 'red'); return false }
     f.boss = e
     K.pose(f, 'EMERGING')
@@ -337,7 +338,7 @@
       try {
         f.level.getEntities().forEach(e => {
           try {
-            if (e.isPlayer() || e === f.boss || !e.isLiving() || e.getPersistentData().contains('stodd_boss_id')) return
+            if (e.isPlayer() || K.same(e, f.boss) || !e.isLiving() || e.getPersistentData().contains('stodd_boss_id')) return
             if (d3(P(e), b) > 24 || Number(e.getMaxHealth()) > 40) return
             K.effect(e, 'minecraft:slowness', 200, 6); K.effect(e, 'minecraft:weakness', 200, 4)
             K.effect(e, 'trueprimepiecetwo:sleepeffect', 200, 0)
@@ -401,8 +402,8 @@
     try { if (String(event.hand) !== 'MAIN_HAND') return } catch (e) { }
     let keg = { x: Number(block.x), y: Number(block.y), z: Number(block.z) }
     if (recFor(player.server, keg) == null) handKegs[K.cooldownKey(keg)] = keg
-    offer(player, keg, 'keg')
-    event.cancel()
+    try { offer(player, keg, 'keg') } catch (e) { console.error('[STODD] ' + NAME + ' keg: ' + e); K.status(player, NAME + ': something went wrong (see the log).', 'red') }
+    event.cancel()     // last: KubeJS 6's cancel() leaves the handler
   })
   ItemEvents.entityInteracted(event => {
     let player = event.player, e = event.target
@@ -410,13 +411,13 @@
     try { if (String(event.hand) !== 'MAIN_HAND') return } catch (x) { }
     if (isSleeper(e)) {
       let keg = null
-      Object.keys(sleepers).forEach(k => { if (sleepers[k] === e) { let a = k.split('|'); keg = { x: Number(a[1]), y: Number(a[2]), z: Number(a[3]) } } })
+      Object.keys(sleepers).forEach(k => { if (K.same(sleepers[k], e)) { let a = k.split('|'); keg = { x: Number(a[1]), y: Number(a[2]), z: Number(a[3]) } } })
       if (keg != null) offer(player, keg, 'sleeper')
       event.cancel()
       return
     }
     let f = fight
-    if (f == null || e !== f.boss || !isBooze(heldId(player))) return
+    if (f == null || !K.same(e, f.boss) || !isBooze(heldId(player))) return
     if (f.drunk >= num(C.maxDrunk, 3)) { K.status(player, '"No more... I can\'t feel my legs. Brilliant."', 'gold'); event.cancel(); return }
     useOne(player)
     f.move = { k: 'gulp', t: 0 }
@@ -429,7 +430,7 @@
   let prevAttacked = S.bossAttackedHook
   S.bossAttackedHook = function (event) {
     let v = event.getEntity(), f = fight
-    if (!isCaptain(v) || f == null || v !== f.boss) return prevAttacked ? prevAttacked(event) : false
+    if (!isCaptain(v) || f == null || !K.same(v, f.boss)) return prevAttacked ? prevAttacked(event) : false
     if (f.lock > 0 || (f.move && (f.move.k === 'gulp' || f.move.k === 'swig'))) return false
     let pl = S.responsiblePlayer(event.getSource())
     if (pl == null) return false
@@ -451,7 +452,7 @@
   S.bossHurtHook = function (event) {
     if (prevHurt) { try { prevHurt(event) } catch (e) { } }
     let v = event.getEntity(), f = fight
-    if (!isCaptain(v) || f == null || v !== f.boss) return
+    if (!isCaptain(v) || f == null || !K.same(v, f.boss)) return
     if (f.lock > 0) { event.setAmount(0); return }
     let a = Number(event.getAmount())
     if (f.move && f.move.k === 'gulp') a *= 1.25            // he is busy drinking
@@ -469,7 +470,7 @@
   S.bossDamageHook = function (event) {
     if (prevDamage) { try { prevDamage(event) } catch (e) { } }
     let v = event.getEntity(), f = fight
-    if (!isCaptain(v) || f == null || v !== f.boss || f.phase !== 1) return
+    if (!isCaptain(v) || f == null || !K.same(v, f.boss) || f.phase !== 1) return
     let left = Number(v.getHealth()) - Number(event.getAmount()), at = f.max * num(C.lastCallAt, 0.5)
     if (left <= at) {
       event.setAmount(Math.max(0, Number(v.getHealth()) - at))
@@ -490,7 +491,7 @@
   }
   EntityEvents.death(event => {
     let v = event.entity, f = fight
-    if (!isCaptain(v) || f == null || v !== f.boss) return
+    if (!isCaptain(v) || f == null || !K.same(v, f.boss)) return
     f.server.scheduleInTicks(2, () => { try { victory(f) } catch (e) { console.error('[STODD] The Drunken Captain victory: ' + e) } })
   })
   function victory(f) {
@@ -516,14 +517,15 @@
   // a captain left in the world with no fight (a restart mid-fight), or a sleeper from before the restart: gone
   EntityEvents.spawned(event => {
     let e = event.entity
+    if (K.isSpawning()) return     // the body makeBody is adding right now
     if (isSleeper(e)) {
-      if (Object.keys(sleepers).some(k => sleepers[k] === e)) return
-      event.server.scheduleInTicks(2, () => { try { if (!Object.keys(sleepers).some(k => sleepers[k] === e)) e.discard() } catch (x) { } })
+      if (Object.keys(sleepers).some(k => K.same(sleepers[k], e))) return
+      event.server.scheduleInTicks(2, () => { try { if (!Object.keys(sleepers).some(k => K.same(sleepers[k], e))) e.discard() } catch (x) { } })
       return
     }
     if (!isCaptain(e)) return
-    if (fight != null && e === fight.boss) return
-    event.server.scheduleInTicks(2, () => { try { if (fight == null || e !== fight.boss) e.discard() } catch (x) { } })
+    if (fight != null && K.same(e, fight.boss)) return
+    event.server.scheduleInTicks(2, () => { try { if (fight == null || !K.same(e, fight.boss)) e.discard() } catch (x) { } })
   })
 
   // ------------------------------------------------------------------ rum, and the cutlass he drops

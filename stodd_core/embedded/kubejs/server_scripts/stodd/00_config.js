@@ -841,7 +841,8 @@ global.stodd.cfg = {
     enabled: true,
     buildRange: 140,            // the structure (generated with its island) is found once a player is this close; land from before 3.8.8 gets it built then
     keepBars: true,             // bars that are broken grow back while the guardian lives
-    moveOldStone: true          // a Road Poneglyph built beside the waystone before 3.8.3 moves into the arena
+    moveOldStone: true,         // a Road Poneglyph built beside the waystone before 3.8.3 moves into the arena
+    razeOld: true               // 3.12.1: a road passing to its new guardian razes the old one's Drowned Shrine / Sacred Temple
   },
 
   // ------------------------------------------------------------ ORE / TIERS

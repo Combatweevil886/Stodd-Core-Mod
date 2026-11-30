@@ -1,17 +1,17 @@
 {
- "name": "Sky islands",
- "icon": "minecraft:white_wool",
- "category": "stodd_core:world",
- "sortnum": 2,
- "pages": [
-  {
-   "type": "patchouli:text",
-   "text": "About one island in six is lifted to around y 190: the same island, its hills and biomes intact, hanging in the air with spikes of rock beneath.$(br2)Round its shore lies a $(thing)cloud sea$() that boats and ships sail on. Reach it by the island's $(thing)knock up stream$(), a column of rising water from the sea below.",
-   "title": "Islands in the sky"
-  },
-  {
-   "type": "patchouli:text",
-   "text": "Devil Fruit users sink through the cloud and land on the Super Dense Cloud under it; they can walk to shore from there.$(br2)Nothing is built up here: each island keeps its own biomes, their trees and their creatures. Its shore and the sea round it never freeze, so no ice ever blocks the stream."
-  }
- ]
+  "name": "Sky islands",
+  "icon": "minecraft:white_wool",
+  "category": "stodd_core:world",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "About one island in six is lifted to around y 190: the same island, its hills and biomes intact, hanging in the air with spikes of rock beneath.$(br2)Round its shore lies a $(thing)cloud sea$() that boats and ships sail on. Reach it by the island's $(thing)knock up stream$(), a column of rising water from the sea below, just outside the cloud sea so big ships never stick. At its top you, your boat or your whole ship are set down on the clouds.",
+      "title": "Islands in the sky"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Devil Fruit users sink through the cloud and land on the Super Dense Cloud under it; they can walk to shore from there.$(br2)Nothing is built up here: each island keeps its own biomes, their trees and their creatures. Its shore and the sea round it never freeze, so no ice ever blocks the stream."
+    }
+  ]
 }

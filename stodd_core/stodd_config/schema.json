@@ -5254,6 +5254,15 @@
      "pre": []
     },
     {
+     "t": "key",
+     "path": "roadGuardians.razeOld",
+     "key": "razeOld",
+     "def": true,
+     "re": false,
+     "note": "3.12.1: when a road passes to its new guardian, the old guardian's Drowned Shrine or Sacred Temple is razed (and on a road 3.12 already handed over, the one left standing is found and razed once)",
+     "pre": []
+    },
+    {
      "t": "table",
      "path": "laughTale",
      "pre": [

@@ -4,6 +4,9 @@
 // 3.12: a lifted island keeps its own biomes and their trees and plants (its type's climate), with no STODD ruins on it:
 // `dressing.scatter` is empty and so is `dressing.styles` (add { "id": "sky_ruin", "weight": 10 } ... back to have them).
 // Vihitor's Sacred Temple still stands on some big ones (`landmarks` must stay true for it).
+// `streams` (3.12.1): each Knock-Up Stream rises outside the cloud sea, `gap` blocks clear of it (-1: in the clouds, as
+// before), so big ships do not stick; a ship in one is carried up (`ships`), and whoever reaches the top is set down on
+// the clouds (`players`).
 // `thaw`: a lifted or sunk island, and the sea round it out to `reach` blocks, is never colder than `temperature`, so
 // no ice or icebergs block its streams and drop points.
 //
@@ -31,7 +34,7 @@
     "biome": "natural"
   },
   "clouds": { "enabled": true, "width": 56, "edge": 3, "depth": 6, "sinkers": ["devil_fruit_user"] },
-  "streams": { "count": 1, "radius": 10 },
+  "streams": { "count": 1, "radius": 10, "gap": 24, "ships": true, "players": true },
   "dressing": {
     "landmarks": true,
     "density": 0.9,

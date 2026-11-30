@@ -142,6 +142,11 @@
     return null
   }
   function setBase(e, attr, v) { try { let a = e.getAttribute(attr); if (a != null) a.setBaseValue(v) } catch (x) { } }
+  // 3.12: the same entity? By its UUID (KubeJS wraps the same entity anew in every event, so e === f.boss was false for
+  // the boss himself and his spawn guard threw every body away two ticks after it appeared)
+  function idOf(e) { try { return e == null ? null : String(e.getStringUUID()) } catch (x) { return null } }
+  function same(a, b) { if (a == null || b == null) return false; if (a === b) return true; let x = idOf(a); return x != null && x === idOf(b) }
+  let spawning = 0
   function makeBody(f, phase, at, health) {
     let bt = bodyType(phase)
     if (bt == null) { console.error('[STODD] Ryujin: no body for phase ' + phase); return null }
@@ -176,7 +181,8 @@
     if (phase === 3) { try { e.setNoGravity(true) } catch (x) { } }
     if (!bt.custom) S.run(f.server, 'scale set pehkui:base ' + (phase === 3 ? 3 : 4) + ' ' + S.uuidOf(e))
     let ok = null
-    try { ok = f.level.addFreshEntity(e) } catch (x) { console.error('[STODD] Ryujin spawn: ' + x) }
+    spawning++
+    try { ok = f.level.addFreshEntity(e) } catch (x) { console.error('[STODD] Ryujin spawn: ' + x) } finally { spawning-- }
     if (ok === false || String(ok) === 'false') return null
     return e
   }
@@ -664,7 +670,7 @@
     try {
       f.level.getEntities().forEach(e => {
         try {
-          if (e.isPlayer() || e === f.boss || !e.isLiving() || e.getPersistentData().contains('stodd_boss_id')) return
+          if (e.isPlayer() || same(e, f.boss) || !e.isLiving() || e.getPersistentData().contains('stodd_boss_id')) return
           if (d3(P(e), at) > r || Number(e.getMaxHealth()) > 60) return
           effect(e, 'minecraft:slowness', 300, 6); effect(e, 'minecraft:weakness', 300, 4); effect(e, 'trueprimepiecetwo:sleepeffect', 300, 0)
         } catch (x) { }
@@ -819,7 +825,7 @@
   S.bossDamageHook = function (event) {
     if (prevDamage) { try { prevDamage(event) } catch (e) { } }
     let v = event.getEntity(), f = fight
-    if (!isRyujin(v) || f == null || v !== f.boss) return
+    if (!isRyujin(v) || f == null || !same(v, f.boss)) return
     let left = Number(v.getHealth()) - Number(event.getAmount())
     let next = f.phase === 1 ? f.max * num(R.hybridAt, 0.5) : (f.phase === 2 ? f.max * num(R.dragonAt, 0.25) : -1)
     if (next > 0 && left <= next) {
@@ -831,7 +837,7 @@
   EntityEvents.death(event => {
     let v = event.entity, f = fight
     if (!isRyujin(v)) return
-    if (f == null || v !== f.boss) return
+    if (f == null || !same(v, f.boss)) return
     if (f.phase < 3) {
       // a blow that got past the threshold (a /kill, another mod's damage): he changes form instead
       f.server.scheduleInTicks(1, () => { try { if (fight === f) transform(f, f.phase + 1) } catch (e) { } })
@@ -894,8 +900,9 @@
       })
       return
     }
-    if (fight != null && e === fight.boss) return
-    server.scheduleInTicks(2, () => { try { if (fight == null || e !== fight.boss) e.discard() } catch (x) { } })
+    if (spawning > 0) return     // the body makeBody is adding right now
+    if (fight != null && same(e, fight.boss)) return
+    server.scheduleInTicks(2, () => { try { if (fight == null || !same(e, fight.boss)) e.discard() } catch (x) { } })
   })
 
   // ------------------------------------------------------------------ /stodd ryujin

@@ -13,16 +13,17 @@ trap 'rm -rf "$TMP"' EXIT
 SCRIPTS="$TREE/embedded/kubejs/server_scripts/stodd"
 FAIL=0
 
-echo "== compiling stodd.core.content, the ground tidier (gen/Smooth, mc/Tidy against stodd_dev/stubs), the Log Pose hook, Patch392 to Patch396"
+echo "== compiling stodd.core.content, the ground tidier (gen/Smooth, mc/Tidy against stodd_dev/stubs), the Log Pose hook, Patch392 to Patch397"
 $J javac -nowarn --release 17 -cp "$TREE" -d "$TREE" "$DEV"/src/stodd/core/content/*.java "$DEV"/src/stodd/core/gen/*.java
 $J javac -nowarn --release 17 -d "$TMP/stubs" $(find "$DEV/stubs" -name '*.java')
 $J javac -nowarn --release 17 -cp "$TMP/stubs:$TREE" -d "$TREE" "$DEV"/src/stodd/core/mc/*.java
 ASMX="--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree.analysis=ALL-UNNAMED"
-$J javac $ASMX -nowarn -d "$TMP/patch" "$DEV/src/patch/Patch392.java" "$DEV/src/patch/Patch393.java" "$DEV/src/patch/Patch394.java" "$DEV/src/patch/Patch395.java" "$DEV/src/patch/Patch396.java" "$DEV/tools/McRefCheck.java" && $J java $ASMX -cp "$TMP/patch" Patch392 "$TREE"
+$J javac $ASMX -nowarn -d "$TMP/patch" "$DEV/src/patch/Patch392.java" "$DEV/src/patch/Patch393.java" "$DEV/src/patch/Patch394.java" "$DEV/src/patch/Patch395.java" "$DEV/src/patch/Patch396.java" "$DEV/src/patch/Patch397.java" "$DEV/tools/McRefCheck.java" && $J java $ASMX -cp "$TMP/patch" Patch392 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch393 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch394 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch395 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch396 "$TREE"
+$J java $ASMX -cp "$TMP/patch" Patch397 "$TREE"
 MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.class stodd/core/mc/LogPoseText.class stodd/core/mc/IslandBiome*.class stodd/core/mc/OverworldOnly.class)
 $J java $ASMX -cp "$TMP/patch" McRefCheck "$TREE" "$DEV/tools/mc_names_verified.txt" $MINE || { echo "BUILD FAILED: a Minecraft name in stodd_dev/stubs is not one the jar already uses"; exit 1; }
 $J javac -nowarn -cp "$TREE" -d "$TMP/t" "$DEV"/test/*.java
@@ -51,8 +52,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-3.12.0.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.12.0.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-3.12.1.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.12.1.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 [ -n "$KEEP" ] && cp "$TMP/cfg.json" "$DEV/baseline/cfg-new.json" && echo "   kept as stodd_dev/baseline/cfg-new.json"
 
@@ -96,6 +97,8 @@ echo "== script mock: the road guardians' structures (found when generated, buil
 if out=$(node "$DEV/test/road_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Laugh Tale's Knock-Up Streams (clear of the cloud ring: ships, players and boats carried across)"
 if out=$(node "$DEV/test/laugh_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+echo "== script mock: the sky islands' Knock-Up Streams (3.12.1: outside the cloud sea; ships, players and boats set down on the clouds)"
+if out=$(node "$DEV/test/sky_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 
 if [ "$FAIL" != 0 ]; then echo "BUILD FAILED (see above): no jar written"; exit 1; fi
 echo "== jar"

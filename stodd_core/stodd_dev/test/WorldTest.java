@@ -98,6 +98,39 @@ public class WorldTest {
         check(endDown == 0 && endGround == 0, "the Ender Isle always floats when it may: " + endDown + " sunk, " + endGround + " on the ground");
         check(endNear == 0, "and only from 6000 blocks out: " + endNear);
 
+        // 3.12.1: every sky island's Knock-Up Streams stand outside its cloud sea, are built (a cloud cell holds them) and
+        // have a spot on the clouds to set a ship or a player down
+        int streams = 0, inCloud = 0, unbuilt = 0, noLanding = 0, skyIsl = 0, noStream = 0;
+        double outer = stodd.core.gen.SkyStreams.cloudOuter(sf), closest = 1e9;
+        for (Object[] v : base.values()) {
+            IslandFinder.Island isl = (IslandFinder.Island) v[3];
+            if (!(Boolean) v[1]) continue;
+            skyIsl++;
+            List<SkyField.Stream> st = sf.skyStreams(isl);
+            if (st.isEmpty()) noStream++;
+            for (SkyField.Stream s : st) {
+                streams++;
+                double gapNow = sf.distanceToLand(isl, s.x, s.z) - s.r;
+                closest = Math.min(closest, gapNow);
+                if (gapNow < outer + 4) inCloud++;
+                SkyField.CloudCell cc = sf.cloudCell(s.x - 8, s.z - 8, 16);
+                if (cc == null || cc.streams.stream().noneMatch(q -> q.x == s.x && q.z == s.z)) unbuilt++;
+                int[] n = stodd.core.gen.SkyStreams.near(sf, s.x, s.z, 4);
+                boolean ok = false;
+                for (int k = 0; k + 8 < n.length; k += 9) {
+                    if (n[k] != s.x || n[k + 1] != s.z) continue;
+                    SkyField.CloudCell lc = sf.cloudCell(n[k + 5], n[k + 7], 1);
+                    ok = n[k + 8] == 1 && lc != null && lc.topAt(0) > 0 && n[k + 6] == lc.topAt(0) + 1 && sf.skyIslandAt(n[k + 5], n[k + 7]) == null;
+                }
+                if (!ok) noLanding++;
+            }
+        }
+        System.out.println(skyIsl + " sky islands, " + streams + " streams, the nearest " + Math.round(closest) + " blocks from land (clouds end at " + Math.round(outer) + ")");
+        check(skyIsl > 0 && streams >= skyIsl, "every sky island has its stream: " + streams + " for " + skyIsl + " (" + noStream + " without)");
+        check(inCloud == 0, "no stream in the cloud sea (3.12.1): " + inCloud + " of " + streams);
+        check(unbuilt == 0, "every stream is in a cloud cell, so it is built: " + unbuilt + " not");
+        check(noLanding == 0, "every stream has a spot on the clouds to set down on: " + noLanding + " not");
+
         // 2. the climate families (IslandClimates): the whole island in its band, the rest left alone
         Map<String, double[]> fams = IslandClimates.families();
         check(fams.containsKey("frostbound") && fams.containsKey("jungle") && !fams.containsKey("wild"), "families: " + fams.keySet());

@@ -30,13 +30,17 @@ function Player(name, x, y, z) {
 const players = []
 // Laugh Tale lets nothing join the world but what carries stodd_allow (63_laugh_tale.js): the mock refuses the rest
 let laughBlocked = 0
-const level = { getPlayers: () => players, addFreshEntity: e => { if (!e.getPersistentData().getBoolean('stodd_allow')) { laughBlocked++; return false } spawned.push(e); return true }, damageSources: () => ({ mobAttack: () => ({ m: 1 }) }), getServer: () => server }
+// 3.12: as in the game, the spawned event fires while a body is added, with a NEW wrapper of it (e === body is false)
+function wrap(e) { return new Proxy(e, { get: (t, k) => (typeof t[k] === 'function' ? t[k].bind(t) : t[k]) }) }
+const level = { getPlayers: () => players, addFreshEntity: e => { if (!e.getPersistentData().getBoolean('stodd_allow')) { laughBlocked++; return false } spawned.push(e);
+  (handlers.spawned || []).forEach(h => h({ entity: wrap(e), server })); return true }, damageSources: () => ({ mobAttack: () => ({ m: 1 }) }), getServer: () => server }
 const spawned = []
 let made = 0
 function Body(id) {
   const a = {}
   const attr = k => (a[k] = a[k] || { v: 0, setBaseValue(v) { this.v = v } })
-  return { id, n: ++made, pd: new Tag(), x: 0, y: 0, z: 0, hp: 1, removed: false, pose: 'STANDING', yaw: 0, ng: false,
+  const uuid = 'mock-' + (made + 1) + '-uuid'
+  return { id, n: ++made, getStringUUID: () => uuid, pd: new Tag(), x: 0, y: 0, z: 0, hp: 1, removed: false, pose: 'STANDING', yaw: 0, ng: false,
     isPlayer: () => false, getPersistentData() { return this.pd }, moveTo(x, y, z) { this.x = x; this.y = y; this.z = z },
     getAttribute: k => attr(k), setHealth(h) { this.hp = h }, getHealth() { return this.hp }, getMaxHealth: () => attr('MAX_HEALTH').v,
     setCustomName() { }, setCustomNameVisible() { }, setPersistenceRequired() { }, setBaby() { }, setCanPickUpLoot() { }, setNoGravity(v) { this.ng = v },

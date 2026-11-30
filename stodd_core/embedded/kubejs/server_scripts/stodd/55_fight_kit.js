@@ -29,6 +29,14 @@
     let NAME = opt.name || 'boss'
     let rl = id => new ResourceLocation(id)
     K.P = e => ({ x: Number(e.getX()), y: Number(e.getY()), z: Number(e.getZ()) })
+    // 3.12: the same entity? By its UUID. KubeJS hands a script a new wrapper for the same entity in every event, so
+    // e === f.boss is false for the boss itself: 3.11's spawn guards threw every body they had just made away (the keg,
+    // the coffin and Ryujin's podium woke nothing that stayed)
+    K.idOf = e => { try { return e == null ? null : String(e.getStringUUID()) } catch (x) { return null } }
+    K.same = (a, b) => { if (a == null || b == null) return false; if (a === b) return true; let x = K.idOf(a); return x != null && x === K.idOf(b) }
+    // a body being added right now by makeBody (the spawn guards let it through without asking)
+    let spawning = 0
+    K.isSpawning = () => spawning > 0
     K.hd = (a, b) => { let dx = a.x - b.x, dz = a.z - b.z; return Math.sqrt(dx * dx + dz * dz) }
     K.d3 = (a, b) => { let dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z; return Math.sqrt(dx * dx + dy * dy + dz * dz) }
     K.f1 = v => Number(v).toFixed(1)
@@ -174,7 +182,8 @@
       if (st.silent) { try { e.setSilent(true) } catch (x) { } }
       if (!bt.custom && st.scale) S.run(f.server, 'scale set pehkui:base ' + st.scale + ' ' + S.uuidOf(e))
       let ok = null
-      try { ok = f.level.addFreshEntity(e) } catch (x) { console.error('[STODD] ' + NAME + ' spawn: ' + x) }
+      spawning++
+      try { ok = f.level.addFreshEntity(e) } catch (x) { console.error('[STODD] ' + NAME + ' spawn: ' + x) } finally { spawning-- }
       if (ok === false || String(ok) === 'false') return null
       e.stoddCustom = bt.custom
       return e

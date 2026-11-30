@@ -65,7 +65,8 @@ stodd_content/ + config/stodd/content/ ── Java stodd.core.content.Content �
 | `stodd.core.gen.IslandClimates` | **3.12, source here**: the biome families. A type's `climate` becomes a temperature / humidity band (`band()`), and `value()` puts every point of its islands inside it (smooth noise, so the family still varies); the land and sea round a lifted or sunken island are never colder than `thaw` (-0.4: no ice). `RouteClimate.compute` ends in `adjust()` and `SkyDensity.fieldFor` hands each world's `SkyField` to `track()` (both Patch396). Also `laughStreamGap()` for Patch396's Laugh Tale part. Pure Java, tested in `test/WorldTest.java` |
 | `stodd.core.gen.IslandBiomes` | **3.12, source here**: a type's `biomes` list (the Nether and Ender isles): `typeAt()` (which listed type the island at x z is), `pick()` (which biome of the list: a warped Voronoi of ~144-block patches). Pure Java |
 | `stodd.core.mc.IslandBiomeSource` / `IslandBiomesHook` | **3.12, source here, against `stubs/`**: a `BiomeSource` wrapping the overworld's own (vanilla multi-noise + TerraBlender). Registered as `stodd_core:islands` from `StoddRegistry.register` (Patch396, through the hook, which catches everything); at `ServerAboutToStartEvent` (HIGH, before any level exists) it runs TerraBlender's `LevelUtils.initializeBiomes` itself, looks the lists up in the biome registry, builds the chunk generator's features-per-step for its biomes plus these (a mod whose features cannot be ordered is left out, and logged), and swaps the generator's biome source and features-per-step by reflection. It answers with the base biome except on the land of a listed island (ocean ids are kept, so the sea round an island and under a floating one stays). Its codec writes `{type: stodd_core:islands, base: ...}` and reads back the base alone. Any failure leaves the overworld as it was |
-| `stodd.core.mc.OverworldOnly` | **3.12, source here**: `CellGridPlacement.isStructureChunk` asks it first (Patch396): STODD's cell structures start only in the overworld (told by the biome source `IslandBiomeSource` remembers at server start; failing that, by the sky-island density in the router). Needed since `#stodd:has_structure/cells` holds the Nether's and End's biomes for the Nether / Ender isles. Pure reflection |
+| `stodd.core.mc.OverworldOnly` | **3.12, source here**: `CellGridPlacement.isStructureChunk` asks it first (Patch396): STODD's cell structures start only in the overworld. Needed since `#stodd:has_structure/cells` holds the Nether's and End's biomes for the Nether / Ender isles. **3.12.1**: a dimension is the overworld if its noise router has the sky-island density (`Worlds.skyField`) **or** its biome source is the one `IslandBiomeSource` remembered at server start (3.12 asked only the source, so a mod rebuilding the overworld's generator later switched every STODD cell structure off: no cloud seas, domes, waystones or cities). Each decision is logged once: `[STODD Core] cell structures (...): ON/off for a dimension with <source class> (...)`. Pure reflection |
+| `stodd.core.gen.SkyStreams` | **3.12.1, source here**: a sky island's Knock-Up Streams outside its cloud sea. `SkyField.skyStreams` asks `along()` how far out a stream's centre goes (until its nearest land is `cloudWidth` + 1 + `skyIslands.streamGap` + its radius away) and `check()` whether the spot will do (Patch397); a negative gap gives the old placement. `near(field, x, z, R)` gives the scripts each stream round a point with the spot on the clouds where its top sets you down (9 ints a stream). Pure Java, tested in `test/WorldTest.java` |
 | `stodd.core.gen.GuardianSpecs` | **3.11, source here**: the road guardian sites added after 3.10 - the Captain's Wreck (`drunken_captain`) and the Ruined Castle (`ruined_sorcerer`): template, cage, size, pedestal, cage and arena offsets. `GuardianPlan.specOf` asks it first (Patch395) |
 | `stodd.core.api` | `StoddApi`: what the scripts call |
 | `stodd.core.addon` | origins / power-mod rules enforced in Java |
@@ -83,14 +84,16 @@ The `gen` and `config` classes load without Minecraft: they can be run in tests 
 | 10-35 | origins, chrome, water, powers, levels (3.10: the apex, levels 15-20), mastery, haki/sorcery, level links, domain clash, 26_origin_kits (3.10: each origin's signature traits and its Active Power key ability), combat (3.10: no player damage cap), bounty (3.10: a boss always pays), skyborn |
 | 40_islands | island registry, themes of islands, mob culling by theme (3.12: Jujutsu's mods on gloomwood / oldgrowth, Malum on woodland, the rest ungated; the sea counts as `oceanTheme` = wild), "Now entering" |
 | 45-54 | waystones, spawn, Log Pose, cities (old script builder), ore tiers, makeover (old builder), locate, world check |
-| 55_fight_kit | 3.11: `S.fightKit(opt)` - what a scripted fight needs (positions, hits, cones, bodies, the boss bar, moves as little state machines with `choose` / `moveTick`, bolts, loot, the pedestal cooldown); the 3.11 guardians are written with it |
+| 55_fight_kit | 3.11: `S.fightKit(opt)` - what a scripted fight needs (positions, hits, cones, bodies, the boss bar, moves as little state machines with `choose` / `moveTick`, bolts, loot, the pedestal cooldown); the 3.11 guardians are written with it. **3.12.1, two KubeJS 6 rules**: `event.cancel()` throws and leaves the handler at once, so it is always the handler's last line; and every event hands the script a new wrapper of the same entity, so `a === b` is false for one mob - compare with `K.same(a, b)` (by UUID; 58_ryujin has its own `same`). `K.isSpawning()` is true while `makeBody` adds the boss, so a spawn guard does not throw the new body out |
 | 56 / 57 / 58 | Vihitor / Ryomen-Gyo fights (and their lesser copies, since 3.11 only for older worlds' temples and shrines); 58_ryujin (3.10, redone in 3.11): Ryujin, the final boss of Laugh Tale - the podium wakes him, three bodies, his domain, the chest after; 3.11 added his Haki (Armament always, Conqueror's presence, Sovereign's Will, Heaven Splitter; no Observation) and dark magic (Hellfire, Abyssal Chains, Soul Rend, the Legion of the Damned, the Black Sun) |
 | 58_ryujin, testing (3.11) | `/stodd ryujin summon [sovereign\|hybrid\|dragon]` (op) starts a test fight where you stand, anywhere; a plain `/summon stodd:ryujin` (or `_hybrid`, `_dragon`) becomes one where it was summoned. A test win marks nothing slain and opens no chest. Laugh Tale's no-spawning rule (63_laugh_tale.js `quiet`, also `S.laughQuiet`) lets through `stodd_allow` (persistent data or tag), his bodies and the Legion of the Damned |
 | 59_captain / 59_sorcerer | 3.11: the guardians of Roads II and I - the Drunken Captain (booze at the Captain's Keg in his wreck) and the Ruined Sorcerer (the four wards and the Promise Ring at the Bride's Coffin in his castle; the Bride fights beside him) |
 | 60-70 | (70, 3.12: a road whose record names a guardian it no longer has - an older world's lesser boss, never beaten - is handed to its guardian: `staleRec` / `retire`, then built as usual; failed roads of older versions are tried again once, `v` 3120) downgrade template, route world, poneglyphs, Laugh Tale (3.12: `carryOff` throws a player - and their boat, remounted with `/ride` - from the top of a stream across the gap onto the ring; `liftShips` sets ships down across it), route bosses (boss islands, island-type fights and the 3.9.1 roaming bosses), guide, fog, test commands, island levels, waystone plazas, road guardians (70: which boss guards which road, its site, the cage; `S.roadGuardianSites(server, boss)` for the fight scripts, `S.roadGuardianBeaten` to free the road) |
+| 70, 3.12.1 | the old structure comes down too: `retire` first razes the old guardian's Drowned Shrine / Sacred Temple (`OLDK`, `razeCommands`: air above its ground, its arena filled, the island's own ground on top, `RB.tidy` round it; 2 fills a tick, never with a player inside, chunks force-loaded), then hands the road over. A road 3.12 already handed over (a built record with `gen` false and no `razed`) is looked round once for the old seal floor (`sweepOld`: a 6-block grid within 150 blocks, `stodd:shrine_seal` / `stodd:temple_seal` below y 160); the disc's middle gives the template's origin, the new lair's box is left alone, then `razed` 1. `roadGuardians.razeOld = false` keeps old structures |
 | 71_custom_bosses | custom bosses from `bosses/*.json` (kind custom): spawning, boss bar, loot, `/stodd boss` |
 | 72_content | `/stodd content` |
 | 73_summon_loot | 3.10: summoning items (ours and the boss mods') in natural chests (`ServerEvents.chestLootTables`) |
+| 74_sky_streams | 3.12.1: the sky islands' Knock-Up Streams (outside the cloud sea since 3.12.1): `liftShips` carries a Valkyrien Skies ship in a stream up 6 blocks a step and at the top sets it down on the clouds with its crew; `carryOff` throws a player (and their boat) at the top onto the clouds. Streams from `SkyStreams.near` through `Worlds.of(level).skyField`; an older stream inside the clouds is left alone. `/stodd test sky` (op): the lifted island, cloud sea, streams and dome round you |
 
 ## Common changes
 
@@ -195,7 +198,9 @@ There is no decompiler and no Minecraft on the build machine. Three ways that wo
   `ringOut + streamR - 1`, the stream touching the ring) and its no-spawn zone widens by the same, and
   `StoddRegistry.register` starts with `IslandBiomesHook.register(bus)`; two more: `GuardianPlan.DEFAULT_LIST` (the road
   guardians when the config gives none) is 3.11's list instead of 3.10's lesser bosses, and
-  `CellGridPlacement.isStructureChunk` asks `OverworldOnly.allowed(state)` first. Read classes with
+  `CellGridPlacement.isStructureChunk` asks `OverworldOnly.allowed(state)` first. `Patch397` (3.12.1) has one part:
+  `SkyField.skyStreams`'s stream distance (`land + radius + 10`) becomes `SkyStreams.along(...)` and its test
+  (`distanceToLand > max(radius + 12, cloudWidth - radius)`) becomes `SkyStreams.check(...)`. Read classes with
   `EXPAND_FRAMES`, write with `COMPUTE_MAXS`; a new branch target needs an `F_NEW` frame. Look at code with
   `javap -c -p -cp <tree> <class>`. Patch390 was applied to 3.8.8's classes once; the 3.9 jar already contains its
   result - write a new PatchNNN for new patches and run it on the current classes. Make a new patch idempotent (it sees its
@@ -215,18 +220,24 @@ the old value in `StoddConfig.RETIRED` (numbers only).
 
 ## Checks (`build.sh` runs them all)
 * every script parses (`node`), every class in `stodd_content` compiles;
-* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-3.12.0.json`
+* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-3.12.1.json`
   (the last release's). It prints every setting that changed - read the list, it should be what you meant; when it is,
   `KEEP=1 sh stodd_dev/build.sh ...` keeps the new one as `baseline/cfg-new.json`: rename it to the new version's name
   and point `build.sh` at it;
 * `test/ConfigTest.java` (fresh config, user files, migration of an old .toml; 3.12: retired types stay retired) and
   `test/WorldTest.java` (the sky / sunken share per island type on a synthetic island field, city kind; 3.12: every point
   of a family island in its band, frostbound / nether on the ground and end always floating, no frozen land or sea at a
-  raised island, the band parser, `IslandBiomes.typeAt` / `pick`);
+  raised island, the band parser, `IslandBiomes.typeAt` / `pick`; 3.12.1: every sky island has its stream, none in the
+  cloud sea, each in a cloud cell (so it is built) with a landing spot on the clouds);
 * `test/road_mock.js` (3.12): 70_road_guardians.js with a flat mock world - a generated Captain's Wreck found and
   recorded (and found again by 59_captain.js through `S.roadGuardianSites`); a world from before 3.11 whose Road I is
   still held by the Drowned Prince handed over (old cage and altar gone, the Ruined Castle built by commands, the stone
-  moved into it); a beaten old road left alone; a road an older version gave up on tried again once;
+  moved into it; 3.12.1: the old shrine razed first - air above its ground, its arena stone, grass on top - and on a
+  road 3.12 already handed over the leftover shrine found by its seal floor and razed, the castle untouched); a beaten
+  old road left alone; a road an older version gave up on tried again once;
+* `test/sky_mock.js` (3.12.1): 74_sky_streams.js - a player and a player in a boat at the top of a sky island's stream
+  set down on the clouds, a ship rising 6 blocks a step with its crew and set down deeper in at the top; a player still
+  rising, one beside the stream, a horse, a ship beside it and an older stream in the clouds left alone; the settings;
 * `test/laugh_mock.js` (3.12): Laugh Tale's streams clear of the ring - a ship, a player and a player in a boat at the
   top are carried across onto the ring (the boat remounted), a mount that is not a boat and a player still rising are
   left alone;

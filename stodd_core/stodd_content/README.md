@@ -160,6 +160,8 @@ A plain type can carry a `city` block too: Night City (`cyberpunk`) does, used w
 | `clouds.width`, `clouds.edge`, `clouds.depth` | how far it reaches, the gap to the coast, how deep it is | `56`, `3`, `6` |
 | `clouds.sinkers` | origins that sink through it (as in water) | `["devil_fruit_user"]` |
 | `streams.count`, `streams.radius` | knock up streams from the sea to the cloud sea, per island | `1`, `10` |
+| `streams.gap` | 3.12.1: blocks of open air between the cloud sea and each stream, so big ships do not stick under the clouds (`-1`: inside the clouds, as before) | `24` |
+| `streams.ships`, `streams.players` | 3.12.1: a Valkyrien Skies ship in a stream is carried up and set down on the clouds; a player (or a player in a boat) at the top of one is thrown onto the clouds | `true`, `true` |
 | `thaw.enabled`, `thaw.temperature`, `thaw.reach` | a lifted or sunken island, and the sea round it out to `reach` blocks, is never colder than `temperature` (no ice sheets or icebergs in the way of its streams and drops) | `true`, `-0.4`, `112` |
 | `dressing.landmarks`, `dressing.density` | the sky landmarks (keep `true` for Vihitor's temple), and how many | `true`, `0.9` |
 | `dressing.extraPlants` | extra trees / flowers per 48 x 48 cell | `0` |

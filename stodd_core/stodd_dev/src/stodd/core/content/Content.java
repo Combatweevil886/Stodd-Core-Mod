@@ -565,7 +565,7 @@ public final class Content {
         fields("sky.thaw", "enabled", "temperature", "reach");
         fields("sky.terrain", "height", "heightVariation", "thickness", "spikes", "relief", "maxHeight", "beaches", "biome");
         fields("sky.clouds", "enabled", "width", "edge", "depth", "sinkers");
-        fields("sky.streams", "count", "radius");
+        fields("sky.streams", "count", "radius", "gap", "ships", "players");
         fields("sky.dressing", "landmarks", "density", "extraPlants", "foundation", "styles", "scatter");
         fields("deep.terrain", "relief");
         fields("deep.dome", "base", "coastDepth", "waterAbove", "margin", "depthBelow", "slope", "lighting", "light", "breakable");
@@ -1070,6 +1070,9 @@ public final class Content {
         from(s + "cloudSinkers", t, "clouds.sinkers", new ArrayList<>(Collections.singletonList("devil_fruit_user")));
         from(s + "streams", t, "streams.count", 1L);
         from(s + "streamRadius", t, "streams.radius", 10L);
+        from(s + "streamGap", t, "streams.gap", 24L);              // 3.12.1: outside the cloud sea
+        from(s + "streamShips", t, "streams.ships", true);
+        from(s + "streamPlayers", t, "streams.players", true);
         from(s + "thaw", t, "thaw.enabled", true);
         from(s + "thawTemperature", t, "thaw.temperature", -0.4);
         from(s + "thawReach", t, "thaw.reach", 112L);

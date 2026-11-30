@@ -498,6 +498,7 @@
           if (retire(event.server, level, k, old) === 'wait') continue
           return     // built from the next turn on
         }
+        if (RB.hd(px, pz, Number(n.x), Number(n.z)) <= range + 100 && sweepOld(event.server, level, k, n) === 'busy') continue
         if (guardianOf(k) == null || recOf(event.server, id) != null) continue
         // a spot whose chunks are being loaded is finished even if the player has moved off
         if (pend[id] == null || pend[id].spot == null) { if (RB.hd(px, pz, Number(n.x), Number(n.z)) > range + 100) continue }
@@ -525,6 +526,14 @@
     let b = cageBox(t), px = t.getInt('px'), py = t.getInt('py'), pz = t.getInt('pz')
     if (!RB.chunksLoaded(level, b.x0, b.z0, b.x1, b.z1) || !loadedAt(level, px, pz)) return 'wait'
     let was = String(t.getString('boss')), n = route().roads[k]
+    // 3.12.1: first the old Drowned Shrine / Sacred Temple itself comes down (a few fills a tick); the road waits for it
+    let oldKind = BOSS[was] ? BOSS[was].kind : null
+    if (RG.razeOld !== false && OLDK[oldKind] && t.contains('ox')) {
+      let key = 'r' + Number(n.id), st = razeState(key)
+      if (st == null) { startRaze(server, level, key, oldKind, t.getInt('ox'), t.getInt('oy'), t.getInt('oz'), null, 'Road Poneglyph ' + roman(k)); return 'wait' }
+      if (st !== 'done') return 'wait'
+      delete razing[key]
+    }
     // the stone moves with the new structure (tryBuild / remember take the old one out of its cage); the cage goes now
     run(server, D + 'fill ' + b.x0 + ' ' + b.y + ' ' + b.z0 + ' ' + b.x1 + ' ' + (b.y + 4) + ' ' + b.z1 + ' minecraft:air replace ' + BARS)
     run(server, D + 'fill ' + b.x0 + ' ' + (b.y + 4) + ' ' + b.z0 + ' ' + b.x1 + ' ' + (b.y + 4) + ' ' + b.z1 + ' minecraft:air replace ' + ROOF)
@@ -545,6 +554,191 @@
     return 'done'
   }
   S.roadGuardianStale = staleRec
+
+  // ------------------------------------------------------------------ 3.12.1: the old structure comes down too
+  // 3.12 handed a road over but left the old guardian's Drowned Shrine or Sacred Temple standing beside the new lair, so
+  // the Drowned Prince's shrine still stood on Road I. Now it is razed: everything above its ground goes, its underground
+  // arena is filled, the top becomes the island's own ground and the edges are blended in - a few fills a tick, never
+  // while a player stands in it. On a road 3.12 already handed over (its new lair built by commands), the old structure
+  // is found by its seal floor once, the first time a player comes near. roadGuardians.razeOld = false keeps them.
+  let OLDK = {
+    shrine: { size: 47, height: 52, ground: 23, seal: 'stodd:shrine_seal', sealY: 27, mid: 23, across: 11, label: 'Drowned Shrine' },
+    temple: { size: 95, height: 80, ground: 34, seal: 'stodd:temple_seal', sealY: 38, mid: 47, across: 13, label: 'Sacred Temple' }
+  }
+  let razing = {}          // job key -> { cmds, i, box, foot, done }
+  function surfaceNear(level, x0, z0, x1, z1) {
+    let seen = {}, best = null
+    let mx = (x0 + x1) >> 1, mz = (z0 + z1) >> 1
+    ;[[x0 - 4, z0 - 4], [x1 + 4, z0 - 4], [x0 - 4, z1 + 4], [x1 + 4, z1 + 4], [mx, z0 - 4], [mx, z1 + 4], [x0 - 4, mz], [x1 + 4, mz]].forEach(q => {
+      if (!loadedAt(level, q[0], q[1])) return
+      let g = topAt(level, q[0], q[1])
+      if (g == null || g.wet) return
+      if (!/(grass_block|dirt|podzol|mycelium|sand$|snow_block|moss_block|mud$|gravel|terracotta|clay$|netherrack|nylium|end_stone|soul_soil)/.test(g.id)) return
+      seen[g.id] = (seen[g.id] || 0) + 1
+      if (best == null || seen[g.id] > seen[best]) best = g.id
+    })
+    return best || 'minecraft:grass_block'
+  }
+  function underOf(top) {
+    if (/red_sand$/.test(top)) return 'minecraft:red_sandstone'
+    if (/sand$/.test(top)) return 'minecraft:sandstone'
+    if (/(grass_block|podzol|mycelium|snow_block|moss_block|dirt)/.test(top)) return 'minecraft:dirt'
+    if (/nylium/.test(top)) return 'minecraft:netherrack'
+    return top
+  }
+  // the fills that raze one old structure (its template origin ox oy oz), leaving the box `keep` (the new lair) alone
+  function razeCommands(level, kind, ox, oy, oz, keep) {
+    let K = OLDK[kind]
+    let x0 = ox, z0 = oz, x1 = ox + K.size - 1, z1 = oz + K.size - 1, gy = oy + K.ground
+    let top = surfaceNear(level, x0, z0, x1, z1), under = underOf(top)
+    let rects = [[x0, z0, x1, z1]]
+    if (keep && keep.x0 <= x1 && keep.x1 >= x0 && keep.z0 <= z1 && keep.z1 >= z0) {
+      rects = []
+      if (keep.x0 > x0) rects.push([x0, z0, keep.x0 - 1, z1])
+      if (keep.x1 < x1) rects.push([keep.x1 + 1, z0, x1, z1])
+      let ax = Math.max(x0, keep.x0), bx = Math.min(x1, keep.x1)
+      if (keep.z0 > z0) rects.push([ax, z0, bx, keep.z0 - 1])
+      if (keep.z1 < z1) rects.push([ax, keep.z1 + 1, bx, z1])
+    }
+    let out = []
+    rects.forEach(r => {
+      let area = (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
+      let per = Math.max(1, Math.floor(32000 / area))
+      let layer = (ya, yb, block) => {
+        for (let y = ya; y <= yb; y += per) out.push(D + 'fill ' + r[0] + ' ' + y + ' ' + r[1] + ' ' + r[2] + ' ' + Math.min(yb, y + per - 1) + ' ' + r[3] + ' ' + block)
+      }
+      layer(gy + 1, oy + K.height + 2, 'minecraft:air')
+      layer(oy, gy - 4, 'minecraft:stone')
+      layer(gy - 3, gy - 1, under)
+      layer(gy, gy, top)
+    })
+    return { cmds: out, box: { x0: x0, z0: z0, x1: x1, z1: z1 }, foot: gy, kind: kind, at: [ox, oy, oz] }
+  }
+  function startRaze(server, level, key, kind, ox, oy, oz, keep, why) {
+    if (razing[key]) return razing[key]
+    let j = razeCommands(level, kind, ox, oy, oz, keep)
+    j.i = 0
+    j.why = why
+    forceLoad(server, j.box, true)
+    razing[key] = j
+    console.info('[STODD] ' + why + ': the old ' + OLDK[kind].label + ' at ' + ox + ' ' + oy + ' ' + oz + ' comes down (' + j.cmds.length + ' fills)')
+    return j
+  }
+  function razeState(key) { let j = razing[key]; return j == null ? null : (j.done ? 'done' : 'busy') }
+  function razeStep(server, level) {
+    Object.keys(razing).forEach(key => {
+      let j = razing[key]
+      if (j.done) return
+      if (!RB.chunksLoaded(level, j.box.x0, j.box.z0, j.box.x1, j.box.z1)) return       // the forceload is on its way
+      if (RB.playerNear && RB.playerNear(level, j.box.x0, j.box.z0, j.box.x1, j.box.z1, 2, null)) {
+        if (!j.warned) {
+          j.warned = true
+          RB.playersIn(level).forEach(p => {
+            let px = Number(p.getX()), pz = Number(p.getZ())
+            if (px >= j.box.x0 - 3 && px <= j.box.x1 + 3 && pz >= j.box.z0 - 3 && pz <= j.box.z1 + 3) p.tell(Text.gray('The old ' + OLDK[j.kind].label + ' is crumbling. Step out of it.'))
+          })
+        }
+        return
+      }
+      for (let n = 0; n < 2 && j.i < j.cmds.length; n++) run(server, j.cmds[j.i++])
+      if (j.i < j.cmds.length) return
+      j.done = true
+      try { if (RB.tidy) RB.tidy(level, j.box.x0 - 2, j.box.z0 - 2, j.box.x1 + 2, j.box.z1 + 2, j.foot, 10) } catch (e) { }
+      forceLoad(server, j.box, false)
+      console.info('[STODD] ' + j.why + ': the old ' + OLDK[j.kind].label + ' is gone')
+    })
+  }
+  // the old structure of a road 3.12 handed over: its seal floor (a disc of seal blocks under the dais) is looked for
+  // round the island, once; the template's origin follows from the disc's middle
+  let sweeps = {}          // node id -> { cols, later, i, found, kinds }
+  function sweepWanted(server, k, n) {
+    if (RG.razeOld === false) return null
+    let t = recOf(server, Number(n.id)), g = guardianOf(k)
+    if (t == null || g == null || String(t.getString('state')) !== 'built' || String(t.getString('boss')) !== g) return null
+    if (t.getBoolean('gen') || t.getInt('razed') >= 1) return null
+    let kinds = Object.keys(OLDK).filter(q => q !== BOSS[g].kind)
+    return kinds.length > 0 ? { t: t, kinds: kinds } : null
+  }
+  function sealAt(level, x, z, kinds) {
+    let h = null
+    if (HM != null) { try { h = Number(level.getHeight(HM.MOTION_BLOCKING_NO_LEAVES, x, z)) } catch (e) { } }
+    if (h == null || !(h > -60 && h < 320)) h = 175
+    let hi = Math.min(h, 160), lo = Math.max(40, hi - 100)   // ground-level lairs only (never a sky island's temple)
+    for (let y = hi; y >= lo; y--) {
+      let id = RB.blockIdAt(level, x, y, z)
+      for (let q = 0; q < kinds.length; q++) if (id === OLDK[kinds[q]].seal) return { kind: kinds[q], y: y }
+    }
+    return null
+  }
+  // from one seal block: the disc's middle, then the template's origin (null if it is not the old structure)
+  function oldFrom(level, x, y, z, kind) {
+    let K = OLDK[kind]
+    let run1 = (sx, sz, dx, dz) => { let i = 0; while (i < 30 && RB.blockIdAt(level, sx + dx * (i + 1), y, sz + dz * (i + 1)) === K.seal) i++; return i }
+    let xa = x - run1(x, z, -1, 0), xb = x + run1(x, z, 1, 0), mx = Math.round((xa + xb) / 2)
+    let za = z - run1(mx, z, 0, -1), zb = z + run1(mx, z, 0, 1), mz = Math.round((za + zb) / 2)
+    let ox = mx - K.mid, oy = y - K.sealY, oz = mz - K.mid
+    let sp = SPEC[kind]
+    let ped = RB.blockIdAt(level, ox + sp.ped[0], oy + sp.ped[1], oz + sp.ped[2])
+    let wide = zb - za + 1 >= K.across - 2 && xb - xa + 1 >= 3
+    if (ped !== sp.pedBlock && ped !== 'minecraft:cracked_stone_bricks' && !wide) return null
+    return { kind: kind, ox: ox, oy: oy, oz: oz }
+  }
+  // 'busy' while it looks or razes, else 'idle'
+  function sweepOld(server, level, k, n) {
+    let id = Number(n.id)
+    let w = sweepWanted(server, k, n)
+    if (w == null) { delete sweeps[id]; return 'idle' }
+    let sw = sweeps[id]
+    if (sw == null) {
+      let c = RB.centreOf(level, n), cols = []
+      for (let dx = -150; dx <= 150; dx += 6) for (let dz = -150; dz <= 150; dz += 6) if (dx * dx + dz * dz <= 150 * 150) cols.push([c.x + dx, c.z + dz])
+      // the nearest columns first: the old structure stood close to the waystone
+      cols.sort((a, b) => ((a[0] - c.x) * (a[0] - c.x) + (a[1] - c.z) * (a[1] - c.z)) - ((b[0] - c.x) * (b[0] - c.x) + (b[1] - c.z) * (b[1] - c.z)))
+      sw = sweeps[id] = { cols: cols, later: [], i: 0, found: null, kinds: w.kinds, k: k }
+    }
+    return 'busy'
+  }
+  function sweepStep(server, level) {
+    Object.keys(sweeps).forEach(idk => {
+      let sw = sweeps[idk], id = Number(idk)
+      let t = recOf(server, id)
+      if (t == null) { delete sweeps[idk]; return }
+      if (sw.found != null) {
+        let st = razeState('s' + id)
+        if (st === 'done') { delete razing['s' + id]; t.putInt('razed', 1); delete sweeps[idk] }
+        return
+      }
+      for (let m = 0; m < 16 && sw.i < sw.cols.length; m++) {
+        let q = sw.cols[sw.i++]
+        if (!loadedAt(level, q[0], q[1])) { sw.later.push(q); continue }
+        let hit = sealAt(level, q[0], q[1], sw.kinds)
+        if (hit == null) continue
+        let o = oldFrom(level, q[0], hit.y, q[1], hit.kind)
+        if (o == null) continue
+        sw.found = o
+        let ns = SPEC[String(t.getString('kind'))] || SPEC[BOSS[String(t.getString('boss'))].kind]
+        let size = ns ? ns.size : 47
+        let keep = { x0: t.getInt('ox') - 2, z0: t.getInt('oz') - 2, x1: t.getInt('ox') + size + 1, z1: t.getInt('oz') + size + 1 }
+        startRaze(server, level, 's' + id, o.kind, o.ox, o.oy, o.oz, keep, 'Road Poneglyph ' + roman(sw.k) + ' (handed over by 3.12)')
+        return
+      }
+      if (sw.i < sw.cols.length) return
+      if (sw.later.length > 0) {
+        // the columns that were not loaded: again, from the start of the list, when they are
+        sw.waited = (sw.waited || 0) + 1
+        if (sw.waited < 600) { sw.cols = sw.later; sw.later = []; sw.i = 0; return }
+      }
+      t.putInt('razed', 1)            // nothing (more) to find
+      delete sweeps[idk]
+    })
+  }
+  ServerEvents.tick(event => {
+    if (Object.keys(razing).length === 0 && Object.keys(sweeps).length === 0) return
+    let level = RB.overworld(event.server)
+    if (level == null) return
+    try { razeStep(event.server, level) } catch (e) { console.warn('[STODD] road guardians, razing an old structure: ' + e) }
+    try { sweepStep(event.server, level) } catch (e) { console.warn('[STODD] road guardians, looking for an old structure: ' + e) }
+  })
 
   // ------------------------------------------------------------------ the bars
   function cageBox(t) { return { x0: t.getInt('cx0'), y: t.getInt('cy'), z0: t.getInt('cz0'), x1: t.getInt('cx1'), z1: t.getInt('cz1') } }
@@ -803,6 +997,6 @@
       }))))
   })
 
-  S.roadGuardTest = { findGenerated: findGenerated, genSite: genSite, tryBuild: tryBuild, siteCheck: siteCheck, spotsFor: spotsFor, why: why, pend: pend, topAt: topAt, setLocked: setLocked, recOf: recOf, SPEC: SPEC, BOSS: BOSS, failed: failed,
+  S.roadGuardTest = { razing: razing, sweeps: sweeps, razeCommands: razeCommands, sweepOld: sweepOld, OLDK: OLDK, findGenerated: findGenerated, genSite: genSite, tryBuild: tryBuild, siteCheck: siteCheck, spotsFor: spotsFor, why: why, pend: pend, topAt: topAt, setLocked: setLocked, recOf: recOf, SPEC: SPEC, BOSS: BOSS, failed: failed,
     staleRec: staleRec, retire: retire, step: step, store: store }
 })()
