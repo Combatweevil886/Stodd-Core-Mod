@@ -62,6 +62,10 @@ stodd_content/ + config/stodd/content/ ── Java stodd.core.content.Content �
 | `stodd.core.mc.TidyHook` | **3.9.3, source here**: what the pieces actually call - Object parameters, catches every Throwable (even `Tidy` failing to load or link), so world generation never breaks because of the tidier |
 | `stodd.core.mc.LogPoseHook` | **3.9.4, source here**: what a right click with the Log Pose does (Patch393): nothing with one mode, and never from the off hand |
 | `stodd.core.mc.LogPoseText` / `stodd.core.gen.PoseWords` | **3.10, source here**: the Log Pose bar (Patch394): the next island's name (a lifted / sunken one says so) and its compass direction, nothing else |
+| `stodd.core.gen.IslandClimates` | **3.12, source here**: the biome families. A type's `climate` becomes a temperature / humidity band (`band()`), and `value()` puts every point of its islands inside it (smooth noise, so the family still varies); the land and sea round a lifted or sunken island are never colder than `thaw` (-0.4: no ice). `RouteClimate.compute` ends in `adjust()` and `SkyDensity.fieldFor` hands each world's `SkyField` to `track()` (both Patch396). Also `laughStreamGap()` for Patch396's Laugh Tale part. Pure Java, tested in `test/WorldTest.java` |
+| `stodd.core.gen.IslandBiomes` | **3.12, source here**: a type's `biomes` list (the Nether and Ender isles): `typeAt()` (which listed type the island at x z is), `pick()` (which biome of the list: a warped Voronoi of ~144-block patches). Pure Java |
+| `stodd.core.mc.IslandBiomeSource` / `IslandBiomesHook` | **3.12, source here, against `stubs/`**: a `BiomeSource` wrapping the overworld's own (vanilla multi-noise + TerraBlender). Registered as `stodd_core:islands` from `StoddRegistry.register` (Patch396, through the hook, which catches everything); at `ServerAboutToStartEvent` (HIGH, before any level exists) it runs TerraBlender's `LevelUtils.initializeBiomes` itself, looks the lists up in the biome registry, builds the chunk generator's features-per-step for its biomes plus these (a mod whose features cannot be ordered is left out, and logged), and swaps the generator's biome source and features-per-step by reflection. It answers with the base biome except on the land of a listed island (ocean ids are kept, so the sea round an island and under a floating one stays). Its codec writes `{type: stodd_core:islands, base: ...}` and reads back the base alone. Any failure leaves the overworld as it was |
+| `stodd.core.mc.OverworldOnly` | **3.12, source here**: `CellGridPlacement.isStructureChunk` asks it first (Patch396): STODD's cell structures start only in the overworld (told by the biome source `IslandBiomeSource` remembers at server start; failing that, by the sky-island density in the router). Needed since `#stodd:has_structure/cells` holds the Nether's and End's biomes for the Nether / Ender isles. Pure reflection |
 | `stodd.core.gen.GuardianSpecs` | **3.11, source here**: the road guardian sites added after 3.10 - the Captain's Wreck (`drunken_captain`) and the Ruined Castle (`ruined_sorcerer`): template, cage, size, pedestal, cage and arena offsets. `GuardianPlan.specOf` asks it first (Patch395) |
 | `stodd.core.api` | `StoddApi`: what the scripts call |
 | `stodd.core.addon` | origins / power-mod rules enforced in Java |
@@ -77,13 +81,13 @@ The `gen` and `config` classes load without Minecraft: they can be run in tests 
 | 02_rules | builds the world rules handed to Java (`StoddApi.configure`) |
 | 05_util / 06_discover | shared helpers (`global.stodd`), which power-system mods are installed, active island types |
 | 10-35 | origins, chrome, water, powers, levels (3.10: the apex, levels 15-20), mastery, haki/sorcery, level links, domain clash, 26_origin_kits (3.10: each origin's signature traits and its Active Power key ability), combat (3.10: no player damage cap), bounty (3.10: a boss always pays), skyborn |
-| 40_islands | island registry, themes of islands, mob culling by theme, "Now entering" |
+| 40_islands | island registry, themes of islands, mob culling by theme (3.12: Jujutsu's mods on gloomwood / oldgrowth, Malum on woodland, the rest ungated; the sea counts as `oceanTheme` = wild), "Now entering" |
 | 45-54 | waystones, spawn, Log Pose, cities (old script builder), ore tiers, makeover (old builder), locate, world check |
 | 55_fight_kit | 3.11: `S.fightKit(opt)` - what a scripted fight needs (positions, hits, cones, bodies, the boss bar, moves as little state machines with `choose` / `moveTick`, bolts, loot, the pedestal cooldown); the 3.11 guardians are written with it |
 | 56 / 57 / 58 | Vihitor / Ryomen-Gyo fights (and their lesser copies, since 3.11 only for older worlds' temples and shrines); 58_ryujin (3.10, redone in 3.11): Ryujin, the final boss of Laugh Tale - the podium wakes him, three bodies, his domain, the chest after; 3.11 added his Haki (Armament always, Conqueror's presence, Sovereign's Will, Heaven Splitter; no Observation) and dark magic (Hellfire, Abyssal Chains, Soul Rend, the Legion of the Damned, the Black Sun) |
 | 58_ryujin, testing (3.11) | `/stodd ryujin summon [sovereign\|hybrid\|dragon]` (op) starts a test fight where you stand, anywhere; a plain `/summon stodd:ryujin` (or `_hybrid`, `_dragon`) becomes one where it was summoned. A test win marks nothing slain and opens no chest. Laugh Tale's no-spawning rule (63_laugh_tale.js `quiet`, also `S.laughQuiet`) lets through `stodd_allow` (persistent data or tag), his bodies and the Legion of the Damned |
 | 59_captain / 59_sorcerer | 3.11: the guardians of Roads II and I - the Drunken Captain (booze at the Captain's Keg in his wreck) and the Ruined Sorcerer (the four wards and the Promise Ring at the Bride's Coffin in his castle; the Bride fights beside him) |
-| 60-70 | downgrade template, route world, poneglyphs, Laugh Tale, route bosses (boss islands, island-type fights and the 3.9.1 roaming bosses), guide, fog, test commands, island levels, waystone plazas, road guardians (70: which boss guards which road, its site, the cage; `S.roadGuardianSites(server, boss)` for the fight scripts, `S.roadGuardianBeaten` to free the road) |
+| 60-70 | (70, 3.12: a road whose record names a guardian it no longer has - an older world's lesser boss, never beaten - is handed to its guardian: `staleRec` / `retire`, then built as usual; failed roads of older versions are tried again once, `v` 3120) downgrade template, route world, poneglyphs, Laugh Tale (3.12: `carryOff` throws a player - and their boat, remounted with `/ride` - from the top of a stream across the gap onto the ring; `liftShips` sets ships down across it), route bosses (boss islands, island-type fights and the 3.9.1 roaming bosses), guide, fog, test commands, island levels, waystone plazas, road guardians (70: which boss guards which road, its site, the cage; `S.roadGuardianSites(server, boss)` for the fight scripts, `S.roadGuardianBeaten` to free the road) |
 | 71_custom_bosses | custom bosses from `bosses/*.json` (kind custom): spawning, boss bar, loot, `/stodd boss` |
 | 72_content | `/stodd content` |
 | 73_summon_loot | 3.10: summoning items (ours and the boss mods') in natural chests (`ServerEvents.chestLootTables`) |
@@ -91,17 +95,23 @@ The `gen` and `config` classes load without Minecraft: they can be run in tests 
 ## Common changes
 
 ### A new built-in island type
-The 23 island types of 3.10 and their 132 landmark templates come from `tools/gen_isles.py` (run it from the tree:
-`python3 -I stodd_dev/tools/gen_isles.py .`; it rewrites their templates and island files). A template has three full
-ground layers (y 0-2, y 2 the surface) and the building from y 3; a centrepiece is 47 x 47 with the middle 5 x 5 open for
-the waystone. Chests in them use `stodd:chests/isle_early|mid|late`. Leaves must be within 6 of a log (the tidier clears
-the others). By hand instead:
+Since 3.12 the built-in types are biome islands (`kind: plain` with a `climate` or a `biomes` list); the dressed types of
+3.9 / 3.10 were retired (`Content.RETIRED`: a user file that only changed one of them is left out with a warning, and so
+is a tweak into their tables). Their landmark templates are still in `data/stodd/structures/isle/` (the dressed kind
+still works for users) and `tools/gen_isles.py` still writes them.
 1. Add `stodd_content/islands/<id>.json` (copy a similar one; see the README for fields). Give it the next `order`
    (after the last: new types must come AFTER the existing ones or existing worlds' islands change type).
+   * `climate`: temperature and humidity bands (`IslandClimates.band`); the families' bands should not overlap much, or
+     two families give the same biomes.
+   * `biomes`: any biome ids. A biome whose ground the overworld's surface rule does not know (the Nether's, the End's)
+     needs a rule in the three copies of `noise_settings/overworld.json` (`data/minecraft`, `packs/stodd_world`,
+     `embedded/kubejs/data/minecraft`; keep them identical), with vanilla blocks only. Watch for features that do not work
+     outside their dimension (`minecraft:end_gateway_return`: removed by `data/stodd/forge/biome_modifier/no_return_gateway.json`).
+   * `minDistance` only works with a `share` (special types: `WorldRules.themeAt` ignores it for weighted ones), and a
+     plain special type is "on" by kind (02_rules.js / 40_islands.js, 3.12).
 2. Add `islands/<id>.json` to `stodd_content/index.txt`.
-3. New landmark / city templates: the .nbt files in `data/stodd/structures/isle|city/`; sizes are read from them.
-4. New biome: `data/stodd/worldgen/biome/<id>.json` (+ the island world pack if it must be in the biome source).
-5. `build.sh`. The equivalence check will list the new settings (expected), nothing else.
+3. Roaming bosses' `prefers` (`bosses/route_bosses.json`) name types: add the new one where it suits.
+4. `build.sh`. The equivalence check will list the new settings (expected), nothing else.
 
 ### A new built-in boss
 * **A boss another mod adds**, met along the route: one line in `stodd_content/bosses/route_bosses.json`
@@ -136,8 +146,9 @@ Vihitor. To give a road a guardian of its own:
 2. Its boss file in `stodd_content/bosses/` with `guardsRoad` (1-4), and its fight script: find its sites with
    `S.roadGuardianSites(server, boss)`, and on its fall call `S.roadGuardianBeaten(server, boss, f)` and set the pedestal
    cooldown (`K.setCooldown`: pd `stodd_<boss>.cooldowns['minecraft:overworld|x|y|z']` is what proves the win).
-3. Older worlds keep what they built: `roadGuardianAt` reads the built record first, so a temple or shrine that already
-   stands still wakes the boss it was built for.
+3. Older worlds: a road whose built record names another boss and is still locked is handed over (3.12,
+   `staleRec` / `retire` in 70_road_guardians.js): the old cage and pedestal go and the new site is built by commands.
+   A road already won keeps its record (`roadGuardianAt` reads the built record first).
 4. `test/GuardTest.java` (the spec against its template) and a mock like `test/guardians_mock.js`.
 
 ### A new field in island type / boss files
@@ -169,14 +180,22 @@ There is no decompiler and no Minecraft on the build machine. Three ways that wo
 * **New code that uses Minecraft** (`stodd.core.mc.Tidy`): compile against `stodd_dev/stubs/` - tiny stand-ins for the
   Minecraft / Forge classes with only the members called, by their SRG names (`m_8055_` = getBlockState ...). Take the
   names from the jar's own classes (`javap -c -p` one that does the same thing): `build.sh` runs `tools/McRefCheck.java`,
-  which fails the build if a stub-compiled class uses a Minecraft name no other class in the jar uses. Keep the pure logic
+  which fails the build if a stub-compiled class uses a Minecraft name no other class in the jar uses - or that is
+  not listed in `tools/mc_names_verified.txt` (3.12: names checked by hand against another mod's jar that calls them,
+  e.g. BCLib's or TerraBlender's; give the jar and class in the comment). Keep the pure logic
   in a `gen` class (testable offline, like `Smooth`) and the Minecraft side thin; catch `Throwable` round it so a wrong
   name switches the feature off instead of breaking world generation. Call it from world generation through a small
   hook class with Object parameters (`TidyHook`): an error loading or linking the real class is thrown at the call, so
   only the caller can catch it. Package-private fields of `stodd.core.mc` pieces can be read from a class in the same
   package.
 * **Patch the bytecode** with the JDK's own ASM (`jdk.internal.org.objectweb.asm`, see `src/patch/Patch390.java`):
-  find the exact instructions, insert a call to your new class, fail loudly if they are not found. Read classes with
+  find the exact instructions, insert a call to your new class, fail loudly if they are not found. `Patch396` (3.12) has
+  four parts: `RouteClimate.compute` returns through `IslandClimates.adjust`, `SkyDensity.fieldFor` passes its field to
+  `IslandClimates.track`, Laugh Tale's stream centre is `ringOut + streamR + IslandClimates.laughStreamGap()` (was
+  `ringOut + streamR - 1`, the stream touching the ring) and its no-spawn zone widens by the same, and
+  `StoddRegistry.register` starts with `IslandBiomesHook.register(bus)`; two more: `GuardianPlan.DEFAULT_LIST` (the road
+  guardians when the config gives none) is 3.11's list instead of 3.10's lesser bosses, and
+  `CellGridPlacement.isStructureChunk` asks `OverworldOnly.allowed(state)` first. Read classes with
   `EXPAND_FRAMES`, write with `COMPUTE_MAXS`; a new branch target needs an `F_NEW` frame. Look at code with
   `javap -c -p -cp <tree> <class>`. Patch390 was applied to 3.8.8's classes once; the 3.9 jar already contains its
   result - write a new PatchNNN for new patches and run it on the current classes. Make a new patch idempotent (it sees its
@@ -196,12 +215,21 @@ the old value in `StoddConfig.RETIRED` (numbers only).
 
 ## Checks (`build.sh` runs them all)
 * every script parses (`node`), every class in `stodd_content` compiles;
-* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-3.11.0.json`
+* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-3.12.0.json`
   (the last release's). It prints every setting that changed - read the list, it should be what you meant; when it is,
   `KEEP=1 sh stodd_dev/build.sh ...` keeps the new one as `baseline/cfg-new.json`: rename it to the new version's name
   and point `build.sh` at it;
-* `test/ConfigTest.java` (fresh config, user files, migration of an old .toml) and `test/WorldTest.java` (the sky /
-  sunken share per island type on a synthetic island field, city kind);
+* `test/ConfigTest.java` (fresh config, user files, migration of an old .toml; 3.12: retired types stay retired) and
+  `test/WorldTest.java` (the sky / sunken share per island type on a synthetic island field, city kind; 3.12: every point
+  of a family island in its band, frostbound / nether on the ground and end always floating, no frozen land or sea at a
+  raised island, the band parser, `IslandBiomes.typeAt` / `pick`);
+* `test/road_mock.js` (3.12): 70_road_guardians.js with a flat mock world - a generated Captain's Wreck found and
+  recorded (and found again by 59_captain.js through `S.roadGuardianSites`); a world from before 3.11 whose Road I is
+  still held by the Drowned Prince handed over (old cage and altar gone, the Ruined Castle built by commands, the stone
+  moved into it); a beaten old road left alone; a road an older version gave up on tried again once;
+* `test/laugh_mock.js` (3.12): Laugh Tale's streams clear of the ring - a ship, a player and a player in a boat at the
+  top are carried across onto the ring (the boat remounted), a mount that is not a boat and a player still rising are
+  left alone;
 * `test/boss_mock.js`: 71_custom_bosses.js and 64_route_bosses.js with a mock game (route tiers, island-type
   encounters, the summon command, and the 3.9.1 roaming bosses: which islands get one, which boss fits the island's level
   and type, the encounter, its level, bar and chest; 3.9.3: a ring on an island with no open ground, all water, chunks not

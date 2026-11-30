@@ -25,8 +25,10 @@
     let acc = 0
     C.islandThemes.filter(t => t.chance).forEach(t => {
       // 3.9: by the island type's kind (config/stodd/content/islands), not by its id; `off` = switched off in its file
-      let isCity = (global.stoddKindOf ? global.stoddKindOf(t) : (t.id.indexOf('city') === 0 ? 'city' : 'dressed')) === 'city'
-      let on = !t.off && (isCity ? !!(cc.enabled && cc.styles && cc.styles[t.id]) : !!(mc.enabled && mc.themes && mc.themes[t.id]))
+      let kind = global.stoddKindOf ? global.stoddKindOf(t) : (t.id.indexOf('city') === 0 ? 'city' : 'dressed')
+      let isCity = kind === 'city'
+      // 3.12: a plain special type (the Nether and Ender isles) needs no city style or makeover
+      let on = !t.off && (kind === 'plain' ? true : isCity ? !!(cc.enabled && cc.styles && cc.styles[t.id]) : !!(mc.enabled && mc.themes && mc.themes[t.id]))
       bands.push({ id: t.id, lo: acc, hi: acc + t.chance, minOriginDistance: t.minOriginDistance == null ? null : t.minOriginDistance, on: on })
       acc += t.chance
     })
@@ -63,7 +65,8 @@
       version: 3,
       landThreshold: C.islandLandThreshold,
       peakStep: C.islandPeakStep || 32,
-      oceanTheme: C.oceanTheme || 'one_piece',
+      // 3.12: an old config's 'one_piece' (no longer a type) counts as 'wild'
+      oceanTheme: (C.islandThemes || []).some(t => t.id === C.oceanTheme) ? C.oceanTheme : 'wild',
       themes: themes,
       bands: bands,
       names: C.islandNames || {},

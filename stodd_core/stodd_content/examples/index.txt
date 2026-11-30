@@ -1,3 +1,4 @@
+island_biomes.json
 island_dressed.json
 island_city.json
 boss_custom.json

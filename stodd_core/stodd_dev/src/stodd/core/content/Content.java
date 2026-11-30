@@ -21,6 +21,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+import stodd.core.gen.IslandBiomes;
+import stodd.core.gen.IslandClimates;
+
 /**
  * STODD CORE CONTENT DEFINITIONS (3.9). Every island type and every boss is described by ONE definition: the built-in
  * ones are in the jar (/stodd_content/islands, /stodd_content/bosses), and files in config/stodd/content/ change them
@@ -94,6 +97,10 @@ public final class Content {
     /** overlay path -> {"islands"|"bosses", id, field path in the definition} */
     final Map<String, String[]> provenance = new HashMap<>();
     final Map<String, double[]> shares = new LinkedHashMap<>();
+    /** 3.12: island type id -> {temperature low, high, humidity low, high} (IslandClimates) */
+    final Map<String, double[]> climates = new LinkedHashMap<>();
+    /** 3.12: island type id -> its biomes (IslandBiomes: the Nether and End islands) */
+    final Map<String, List<String>> biomeLists = new LinkedHashMap<>();
     final List<String> builtinFiles = new ArrayList<>();
     final Map<String, String> builtinText = new LinkedHashMap<>();
     long stamp;
@@ -354,6 +361,29 @@ public final class Content {
         }
     }
 
+    /**
+     * The island types STODD Core 3.12 retired (islands are biome families now). A file in config/stodd/content/islands
+     * that only changed one of them (no "kind" of its own: an old override, or settings moved from an old .toml) is left
+     * out, and so is a tweak into one of their tables, instead of becoming a half-made type.
+     */
+    static final Set<String> RETIRED = new HashSet<>(Arrays.asList("jujutsu", "arcane", "ember", "sakura", "ruins",
+        "crystal", "skull", "lavender", "orchard", "tropics", "maple", "bayou", "redwood", "fungal", "pumpkin", "jade", "geyser",
+        "dunes", "pirate", "mesa", "frost", "mystic", "aurora", "spider", "witchwood", "blackforest", "tangle", "wasteland", "skyris",
+        "dragon"));
+    private static final String[] TYPE_TABLES = {"islandThemes.", "islandNames.", "waystones.styleByTheme.", "makeover.themes."};
+
+    /** The retired type a tweak path sets something of, or null. */
+    static String retiredIn(String path) {
+        for (String t : TYPE_TABLES) {
+            if (!path.startsWith(t)) continue;
+            String rest = path.substring(t.length());
+            int dot = rest.indexOf('.');
+            String id = dot < 0 ? rest : rest.substring(0, dot);
+            return RETIRED.contains(id) ? id : null;
+        }
+        return null;
+    }
+
     private void read() {
         List<Entry> builtin = new ArrayList<>();
         String idx = readResource("/stodd_content/index.txt");
@@ -396,6 +426,11 @@ public final class Content {
                 Map<String, Map<String, Object>> into = e.kind.equals("islands") ? islands : bs;
                 String key = e.kind.charAt(0) + ":" + e.id;
                 Map<String, Object> old = into.get(e.id);
+                if (old == null && e.kind.equals("islands") && RETIRED.contains(e.id) && !e.def.containsKey("kind")) {
+                    problem("warning", e.source, "changes the island type \"" + e.id + "\", which STODD Core 3.12 retired (islands are"
+                        + " families of biomes now): left out. Delete the file, or give it a \"kind\" to make it a type of your own");
+                    continue;
+                }
                 if (old == null) {
                     Map<String, Object> d = new LinkedHashMap<>();
                     d.put("id", e.id);
@@ -516,16 +551,18 @@ public final class Content {
     static {
         String[] common = {"id", "order", "kind", "enabled", "name", "color", "weight", "share", "minDistance", "requiresMod", "mobs",
             "elevation", "names", "waystone", "locate", "hidden", "templates"};
-        fields("island.plain", concat(common, "city", "biome", "foundation"));
-        fields("island.dressed", concat(common, "biome", "foundation", "paint", "landmarks", "city"));
+        fields("island.plain", concat(common, "city", "biome", "foundation", "climate", "biomes"));
+        fields("island.dressed", concat(common, "biome", "foundation", "paint", "landmarks", "city", "climate"));
         fields("island.city", concat(common, "biome", "foundation", "city", "landmarks", "paint"));
         fields("island.sky", "id", "order", "kind", "enabled", "name", "color", "share", "minDistance", "minRadius", "names", "waystone",
-            "terrain", "clouds", "streams", "dressing", "templates");
+            "terrain", "clouds", "streams", "dressing", "templates", "thaw");
         fields("island.deep", "id", "order", "kind", "enabled", "name", "color", "share", "names", "waystone", "terrain", "dome", "shafts", "village");
         fields("mobs", "namespaces", "alsoFrom");
         fields("landmarks", "density", "center", "centerRotation", "scatter");
         fields("city", "like", "plazas", "plazaHeights", "plazaHeight", "templates", "zones");
         fields("elevation", "sky", "sunken", "deep");
+        fields("climate", "temperature", "humidity");
+        fields("sky.thaw", "enabled", "temperature", "reach");
         fields("sky.terrain", "height", "heightVariation", "thickness", "spikes", "relief", "maxHeight", "beaches", "biome");
         fields("sky.clouds", "enabled", "width", "edge", "depth", "sinkers");
         fields("sky.streams", "count", "radius");
@@ -613,7 +650,7 @@ public final class Content {
         keys(w + " city", "city", t.get("city"));
         if (t.get("elevation") instanceof Map) keys(w + " elevation", "elevation", t.get("elevation"));
         if (kind.equals("sky") || kind.equals("deep")) {
-            for (String s : new String[]{"terrain", "clouds", "streams", "dressing", "dome", "shafts", "village"}) keys(w + " " + s, kind + "." + s, t.get(s));
+            for (String s : new String[]{"terrain", "clouds", "streams", "dressing", "dome", "shafts", "village", "thaw"}) keys(w + " " + s, kind + "." + s, t.get(s));
             Object sh = t.get("share");
             if (sh != null && !(sh instanceof Number) && !RARITIES.contains(String.valueOf(sh)))
                 problem("error", w, "share should be a number 0-1 or one of " + RARITIES);
@@ -634,6 +671,29 @@ public final class Content {
         if (t.get("names") != null && !(t.get("names") instanceof List)) problem("error", w, "names should be a list of words [\"Isle\", \"Cove\"]");
         if (kind.equals("plain") && t.get("biome") != null && !(t.get("city") instanceof Map)) problem("warning", w, "a biome needs kind \"dressed\" (or \"city\"): a plain island keeps its natural biomes");
         if (kind.equals("city") && !(t.get("city") instanceof Map)) problem("error", w, "kind city needs a \"city\" block (at least { \"like\": \"city\" })");
+        // 3.12: a biome family - the climate of the whole island
+        if (t.get("climate") != null) {
+            if (!(t.get("climate") instanceof Map)) problem("error", w, "climate should be { \"temperature\": \"cold\", \"humidity\": [\"humid\", \"wet\"] }");
+            else {
+                Map<String, Object> cm = asMap(t.get("climate"));
+                keys(w + " climate", "climate", cm);
+                if (IslandClimates.band(cm.get("temperature"), true) == null)
+                    problem("error", w, "climate.temperature should be one of " + Arrays.asList(IslandClimates.TEMPS) + ", two of them [\"cold\", \"temperate\"], or numbers [low, high] from -1 to 1");
+                if (IslandClimates.band(cm.get("humidity"), false) == null)
+                    problem("error", w, "climate.humidity should be one of " + Arrays.asList(IslandClimates.HUMIDS) + ", two of them [\"humid\", \"wet\"], or numbers [low, high] from -1 to 1");
+                if (t.get("biome") != null) problem("note", w, "a climate and a biome: the biome is painted over the climate's biomes where landmarks stand");
+            }
+        }
+        // 3.12: islands of chosen biomes (any biome: the Nether's, the End's)
+        if (t.get("biomes") != null) {
+            boolean ok = t.get("biomes") instanceof List && !((List<?>) t.get("biomes")).isEmpty();
+            if (ok) for (Object o : (List<?>) t.get("biomes")) {
+                String bid = o instanceof Map ? String.valueOf(asMap(o).get("id")) : String.valueOf(o);
+                if (!bid.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) ok = false;
+                if (o instanceof Map && asMap(o).get("weight") != null && !(asMap(o).get("weight") instanceof Number)) ok = false;
+            }
+            if (!ok) problem("error", w, "biomes should be a list of biome ids [\"minecraft:crimson_forest\", { \"id\": \"betternether:gloomwood\", \"weight\": 2 }]");
+        }
         if (kind.equals("dressed") && !(t.get("landmarks") instanceof Map) && t.get("paint") == null && t.get("biome") == null)
             problem("note", w, "kind dressed but no landmarks, paint or biome: nothing will change on its islands");
     }
@@ -770,6 +830,33 @@ public final class Content {
                 shares.put(id, sh);
                 e.put("elevation", el);
             }
+            // 3.12: the island's biomes (IslandBiomes; Nether and End islands): the listed biomes over the whole island
+            if (t.get("biomes") instanceof List) {
+                List<String> ids = new ArrayList<>();
+                for (Object o : (List<?>) t.get("biomes")) {
+                    String bid = o instanceof Map ? String.valueOf(asMap(o).get("id")) : String.valueOf(o);
+                    int wt = o instanceof Map ? (int) Math.max(1, Math.min(20, num(asMap(o).get("weight"), 1))) : 1;
+                    for (int k = 0; k < wt; k++) ids.add(bid);
+                }
+                if (on && !ids.isEmpty()) biomeLists.put(id, ids);
+                put(pre + "biomes", t.get("biomes"), "islands", id, "biomes");
+                e.put("biomes", ids.size());
+            }
+            // 3.12: the island's climate (a biome family): IslandClimates, and the scripts (/stodd content, "Now entering")
+            if (t.get("climate") instanceof Map) {
+                Map<String, Object> cm = asMap(t.get("climate"));
+                double[] tb = IslandClimates.band(cm.get("temperature"), true), hb = IslandClimates.band(cm.get("humidity"), false);
+                if (tb != null && hb != null) {
+                    if (on) climates.put(id, new double[]{tb[0], tb[1], hb[0], hb[1]});
+                    Map<String, Object> cl = new LinkedHashMap<>();
+                    cl.put("temperature", Arrays.asList(tb[0], tb[1]));
+                    cl.put("humidity", Arrays.asList(hb[0], hb[1]));
+                    cl.put("words", IslandClimates.bandName((tb[0] + tb[1]) / 2, true) + (tb[1] - tb[0] > 0.5 ? "+" : "") + " / "
+                        + IslandClimates.bandName((hb[0] + hb[1]) / 2, false) + (hb[1] - hb[0] > 0.5 ? "+" : ""));
+                    put(pre + "climate", cl, "islands", id, "climate");
+                    e.put("climate", cl);
+                }
+            }
             // where /stodd locate finds it
             if (on) {
                 List<String> words = new ArrayList<>();
@@ -809,7 +896,14 @@ public final class Content {
         knownTypes = known;
         cityTypes = cities;
         // tweaks go over everything
-        for (Map.Entry<String, Object> e : tweaks.entrySet()) setAt(overlay, e.getKey(), e.getValue());
+        for (Map.Entry<String, Object> e : tweaks.entrySet()) {
+            String gone = retiredIn(e.getKey());
+            if (gone != null && !types.containsKey(gone)) {
+                problem("warning", "tweaks", e.getKey() + ": the island type \"" + gone + "\" was retired in STODD Core 3.12, so this is left out");
+                continue;
+            }
+            setAt(overlay, e.getKey(), e.getValue());
+        }
         index(overlay, "");
     }
 
@@ -976,6 +1070,9 @@ public final class Content {
         from(s + "cloudSinkers", t, "clouds.sinkers", new ArrayList<>(Collections.singletonList("devil_fruit_user")));
         from(s + "streams", t, "streams.count", 1L);
         from(s + "streamRadius", t, "streams.radius", 10L);
+        from(s + "thaw", t, "thaw.enabled", true);
+        from(s + "thawTemperature", t, "thaw.temperature", -0.4);
+        from(s + "thawReach", t, "thaw.reach", 112L);
         from("makeover.sky.foundation", t, "dressing.foundation", "minecraft:stone");
         from("makeover.sky.styles", t, "dressing.styles", new ArrayList<>());
         Object sc = at(t, "dressing.scatter");
@@ -1109,7 +1206,13 @@ public final class Content {
     Set<String> knownTypes = new HashSet<>(), cityTypes = new HashSet<>();
 
     /** Only the live definitions reach the world generator (not the built-in-only copies made for comparing). */
-    private void apply() { TypeRules.set(shares, knownTypes, cityTypes); }
+    private void apply() {
+        TypeRules.set(shares, knownTypes, cityTypes);
+        // 3.12: biome-family islands and the thaw round raised islands (Patch396 reads them while the world generates)
+        IslandClimates.set(climates, bool(at(overlay, "skyIslands.thaw"), true), num(at(overlay, "skyIslands.thawTemperature"), -0.4),
+            (int) num(at(overlay, "skyIslands.thawReach"), 112));
+        IslandBiomes.set(biomeLists, 144);
+    }
 
     private void log() {
         Log.info("[STODD Core] content: " + report() + (dir == null ? "" : " (config/stodd/content)"));

@@ -24,7 +24,7 @@
   if (!RB || !S.routeNow) { console.error('[STODD] 62_poneglyphs.js failed to load - 70_road_guardians.js disabled'); return }
   let RG = Object.assign({
     enabled: true,
-    bosses: ['ryomengyo_lesser', 'vihitor_lesser', 'ryomengyo', 'vihitor'],
+    bosses: ['ruined_sorcerer', 'drunken_captain', 'ryomengyo', 'vihitor'],
     buildRange: 140,
     keepBars: true,
     moveOldStone: true
@@ -145,8 +145,9 @@
       s.getAllKeys().forEach(k => {
         let t = s.getCompound(k)
         if (String(t.getString('state')) !== 'failed') return
-        // 3.8.3 - 3.8.5 gave up on islands their strict ground rules disliked: those get another go
-        if (t.getInt('v') < 386) retry.push(String(k))
+        // 3.8.3 - 3.8.5 gave up on islands their strict ground rules disliked, and 3.11 on some it could not finish (its
+        // keg / coffin not yet registered, chunks that would not load): those get another go, once
+        if (t.getInt('v') < 3120) retry.push(String(k))
         else failed[t.getInt('node')] = true
       })
       retry.forEach(k => s.remove(k))
@@ -288,7 +289,7 @@
     }
     run(server, D + 'fill ' + (cx0 + 1) + ' ' + cy + ' ' + (cz0 + 1) + ' ' + (cx1 - 1) + ' ' + (cy + 2) + ' ' + (cz1 - 1) + ' ' + ROAD)
     if (RB.blockIdAt(level, cx0 + 1, cy, cz0 + 1) !== ROAD) return { state: 'bad', why: 'the stone did not appear in the arena at ' + (cx0 + 1) + ' ' + cy + ' ' + (cz0 + 1) }
-    console.info('[STODD] Road Poneglyph ' + roman(k) + ': built by commands (land generated before 3.8.8), ' + Math.round(best.wet * 100) + '% water, slope ' + best.slope)
+    console.info('[STODD] Road Poneglyph ' + roman(k) + ': built by commands (its land is older than the structure), ' + Math.round(best.wet * 100) + '% water, slope ' + best.slope)
     return remember(level, n, k, g, sp, ox, oy, oz, { x: best.x, z: best.z }, false)
   }
   // the records for a structure that stands (built above, or generated with the world): the stone (62_poneglyphs.js reads
@@ -468,7 +469,7 @@
     if (q.fails >= 3) {
       // it will not place: the road keeps a plain stone by the waystone, and the usual boss fight
       let t = new CompoundTag()
-      t.putString('state', 'failed'); t.putInt('node', id); t.putInt('road', k); t.putString('why', res.why); t.putInt('v', 386)
+      t.putString('state', 'failed'); t.putInt('node', id); t.putInt('road', k); t.putString('why', res.why); t.putInt('v', 3120)
       store(server).put('n' + id, t)
       failed[id] = true
       delete pend[id]
@@ -491,6 +492,12 @@
     try {
       for (let k = 0; k < Number(r.roads.length); k++) {
         let n = r.roads[k], id = Number(n.id)
+        let old = staleRec(event.server, k)
+        if (old != null) {
+          if (RB.hd(px, pz, Number(n.x), Number(n.z)) > range + 100) continue
+          if (retire(event.server, level, k, old) === 'wait') continue
+          return     // built from the next turn on
+        }
         if (guardianOf(k) == null || recOf(event.server, id) != null) continue
         // a spot whose chunks are being loaded is finished even if the player has moved off
         if (pend[id] == null || pend[id].spot == null) { if (RB.hd(px, pz, Number(n.x), Number(n.z)) > range + 100) continue }
@@ -499,6 +506,45 @@
       }
     } catch (e) { console.warn('[STODD] road guardians: ' + e) }
   })
+
+  // ------------------------------------------------------------------ 3.12: older worlds get the new guardians
+  // A world from before 3.11 built the Drowned Prince's shrine and the Pretender's temple on Roads I and II. 3.11 gave
+  // those roads the Ruined Sorcerer and the Drunken Captain but kept the old records, and the lesser bosses' scripts only
+  // wake for a road that lists them - so those roads stayed locked for good, and their new guardians never came. Now a
+  // road whose record names a guardian it no longer has, and that nobody has beaten, is handed over: the old cage and
+  // pedestal go, the record too, and the road is built again for its guardian (by commands where the land is older).
+  // A road that was beaten stays as it is.
+  function staleRec(server, k) {
+    let t = recOfRoad(server, k), g = guardianOf(k)
+    if (t == null || g == null || String(t.getString('state')) !== 'built' || !t.getBoolean('locked')) return null
+    return String(t.getString('boss')) === g ? null : t
+  }
+  let OLD_PEDESTALS = ['stodd:vihitor_pedestal', 'stodd:drowned_altar', 'stodd:captains_keg', 'stodd:bride_coffin']
+  // 'done' | 'wait' (its chunks are not loaded)
+  function retire(server, level, k, t) {
+    let b = cageBox(t), px = t.getInt('px'), py = t.getInt('py'), pz = t.getInt('pz')
+    if (!RB.chunksLoaded(level, b.x0, b.z0, b.x1, b.z1) || !loadedAt(level, px, pz)) return 'wait'
+    let was = String(t.getString('boss')), n = route().roads[k]
+    // the stone moves with the new structure (tryBuild / remember take the old one out of its cage); the cage goes now
+    run(server, D + 'fill ' + b.x0 + ' ' + b.y + ' ' + b.z0 + ' ' + b.x1 + ' ' + (b.y + 4) + ' ' + b.z1 + ' minecraft:air replace ' + BARS)
+    run(server, D + 'fill ' + b.x0 + ' ' + (b.y + 4) + ' ' + b.z0 + ' ' + b.x1 + ' ' + (b.y + 4) + ' ' + b.z1 + ' minecraft:air replace ' + ROOF)
+    // the old pedestal / altar: nothing it could wake guards this road now
+    let id = RB.blockIdAt(level, px, py, pz)
+    if (OLD_PEDESTALS.indexOf(id) >= 0) run(server, D + 'setblock ' + px + ' ' + py + ' ' + pz + ' minecraft:cracked_stone_bricks')
+    store(server).remove('n' + Number(n.id))
+    delete pend[Number(n.id)]
+    delete failed[Number(n.id)]
+    let g = guardianOf(k)
+    console.info('[STODD] Road Poneglyph ' + roman(k) + ': ' + (BOSS[was] ? BOSS[was].name : was) + ' (from an older version) gives the road up to ' + BOSS[g].name + ' - building the ' + SPEC[BOSS[g].kind].label)
+    try {
+      RB.playersIn(level).forEach(p => {
+        if (RB.hd(Number(p.getX()), Number(p.getZ()), Number(n.x), Number(n.z)) > 300) return
+        p.tell(Text.darkRed('[Road Poneglyph ' + roman(k) + '] ').append(Text.white('The old guardian is gone. ')).append(named(BOSS[g])).append(Text.white(' has taken the road.')))
+      })
+    } catch (e) { }
+    return 'done'
+  }
+  S.roadGuardianStale = staleRec
 
   // ------------------------------------------------------------------ the bars
   function cageBox(t) { return { x0: t.getInt('cx0'), y: t.getInt('cy'), z0: t.getInt('cz0'), x1: t.getInt('cx1'), z1: t.getInt('cz1') } }
@@ -688,7 +734,9 @@
       let g = guardianOf(k)
       if (g == null) continue
       let n = r.roads[k], b = BOSS[g], t = recOf(p.server, Number(n.id)), info = S.routeInfo(p.level, n)
-      let st = t == null ? Text.gray('  not found yet' + (why[Number(n.id)] ? ': ' + why[Number(n.id)] : ''))
+      let stale = t != null && staleRec(p.server, k) === t
+      let st = stale ? Text.yellow('  still held by ' + (BOSS[String(t.getString('boss'))] ? BOSS[String(t.getString('boss'))].name : t.getString('boss')) + ' from an older version: handed over when you come near')
+        : t == null ? Text.gray('  not found yet' + (why[Number(n.id)] ? ': ' + why[Number(n.id)] : ''))
         : String(t.getString('state')) === 'failed' ? Text.yellow('  no structure (' + t.getString('why') + '): a plain stone by the waystone')
         : (t.getBoolean('locked') ? Text.red('  locked') : Text.green('  beaten' + (String(t.getString('beatenBy')) ? ' by ' + t.getString('beatenBy') : '')))
       out.push(Text.darkRed('Road Poneglyph ' + roman(k) + ': ').append(named(b))
@@ -726,6 +774,10 @@
         let p = ctx.source.getPlayerOrException(), n = nearestRoad(p)
         if (n == null) { ctx.source.sendSystemMessage(Text.red('This world has no route.')); return 0 }
         let t = recOf(p.server, Number(n.id))
+        if (t != null && staleRec(p.server, Number(n.road)) === t) {
+          if (retire(p.server, p.level, Number(n.road), t) === 'wait') { ctx.source.sendSystemMessage(Text.yellow('Its old cage is in chunks that are not loaded: stand on the island.')); return 0 }
+          t = null
+        }
         if (t != null && String(t.getString('state')) === 'built') { ctx.source.sendSystemMessage(Text.green('Already built: pedestal at ' + t.getInt('px') + ' ' + t.getInt('py') + ' ' + t.getInt('pz'))); return 1 }
         if (t != null) { store(p.server).remove('n' + Number(n.id)); delete failed[Number(n.id)] }
         delete pend[Number(n.id)]
@@ -751,5 +803,6 @@
       }))))
   })
 
-  S.roadGuardTest = { findGenerated: findGenerated, genSite: genSite, tryBuild: tryBuild, siteCheck: siteCheck, spotsFor: spotsFor, why: why, pend: pend, topAt: topAt, setLocked: setLocked, recOf: recOf, SPEC: SPEC, BOSS: BOSS, failed: failed }
+  S.roadGuardTest = { findGenerated: findGenerated, genSite: genSite, tryBuild: tryBuild, siteCheck: siteCheck, spotsFor: spotsFor, why: why, pend: pend, topAt: topAt, setLocked: setLocked, recOf: recOf, SPEC: SPEC, BOSS: BOSS, failed: failed,
+    staleRec: staleRec, retire: retire, step: step, store: store }
 })()

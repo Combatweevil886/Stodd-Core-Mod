@@ -327,6 +327,261 @@
       {
         "type": "minecraft:condition",
         "if_true": {
+          "type": "minecraft:biome",
+          "biome_is": [
+            "minecraft:the_end",
+            "minecraft:end_highlands",
+            "minecraft:end_midlands",
+            "minecraft:end_barrens",
+            "minecraft:small_end_islands",
+            "endergetic:poise_forest",
+            "stodd:chorus_highlands"
+          ]
+        },
+        "then_run": {
+          "type": "minecraft:block",
+          "result_state": {
+            "Name": "minecraft:end_stone"
+          }
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:biome",
+          "biome_is": [
+            "minecraft:nether_wastes",
+            "minecraft:crimson_forest",
+            "minecraft:warped_forest",
+            "minecraft:soul_sand_valley",
+            "minecraft:basalt_deltas",
+            "biomesoplenty:crystalline_chasm",
+            "biomesoplenty:erupting_inferno",
+            "biomesoplenty:undergrowth",
+            "biomesoplenty:visceral_heap",
+            "biomesoplenty:withered_abyss",
+            "betternether:bone_reef",
+            "betternether:crimson_glowing_woods",
+            "betternether:crimson_pinewood",
+            "betternether:flooded_deltas",
+            "betternether:gloomwood",
+            "betternether:gravel_desert",
+            "betternether:magma_land",
+            "betternether:nether_grasslands",
+            "betternether:nether_jungle",
+            "betternether:nether_mushroom_forest",
+            "betternether:nether_mushroom_forest_edge",
+            "betternether:nether_swampland",
+            "betternether:nether_swampland_terraces",
+            "betternether:old_fungiwoods",
+            "betternether:old_swampland",
+            "betternether:old_warped_woods",
+            "betternether:poor_nether_grasslands",
+            "betternether:soul_plain",
+            "betternether:sulfuric_bone_reef",
+            "betternether:upside_down_forest",
+            "betternether:upside_down_forest_cleared",
+            "betternether:wart_forest",
+            "betternether:wart_forest_edge",
+            "netherexp:black_ice_glaciers",
+            "netherexp:exhaust_mire",
+            "netherexp:sorrowsquash_pastures",
+            "netherexp:soul_sand_valley",
+            "netherexp:warped_forest",
+            "netherexp:crimson_forest"
+          ]
+        },
+        "then_run": {
+          "type": "minecraft:sequence",
+          "sequence": [
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:stone_depth",
+                "add_surface_depth": false,
+                "offset": 0,
+                "secondary_depth_range": 0,
+                "surface_type": "floor"
+              },
+              "then_run": {
+                "type": "minecraft:condition",
+                "if_true": {
+                  "type": "minecraft:water",
+                  "add_stone_depth": false,
+                  "offset": -1,
+                  "surface_depth_multiplier": 0
+                },
+                "then_run": {
+                  "type": "minecraft:sequence",
+                  "sequence": [
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:biome",
+                        "biome_is": [
+                          "minecraft:crimson_forest",
+                          "betternether:crimson_glowing_woods",
+                          "betternether:crimson_pinewood",
+                          "betternether:wart_forest",
+                          "betternether:wart_forest_edge",
+                          "biomesoplenty:visceral_heap"
+                        ]
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": {
+                          "Name": "minecraft:crimson_nylium"
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:biome",
+                        "biome_is": [
+                          "minecraft:warped_forest",
+                          "betternether:old_warped_woods"
+                        ]
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": {
+                          "Name": "minecraft:warped_nylium"
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:biome",
+                        "biome_is": [
+                          "minecraft:soul_sand_valley",
+                          "betternether:soul_plain",
+                          "netherexp:sorrowsquash_pastures",
+                          "biomesoplenty:withered_abyss"
+                        ]
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": {
+                          "Name": "minecraft:soul_sand"
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:biome",
+                        "biome_is": [
+                          "minecraft:basalt_deltas",
+                          "betternether:flooded_deltas"
+                        ]
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": {
+                          "Name": "minecraft:basalt",
+                          "Properties": {
+                            "axis": "y"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:biome",
+                        "biome_is": [
+                          "betternether:gravel_desert"
+                        ]
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": {
+                          "Name": "minecraft:gravel"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:stone_depth",
+                "add_surface_depth": true,
+                "offset": 0,
+                "secondary_depth_range": 0,
+                "surface_type": "floor"
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "minecraft:soul_sand_valley",
+                        "betternether:soul_plain",
+                        "netherexp:sorrowsquash_pastures",
+                        "biomesoplenty:withered_abyss"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "minecraft:soul_soil"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "minecraft:basalt_deltas",
+                        "betternether:flooded_deltas"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "minecraft:blackstone"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "betternether:gravel_desert"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "minecraft:gravel"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:block",
+              "result_state": {
+                "Name": "minecraft:netherrack"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "if_true": {
           "type": "minecraft:above_preliminary_surface"
         },
         "then_run": {

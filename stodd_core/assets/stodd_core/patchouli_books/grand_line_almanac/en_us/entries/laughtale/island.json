@@ -6,7 +6,7 @@
  "pages": [
   {
    "type": "patchouli:text",
-   "text": "Laugh Tale floats high above the sea inside a giant $(thing)bubble$(). Around the bubble lies a perfect ring of dense cloud.$(br2)Four broad $(thing)Knock-Up Streams$() rise from the sea just outside the ring. Sail your ship into one and it is carried up, crew and all, and set down on the cloud. From the ring, four wide $(thing)cloud bridges$() lead in through the bubble to the island.",
+   "text": "Laugh Tale floats high above the sea inside a giant $(thing)bubble$(). Around the bubble lies a perfect ring of dense cloud.$(br2)Four broad $(thing)Knock-Up Streams$() rise from the open sea a little way outside the ring, clear of the cloud. Sail your ship into one and it is carried up, crew and all, and set down on the cloud; swim or row into one and it throws you across. From the ring, four wide $(thing)cloud bridges$() lead in through the bubble to the island.",
    "title": "The last island"
   },
   {

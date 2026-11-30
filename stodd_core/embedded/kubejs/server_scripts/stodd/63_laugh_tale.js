@@ -23,6 +23,7 @@
     kingBounty: 5000000000,     // Berries added to the King's bounty
     crown: true,                // 3.8.5: the King gets the Crown of the Pirate King (a helmet with absurd defence that only a King can wear)
     streamShips: true,          // ships in a Knock-Up Stream are carried up and set down on the cloud ring
+    streamPlayers: true,        // 3.12: players (and their boats) at the top of a stream are thrown across the gap onto the ring
     chestNeedsRoads: false,     // true = the chest only opens for players who have read every Road Poneglyph (the fog already keeps the rest out)
     noMobs: true,               // nothing spawns inside the bubble or on the cloud ring
     buildRange: 220,            // the chest is checked (and put back if missing) once a player is this close to the centre
@@ -287,9 +288,10 @@
         let nx = sh.x, ny = sh.y, nz = sh.z
         if (sh.y < y1 - 1) ny = Math.min(y1 + 3, sh.y + 6)
         else {
-          // at the top: onto the cloud, just inside the ring's outer edge
+          // at the top: across the gap (3.12: the streams stand clear of the ring) onto the cloud, inside the ring's outer edge
           let dx = g.x - sx, dz = g.z - sz, d = Math.max(1, Math.sqrt(dx * dx + dz * dz))
-          nx = sh.x + dx / d * (sr + 12); nz = sh.z + dz / d * (sr + 12); ny = y1 + 3
+          let along = Math.max(sr + 12, d - g.ringOut + 13)
+          nx = sh.x + dx / d * along; nz = sh.z + dz / d * along; ny = Math.max(y1, g.ringTop) + 3
         }
         let riders = players.filter(p => RB.hd(Number(p.getX()), Number(p.getZ()), sh.x, sh.z) <= sr + 6 && Math.abs(Number(p.getY()) - sh.y) <= 16)
         if (!SH.move(server, sh, nx, ny, nz)) return
@@ -297,7 +299,62 @@
           S.run(server, 'execute in minecraft:overworld run tp ' + p.username + ' ' + (Number(p.getX()) + nx - sh.x).toFixed(2) + ' ' + (Number(p.getY()) + ny - sh.y + 0.2).toFixed(2) + ' ' + (Number(p.getZ()) + nz - sh.z).toFixed(2))
           S.run(server, 'effect give ' + p.username + ' minecraft:slow_falling 4 0 true')
         })
+        riders.forEach(p => { carried.set(S.uuidOf(p), server.getTickCount ? Number(server.getTickCount()) : 0) })
         if (ny >= y1 + 3 && nx !== sh.x) riders.forEach(p => RB.title(server, p.username, { text: '' }, { text: 'The Knock-Up Stream sets your ship down on the clouds.', color: 'aqua' }, '5 50 15'))
+        return
+      }
+    })
+  }
+  // 3.12: the streams rise clear of the cloud ring (laughTale.streamGap blocks out), so a player - swimming, flying or in a
+  // boat - who reaches the top of one is thrown across the gap onto the ring, as a ship is. Players riding a ship are left
+  // to liftShips above.
+  let carried = new Map()
+  function carryOff(server, level) {
+    if (LT.streamPlayers === false) return
+    let g = geo(level)
+    if (g == null) return
+    let players = RB.playersIn(level).filter(p => RB.hd(Number(p.getX()), Number(p.getZ()), g.x, g.z) <= g.ringOut + 240)
+    if (players.length === 0) return
+    let st = S.laughStreams(level)
+    if (st.length < 5) return
+    let now = 0
+    try { now = Number(server.getTickCount()) } catch (e) { }
+    players.forEach(p => {
+      let id = S.uuidOf(p)
+      let last = carried.get(id)
+      if (last != null && now - last < 60) return
+      let px = Number(p.getX()), py = Number(p.getY()), pz = Number(p.getZ())
+      for (let k = 0; k + 4 < st.length; k += 5) {
+        let sx = st[k], sz = st[k + 1], sr = st[k + 2], y1 = st[k + 4]
+        if (RB.hd(px, pz, sx, sz) > sr + 2 || py < y1 - 3 || py > y1 + 14) continue
+        let dx = g.x - sx, dz = g.z - sz, d = Math.max(1, Math.sqrt(dx * dx + dz * dz))
+        let along = d - g.ringOut + 13
+        if (along <= sr) return    // an old world: its streams still touch the ring
+        let nx = px + dx / d * along, nz = pz + dz / d * along, ny = Math.max(y1, g.ringTop) + 2
+        let veh = null
+        try { if (p.isPassenger() && p.getVehicle() != null) veh = p.getVehicle() } catch (e) { }
+        let vid = null
+        try {
+          if (veh != null && !veh.isPlayer()) {
+            let tn = String(S.typeId ? S.typeId(veh) : veh.getType())
+            tn = tn.substring(Math.max(tn.lastIndexOf(':'), tn.lastIndexOf('.')) + 1)
+            if (/boat|raft|canoe/i.test(tn)) vid = String(veh.getStringUUID())
+          }
+        } catch (e) { }
+        if (veh != null && vid == null) return    // something else (a ship's seat, a mount): leave it alone
+        let who = p.username
+        let at = nx.toFixed(2) + ' ' + ny.toFixed(2) + ' ' + nz.toFixed(2)
+        if (vid != null) {
+          S.run(server, 'ride ' + who + ' dismount')
+          S.run(server, 'execute in minecraft:overworld run tp ' + vid + ' ' + at)
+          S.run(server, 'execute in minecraft:overworld run tp ' + who + ' ' + at)
+          S.run(server, 'ride ' + who + ' mount ' + vid)
+        } else {
+          S.run(server, 'execute in minecraft:overworld run tp ' + who + ' ' + at)
+        }
+        S.run(server, 'effect give ' + who + ' minecraft:slow_falling 4 0 true')
+        carried.set(id, now)
+        RB.title(server, who, { text: '' }, { text: 'The Knock-Up Stream throws you onto the clouds.', color: 'aqua' }, '5 40 15')
         return
       }
     })
@@ -306,6 +363,7 @@
   ServerEvents.tick(event => {
     if (++shipTick % 10 !== 7) return
     try { let level = RB.overworld(event.server); if (level != null) liftShips(event.server, level) } catch (e) { S.log('stream ships ' + e) }
+    try { let level = RB.overworld(event.server); if (level != null) carryOff(event.server, level) } catch (e) { S.log('stream players ' + e) }
   })
 
   // ------------------------------------------------------------------ nothing spawns on Laugh Tale
@@ -474,5 +532,5 @@
       }))))
   })
   S.laughTaleTest = { build: function (level, n, force) { return ensureChest(level, force) }, ensureChest: ensureChest, crown: crown, store: store,
-    contents: contents, restock: restock, inZone: inZone, geo: geo, quiet: quiet, liftShips: liftShips, openChest: openChest, giveCrown: giveCrown, carriesCrown: carriesCrown }
+    contents: contents, restock: restock, inZone: inZone, geo: geo, quiet: quiet, liftShips: liftShips, carryOff: carryOff, openChest: openChest, giveCrown: giveCrown, carriesCrown: carriesCrown }
 })()

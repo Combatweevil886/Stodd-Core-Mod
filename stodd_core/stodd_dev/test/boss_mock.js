@@ -30,7 +30,7 @@ Object.assign(Tag.prototype, {
   putString(k, v) { this.m[k] = String(v) }, getString(k) { return k in this.m ? this.m[k] : '' }, putInt(k, v) { this.m[k] = v | 0 }, getInt(k) { return this.m[k] | 0 },
   putBoolean(k, v) { this.m[k] = !!v }, getBoolean(k) { return !!this.m[k] }
 })
-const themeOfNode = { 1: 'skull', 2: 'ember', 3: 'skull', 4: 'skull', 5: 'skull', 6: 'skull', 7: 'skull', 8: 'skull' }
+const themeOfNode = { 1: 'desert', 2: 'nether', 3: 'desert', 4: 'desert', 5: 'desert', 6: 'desert', 7: 'desert', 8: 'desert' }
 const S = {
   ready: true, cfg: cfg,
   J: { ResourceLocation: function (a, b) { this.s = a + ':' + b }, BuiltInRegistries: { ENTITY_TYPE: { containsKey: () => true }, ITEM: { containsKey: () => true } }, CompoundTag: Tag },
@@ -58,15 +58,15 @@ function node(id, boss) { return { id, boss: boss || 0, vihitor: false, x: id * 
 let hits = 0
 for (let i = 1; i <= 8; i++) {
   const e = RT.typeEncounter(level, node(i))
-  if (themeOfNode[i] !== 'skull') check(e == null, 'no encounter on ' + themeOfNode[i])
+  if (themeOfNode[i] !== 'desert') check(e == null, 'no encounter on ' + themeOfNode[i])
   else if (e) hits++
 }
-check(hits > 0 && hits < 7, 'chance 0.5 picks some of the 7 skull islands: ' + hits)
+check(hits > 0 && hits < 7, 'chance 0.5 picks some of the 7 desert islands: ' + hits)
 check(RT.typeEncounter(level, node(3, 4)) == null, 'a boss island keeps its own fight')
-let skull = null
-for (let i = 1; i <= 8 && skull == null; i++) if (RT.typeEncounter(level, node(i))) skull = node(i)
-check(JSON.stringify(RT.groupFor(skull, level)) === '["@abyss"]', 'groupFor gives the custom boss')
-check(RT.tierOf(level, skull) === 4, 'announced at its tier')
+let desert = null
+for (let i = 1; i <= 8 && desert == null; i++) if (RT.typeEncounter(level, node(i))) desert = node(i)
+check(JSON.stringify(RT.groupFor(desert, level)) === '["@abyss"]', 'groupFor gives the custom boss')
+check(RT.tierOf(level, desert) === 4, 'announced at its tier')
 S.spawnCustomBoss(level, defs.abyss, 10.5, 70, 20.5, ['stodd_rb', 'stodd_rb_3'])
 const c = cmds[cmds.length - 1]
 check(/^execute in minecraft:overworld run summon minecraft:warden 10\.5 70 20\.5 \{/.test(c), 'summon: ' + c)
@@ -84,7 +84,7 @@ for (let l = 2; l <= 20; l++) {
   check(n >= 6, 'at least 6 bosses can roam level ' + l + ' (' + n + ')')
 }
 // a world of ordinary islands: themes by id, levels along the route
-const THEMES = ['wild', 'wild', 'ember', 'skull', 'ruins', 'crystal', 'sakura', 'arcane', 'one_piece', 'city', 'city_primitive', 'cyberpunk', 'SKY']
+const THEMES = ['wild', 'wild', 'nether', 'desert', 'gloomwood', 'end', 'meadow', 'woodland', 'jungle', 'city', 'city_primitive', 'cyberpunk', 'SKY']
 themeOfNode.length = 0
 function onode(id, lvl, extra) {
   const th = THEMES[id % THEMES.length]

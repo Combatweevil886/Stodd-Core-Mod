@@ -1,0 +1,22 @@
+# STODD Core 3.12: Minecraft names (SRG) the island biome layer uses that no older class of the jar uses.
+# Each was found, with this exact owner and descriptor, in another mod's classes (BCLib 20.0.16, TerraBlender 3.0.1.10).
+# The overridden BiomeSource methods m_5820_ (codec), m_274359_ (collectPossibleBiomes) and m_203407_ (getNoiseBiome) are
+# BCLib's BCLBiomeSource / BCLibNetherBiomeSource overrides. McRefCheck reads this list (tools/McRefCheck.java).
+com/mojang/serialization/MapCodec.codec()Lcom/mojang/serialization/Codec;   # bclib.jar org/betterx/bclib/api/v2/levelgen/surface/rules/NetherNoiseCondition.class
+net/minecraft/core/Holder.m_203543_()Ljava/util/Optional;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLBiomeSource.class
+net/minecraft/core/Registry.m_246971_(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Holder$Reference;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLBiomeSource.class
+net/minecraft/core/Registry.m_6579_()Ljava/util/Set;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLBiomeSource.class
+net/minecraft/core/registries/Registries.f_256826_Lnet/minecraft/resources/ResourceKey;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLibEndBiomeSource.class
+net/minecraft/core/registries/Registries.f_256862_Lnet/minecraft/resources/ResourceKey;   # bclib.jar org/betterx/bclib/api/v2/levelgen/LevelGenUtil.class
+net/minecraft/server/MinecraftServer.m_129910_()Lnet/minecraft/world/level/storage/WorldData;   # tb.jar terrablender/util/LevelUtils.class
+net/minecraft/world/level/biome/BiomeGenerationSettings.m_47818_()Ljava/util/List;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLChunkGenerator.class
+net/minecraft/world/level/biome/BiomeSource.<init>()V   # bclib.jar org/betterx/bclib/api/v2/generator/BCLBiomeSource.class
+net/minecraft/world/level/biome/BiomeSource.f_47888_Lcom/mojang/serialization/Codec;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLChunkGenerator.class
+net/minecraft/world/level/biome/BiomeSource.m_203407_(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLBiomeSource.class
+net/minecraft/world/level/biome/BiomeSource.m_207840_()Ljava/util/Set;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLBiomeSource.class
+net/minecraft/world/level/biome/FeatureSorter.m_220603_(Ljava/util/List;Ljava/util/function/Function;Z)Ljava/util/List;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLChunkGenerator.class
+net/minecraft/world/level/chunk/ChunkGenerator.m_62218_()Lnet/minecraft/world/level/biome/BiomeSource;   # bclib.jar org/betterx/bclib/api/v2/generator/BCLBiomeSource.class
+net/minecraft/world/level/dimension/LevelStem.f_63975_()Lnet/minecraft/core/Holder;   # bclib.jar org/betterx/bclib/api/v2/levelgen/LevelGenUtil.class
+net/minecraft/world/level/dimension/LevelStem.f_63976_()Lnet/minecraft/world/level/chunk/ChunkGenerator;   # bclib.jar org/betterx/bclib/api/v2/levelgen/LevelGenEvents.class
+net/minecraft/world/level/levelgen/WorldOptions.m_245499_()J   # tb.jar terrablender/util/LevelUtils.class
+net/minecraft/world/level/storage/WorldData.m_246337_()Lnet/minecraft/world/level/levelgen/WorldOptions;   # tb.jar terrablender/util/LevelUtils.class

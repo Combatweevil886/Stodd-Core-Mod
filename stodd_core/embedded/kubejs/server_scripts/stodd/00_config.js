@@ -864,8 +864,8 @@ global.stodd.cfg = {
   // names, waystone, biome, landmarks or city, and whether it may be lifted or sunk. 01_content.js turns them into
   // islandThemes, islandNames and the rest. Island names: a made-up word from these syllables plus a word of its type.
   islandSyllables: ['ka', 'ro', 'mi', 'ze', 'tsu', 'na', 'vel', 'dor', 'shi', 'ra', 'ku', 'lo', 'bel', 'yu', 'gan', 'te', 'mor', 'ai'],
-  // Ocean counts as One Piece water (Sea Kings, marine ships), nothing else.
-  oceanTheme: 'one_piece',
+  // Which island type the open sea counts as (whose mobs may spawn there). 3.12: 'wild' - One Piece mobs are no longer limited to islands of a type.
+  oceanTheme: 'wild',
   islandPeakStep: 32,      // hill-climb step (blocks) used to find an island's centre; it is refined down to 8
   islandMergeRadius: 170,  // two hill-tops closer than this are the same island
   islandLinkRadius: 460,    // ...or this close AND joined by land

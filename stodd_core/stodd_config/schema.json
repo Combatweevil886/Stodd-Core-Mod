@@ -46,11 +46,11 @@
      "t": "key",
      "path": "oceanTheme",
      "key": "oceanTheme",
-     "def": "one_piece",
+     "def": "wild",
      "re": false,
      "note": "",
      "pre": [
-      "Ocean counts as One Piece water (Sea Kings, marine ships), nothing else."
+      "Which island type the open sea counts as (whose mobs may spawn there). 3.12: 'wild' - One Piece mobs are no longer limited to islands of a type."
      ]
     },
     {
@@ -5442,7 +5442,16 @@
      "key": "streamRadius",
      "def": 12,
      "re": false,
-     "note": "how wide each stream is (radius): wider than your ships. They rise just outside the cloud ring",
+     "note": "how wide each stream is (radius): wider than your ships. They rise from the sea outside the cloud ring (streamGap)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.streamGap",
+     "key": "streamGap",
+     "def": 28,
+     "re": false,
+     "note": "3.12: blocks of open sea between a stream and the cloud ring, so a big ship rising in one never catches on the cloud; at the top it is carried across onto the ring (0-96)",
      "pre": []
     },
     {
@@ -5470,6 +5479,15 @@
      "def": true,
      "re": false,
      "note": "ships in a Knock-Up Stream are carried up and set down on the cloud ring",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "laughTale.streamPlayers",
+     "key": "streamPlayers",
+     "def": true,
+     "re": false,
+     "note": "3.12: a player (and their boat) at the top of a stream is thrown across the gap onto the ring",
      "pre": []
     },
     {

@@ -232,7 +232,9 @@
         let b = BANDS[i]
         if (roll < b.lo || roll >= b.hi) continue
         let t = b.t, kind = kindOf(t)
-        let on = kind === 'city' ? !!(C.city && C.city.enabled && C.city.styles && C.city.styles[t.id]) : !!(C.makeover && C.makeover.enabled && C.makeover.themes && C.makeover.themes[t.id])
+        // 3.12: a plain special type (the Nether and Ender isles) needs no city style or makeover
+        let on = global.stoddKindOf(t) === 'plain' ? true
+          : kind === 'city' ? !!(C.city && C.city.enabled && C.city.styles && C.city.styles[t.id]) : !!(C.makeover && C.makeover.enabled && C.makeover.themes && C.makeover.themes[t.id])
         let far = dist >= (t.minOriginDistance != null ? t.minOriginDistance : ((C.city && C.city.minOriginDistance) || 0))
         if (on && far) th = t
         break
@@ -263,7 +265,7 @@
     } else {
       let cxm = (cx << 4) + 8, czm = (cz << 4) + 8
       if (sample(cxm, czm) < C.islandLandThreshold) {
-        let th = THEME[C.oceanTheme] || ROLLED[ROLLED.length - 1]
+        let th = THEME[C.oceanTheme] || THEME.wild || ROLLED[ROLLED.length - 1]
         result = { theme: th, ocean: true, label: 'Open Sea', peakX: cxm, peakZ: czm, key: 'sea' }
       } else {
         let r = regFor(level)

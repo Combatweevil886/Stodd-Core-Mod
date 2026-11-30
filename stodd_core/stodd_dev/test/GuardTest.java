@@ -24,6 +24,8 @@ public class GuardTest {
         check(c == GuardianSpecs.CASTLE, "specOf(ruined_sorcerer) is the castle");
         check(GuardianPlan.specOf("vihitor") != null && GuardianPlan.specOf("vihitor").template.contains("sky_temple"), "Vihitor keeps his temple");
         check(GuardianPlan.specOf("ryomengyo_lesser") != null && GuardianPlan.specOf("ryomengyo_lesser").template.contains("drowned_shrine"), "the Drowned Prince keeps his shrine (older worlds)");
+        // 3.12 (Patch396): with no list in the config the world generator uses 3.11's guardians, not 3.10's lesser bosses
+        check(String.valueOf(GuardianPlan.bossList(null)).equals("[ruined_sorcerer, drunken_captain, ryomengyo, vihitor]"), "the default road guardians are 3.11's: " + GuardianPlan.bossList(null));
         check(GuardianSpecs.specOf("nobody") == null && GuardianSpecs.specOf(null) == null, "an unknown boss has no 3.11 spec");
         for (GuardianPlan.Spec s : new GuardianPlan.Spec[] {w, c}) {
             String name = s.template.substring(s.template.indexOf('/') + 1);

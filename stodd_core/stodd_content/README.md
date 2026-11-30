@@ -18,10 +18,10 @@ config/stodd/content/
 * A file holds one definition `{ ... }`, or several: `{ "islands": [ {...}, {...} ] }` / `{ "bosses": [ ... ] }`
   (fields written beside the list apply to every entry in it).
 * **Same `id` as a built-in one = a change.** Write only the fields you change; everything else keeps the built-in value.
-  `{ "share": 0.08 }` in `islands/ember.json` makes Ember Isles twice as common. (No `id` in the file? The file name is used.)
+  `{ "weight": 16 }` in `islands/jungle.json` makes Jungle Isles about twice as common. (No `id` in the file? The file name is used.)
 * **A new `id` = a new island type or boss.**
 * Objects merge, everything else replaces: `"names": [...]` replaces the whole list. Put `+` after a name to add to a list
-  instead: `"names+": ["Inferno"]`, `"landmarks": { "scatter+": [ { "id": "ember_vent", "weight": 4 } ] }`.
+  instead: `"names+": ["Inferno"]`, `"biomes+": ["biomesoplenty:volcanic_plains"]`.
 * `"enabled": false` switches a type or boss off.
 * Comments (`//`, `/* */`, `#`) and trailing commas are allowed. Fields starting with `_` are ignored (use them for notes).
 * Mistakes are listed in the log (`[STODD Core] content error/warning`), by `/stodd content check`, and to operators when
@@ -50,26 +50,68 @@ config/stodd/content/
 Each island of the world gets ONE type. **Ordinary** types (with a `weight`) share the islands between them; **special**
 types (with a `share`) each take that share of all islands first. `sky` and `deep` are the lifted and sunken islands.
 
+Since STODD Core 3.12 the built-in types are **biome islands**: each is one family of biomes over the WHOLE island, with
+those biomes' own trees, plants, mobs and structures (vanilla's and every biome mod's) and nothing of STODD's on them but
+the waystone, the Poneglyphs and the road guardians' lairs. The old themed types (One Piece, Jujutsu, Arcane, Ember,
+Sakura, Overgrown Ruins, Crystal, Skull Cove and the 23 of 3.10) are gone; a file of yours that only changed one of them
+is left out (with a warning), and a `"kind"` makes it a type of your own again.
+
 ### Fields of every island type
 
 | field | what it does | example |
 |---|---|---|
-| `id` | the type's id (lower-case, `_`) | `"ember"` |
-| `order` | the order of the types (built-in: 10 ... 130). **Keep it for a type that is in use**: a new type is added after the others, so existing islands keep theirs | `140` |
-| `kind` | `plain` (natural terrain), `dressed` (biome, ground paint, landmarks), `city` (a city of 48 x 48 blocks), `sky`, `deep` | `"dressed"` |
+| `id` | the type's id (lower-case, `_`) | `"jungle"` |
+| `order` | the order of the types (built-in: 30 ... 310). **Keep it for a type that is in use**: a new type is added after the others, so existing islands keep theirs | `140` |
+| `kind` | `plain` (natural terrain: a climate or a biome list, below), `dressed` (biome, ground paint, landmarks), `city` (a city of 48 x 48 blocks), `sky`, `deep` | `"plain"` |
 | `enabled` | `false` = never used | `true` |
-| `name`, `color` | its name ("Now entering ... (Ember Isle)") and the colour of the name (a chat colour) | `"Ember Isle"`, `"red"` |
+| `name`, `color` | its name ("Now entering ... (Jungle Isle)") and the colour of the name (a chat colour) | `"Jungle Isle"`, `"dark_green"` |
 | `share` | special type: this share of ALL islands, 0-1 (0.04 = one in 25). The special shares together are capped at 95%. City kinds are also scaled by `city.rarity`, dressed ones by `makeover.rarity` (world.toml) | `0.04` |
-| `weight` | ordinary type: its weight among the ordinary types | `22` |
-| `minDistance` | never closer than this to 0,0 (blocks) | `600` |
+| `weight` | ordinary type: its weight among the ordinary types | `8` |
+| `minDistance` | special type (`share`): never closer than this to 0,0 (blocks). An ordinary type appears anywhere | `4000` |
 | `requiresMod` | only when a mod whose name or id matches this is installed (`null` = always) | `"/^malum/i"` |
 | `mobs.namespaces` | mobs of these mods only spawn on islands of this type | `["malum"]` |
 | `mobs.alsoFrom` | mobs of these other types may spawn here too | `["cyberpunk"]` |
 | `elevation` | **raising / lowering**: `"any"` = lifted or sunk like any island (the usual shares in `sky.json` / `deep.json`); `"ground"` = never; or `{ "sky": 0-1, "sunken": 0-1 }` = this share of its islands (a lifted or sunk island becomes a sky / sunken island, with their dressing) | `"ground"` |
-| `names` | the second word of its island names (the first is made up from `islandSyllables`) | `["Caldera", "Cinder"]` |
+| `names` | the second word of its island names (the first is made up from `islandSyllables`) | `["Canopy", "Vine"]` |
 | `waystone` | the waystone block at its centre (a `waystones:*` feature) | `"waystones:blackstone_waystone"` |
 | `locate` | words for `/stodd locate <word>` (default: the id without `_`; city kinds also answer to `city`) | `["neocity", "future"]` |
 | `templates` | landmark templates this type brings: `{ "<id>": { "size": [x, y, z], "foot": 3 } }`; `size` can be left out when the .nbt is in the jar or in `kubejs/data/stodd/structures/isle/<id>.nbt` (it is read from the file) | |
+
+### `kind: "plain"`: biome islands (3.12)
+
+| field | what it does |
+|---|---|
+| `climate` | the island's **temperature** and **humidity** everywhere on it, so the overworld fills it with the biomes of that climate (vanilla's and every TerraBlender biome mod's: Biomes O' Plenty, Biomes We've Gone, Nature's Spirit ...). A band - temperature `frozen`, `cold`, `temperate`, `warm`, `hot`; humidity `arid`, `dry`, `neutral`, `humid`, `wet` - or two as a range (`["arid", "wet"]`), or numbers `[-0.2, 0.1]` (-1 to 1). Left out: the climate the route gives that sea |
+| `biomes` | OR a list of biome ids - any biome, the Nether's and the End's too - that the island is made of, in patches of about 144 blocks: `["minecraft:crimson_forest", { "id": "betternether:nether_jungle", "weight": 3 }]`. A biome that is not installed is left out. The sea round the island (and under a floating one) keeps its own biomes. With a list, `climate` is only what the island has in a world made before 3.12 |
+
+| id | name | climate / biomes | weight / share | elevation |
+|---|---|---|---|---|
+| `wild` | Wild | the route's own climate | 14 | any |
+| `one_piece` | One Piece | hidden: only the route's last islands (Raftel's false twin, Laugh Tale), the route's own climate | - | any |
+| `frostbound` | Frostbound Isle | frozen, arid - wet: snowy plains and taiga, ice spikes, frozen peaks, the mods' frozen forests | 7 | **ground** |
+| `boreal` | Boreal Isle | cold, neutral - humid: taiga, spruce and fir | 8 | any |
+| `oldgrowth` | Old Growth Isle | cold, wet: old-growth taiga, the mods' redwoods (Jujutsu mobs too) | 8 | any |
+| `gloomwood` | Gloomwood Isle | temperate, wet: dark forests (Jujutsu's cursed spirits) | 8 | any |
+| `woodland` | Woodland Isle | temperate, neutral - humid: oak, birch, maple (Malum's spirits) | 9 | any |
+| `meadow` | Meadow Isle | temperate, arid - dry: flower forests, meadows, lavender | 8 | any |
+| `highland` | Highland Isle | cold, arid - dry: plains, windswept hills, tundra, moors | 6 | any |
+| `jungle` | Jungle Isle | warm, humid - wet: jungles and rainforests | 8 | any |
+| `savanna` | Savanna Isle | warm, arid - dry: savannas, acacia | 6 | any |
+| `desert` | Desert Isle | hot: deserts, badlands, dunes, mesas | 6 | any |
+| `nether` | Nether Isle | the Nether's biomes: vanilla's five, Better Nether's 23, Biomes O' Plenty's and Nether Expansion's | share 0.05, from 4000 | **ground** |
+| `end` | Ender Isle | the End's: Endergetic's poise forest, chorus highlands (`stodd:chorus_highlands`), midlands, barrens | share 0.04, from 6000 | **always floats** |
+
+* **The ground** of a Nether island is netherrack, with crimson / warped nylium, soul sand, basalt and gravel where its
+  biomes have them; an Ender island is end stone. (The Nether's and End's own ground rules belong to their dimensions.)
+* **Their structures** come with their biomes: fortresses and bastions (at Nether heights, so partly in the rock),
+  nether fossils, End cities. Piglins and hoglins turn into zombies outside the Nether, as they always do.
+* `stodd:chorus_highlands` is the End highlands without the return gateway (a gateway in the overworld leads nowhere);
+  Endergetic's poise forest has its return gateway taken out everywhere (`data/stodd/forge/biome_modifier/no_return_gateway.json`).
+* STODD's own structures (the waystone, Poneglyphs, the road guardians' lairs) stand on these islands too: their biome
+  tag `#stodd:has_structure/cells` holds the Nether's and the End's biomes since 3.12, and they never start in the
+  Nether or the End themselves.
+* The biome layer is the overworld's biome source wrapped once at server start (`stodd_core:islands` in level.dat). If it
+  cannot be put in, the log says so and the Nether and Ender isles keep their `climate` (hot and dry / temperate and dry).
 
 ### `kind: "dressed"`
 
@@ -99,39 +141,6 @@ Landmark templates are `stodd:isle/<id>`: a new one is a structure .nbt saved wi
 
 A plain type can carry a `city` block too: Night City (`cyberpunk`) does, used when `city.nightCity = true` in world.toml.
 
-### The 3.10 island types
-
-Twenty-three dressed types built on the pack's biome mods, each with its own centrepieces and landmarks (templates
-`stodd:isle/<id>_<name>`) and chests (`stodd:chests/isle_early`, `isle_mid`, `isle_late`). A type whose mod is missing is
-never used (`requiresMod`). The gentle ones may appear anywhere; the strange ones only far along the route (`minDistance`,
-in blocks from the start). Roaming bosses prefer the ones that suit them.
-
-| id | name | biome | minDistance | weight |
-|---|---|---|---|---|
-| `lavender` | Lavender Isle | `biomesoplenty:lavender_field` | 0 | 4 |
-| `orchard` | Orchard Isle | `biomeswevegone:orchard` | 0 | 4 |
-| `tropics` | Palm Atoll | `biomesoplenty:tropics` | 0 | 4 |
-| `maple` | Maple Isle | `biomesoplenty:maple_woods` | 4000 | 3 |
-| `bayou` | Bayou | `biomesoplenty:bayou` | 6000 | 3 |
-| `redwood` | Redwood Isle | `natures_spirit:redwood_forest` | 8000 | 3 |
-| `fungal` | Mushroom Reach | `biomesoplenty:fungal_jungle` | 10000 | 3 |
-| `pumpkin` | Pumpkin Hollow | `biomesoplenty:pumpkin_patch` | 12000 | 3 |
-| `jade` | Jade Peaks | `biomesoplenty:jade_cliffs` | 16000 | 3 |
-| `geyser` | Geyser Isle | `the_great_outdoors:grand_geyser_fields` | 18000 | 2 |
-| `dunes` | Dune Isle | `natures_spirit:scorched_dunes` | 20000 | 3 |
-| `pirate` | Pirate Haven | natural (the swashbucklers live there) | 20000 | 3 |
-| `mesa` | Red Rock Mesa | `biomeswevegone:red_rock_peaks` | 24000 | 3 |
-| `frost` | Frostfang Isle | `biomeswevegone:shattered_glacier` | 28000 | 3 |
-| `mystic` | Mystic Grove | `biomesoplenty:mystic_grove` | 30000 | 3 |
-| `aurora` | Aurora Isle | `biomesoplenty:auroral_garden` | 32000 | 2 |
-| `spider` | Spider Hollow | `biomesoplenty:dead_forest` | 40000 | 2 |
-| `witchwood` | Witchwood | `biomeswevegone:weeping_witch_forest` | 38000 | 3 |
-| `blackforest` | Black Forest | `biomeswevegone:black_forest` | 48000 | 3 |
-| `tangle` | Enchanted Tangle | `biomeswevegone:enchanted_tangle` | 54000 | 2 |
-| `wasteland` | Cursed Wastes | `biomesoplenty:wasteland` | 60000 | 3 |
-| `skyris` | Skyris Heights | `biomeswevegone:skyris_vale` | 64000 | 2 |
-| `dragon` | Dragon's Rest | `biomesoplenty:volcanic_plains` | 70000 | 2 |
-
 ### `sky.json` - the lifted islands (kind `sky`)
 
 | field | what it does | built-in |
@@ -151,10 +160,11 @@ in blocks from the start). Roaming bosses prefer the ones that suit them.
 | `clouds.width`, `clouds.edge`, `clouds.depth` | how far it reaches, the gap to the coast, how deep it is | `56`, `3`, `6` |
 | `clouds.sinkers` | origins that sink through it (as in water) | `["devil_fruit_user"]` |
 | `streams.count`, `streams.radius` | knock up streams from the sea to the cloud sea, per island | `1`, `10` |
-| `dressing.landmarks`, `dressing.density` | the odd sky ruin / shrine, and how many | `true`, `0.9` |
+| `thaw.enabled`, `thaw.temperature`, `thaw.reach` | a lifted or sunken island, and the sea round it out to `reach` blocks, is never colder than `temperature` (no ice sheets or icebergs in the way of its streams and drops) | `true`, `-0.4`, `112` |
+| `dressing.landmarks`, `dressing.density` | the sky landmarks (keep `true` for Vihitor's temple), and how many | `true`, `0.9` |
 | `dressing.extraPlants` | extra trees / flowers per 48 x 48 cell | `0` |
-| `dressing.styles` | plant styles: `[{ "name": "meadow", "features": [["minecraft:oak", 3], ...] }]` | 4 styles |
-| `dressing.scatter`, `dressing.foundation` | the sky landmarks and the block under them | |
+| `dressing.styles` | plant styles: `[{ "name": "meadow", "features": [["minecraft:oak", 3], ...] }]` | none since 3.12 |
+| `dressing.scatter`, `dressing.foundation` | the sky landmarks (`sky_ruin`, `sky_shrine`, `sky_obelisk`, `sky_hut`; none since 3.12) and the block under them | |
 
 Vihitor's Sacred Temple is in `bosses/vihitor.json` (`lair`).
 
@@ -176,7 +186,7 @@ Vihitor's Sacred Temple is in `bosses/vihitor.json` (`lair`).
 
 | `kind` | what it is |
 |---|---|
-| `scripted` | STODD's own fights: `vihitor`, `ryomengyo` (56_vihitor.js / 57_ryomengyo.js), since 3.11 `drunken_captain` and `ruined_sorcerer` (59_captain.js / 59_sorcerer.js), and `ryujin` (58_ryujin.js). The lesser copies `vihitor_lesser` and `ryomengyo_lesser` no longer guard a road: they are only met in older worlds whose temple or shrine was already built |
+| `scripted` | STODD's own fights: `vihitor`, `ryomengyo` (56_vihitor.js / 57_ryomengyo.js), since 3.11 `drunken_captain` and `ruined_sorcerer` (59_captain.js / 59_sorcerer.js), and `ryujin` (58_ryujin.js). The lesser copies `vihitor_lesser` and `ryomengyo_lesser` no longer guard a road. In a world from before 3.11 whose Road I or II still stands in their shrine or temple, the road passes to its new guardian when a player comes near (3.12), unless it was already won |
 | `custom` | **your own boss**: any entity, with your stats, bar, loot, title and bounty, fought where `spawn` says |
 | `mod` | a boss from another mod: the title / bounty it pays, where it roams the route (`bosses/route_bosses.json` lists the pack's), and optionally route tiers it joins |
 | `title` | not a boss, just a title (the King of the Pirates) |
@@ -198,7 +208,7 @@ Vihitor's Sacred Temple is in `bosses/vihitor.json` (`lair`).
 
 | field | what it does |
 |---|---|
-| `guardsRoad` | 1-4: guards that Road Poneglyph (its lair is built there: Vihitor's temple, Ryomen-Gyo's shrine, the Captain's Wreck, the Ruined Castle); 0 = none. Each road has one guardian: give a road to another boss and set 0 on the one it had. Lairs already built keep their boss; best in a new world |
+| `guardsRoad` | 1-4: guards that Road Poneglyph (its lair is built there: Vihitor's temple, Ryomen-Gyo's shrine, the Captain's Wreck, the Ruined Castle); 0 = none. Each road has one guardian: give a road to another boss and set 0 on the one it had. A lair already built for another boss is handed over when a player comes near, unless its road was won |
 | `lair` | Vihitor: `{ "enabled", "every", "minRadius" }` (his Sacred Temple); Ryomen-Gyo: `{ "enabled", "every", "buildRange" }` (his Drowned Shrines) |
 | `tuning` | every other knob of that fight (Haki, phases, cast gaps, domain ...), as listed in its file in `defaults/bosses` |
 | `base` | (the lesser ones) whose settings they take for everything they do not set |
@@ -289,19 +299,22 @@ changed was moved into this folder on the first start (files that say "Moved her
   Changing how common a type is changes which type the islands not generated yet get: best in a new world.
 * **More floating islands of one type**: `islands/wild.json` = `{ "elevation": { "sky": 0.4 } }`.
 * **Higher sky islands with a wider cloud sea**: `islands/sky.json` = `{ "terrain": { "height": 220 }, "clouds": { "width": 90 } }`.
-* **A new dressed island type**: `/stodd content new island frost like crystal`, edit `islands/frost.json` (name, share,
-  biome, paint, landmarks), restart.
+* **A new biome island type**: copy `examples/island_biomes.json` to `islands/`, give it a `climate` or a `biomes` list, restart.
+* **The sky ruins back**: `islands/sky.json` = `{ "dressing": { "scatter": [ { "id": "sky_ruin", "weight": 10 }, { "id": "sky_shrine", "weight": 10 } ] } }`.
+* **A new dressed island type** (landmarks and ground paint, as before 3.12): copy `examples/island_dressed.json`.
 * **A new city type**: copy `examples/island_city.json` to `islands/`, change it, restart.
 * **Wake the Drunken Captain with a drink of your own**: `bosses/drunken_captain.json` = `{ "id": "drunken_captain", "tuning": { "boozeItems": ["stodd:rum", "somemod:honey_wine"] } }`.
 * **No rite at the castle (the ring alone)**: `bosses/ruined_sorcerer.json` = `{ "id": "ruined_sorcerer", "tuning": { "wards": false } }`.
 * **Rename a boss / change its title or bounty**: `bosses/vihitor.json` = `{ "name": "...", "title": "...", "bounty": 1000000000 }`.
-* **A boss of your own on every Skull Cove**: copy `examples/boss_custom.json` to `bosses/`, set `entity`, stats,
-  `spawn.islandTypes: ["skull"]`, `/reload`, try it with `/stodd boss summon <id>`.
+* **A boss of your own on Desert Isles**: copy `examples/boss_custom.json` to `bosses/`, set `entity`, stats,
+  `spawn.islandTypes: ["desert"]`, `/reload`, try it with `/stodd boss summon <id>`.
 * **A modded boss as a route boss**: `bosses/ignis.json` = `{ "id": "cataclysm:ignis", "spawn": { "routeTiers": [5, 6] } }`.
 * **A boss of another mod roaming the route**: `bosses/my_boss.json` = `{ "kind": "mod", "entity": "somemod:big_bad", "title": "Big Bad's Bane",
-  "spawn": { "levels": [8, 14], "prefers": ["ember"] } }`, `/reload`.
+  "spawn": { "levels": [8, 14], "prefers": ["nether"] } }`, `/reload`.
 * **Meet a roaming boss later (or earlier)**: `bosses/naga.json` = `{ "id": "twilightforest:naga", "spawn": { "levels": [5, 10] } }`.
-* **Fewer (or none) of a 3.10 island type**: `islands/spider.json` = `{ "weight": 1 }` (or `{ "enabled": false }`). Best in a new world.
+* **Fewer (or none) of an island type**: `islands/desert.json` = `{ "weight": 1 }` (or `{ "enabled": false }`). Best in a new world.
+* **More Nether islands, nearer the start**: `islands/nether.json` = `{ "share": 0.1, "minDistance": 1500 }`.
+* **A floating Nether Isle now and then**: `islands/nether.json` = `{ "elevation": { "sky": 0.3 } }`.
 * **Ryujin's title or bounty**: `bosses/ryujin.json` = `{ "id": "stodd:ryujin", "title": "...", "bounty": 5000000000 }`; his fight itself is set in
   `[ryujin]` of progression.toml; `laughTale.finalBoss = false` puts the chest of the One Piece back without him.
 * **Stop one boss roaming**: `{ "id": "mutantmonsters:mutant_creeper", "spawn": { "levels": [] } }`. All of them: `routeBosses.roaming = false`.

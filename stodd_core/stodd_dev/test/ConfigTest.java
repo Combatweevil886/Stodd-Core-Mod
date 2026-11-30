@@ -54,7 +54,10 @@ public class ConfigTest {
             String sj = c.scriptJson();
             check(!sj.contains("\"skyIslands\""), "the config's script JSON leaves the content settings to 01_content.js");
             check(Files.exists(root.resolve("config/stodd/content/README.md")), "README written");
-            check(Files.exists(root.resolve("config/stodd/content/defaults/islands/ember.json")), "defaults written");
+            check(Files.exists(root.resolve("config/stodd/content/defaults/islands/desert.json")), "defaults written");
+            check(!Files.exists(root.resolve("config/stodd/content/defaults/islands/ember.json")), "no retired type in the defaults");
+            eq(c.value("islandThemes.nether.name"), "Nether Isle", "the Nether Isle");
+            eq(String.valueOf(c.value("islandTypes.end.elevation")), "{sky=1, sunken=0}", "the Ender Isle floats");
             check(Files.isDirectory(root.resolve("config/stodd/content/islands")), "islands folder made");
             String m = null;
             try { StoddConfig.set("skyIslands.height", "200"); } catch (IllegalArgumentException e) { m = e.getMessage(); }
@@ -71,14 +74,16 @@ public class ConfigTest {
             Files.createDirectories(d.resolve("tweaks"));
             Files.createDirectories(d.resolve("bosses"));
             Files.write(d.resolve("islands/sky.json"), "// higher sky islands\n{ \"terrain\": { \"height\": 230, }, \"clouds\": { \"width\": 80 }, share: \"common\" }".getBytes());
-            Files.write(d.resolve("islands/ember.json"), "{ \"share\": 0.08, \"elevation\": \"ground\", \"names+\": [\"Inferno\"], \"landmarks\": { \"scatter+\": [ { \"id\": \"crystal_spire\", \"weight\": 3 } ] } }".getBytes());
+            Files.write(d.resolve("islands/desert.json"), "{ \"share\": 0.08, \"elevation\": \"ground\", \"names+\": [\"Inferno\"] }".getBytes());
+            // an override of a type 3.12 retired: left out, with a warning
+            Files.write(d.resolve("islands/ember.json"), "{ \"share\": 0.08, \"names+\": [\"Inferno\"] }".getBytes());
             Files.write(d.resolve("islands/pirate_harbor.json"), ("{ \"kind\": \"city\", \"name\": \"Pirate Harbor\", \"color\": \"gold\", \"share\": 0.03, \"minDistance\": 1200,"
                     + " \"elevation\": { \"sky\": 0, \"sunken\": 0.5 }, \"names\": [\"Harbor\", \"Haven\"], \"waystone\": \"waystones:sandy_waystone\","
                     + " \"biome\": \"stodd:tribal\", \"city\": { \"like\": \"city_primitive\", \"plazas\": [\"tr_plaza\"] }, \"locate\": [\"harbor\"] }").getBytes());
             Files.write(d.resolve("islands/typo.json"), "{ \"kind\": \"dressed\", \"name\": \"Typo\", \"shar\": 0.01, \"weight\": 5, \"landmarks\": { \"center\": [\"no_such_template\"] } }".getBytes());
             Files.write(d.resolve("tweaks/mine.json"), "{ \"route.chains\": 8, \"bounty\": { \"noTitle\": \"Nobody\" } }".getBytes());
             Files.write(d.resolve("bosses/abyss.json"), ("{ \"kind\": \"custom\", \"name\": \"The Abyss Warden\", \"entity\": \"minecraft:warden\", \"health\": 1500, \"title\": \"Abyss Breaker\","
-                    + " \"bounty\": 200000000, \"loot\": [ { \"item\": \"minecraft:echo_shard\", \"min\": 4, \"max\": 8 } ], \"spawn\": { \"islandTypes\": [\"skull\"], \"chance\": 0.5, \"routeTiers\": [5] } }").getBytes());
+                    + " \"bounty\": 200000000, \"loot\": [ { \"item\": \"minecraft:echo_shard\", \"min\": 4, \"max\": 8 } ], \"spawn\": { \"islandTypes\": [\"desert\"], \"chance\": 0.5, \"routeTiers\": [5] } }").getBytes());
             Files.write(d.resolve("bosses/vihitor.json"), "{ \"health\": 5000, \"tuning\": { \"castGap\": 30 }, \"guardsRoad\": 0 }".getBytes());
             StoddConfig c = StoddConfig.load(root);
             eq(c.value("skyIslands.height"), 230L, "user sky height");
@@ -86,13 +91,14 @@ public class ConfigTest {
             eq(c.value("skyIslands.rarity"), "common", "user sky share word");
             eq(c.skyChance(), 0.3, "skyChance common");
             eq(c.value("route.chains"), 8L, "tweak beats the toml");
-            eq(c.value("islandThemes.ember.chance"), 0.08, "ember share");
+            eq(c.value("islandThemes.desert.chance"), 0.08, "desert share");
+            check(c.value("islandThemes.ember.chance") == null && c.value("islandThemes.ember.name") == null, "a retired type stays retired");
             eq(c.value("vihitor.health"), 5000L, "vihitor health");
             eq(c.value("vihitor.castGap"), 30L, "vihitor tuning");
             eq(c.value("vihitor.attack"), 30L, "vihitor keeps the rest");
             eq(String.valueOf(c.value("roadGuardians.bosses")), "[ruined_sorcerer, drunken_captain, ryomengyo, none]", "vihitor guards no road");
             @SuppressWarnings("unchecked")
-            List<Object> names = (List<Object>) c.value("islandNames.ember");
+            List<Object> names = (List<Object>) c.value("islandNames.desert");
             eq(names.size(), 7, "names+ appends");
             @SuppressWarnings("unchecked")
             Map<String, Object> st = (Map<String, Object>) c.value("city.styles.pirate_harbor");
@@ -102,14 +108,15 @@ public class ConfigTest {
             eq(String.valueOf(c.value("locate.groups.harbor")), "[pirate_harbor]", "locate word");
             check(String.valueOf(c.value("locate.groups.city")).contains("pirate_harbor"), "city kind joins the city group");
             check(stodd.core.content.TypeRules.isCity("pirate_harbor"), "TypeRules: pirate_harbor is a city");
-            check(!stodd.core.content.TypeRules.isCity("ember"), "TypeRules: ember is not");
+            check(!stodd.core.content.TypeRules.isCity("desert"), "TypeRules: desert is not");
             check(stodd.core.content.TypeRules.isCity("city_zzz"), "TypeRules: unknown city_ prefix falls back");
-            double[] sh = stodd.core.content.TypeRules.sharesOf("ember");
-            check(sh != null && sh[0] == 0 && sh[1] == 0, "ember ground");
+            double[] sh = stodd.core.content.TypeRules.sharesOf("desert");
+            check(sh != null && sh[0] == 0 && sh[1] == 0, "desert ground");
             sh = stodd.core.content.TypeRules.sharesOf("pirate_harbor");
             check(sh != null && sh[0] == 0 && sh[1] == 0.5, "pirate_harbor shares");
             String probs = Content.problems();
             check(probs.contains("shar") && probs.contains("did you mean") && probs.contains("no_such_template"), "problems found: " + probs);
+            check(probs.contains("ember") && probs.contains("retired"), "the retired override is reported: " + probs);
             String sj = Content.scriptJson();
             check(sj.contains("\"Nobody\"") && sj.contains("\"abyss\"") && sj.contains("Abyss Breaker"), "script json has the tweak and the boss");
             Object o = Lenient.parse(sj);
@@ -130,14 +137,16 @@ public class ConfigTest {
             String w = read(root.resolve("config/stodd/world.toml"));
             check(!w.contains("skyIslands") && !w.contains("does not know"), "old world.toml rewritten without them");
             eq(c.value("skyIslands.height"), 222L, "migrated sky height");
-            eq(c.value("islandThemes.ember.chance"), 0.09, "migrated ember chance");
+            check(c.value("islandThemes.ember.chance") == null, "an old setting of a retired type is not brought back");
+            eq(c.value("islandThemes.city.chance"), 0.125, "migrated city chance");
             eq(c.value("vihitor.health"), 4321L, "migrated vihitor health");
             eq(c.value("skyIslands.rarity"), "rare", "migrated rarity");
             eq(String.valueOf(c.value("roadGuardians.bosses")), "[vihitor, ryomengyo, none, none]", "migrated roads");
-            check(Files.exists(d.resolve("islands/sky.json")) && Files.exists(d.resolve("islands/ember.json")) && Files.exists(d.resolve("bosses/vihitor.json")), "override files written");
+            check(Files.exists(d.resolve("islands/sky.json")) && Files.exists(d.resolve("islands/city.json")) && Files.exists(d.resolve("bosses/vihitor.json")), "override files written");
+            check(Content.problems().contains("retired"), "the retired settings are reported: " + Content.problems());
             String sky = read(d.resolve("islands/sky.json"));
             check(sky.contains("\"share\": \"rare\"") && sky.contains("222"), "sky.json content: " + sky);
-            check(!Files.exists(d.resolve("islands/wild.json")), "unchanged types get no file");
+            check(!Files.exists(d.resolve("islands/boreal.json")) && !Files.exists(d.resolve("islands/ember.json")), "unchanged and retired types get no file");
             String t = read(d.resolve("bosses/king_of_the_pirates.json"));
             check(t.contains("Pirate King"), "title renamed: " + t);
             System.out.println(read(d.resolve("bosses/vihitor.json")));

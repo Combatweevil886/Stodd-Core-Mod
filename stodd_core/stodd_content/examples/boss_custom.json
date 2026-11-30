@@ -24,7 +24,7 @@
     { "item": "minecraft:netherite_ingot|minecraft:diamond_block", "min": 1, "max": 2, "chance": 0.5 }
   ],
   "spawn": {
-    "islandTypes": ["skull"],     // fought on islands of these types (a ring of braziers round the waystone, like route bosses)
+    "islandTypes": ["desert"],    // fought on islands of these types (a ring of braziers round the waystone, like route bosses)
     "chance": 0.5,                // ...on this share of them
     "routeTiers": [5],            // and/or one of the candidates of the route's boss islands of these tiers (1-6)
     // "levels": [14, 20],        // and/or a roaming boss on ordinary islands of these levels (like bosses/route_bosses.json)

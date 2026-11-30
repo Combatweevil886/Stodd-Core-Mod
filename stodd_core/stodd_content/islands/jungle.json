@@ -1,0 +1,19 @@
+// Jungle Isle (STODD Core 3.12): Hot and wet: jungles, bamboo jungles, the mods' rainforests and tropics.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "jungle",
+  "order": 270,
+  "kind": "plain",
+  "name": "Jungle Isle",
+  "color": "dark_green",
+  "weight": 8,
+  "requiresMod": null,
+  "mobs": {"namespaces": []},
+  "elevation": "any",
+  "names": ["Canopy", "Vine", "Rainwood", "Tangle", "Liana", "Verdant"],
+  "waystone": "waystones:mossy_waystone",
+  "locate": ["jungle", "rainforest", "tropical"],
+  "climate": {"temperature": "warm", "humidity": ["humid", "wet"]}
+}

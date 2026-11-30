@@ -255,7 +255,7 @@
       if (text.indexOf(w) >= 0) hits.push({ n: near[k].n, i: i })
     }
     head(src, 'Nearest islands matching "' + w + '"')
-    if (hits.length === 0) { say(src, Text.gray('None among the 160 nearest islands. Kinds look like: One Piece, Jujutsu, Night City, Arcane, Wild, City, Neo City, Tribal Town, Ember Isle, Sakura Isle, Overgrown Ruins, Crystal Isle, Skull Cove, Sky, Sunken.')); return 0 }
+    if (hits.length === 0) { say(src, Text.gray('None among the 160 nearest islands. Kinds look like: Wild, Frostbound, Boreal, Old Growth, Gloomwood, Woodland, Meadow, Highland, Jungle, Savanna, Desert, Nether, Ender, Night City, City, Neo City, Tribal Town, Sky, Sunken.')); return 0 }
     hits.forEach(h => {
       let line = Text.yellow(h.i.name).append(Text.white('  ' + h.i.kind)).append(Text.gray('  ' + label(h.n) + '  ' + h.i.x + ', ' + h.i.z + '  ' + whereLine(a, h.i.x, h.i.z)))
       say(src, click(line, '/stodd test tp island ' + Number(h.n.id), 'Click to go there'))

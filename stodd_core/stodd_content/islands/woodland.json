@@ -1,0 +1,19 @@
+// Woodland Isle (STODD Core 3.12): Temperate woods: oak and birch forests, old-growth birch, the mods' maple and seasonal forests. Malum's spirits live here.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "woodland",
+  "order": 240,
+  "kind": "plain",
+  "name": "Woodland Isle",
+  "color": "green",
+  "weight": 9,
+  "requiresMod": null,
+  "mobs": {"namespaces": ["malum"]},
+  "elevation": "any",
+  "names": ["Glade", "Grove", "Birchwood", "Oakvale", "Woodhollow", "Leafmere"],
+  "waystone": "waystones:mossy_waystone",
+  "locate": ["woodland", "forest", "birch"],
+  "climate": {"temperature": "temperate", "humidity": ["neutral", "humid"]}
+}

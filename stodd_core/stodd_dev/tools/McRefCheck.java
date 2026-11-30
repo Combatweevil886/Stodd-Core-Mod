@@ -27,8 +27,15 @@ public class McRefCheck {
     public static void main(String[] a) throws Exception {
         Path tree = Paths.get(a[0]);
         Set<Path> mine = new HashSet<>();
-        for (int i = 1; i < a.length; i++) mine.add(tree.resolve(a[i]).normalize());
         Set<String> known = new HashSet<>();
+        for (int i = 1; i < a.length; i++) {
+            // 3.12: a .txt of names checked against another mod's classes (one per line: owner.name+desc  # where)
+            if (a[i].endsWith(".txt")) {
+                for (String l : Files.readAllLines(Paths.get(a[i]))) { String t = l.replaceAll("#.*", "").trim(); if (!t.isEmpty()) known.add(t); }
+                continue;
+            }
+            mine.add(tree.resolve(a[i]).normalize());
+        }
         try (var w = Files.walk(tree.resolve("stodd"))) {
             for (Path p : (Iterable<Path>) w::iterator) if (p.toString().endsWith(".class") && !mine.contains(p.normalize())) known.addAll(refs(Files.readAllBytes(p)));
         }

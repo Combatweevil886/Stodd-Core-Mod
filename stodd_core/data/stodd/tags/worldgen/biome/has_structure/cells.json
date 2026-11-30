@@ -46,6 +46,22 @@
       "id": "stodd:tribal",
       "required": false
     },
-    "stodd:night_city"
+    "stodd:night_city",
+    {
+      "id": "#minecraft:is_nether",
+      "required": false
+    },
+    {
+      "id": "#minecraft:is_end",
+      "required": false
+    },
+    {
+      "id": "stodd:chorus_highlands",
+      "required": false
+    },
+    {
+      "id": "endergetic:poise_forest",
+      "required": false
+    }
   ]
 }

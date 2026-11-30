@@ -1,0 +1,8 @@
+{
+  "type": "forge:remove_features",
+  "biomes": "#stodd:no_return_gateway",
+  "features": "minecraft:end_gateway_return",
+  "steps": [
+    "surface_structures"
+  ]
+}
