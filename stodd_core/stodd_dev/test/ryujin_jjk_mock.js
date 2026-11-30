@@ -88,6 +88,7 @@ const S = {
 }
 const techs = []
 let unlocked = null
+S.domainSources = []
 ctx.global.stodd = S
 vm.createContext(ctx)
 vm.runInContext(fs.readFileSync(path.join(dir, '58_ryujin.js'), 'utf8'), ctx, { filename: '58_ryujin.js' })
@@ -167,6 +168,27 @@ p2.limitless = 0
 for (let i = 0; i < 300; i++) tick()
 check(p2.limitless === 0, 'a domain of your own holds it off')
 delete p2.fx['jujutsucraft:domain_expansion']
+// 3.13.1: Conqueror's Haki against the Unlimited Void
+let doms = S.domainSources[0](p1, 24)
+check(doms.length === 1 && doms[0].name === 'Unlimited Void' && doms[0].level === 20 && doms[0].e === f.boss, 'his Unlimited Void is judged by his script (level 20), not as a plain mob\'s domain')
+doms[0].cancel(p1)
+check(!f.boss.fx['jujutsucraft:domain_expansion'] && !doms[0].active(), 'shattered: Jujutsu Craft\'s domain effect is taken off him, so it closes')
+let c0 = casts.filter(c => c === 220).length
+p1.limitless = 0
+for (let i = 0; i < 560; i++) tick()
+check(casts.filter(c => c === 220).length === c0 && !f.boss.fx['jujutsucraft:domain_expansion'], 'no new Unlimited Void while it lies shattered: ' + (casts.filter(c => c === 220).length - c0))
+for (let i = 0; i < 120; i++) tick()
+check(casts.filter(c => c === 220).length > c0 && f.boss.fx['jujutsucraft:domain_expansion'], 'then he opens it again')
+doms = S.domainSources[0](p1, 24)
+doms[0].hold(true)
+check(!f.boss.fx['jujutsucraft:domain_expansion'] && doms[0].active(), 'a clash suspends it (closed, still counted as his domain in the clash)')
+c0 = casts.filter(c => c === 220).length
+for (let i = 0; i < 200; i++) tick()
+check(casts.filter(c => c === 220).length === c0, 'not cast again while the clash runs')
+doms[0].hold(false, 'won')
+for (let i = 0; i < 20; i++) tick()
+check(casts.filter(c => c === 220).length > c0 && f.boss.fx['jujutsucraft:domain_expansion'], 'he wins the clash: open again at once')
+check(errors.length === 0, 'no errors round Conqueror\'s Haki: ' + errors.slice(0, 3).join(' | '))
 // no healing comes back inside his domain
 p1.hp = 100; f.heal = {}
 tick()

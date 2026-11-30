@@ -5156,7 +5156,7 @@
      "path": "domainClash",
      "pre": [
       "---- CONQUEROR'S HAKI AGAINST DOMAIN EXPANSIONS (25_domain_clash.js)",
-      "Conqueror's Haki (True Prime Piece) judges every Domain Expansion (Jujutsu Craft, and Ryomen-Gyo's Malevolent Shrine)",
+      "Conqueror's Haki (True Prime Piece) judges every Domain Expansion (Jujutsu Craft's, Ryomen-Gyo's Malevolent Shrine, Ryujin's)",
       "within range by STODD level: a higher-level Haki user shatters the domain; at the same level the two clash for",
       "clashTicks and whoever has the larger share of their health left wins (a tie keeps the domain); a lower level does nothing."
      ]
@@ -5203,7 +5203,7 @@
      "key": "mobLevel",
      "def": 10,
      "re": false,
-     "note": "the level of a creature's domain when it has no STODD boss level",
+     "note": "the level of a creature's domain when it has no STODD boss level (3.13.1: stodd_domain_level in its persistent data comes first)",
      "pre": []
     },
     {
@@ -5536,7 +5536,9 @@
       "healPerSecond": 0.02,
       "healStore": 0.25,
       "infinityWall": 0.85,
-      "jjk": true
+      "jjk": true,
+      "domainLevel": 20,
+      "domainBreakTicks": 600
      },
      "re": false,
      "note": "",
@@ -5548,7 +5550,9 @@
       "3.13: might = x his health and every blow, on top of health / damage; trueDamage = x the share of a fighter's max health each",
       "blow takes whatever their armour (stodd:limitless damage); while he fights a fighter heals at most healPerSecond of their max",
       "health a second, beyond a store of healStore (none refills inside his domain); infinityWall = share of a blow Infinity stops",
-      "unless the attacker has Armament Haki or Domain Amplification; jjk = his Blue, Red, Hollow Purple and domain are Jujutsu Craft's own."
+      "unless the attacker has Armament Haki or Domain Amplification; jjk = his Blue, Red, Hollow Purple and domain are Jujutsu Craft's own.",
+      "3.13.1: domainLevel = his domain's level against Conqueror's Haki (domainClash: a higher-level Haki user shatters it, the same",
+      "level clashes with him); domainBreakTicks = how long a shattered domain stays shut."
      ]
     },
     {

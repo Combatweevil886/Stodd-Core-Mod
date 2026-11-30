@@ -37,6 +37,11 @@
 //       health (regeneration, reverse cursed technique, potions, any mod's healing alike), beyond a store of healStore for one
 //       big heal now and then; inside his domain the store does not refill
 //     might (1.6) raises his health and every blow; his moves come faster
+//   3.13.1 - CONQUEROR'S HAKI AGAINST HIS DOMAIN, the rule every domain follows (25_domain_clash.js, as Ryomen-Gyo's
+//     Malevolent Shrine): Conqueror's Haki let loose near him or inside his domain judges it at domainLevel (20). A higher
+//     STODD level shatters it: it closes, he staggers, and it stays shut for domainBreakTicks (30 s). The same level clashes
+//     with him: the domain is suspended (no sure hit, no healing lock) while the two fight on; if he wins it opens again at
+//     once, if he loses it is shattered. A lower level breaks against it.
 //   His title (Sovereign Breaker) and bounty come from config/stodd/content/bosses/ryujin.json (32_bounty.js).
 //   /stodd ryujin            the state of the fight
 //   /stodd ryujin summon [sovereign|hybrid|dragon]   operators (3.11): a test fight where you stand, in that form; his
@@ -56,7 +61,8 @@
     arenaRadius: 60, leaveAfterTicks: 2400,
     domainRadius: 34, domainEvery: 140, domainTicks: 30,
     name: 'Ryujin', titleName: 'Ryujin, Sovereign of the Last Sea',
-    might: 1.6, trueDamage: 1.0, healPerSecond: 0.02, healStore: 0.25, infinityWall: 0.85, jjk: true
+    might: 1.6, trueDamage: 1.0, healPerSecond: 0.02, healStore: 0.25, infinityWall: 0.85, jjk: true,
+    domainLevel: 20, domainBreakTicks: 600
   }, S.cfg.ryujin || {})
   if (R.enabled === false) { console.info('[STODD] Ryujin is switched off (ryujin.enabled = false)'); return }
   let num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d)
@@ -293,7 +299,7 @@
   // healStore of it (for one big heal now and then: a last stand, a potion). Inside his domain the store does not refill.
   // What is over is taken back - from absorption first - whatever healed it (regeneration, reverse cursed technique, mods).
   function inVoid(f, p) {
-    if (f.phase !== 2 || f.boss == null) return false
+    if (!voidStands(f)) return false
     let c = f.voidAt || P(f.boss)
     return d3(P(p), c) <= num(R.domainRadius, 34)
   }
@@ -486,6 +492,8 @@
     try { e.setPose(Pose.EMERGING) } catch (x) { }
     barShow(f)
     f.cast = null
+    f.voidHeld = false                  // 3.13.1: a clash or a shattering belongs to the old body's domain
+    f.voidBroken = 0
     if (phase === 2) {
       if (!jjk()) title(f, 'DOMAIN EXPANSION', 'Boundless Void', 'dark_purple')    // 3.13: with Jujutsu Craft, its Unlimited Void announces itself
       say(f, '[' + R.name + '] "You stand inside me now. Everything, all at once."', 'light_purple')
@@ -975,8 +983,74 @@
     } catch (e) { }
     return P(f.boss)
   }
+  // is his domain standing now? (not while a clash with Conqueror's Haki holds it, nor while it lies shattered)
+  function voidStands(f) {
+    if (f.phase !== 2 || f.boss == null || f.voidHeld === true || (f.voidBroken || 0) > f.t) return false
+    if (jjk() && f.voidTry !== false) return voidUp(f)
+    return true
+  }
+  function voidClose(f) {
+    if (f.cast != null && f.cast.n === 20) stopCast(f)
+    let de = effectOf('jujutsucraft:domain_expansion')
+    try { if (de != null && f.boss != null && f.boss.hasEffect(de)) f.boss.removeEffect(de) } catch (e) { }   // JJK closes it its own way
+    f.voidCast = null
+    f.voidAt = null
+  }
+  // 3.13.1: Conqueror's Haki shatters it (25_domain_clash.js calls this)
+  function voidShatter(f) {
+    f.voidHeld = false
+    if (f.phase !== 2 || f.boss == null) return
+    voidClose(f)
+    f.voidBroken = f.t + Math.max(100, Math.round(num(R.domainBreakTicks, 600)))
+    f.voidNext = f.voidBroken
+    let b = P(f.boss)
+    effect(f.boss, 'minecraft:slowness', 60, 3)
+    sound(f, 'minecraft:block.glass.break', b, 4, 0.5)
+    part(f, 'minecraft:end_rod', { x: b.x, y: b.y + 6, z: b.z }, 6, 4, 6, 0.3, 120)
+    say(f, '[' + R.name + '] "My void... broken by a mere roar of will?"', 'light_purple')
+  }
+  function voidHold(f, on, outcome) {
+    if (on) {
+      voidClose(f)
+      f.voidHeld = true
+      say(f, '[' + R.name + '] "You would set your will against the Limitless? Come, then."', 'light_purple')
+      return
+    }
+    f.voidHeld = false
+    if (outcome === 'won' && f.phase === 2 && f.boss != null) {
+      f.voidBroken = 0
+      f.voidNext = 0                     // open again at once
+      f.domainAt = f.t
+      if (!(jjk() && f.voidTry !== false)) title(f, 'DOMAIN EXPANSION', 'Boundless Void', 'dark_purple')
+    }
+  }
+  if (S.registerDomain || S.domainSources) {
+    let reg = S.registerDomain || (fn => S.domainSources.push(fn))
+    reg(function (user, range) {
+      let f = fight
+      if (f == null || f.boss == null || f.phase !== 2) return []
+      if (!voidStands(f) && f.voidHeld !== true) return []
+      let u = P(user), c = f.voidAt || P(f.boss)
+      if (d3(u, P(f.boss)) > range && d3(u, c) > num(R.domainRadius, 34) + 4) return []
+      let body = f.boss
+      return [{
+        e: body, level: Math.round(num(R.domainLevel, 20)),
+        name: jjk() && f.voidTry !== false ? 'Unlimited Void' : 'Boundless Void',
+        active: () => fight === f && f.boss === body && (voidStands(f) || f.voidHeld === true),
+        cancel: () => { if (fight === f) voidShatter(f) },
+        hold: (on, outcome) => { if (fight === f) voidHold(f, on, outcome) }
+      }]
+    })
+  }
   function domain(f) {
     if (f.phase !== 2 || f.boss == null) { f.voidAt = null; return }
+    if (f.voidHeld === true) { f.voidAt = null; return }            // a clash with Conqueror's Haki holds it
+    if (f.voidBroken) {
+      if (f.voidBroken > f.t) { f.voidAt = null; return }           // shattered: shut for a while
+      f.voidBroken = 0
+      f.domainAt = f.t
+      if (!(jjk() && f.voidTry !== false)) title(f, 'DOMAIN EXPANSION', 'Boundless Void', 'dark_purple')
+    }
     let r = num(R.domainRadius, 34), b = P(f.boss)
     let useJJK = jjk() && f.voidTry !== false
     if (useJJK) {

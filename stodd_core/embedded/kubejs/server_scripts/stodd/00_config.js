@@ -501,7 +501,10 @@ global.stodd.cfg = {
             // fights, the most a fighter heals a second (and in one go now and then; none refills in his domain); infinityWall =
             // what Infinity stops unless the attacker has Armament Haki or Domain Amplification; jjk = his Blue, Red, Hollow
             // Purple and domain are Jujutsu Craft's own when it is installed
-            might: 1.6, trueDamage: 1.0, healPerSecond: 0.02, healStore: 0.25, infinityWall: 0.85, jjk: true },
+            might: 1.6, trueDamage: 1.0, healPerSecond: 0.02, healStore: 0.25, infinityWall: 0.85, jjk: true,
+            // 3.13.1: domainLevel = his domain's level against Conqueror's Haki (domainClash: a higher-level Haki user shatters
+            // it, the same level clashes with him); domainBreakTicks = how long a shattered domain stays shut
+            domainLevel: 20, domainBreakTicks: 600 },
 
   // -------------------------------------------------------------- 3.10 SUMMONING ITEMS IN CHESTS (73_summon_loot.js)
   // The Sacred Charm, the Drowned Finger and the other mods' summoning items, keys and boss-finding eyes in natural chests:
@@ -828,7 +831,7 @@ global.stodd.cfg = {
 
 
   // ------------------------------------------------- CONQUEROR'S HAKI AGAINST DOMAIN EXPANSIONS (25_domain_clash.js)
-  // Conqueror's Haki (True Prime Piece) judges every Domain Expansion (Jujutsu Craft, and Ryomen-Gyo's Malevolent Shrine)
+  // Conqueror's Haki (True Prime Piece) judges every Domain Expansion (Jujutsu Craft's, Ryomen-Gyo's Malevolent Shrine, Ryujin's)
   // within range by STODD level: a higher-level Haki user shatters the domain; at the same level the two clash for
   // clashTicks and whoever has the larger share of their health left wins (a tie keeps the domain); a lower level does nothing.
   domainClash: {
@@ -836,7 +839,7 @@ global.stodd.cfg = {
     range: 24,                  // how far Conqueror's Haki reaches for a domain (blocks)
     clashTicks: 1200,           // how long a clash lasts (60 s)
     leash: 64,                  // run farther than this from the other side and you lose the clash
-    mobLevel: 10                // the level of a creature's domain when it has no STODD boss level
+    mobLevel: 10                // the level of a creature's domain when it has no STODD boss level (3.13.1: stodd_domain_level in its persistent data comes first)
   },
   // ------------------------------------------------------- THE CUSTOM BOSSES (56_vihitor.js, 57_ryomengyo.js, 70_road_guardians.js)
   // Since STODD Core 3.9 every boss is one file in config/stodd/content/bosses: vihitor.json, ryomengyo.json,

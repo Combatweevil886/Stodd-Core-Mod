@@ -11,7 +11,7 @@
   },
   {
    "type": "patchouli:text",
-   "text": "Conqueror's Haki judges every Domain Expansion within 24 blocks by level.$(br2)$(li)Higher level than the domain's caster: the domain shatters.$(li)The same level: a 60-second clash; whoever keeps the larger share of their health wins, and a tie keeps the domain.$(li)Lower: your Haki breaks against it.",
+   "text": "Conqueror's Haki judges every Domain Expansion within 24 blocks by level: Jujutsu Craft's, Ryomen-Gyo's Malevolent Shrine and Ryujin's void alike.$(br2)$(li)Higher level than the domain's caster: the domain shatters.$(li)The same level: a 60-second clash; whoever keeps the larger share of their health wins, and a tie keeps the domain.$(li)Lower: your Haki breaks against it.",
    "title": "Conqueror's against domains"
   },
   {

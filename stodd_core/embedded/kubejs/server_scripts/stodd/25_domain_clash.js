@@ -9,8 +9,14 @@
 //                                          shatters. The domain's user wins: the domain holds and the Haki user staggers.
 //                                          Dying, logging out or running off (leash) loses the clash at once.
 //     lower level                          the Haki breaks against the domain; nothing happens
-//   Domains: any creature with JJK's domain_expansion effect (players by their STODD level, others by their boss level or
-//   mobLevel), plus any a script registers in S.domainSources (Ryomen-Gyo's Malevolent Shrine, 57_ryomengyo.js).
+//   Domains (3.13.1: every domain in the pack follows this one rule):
+//     any creature with JJK's domain_expansion effect - players by their STODD level, others by stodd_domain_level in their
+//       persistent data if set (any script, datapack or command can set it), else their boss level, else mobLevel;
+//     any domain a script registers in S.domainSources (S.registerDomain): Ryomen-Gyo's Malevolent Shrine (57_ryomengyo.js)
+//       and Ryujin's Unlimited Void / Boundless Void (58_ryujin.js). A script's entry for a creature replaces the plain JJK
+//       one, so a boss whose domain is JJK's own is judged by its script's level and closes the way its script says.
+//   A registered domain: { e, level, name, active(), cancel(by), hold(on, outcome) } - cancel shatters it; hold(true) suspends
+//   it for a clash, hold(false, 'won' | 'lost') ends the clash (lost: cancel has already run).
 //   Conqueror's from a script (Vihitor, 56_vihitor.js) goes through S.conquerorsBurst(entity, level, range).
 // Settings: domainClash in 00_config.js / config/stodd/progression.toml.
 ;(function () {
@@ -18,6 +24,7 @@
   if (!S || !S.ready) { console.error('[STODD] 05_util.js failed to load - 25_domain_clash.js disabled'); return }
   let X = S.cfg.domainClash || { enabled: false }
   S.domainSources = S.domainSources || []
+  S.registerDomain = fn => { if (typeof fn === 'function') S.domainSources.push(fn) }
   if (X.enabled === false) return
   let num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d)
   let RANGE = Math.max(4, num(X.range, 24))
@@ -53,6 +60,7 @@
   function alive(e) { try { return e != null && !e.isRemoved() && e.isAlive() } catch (x) { return false } }
   function levelOfEntity(e) {
     if (isPlayer(e)) { try { return S.getLevel(e) } catch (x) { return 1 } }
+    try { let dl = e.getPersistentData().getInt('stodd_domain_level'); if (dl > 0) return dl } catch (x) { }   // 3.13.1
     try { let l = e.getPersistentData().getInt('stodd_blvl'); if (l > 0) return S.bossLevelCap ? Math.min(l, S.bossLevelCap()) : l } catch (x) { }
     return MOB_LEVEL
   }
@@ -95,7 +103,20 @@
     }
   }
   function domainsNear(user, range) {
-    let out = []
+    // the scripts' domains first: a creature one of them names is judged by that entry alone, not again as a plain JJK domain
+    let out = [], claimed = {}, me = S.uuidOf(user)    // by UUID: KubeJS 6 hands every event a new wrapper of one entity
+    S.domainSources.forEach(fn => {
+      try {
+        (fn(user, range) || []).forEach(d => {
+          if (!d || !d.e) return
+          let k = S.uuidOf(d.e)
+          if (k === me) return
+          if (k != null && claimed[k]) return
+          if (k != null) claimed[k] = true
+          out.push(d)
+        })
+      } catch (x) { console.warn('[STODD] domain source: ' + x) }
+    })
     if (DOMAIN != null) {
       let list = null
       try { list = user.level.getEntitiesWithin(user.boundingBox.inflate(range)) } catch (e) { list = null }
@@ -103,16 +124,14 @@
       for (let i = 0; i < arr.length; i++) {
         let e = arr[i]
         try {
-          if (e == null || e === user || !e.isLiving() || !alive(e)) continue
+          if (e == null || S.uuidOf(e) === me || !e.isLiving() || !alive(e)) continue
           if (!e.hasEffect(DOMAIN)) continue
+          if (claimed[S.uuidOf(e)]) continue
           if (dist(P(e), P(user)) > range) continue
           out.push(jjkDomain(e))
         } catch (x) { }
       }
     }
-    S.domainSources.forEach(fn => {
-      try { (fn(user, range) || []).forEach(d => { if (d && d.e && d.e !== user) out.push(d) }) } catch (x) { console.warn('[STODD] domain source: ' + x) }
-    })
     return out
   }
 

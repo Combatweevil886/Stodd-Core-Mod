@@ -41,6 +41,11 @@
   },
   {
    "type": "patchouli:text",
+   "title": "Breaking the void",
+   "text": "Let loose $(thing)Conqueror's Haki$() near him or inside his domain and it is judged like any other: his domain stands at level 20.$(br2)At level 20 the two of you clash for a minute. Meanwhile the void is suspended: no sure hit, and your healing store refills. End with a larger share of your health than he has of his and it shatters, shut for 30 seconds; fall short and it opens again at once."
+  },
+  {
+   "type": "patchouli:text",
    "title": "III. The Boundless Dragon",
    "text": "At a quarter he becomes a winged dragon and takes to the air: breath that burns along a line, storms of lightning, the Tatsumaki whirlwind, dives, $(thing)Hollow Purple$() - when the sky turns red and blue, get out of its line - and the $(thing)Black Sun$(), a falling sky of black fire.$(br2)Infinity returns. His domain does not."
   },

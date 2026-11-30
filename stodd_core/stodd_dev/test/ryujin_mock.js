@@ -85,6 +85,7 @@ const S = {
   typeId: e => e.id
 }
 let unlocked = null
+S.domainSources = []                 // 25_domain_clash.js's list (3.13.1: his domain registers there)
 ctx.global.stodd = S
 vm.createContext(ctx)
 vm.runInContext(fs.readFileSync(path.join(dir, '58_ryujin.js'), 'utf8'), ctx, { filename: '58_ryujin.js' })
@@ -171,6 +172,30 @@ check(errors.length === 0, 'no errors in phase two: ' + errors.slice(0, 3).join(
 check(effects.slice(fx0).filter(e => e === 'minecraft:slowness').length > 0 && effects.slice(fx0).indexOf('minecraft:jump_boost') >= 0, 'the domain overwhelms them')
 check(hurt(f.boss, 1000, null) === 1000, 'no Infinity inside his own domain')
 check(['claws', 'breath', 'slam', 'blue', 'red', 'mantis'].filter(k => used.has(k)).length >= 3, 'phase two uses its moves: ' + [...used].join(', '))
+// 3.13.1: Conqueror's Haki against the Boundless Void (25_domain_clash.js judges it, as it does Ryomen-Gyo's shrine)
+check(S.domainSources.length === 1, 'his domain is registered for Conqueror\'s Haki')
+let doms = S.domainSources[0](p1, 24)
+check(doms.length === 1 && doms[0].level === 20 && doms[0].name === 'Boundless Void' && doms[0].active() && doms[0].e === f.boss, 'the Boundless Void stands, at level 20: ' + JSON.stringify(doms.map(d => [d.name, d.level])))
+check(S.domainSources[0](Player('Far', 400, 70, 400), 24).length === 0, 'Haki far from him and his domain does not reach it')
+doms[0].cancel(p1)
+check(!doms[0].active() && S.domainSources[0](p1, 24).length === 0, 'shattered, it is gone')
+let st2 = statuses.length
+for (let i = 0; i < 560; i++) tick()
+check(!statuses.slice(st2).some(t => /Infinite information|void stirs/.test(t)), 'no sure hit while it lies shattered (domainBreakTicks)')
+for (let i = 0; i < 400; i++) tick()
+check(statuses.slice(st2).some(t => /Infinite information/.test(t)), 'then it opens again')
+doms = S.domainSources[0](p1, 24)
+doms[0].hold(true)
+st2 = statuses.length
+for (let i = 0; i < 300; i++) tick()
+check(doms[0].active() && !statuses.slice(st2).some(t => /Infinite information/.test(t)), 'a clash at the same level suspends it: no sure hit while the two fight')
+doms[0].hold(false, 'won')
+for (let i = 0; i < 240; i++) tick()
+check(statuses.slice(st2).some(t => /Infinite information/.test(t)), 'he wins the clash: it is back at once')
+doms = S.domainSources[0](p1, 24)
+doms[0].hold(true); doms[0].cancel(p1); doms[0].hold(false, 'lost')
+check(!doms[0].active(), 'he loses it: shattered')
+check(errors.length === 0, 'no errors round Conqueror\'s Haki: ' + errors.slice(0, 3).join(' | '))
 // to a quarter: the dragon
 f.boss.hp = f.max * 0.26
 hurt(f.boss, f.max, null)

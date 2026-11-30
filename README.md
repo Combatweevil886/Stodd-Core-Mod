@@ -1,6 +1,6 @@
-# STODD Core 3.13.0
+# STODD Core 3.13.1
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.13.0.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.13.1.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,13 +31,13 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.13.0.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.13.1.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-3.13.0.jar` in `mods/`.
+1. Put `stodd_core-3.13.1.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
@@ -45,12 +45,20 @@ Each run under Actions also has it, as the artifact `stodd_core`.
 **Optional:** `stodd_chrome-1.0.1.jar`, the Project: Edgerunner addon with eleven more implants. It is on the `dist`
 branch too (see `chrome/README.md`).
 
-## What's new in 3.13.0
+## What's new in 3.13.1
 
-All the details are in [changes/3.13.0.md](changes/3.13.0.md); 3.12.1's are in [changes/3.12.1.md](changes/3.12.1.md),
-3.12.0's in [changes/3.12.0.md](changes/3.12.0.md) and 3.11's in [changes/3.11.0.md](changes/3.11.0.md).
+All the details are in [changes/3.13.1.md](changes/3.13.1.md) and [changes/3.13.0.md](changes/3.13.0.md); 3.12.1's are in
+[changes/3.12.1.md](changes/3.12.1.md), 3.12.0's in [changes/3.12.0.md](changes/3.12.0.md) and 3.11's in
+[changes/3.11.0.md](changes/3.11.0.md).
 
-**Ryujin fights with the Limitless:**
+**3.13.1: Conqueror's Haki breaks Ryujin's domain,** by the same rule as the Drowned King's Malevolent Shrine. His
+domain stands at level 20 (`ryujin.domainLevel`). A higher level shatters it for 30 seconds; at level 20 the two clash
+for a minute and the larger share of health left wins. The rule now covers every domain in the pack in one place:
+- Jujutsu Craft's domains on any creature, judged by `stodd_domain_level` in its persistent data if set;
+- each boss's own domain, registered by its script, so a boss using Jujutsu Craft's domain is judged once, by its own
+  level.
+
+**3.13.0: Ryujin fights with the Limitless:**
 - **Gojo's techniques.** With Jujutsu Craft installed, his Blue, Red, Hollow Purple and domain (Unlimited Void) are that
   mod's own, cast the way its Gojo casts them. If a cast brings nothing out, he falls back to his own version.
 - **The domain's sure hit** hurts. Simple Domain or Falling Blossom Emotion blunts it, and your own Domain Expansion
@@ -91,7 +99,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.13.0.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.13.1.jar
 ```
 
 The script does the following:
