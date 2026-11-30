@@ -21,5 +21,8 @@
   "biome.stodd.skullcove": "Skull Cove",
   "biome.stodd.sky_meadow": "Sky Meadow",
   "entity.stodd.vihitor_lesser": "Vihitor the Pretender",
-  "entity.stodd.ryomengyo_lesser": "Ryomen-Gyo the Drowned Prince"
+  "entity.stodd.ryomengyo_lesser": "Ryomen-Gyo the Drowned Prince",
+  "death.attack.stodd_limitless": "%1$s was erased by the Limitless",
+  "death.attack.stodd_limitless.player": "%1$s was erased by %2$s's Limitless",
+  "death.attack.stodd_limitless.item": "%1$s was erased by %2$s's Limitless"
 }

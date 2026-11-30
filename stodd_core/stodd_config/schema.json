@@ -5530,7 +5530,13 @@
       "domainEvery": 140,
       "domainTicks": 30,
       "name": "Ryujin",
-      "titleName": "Ryujin, Sovereign of the Last Sea"
+      "titleName": "Ryujin, Sovereign of the Last Sea",
+      "might": 1.6,
+      "trueDamage": 1.0,
+      "healPerSecond": 0.02,
+      "healStore": 0.25,
+      "infinityWall": 0.85,
+      "jjk": true
      },
      "re": false,
      "note": "",
@@ -5538,7 +5544,11 @@
       "---- 3.10 RYUJIN, SOVEREIGN OF THE LAST SEA (58_ryujin.js): the final boss of Laugh Tale",
       "health (+healthPerExtraPlayer for each fighter after the first); infinity = share of each blow the Limitless turns aside",
       "(Armament Haki goes through); hybridAt / dragonAt = health shares where he becomes the half-dragon (with his domain) and the dragon;",
-      "damage = x all his moves; domainEvery / domainTicks = how often and how long the Boundless Void overwhelms everyone inside."
+      "damage = x all his moves; domainEvery / domainTicks = how often and how long the Boundless Void overwhelms everyone inside.",
+      "3.13: might = x his health and every blow, on top of health / damage; trueDamage = x the share of a fighter's max health each",
+      "blow takes whatever their armour (stodd:limitless damage); while he fights a fighter heals at most healPerSecond of their max",
+      "health a second, beyond a store of healStore (none refills inside his domain); infinityWall = share of a blow Infinity stops",
+      "unless the attacker has Armament Haki or Domain Amplification; jjk = his Blue, Red, Hollow Purple and domain are Jujutsu Craft's own."
      ]
     },
     {

@@ -16,15 +16,19 @@ function Tag() { this.m = {} }
 Object.assign(Tag.prototype, {
   contains(k) { return k in this.m }, put(k, v) { this.m[k] = v }, getCompound(k) { return this.m[k] },
   putString(k, v) { this.m[k] = String(v) }, getString(k) { return k in this.m ? this.m[k] : '' }, putInt(k, v) { this.m[k] = v | 0 }, getInt(k) { return this.m[k] | 0 },
-  putBoolean(k, v) { this.m[k] = !!v }, getBoolean(k) { return !!this.m[k] }, putLong(k, v) { this.m[k] = v }
+  putBoolean(k, v) { this.m[k] = !!v }, getBoolean(k) { return !!this.m[k] }, putLong(k, v) { this.m[k] = v },
+  putDouble(k, v) { this.m[k] = Number(v) }, getDouble(k) { return Number(this.m[k] || 0) }
 })
 let sched = []
 const server = { persistentData: new Tag(), scheduleInTicks(n, fn) { sched.push(fn) }, tell() { } }
 const effects = [], statuses = []
 function Player(name, x, y, z) {
-  return { username: name, server, get level() { return level }, x, y, z, hp: 400, dmg: 0, fx: {}, isPlayer: () => true, isAlive() { return this.hp > 0 }, isSpectator: () => false, isCreative: () => false,
+  // 3.13: health (never below 1 here, so the fight goes on), absorption, and the Limitless's own damage counted apart
+  return { username: name, server, get level() { return level }, x, y, z, hp: 400, max: 400, ab: 0, dmg: 0, limitless: 0, fx: {}, isPlayer: () => true, isAlive() { return this.hp > 0 }, isSpectator: () => false, isCreative: () => false,
     getX() { return this.x }, getY() { return this.y }, getZ() { return this.z }, getYRot: () => 0, tell() { }, setStatusMessage(t) { statuses.push(t && t.text) },
-    attack(src, a) { this.dmg += a; return true }, hurt(src, a) { this.dmg += a }, addEffect(i) { this.fx[i.id] = i; effects.push(i.id) }, removeEffect() { },
+    getHealth() { return this.hp }, getMaxHealth() { return this.max }, setHealth(h) { this.hp = Math.min(this.max, h) }, getAbsorptionAmount() { return this.ab }, setAbsorptionAmount(a) { this.ab = a },
+    attack(src, a) { this.dmg += a; this.hp = Math.max(1, this.hp - a); return true },
+    hurt(src, a) { this.dmg += a; if (src && src.limitless) this.limitless += a; this.hp = Math.max(1, this.hp - a); return true }, addEffect(i) { this.fx[i.id] = i; effects.push(i.id) }, removeEffect() { },
     hasEffect(e) { return !!this.fx[e] }, setDeltaMovement() { }, connection: { send() { } }, setSecondsOnFire() { } }
 }
 const players = []
@@ -32,7 +36,7 @@ const players = []
 let laughBlocked = 0
 // 3.12: as in the game, the spawned event fires while a body is added, with a NEW wrapper of it (e === body is false)
 function wrap(e) { return new Proxy(e, { get: (t, k) => (typeof t[k] === 'function' ? t[k].bind(t) : t[k]) }) }
-const level = { getPlayers: () => players, addFreshEntity: e => { if (!e.getPersistentData().getBoolean('stodd_allow')) { laughBlocked++; return false } spawned.push(e);
+const level = { registryAccess: () => ({ registryOrThrow: () => ({ getHolderOrThrow: k => ({ key: k }) }) }), getEntitiesWithin: () => [], getPlayers: () => players, addFreshEntity: e => { if (!e.getPersistentData().getBoolean('stodd_allow')) { laughBlocked++; return false } spawned.push(e);
   (handlers.spawned || []).forEach(h => h({ entity: wrap(e), server })); return true }, damageSources: () => ({ mobAttack: () => ({ m: 1 }) }), getServer: () => server }
 const spawned = []
 let made = 0
@@ -48,7 +52,8 @@ function Body(id) {
     setPose(p) { this.pose = p }, getX() { return this.x }, getY() { return this.y }, getZ() { return this.z },
     getYRot() { return this.yaw }, setYRot(y) { this.yaw = y }, setDeltaMovement(v) { this.x += v.x; this.y += v.y; this.z += v.z },
     teleportTo(x, y, z) { this.x = x; this.y = y; this.z = z }, damageSources: () => ({ mobAttack: () => ({ m: 1 }) }),
-    getNavigation: () => ({ stop() { }, moveTo() { } }), setTarget() { } }
+    getNavigation: () => ({ stop() { }, moveTo() { } }), setTarget() { }, fx: {}, addEffect(i) { this.fx[i.id] = i }, hasEffect(e) { return !!this.fx[e] }, removeEffect(e) { delete this.fx[e] },
+    get boundingBox() { return { inflate: () => ({}) } } }
 }
 const ctx = {
   console: { info() { }, warn: m => console.log('WARN ' + m), error: m => { errors.push(m); console.log('ERR ' + m) }, log() { } },
@@ -61,6 +66,9 @@ const ctx = {
     if (n.endsWith('.MobEffectInstance')) return function (eff, t, amp) { this.id = eff; this.t = t; this.amp = amp }
     if (n.endsWith('.ResourceLocation')) return function (s) { this.s = String(s) }
     if (n.endsWith('.Attributes')) return new Proxy({}, { get: (o, k) => k })
+    if (n.endsWith('.Registries')) return { DAMAGE_TYPE: 'damage_type' }
+    if (n.endsWith('.ResourceKey')) return { create: (reg, rl) => ({ reg, id: rl.s }) }
+    if (n.endsWith('.DamageSource')) return function (holder, ent) { this.limitless = holder && holder.key && holder.key.id === 'stodd:limitless'; this.entity = ent }
     if (n.endsWith('.BuiltInRegistries')) return {
       ENTITY_TYPE: { containsKey: rl => /^stodd:ryujin/.test(rl.s), get: rl => ({ create: () => Body(rl.s) }) },
       MOB_EFFECT: { containsKey: () => true, get: rl => rl.s } }
@@ -100,15 +108,47 @@ check(S.ryujinStart(p2, { x: 0, y: 70, z: 0 }) === false, 'only once')
 for (let i = 0; i < 62; i++) tick()
 let f = RT.get()
 check(f && f.boss && f.boss.id === 'stodd:ryujin', 'the giant appears after the entrance')
-check(f.max === 75000, 'two fighters: 50,000 x 1.5 health: ' + f.max)
+check(f.max === 120000, 'two fighters: 50,000 x 1.6 (might) x 1.5 health: ' + f.max)
 check(f.boss.getMaxHealth() === f.max && f.boss.hp === f.max, 'his body carries the whole pool')
 check(cmds.some(c => /^bossbar add stodd:ryujin /.test(c)), 'a boss bar')
 // Infinity: a blow is turned aside, unless Armament Haki
 const plain = hurt(f.boss, 1000, p1)
-check(Math.abs(plain - 600) < 1e-6, 'Infinity turns aside 40%: ' + plain)
+check(Math.abs(plain - 150) < 1e-6, 'Infinity turns aside 85% (3.13): ' + plain)
+p2.fx['jujutsucraft:domain_amplification'] = true
+check(hurt(f.boss, 1000, p2) === 1000, 'Domain Amplification goes straight through (3.13)')
+delete p2.fx['jujutsucraft:domain_amplification']
 p1.fx['trueprimepiecetwo:busohaki'] = true
 const haki = hurt(f.boss, 1000, p1)
 check(haki === 1000, 'Armament Haki goes straight through')
+// 3.13: the Sovereign's weight - a share of max health that armour does not stop, on the Limitless's own damage type
+check(RT.jjk() === false, 'without Jujutsu Craft he draws his own techniques')
+p2.hp = 400; p2.limitless = 0
+RT.trueHit(f, p2, 0.1)
+check(Math.abs(p2.limitless - 40) < 1e-6 && Math.abs(p2.hp - 360) < 1e-6, 'trueHit takes 10% of max health as stodd:limitless damage: ' + p2.limitless + ' / ' + p2.hp)
+p2.hurt = function (src, a) { return false }      // a mod that cancels it: taken off anyway, never the last point
+RT.trueHit(f, p2, 0.1)
+check(Math.abs(p2.hp - 320) < 1e-6, 'a cancelled blow is taken off anyway: ' + p2.hp)
+p2.hp = 400; p2.ab = 30
+p2.hurt = function (src, a) { a *= 0.78 * 0.5; const s = Math.min(this.ab, a); this.ab -= s; this.hp = Math.max(1, this.hp - (a - s)); return true }   // the apex, a kit and absorption
+RT.trueHit(f, p2, 0.1)
+check(Math.abs(p2.hp + p2.ab - 390) < 1e-6, 'what turns it aside (the apex, a kit) is taken anyway, absorption counted once (430 - 40): ' + p2.hp + ' + ' + p2.ab)
+p2.hp = 20
+RT.trueHit(f, p2, 0.5)
+check(p2.hp >= 1, 'but never the last point: ' + p2.hp)
+delete p2.hurt
+// 3.13: the Limitless smothers healing - 2% of max health a second beyond a store of 25%
+p2.hp = 100; p2.ab = 0
+f.heal = {}
+RT.healClamp(f); f.t++
+p2.hp = 300                                         // a huge heal: only the store (25% of 400 = 100) gets through
+RT.healClamp(f); f.t++
+check(Math.abs(p2.hp - 200) < 0.01, 'a big heal is cut to the store: ' + p2.hp.toFixed(2))
+for (let i = 0; i < 20; i++) { p2.hp += 5; RT.healClamp(f); f.t++ }   // 100 more over a second: only 8 (2%) gets through
+check(Math.abs(p2.hp - 208) < 0.05, 'steady healing is held to 2% a second: ' + p2.hp.toFixed(2))
+p2.ab = 40
+RT.healClamp(f); f.t++
+check(p2.ab < 1, 'absorption counts as healing too: ' + p2.ab)
+p2.hp = 400; p2.ab = 0
 // his moves run without errors over a long stretch
 const used = new Set(), ever = new Set()
 for (let i = 0; i < 1500; i++) { tick(); if (f.move) { used.add(f.move.k); ever.add(f.move.k) } }
@@ -139,13 +179,14 @@ check(f.phase === 3 && f.boss.id === 'stodd:ryujin_dragon' && f.boss.ng, 'the fl
 for (let i = 0; i < 80; i++) tick()
 const fx1 = effects.length, st1 = statuses.length
 used.clear()
-for (let i = 0; i < 2500; i++) { tick(); if (f.move) { used.add(f.move.k); ever.add(f.move.k) } }
+let high = 0
+for (let i = 0; i < 2500; i++) { tick(); if (f.move) { used.add(f.move.k); ever.add(f.move.k) } if (f.boss && f.boss.y > 75) high++ }
 check(errors.length === 0, 'no errors in phase three: ' + errors.slice(0, 3).join(' | '))
 check(!statuses.slice(st1).some(t => /Infinite information/.test(t)), 'no domain in the last form')
 check(['purple', 'storm', 'tatsumaki', 'dive', 'breath'].filter(k => used.has(k)).length >= 4, 'phase three uses its moves: ' + [...used].join(', '))
 check(['will', 'splitter', 'hellfire', 'chains', 'rend', 'legion', 'eclipse'].filter(k => ever.has(k)).length >= 5, 'the demon\'s moves (Conqueror\'s Haki, hellfire, chains, the damned, the Black Sun): ' + ['will', 'splitter', 'hellfire', 'chains', 'rend', 'legion', 'eclipse'].filter(k => ever.has(k)).join(', '))
-check(Math.abs(hurt(f.boss, 1000, null) - 600) < 1e-6, 'Infinity again')
-check(f.boss.y > 75, 'he flies: ' + f.boss.y.toFixed(1))
+check(Math.abs(hurt(f.boss, 1000, null) - 150) < 1e-6, 'Infinity again')
+check(high > 2500 * 0.5, 'he flies (high up most of the time, down only for his dives): ' + (100 * high / 2500).toFixed(0) + '% of ticks')
 // the fall
 f.boss.hp = 10
 hurt(f.boss, 1e6, p1)

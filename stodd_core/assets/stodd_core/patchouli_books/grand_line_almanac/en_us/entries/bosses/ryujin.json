@@ -17,7 +17,17 @@
   {
    "type": "patchouli:text",
    "title": "Dark magic",
-   "text": "$(thing)Hellfire$(): pillars of soul fire under your feet. $(thing)Abyssal Chains$(): rooted, then dragged to him. $(thing)Soul Rend$(): a mark that bursts for part of your life.$(br2)$(thing)Infinity$(): part of every blow never reaches him. Armament Haki goes straight through it."
+   "text": "$(thing)Hellfire$(): pillars of soul fire under your feet. $(thing)Abyssal Chains$(): rooted, then dragged to him. $(thing)Soul Rend$(): a mark that bursts for part of your life.$(br2)$(thing)Infinity$(): most of every blow never reaches him. $(thing)Armament Haki$() or Jujutsu Craft's $(thing)Domain Amplification$() goes straight through it."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "The Limitless",
+   "text": "His Blue, Red, Hollow Purple and domain are the Limitless as Gojo uses it: with Jujutsu Craft installed they are that mod's own techniques.$(br2)Every blow of his also takes a share of your $(thing)max health$() that no armour, Resistance or level can turn aside. Blue crushes you again and again while you are caught in it; Red takes a big piece; Hollow Purple more than half."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "No outhealing him",
+   "text": "While he fights, nobody in his arena heals faster than a trickle, beyond one big heal now and then. Regeneration, potions and reverse cursed technique all count.$(br2)Inside his domain even that big heal does not come back. Plan to avoid his blows, not to tank them."
   },
   {
    "type": "patchouli:text",
@@ -27,7 +37,7 @@
   {
    "type": "patchouli:text",
    "title": "II. The Half-Wyrm",
-   "text": "At half his strength he grows scales, a tail and great demon wings, calls up the $(thing)Legion of the Damned$(), and opens his $(thing)Domain Expansion: the Boundless Void$(). Inside it, every few seconds, everyone is overwhelmed - frozen, blind, too heavy to swing.$(br2)Only here does Infinity fall: hit him hard while you can."
+   "text": "At half his strength he grows scales, a tail and great demon wings, calls up the $(thing)Legion of the Damned$(), and opens his $(thing)Domain Expansion: Unlimited Void$(). Inside it, every few seconds, everyone is overwhelmed - frozen, blind, too heavy to swing - and loses part of their life.$(br2)$(thing)Simple Domain$() or $(thing)Falling Blossom Emotion$() blunts it; a $(thing)domain of your own$() holds it off. Only here does Infinity fall: hit him hard while you can."
   },
   {
    "type": "patchouli:text",

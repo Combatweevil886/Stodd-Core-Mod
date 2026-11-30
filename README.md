@@ -1,6 +1,6 @@
-# STODD Core 3.12.1
+# STODD Core 3.13.0
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.12.1.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.13.0.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,13 +31,13 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.12.1.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.13.0.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-3.12.1.jar` in `mods/`.
+1. Put `stodd_core-3.13.0.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
@@ -45,21 +45,26 @@ Each run under Actions also has it, as the artifact `stodd_core`.
 **Optional:** `stodd_chrome-1.0.1.jar`, the Project: Edgerunner addon with eleven more implants. It is on the `dist`
 branch too (see `chrome/README.md`).
 
-## What's new in 3.12.1
+## What's new in 3.13.0
 
-All the details are in [changes/3.12.1.md](changes/3.12.1.md); 3.12.0's are in [changes/3.12.0.md](changes/3.12.0.md)
-and 3.11's in [changes/3.11.0.md](changes/3.11.0.md).
+All the details are in [changes/3.13.0.md](changes/3.13.0.md); 3.12.1's are in [changes/3.12.1.md](changes/3.12.1.md),
+3.12.0's in [changes/3.12.0.md](changes/3.12.0.md) and 3.11's in [changes/3.11.0.md](changes/3.11.0.md).
 
-- **The Captain's Keg and the Bride's Coffin wake their bosses again.** Under KubeJS 6 the coffin's click never ran, and
-  both bosses were removed two ticks after they appeared. Ryujin had the same bug, also fixed.
-- **Sky islands' Knock-Up Streams rise outside the cloud sea,** 24 blocks clear of it, so big ships do not stick. A
-  ship in a stream is carried up and set down on the clouds with its crew; a player or a boat at the top is thrown onto
-  the clouds. `/stodd test sky` shows the island, its clouds and its streams.
-- **The Drowned Prince's old shrine (and the Pretender's temple) comes down** on a road handed over to its new
-  guardian, including roads 3.12 already handed over.
-- **Cloud seas and bubble domes are back.** Blueprint (Autumnity's and Endergetic's library) wraps the overworld's
-  biome source just before the world loads, so 3.12's overworld check failed and switched off every STODD island
-  structure from world generation. The check now recognises the overworld by its terrain, and logs what it decided.
+**Ryujin fights with the Limitless:**
+- **Gojo's techniques.** With Jujutsu Craft installed, his Blue, Red, Hollow Purple and domain (Unlimited Void) are that
+  mod's own, cast the way its Gojo casts them. If a cast brings nothing out, he falls back to his own version.
+- **The domain's sure hit** hurts. Simple Domain or Falling Blossom Emotion blunts it, and your own Domain Expansion
+  holds it off.
+- **Damage a level-20 player feels.** He is 1.6 times stronger, and every blow also takes a share of max health that
+  armour, Resistance and the level-20 apex cannot stop. Blue takes 5% every half second, Red 18%, Hollow Purple 55%.
+- **No out-healing him.** In his arena, healing is capped at 2% of max health a second, plus a store of 25% for one big
+  heal. The store does not refill inside his domain.
+- **Infinity** turns aside 85% of each blow. Armament Haki or Domain Amplification goes through it.
+- New `[ryujin]` settings in `progression.toml`: `might`, `trueDamage`, `healPerSecond`, `healStore`, `infinityWall`
+  and `jjk`.
+
+3.12.1 fixed the Captain's Keg and the Bride's Coffin, moved sky islands' streams outside the cloud sea, razed the old
+Drowned Prince's shrine and brought back the cloud seas and bubble domes (Blueprint had broken 3.12's overworld check).
 
 3.12.0 made islands biome families, added the Nether and Ender Isles, kept ice away from sky and sunken islands and
 moved Laugh Tale's streams clear of its ring. **A world opened with 3.12 needs 3.12 or later** (`stodd_core:islands` in
@@ -86,7 +91,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.12.1.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.13.0.jar
 ```
 
 The script does the following:
@@ -109,4 +114,4 @@ If anything fails it writes no jar. A rebuild of an unchanged tree leaves the tr
 - older classes are changed by bytecode patches;
 - scripts, data and assets are edited in place.
 
-The change notes for 3.5 to 3.10 were written alongside each release; 3.11's and 3.12's are in `changes/`.
+The change notes for 3.5 to 3.10 were written alongside each release; 3.11's, 3.12's and 3.13's are in `changes/`.

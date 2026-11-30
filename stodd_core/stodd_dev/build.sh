@@ -52,8 +52,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-3.12.1.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.12.1.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-3.13.0.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.13.0.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 [ -n "$KEEP" ] && cp "$TMP/cfg.json" "$DEV/baseline/cfg-new.json" && echo "   kept as stodd_dev/baseline/cfg-new.json"
 
@@ -91,6 +91,8 @@ echo "== script mock: origin kits (traits, actives, saves) and boss credit (titl
 if out=$(node "$DEV/test/kits_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Ryujin, the final boss of Laugh Tale (podium, three forms, domain, the chest)"
 if out=$(node "$DEV/test/ryujin_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+echo "== script mock: Ryujin with Jujutsu Craft (3.13: its Blue, Red, Hollow Purple and Unlimited Void; true damage; the fallback)"
+if out=$(node "$DEV/test/ryujin_jjk_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 echo "== script mock: the road guardians (the Drunken Captain at his wreck, the Ruined Sorcerer at his castle)"
 if out=$(node "$DEV/test/guardians_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: the road guardians' structures (found when generated, built by commands on older land; 3.12: old roads handed to the new guardians)"

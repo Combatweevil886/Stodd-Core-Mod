@@ -495,7 +495,13 @@ global.stodd.cfg = {
   // half-dragon (his domain is open only then) and the dragon; damage = x all his moves.
   ryujin: { enabled: true, health: 50000, healthPerExtraPlayer: 0.5, armor: 24, toughness: 14, attack: 28, speed: 0.3,
             infinity: 0.4, hybridAt: 0.5, dragonAt: 0.25, damage: 1.0, arenaRadius: 60, leaveAfterTicks: 2400,
-            domainRadius: 34, domainEvery: 140, domainTicks: 30, name: 'Ryujin', titleName: 'Ryujin, Sovereign of the Last Sea' },
+            domainRadius: 34, domainEvery: 140, domainTicks: 30, name: 'Ryujin', titleName: 'Ryujin, Sovereign of the Last Sea',
+            // 3.13: might = x his health and every blow (on top of health / damage); trueDamage = x the share of a fighter's max
+            // health each blow takes that no armour, enchantment or Resistance stops; healPerSecond / healStore = while he
+            // fights, the most a fighter heals a second (and in one go now and then; none refills in his domain); infinityWall =
+            // what Infinity stops unless the attacker has Armament Haki or Domain Amplification; jjk = his Blue, Red, Hollow
+            // Purple and domain are Jujutsu Craft's own when it is installed
+            might: 1.6, trueDamage: 1.0, healPerSecond: 0.02, healStore: 0.25, infinityWall: 0.85, jjk: true },
 
   // -------------------------------------------------------------- 3.10 SUMMONING ITEMS IN CHESTS (73_summon_loot.js)
   // The Sacred Charm, the Drowned Finger and the other mods' summoning items, keys and boss-finding eyes in natural chests:

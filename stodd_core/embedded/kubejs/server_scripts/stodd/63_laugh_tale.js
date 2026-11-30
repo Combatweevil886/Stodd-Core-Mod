@@ -376,6 +376,10 @@
       try { if (e.persistentData.getBoolean('stodd_ryujin')) return false } catch (x) { }
       try { if (e.getTags().contains('stodd_ryujin_damned')) return false } catch (x) { }
       try { if (/^(stodd|kubejs):ryujin/.test(String(S.typeId(e)))) return false } catch (x) { }
+      // 3.13: Jujutsu Craft's techniques - Ryujin's Blue, Red, Hollow Purple and Unlimited Void, and the players' own -
+      // are entities that carry their caster; the no-spawning rule kept every one of them off the island
+      try { if (/^jujutsucraft:/.test(String(S.typeId(e))) && String(e.persistentData.getString('OWNER_UUID')) !== '') return false } catch (x) { }
+      try { if (/^jujutsucraft:(blue|red|purple|entity_unlimited_void|domain_expansion_entity)$/.test(String(S.typeId(e)))) return false } catch (x) { }
       try { if (e.getOwnerUUID && e.getOwnerUUID() != null) return false } catch (x) { }
       try { if (e.isLeashed && e.isLeashed()) return false } catch (x) { }
       return inZone(e.level, Number(e.getX()), Number(e.getY()), Number(e.getZ()))

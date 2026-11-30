@@ -21,6 +21,22 @@
 //     DARK MAGIC and DEMONIC POWERS: Hellfire (soul-fire pillars under your feet), Abyssal Chains (rooted, then dragged to
 //       him), Soul Rend (a mark that bursts for part of your life), the Legion of the Damned (phase two), and the dragon's
 //       Black Sun (a falling sky of black fire)
+//   3.13 - THE LIMITLESS, AS JUJUTSU CRAFT TEACHES IT, and a fight a level-20 crew cannot simply out-heal:
+//     GOJO'S TECHNIQUES  with Jujutsu Craft installed his Lapse: Blue, Reversal: Red, Hollow Purple and his Domain Expansion
+//       (Unlimited Void) are that mod's own, cast the way its Gojo casts them (skill 206 / 207 / 215 / 220 and its Cursed
+//       Technique effect). STODD adds the Sovereign's weight to whatever they catch. A cast that brings nothing out falls
+//       back to his own drawn version of the move, so nothing is lost without the mod (ryujin.jjk = false: always his own).
+//     THE DOMAIN'S SURE HIT  every few seconds everyone inside is overwhelmed and loses a share of their life, unless they
+//       answer as Jujutsu Craft says: Simple Domain or Falling Blossom Emotion blunt it, their own Domain Expansion holds it off
+//     INFINITY  turns aside infinityWall (85%) of every blow in his first and last forms; Armament Haki or Domain
+//       Amplification goes straight through it
+//     THE SOVEREIGN'S WEIGHT  every blow of his also takes a share of the victim's max health that no armour, enchantment or
+//       Resistance stops (the stodd:limitless damage type; trueDamage), nor the level-20 apex, a kit, Armament Haki or another
+//       mod's reduction (what they turn aside comes off health anyway, never the last point), on top of its raw damage (x might)
+//     THE LIMITLESS SMOTHERS HEALING  while he fights, nobody in his arena heals faster than healPerSecond of their max
+//       health (regeneration, reverse cursed technique, potions, any mod's healing alike), beyond a store of healStore for one
+//       big heal now and then; inside his domain the store does not refill
+//     might (1.6) raises his health and every blow; his moves come faster
 //   His title (Sovereign Breaker) and bounty come from config/stodd/content/bosses/ryujin.json (32_bounty.js).
 //   /stodd ryujin            the state of the fight
 //   /stodd ryujin summon [sovereign|hybrid|dragon]   operators (3.11): a test fight where you stand, in that form; his
@@ -39,7 +55,8 @@
     infinity: 0.4, hybridAt: 0.5, dragonAt: 0.25, damage: 1.0,
     arenaRadius: 60, leaveAfterTicks: 2400,
     domainRadius: 34, domainEvery: 140, domainTicks: 30,
-    name: 'Ryujin', titleName: 'Ryujin, Sovereign of the Last Sea'
+    name: 'Ryujin', titleName: 'Ryujin, Sovereign of the Last Sea',
+    might: 1.6, trueDamage: 1.0, healPerSecond: 0.02, healStore: 0.25, infinityWall: 0.85, jjk: true
   }, S.cfg.ryujin || {})
   if (R.enabled === false) { console.info('[STODD] Ryujin is switched off (ryujin.enabled = false)'); return }
   let num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d)
@@ -53,6 +70,14 @@
   let MotionPacket = null, DefaultAttributes = null
   try { MotionPacket = Java.loadClass('net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket') } catch (e) { }
   try { DefaultAttributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.DefaultAttributes') } catch (e) { }
+  // 3.13: the Limitless's own damage type (data/stodd/damage_type/limitless.json): no armour, enchantment or Resistance stops it
+  let Registries = null, ResourceKey = null, DamageSource = null
+  try {
+    Registries = Java.loadClass('net.minecraft.core.registries.Registries')
+    ResourceKey = Java.loadClass('net.minecraft.resources.ResourceKey')
+    DamageSource = Java.loadClass('net.minecraft.world.damagesource.DamageSource')
+  } catch (e) { }
+  let MIGHT = Math.max(0.1, num(R.might, 1.6))
   let BOSS_ID = 'stodd:ryujin', TAG = 'stodd_ryujin'
   let BODIES = { 1: 'stodd:ryujin', 2: 'stodd:ryujin_hybrid', 3: 'stodd:ryujin_dragon' }
   let FALLBACK = { 1: 'minecraft:husk', 2: 'minecraft:husk', 3: 'minecraft:husk' }
@@ -113,16 +138,191 @@
     return null
   }
   // o.ryuo: Armament Haki at its height - the blow goes through armour (magic damage from him); every blow of his carries
-  // Conqueror's Haki's black lightning
+  // Conqueror's Haki's black lightning. 3.13: x might, and o.pct (or a share that grows with the blow) of the victim's max
+  // health as the Sovereign's weight (trueHit)
   function hit(f, p, amount, o) {
     if (p == null || f.boss == null) return
     let src = null
     if (o && o.ryuo) { try { src = f.boss.damageSources().indirectMagic(f.boss, f.boss) } catch (e) { } }
     if (src == null) src = srcOf(f)
-    if (src == null) return
-    amount = amount * num(R.damage, 1)
-    try { p.attack(src, amount) } catch (e) { try { p.hurt(src, amount) } catch (x) { } }
+    let base = amount
+    amount = amount * num(R.damage, 1) * MIGHT
+    if (src != null) { try { p.attack(src, amount) } catch (e) { try { p.hurt(src, amount) } catch (x) { } } }
     if (o && o.ryuo) { try { let q = P(p); part(f, 'minecraft:dust 0.08 0 0 1.8', { x: q.x, y: q.y + 1, z: q.z }, 0.4, 0.8, 0.4, 0, 10); part(f, 'minecraft:electric_spark', { x: q.x, y: q.y + 1, z: q.z }, 0.3, 0.6, 0.3, 0.2, 6) } catch (e) { } }
+    let pct = o && o.pct != null ? Number(o.pct) : Math.min(0.15, base * 0.003)
+    if (pct > 0) trueHit(f, p, pct)
+  }
+  function hpOf(p) { try { return Number(p.getHealth()) } catch (e) { return null } }
+  function maxOf(p) { try { return Math.max(1, Number(p.getMaxHealth())) } catch (e) { return 20 } }
+  function absOf(p) { try { return Number(p.getAbsorptionAmount()) || 0 } catch (e) { return 0 } }
+  function hasFx(p, id) { try { let eff = effectOf(id); return eff != null && p.hasEffect(eff) } catch (x) { return false } }
+  function limitlessSrc(f) {
+    if (Registries == null || ResourceKey == null || DamageSource == null || f.boss == null) return null
+    try {
+      if (f.ltype == null) f.ltype = f.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, rl('stodd:limitless')))
+      return new DamageSource(f.ltype, f.boss)
+    } catch (e) {
+      if (!f.lwarned) { f.lwarned = true; console.warn('[STODD] Ryujin: the stodd:limitless damage type is not there (' + e + '); his weight comes as magic damage') }
+      return null
+    }
+  }
+  // the Sovereign's weight: frac of the victim's max health (x trueDamage) that no armour, enchantment or Resistance stops.
+  // What a mod soaks or cancels of it is taken off anyway - but never the last point of health
+  function trueHit(f, p, frac) {
+    if (p == null || f.boss == null || !(frac > 0) || !alive(p)) return 0
+    let amount = maxOf(p) * frac * Math.max(0, num(R.trueDamage, 1))
+    if (!(amount > 0)) return 0
+    let before = hpOf(p), absBefore = absOf(p)
+    let src = limitlessSrc(f)
+    if (src == null) { try { src = f.boss.damageSources().indirectMagic(f.boss, f.boss) } catch (e) { } }
+    try { if (src != null) p.hurt(src, amount) } catch (e) { }
+    let after = hpOf(p)
+    // whatever turned part of it aside (the level-20 apex, a kit, Armament Haki, another mod) is taken anyway: the rest
+    // comes off health directly, but never below 1 (the raw blow and the next one do the killing)
+    if (alive(p) && before != null && after != null) {
+      let lost = (before + absBefore) - (after + absOf(p))
+      if (lost < amount * 0.95) { try { p.setHealth(Math.max(1, Math.min(after, after - (amount - Math.max(0, lost))))) } catch (e) { } }
+    }
+    return amount
+  }
+
+  // ------------------------------------------------------------------ 3.13: Gojo's techniques, Jujutsu Craft's own
+  // Cast the way that mod's Gojo casts them: its counters reset, skill = 200 + n, its Cursed Technique effect on him; its
+  // effect tick then runs the technique with him as the caster. 6 Lapse: Blue, 7 Reversal: Red, 15 Hollow Purple,
+  // 20 Domain Expansion: Unlimited Void.
+  let JJK_TYPES = { 'jujutsucraft:blue': 'blue', 'jujutsucraft:red': 'red', 'jujutsucraft:purple': 'purple' }
+  let JJK_ON = null
+  function jjk() {
+    if (JJK_ON != null) return JJK_ON
+    JJK_ON = false
+    if (R.jjk === false) return false
+    try { JJK_ON = effectOf('jujutsucraft:cursed_technique') != null && BuiltInRegistries.ENTITY_TYPE.containsKey(rl('jujutsucraft:blue')) } catch (e) { JJK_ON = false }
+    console.info('[STODD] Ryujin: ' + (JJK_ON ? 'casts Jujutsu Craft\'s own Blue, Red, Hollow Purple and Unlimited Void' : 'uses his own Blue, Red, Hollow Purple and Boundless Void (Jujutsu Craft not found, or ryujin.jjk = false)'))
+    return JJK_ON
+  }
+  function casting(f) {
+    let ct = effectOf('jujutsucraft:cursed_technique')
+    try { return f.boss != null && ct != null && f.boss.hasEffect(ct) && Number(f.boss.getPersistentData().getDouble('skill')) !== 0 } catch (e) { return false }
+  }
+  function stopCast(f) {
+    let ct = effectOf('jujutsucraft:cursed_technique')
+    try { if (ct != null && f.boss != null) f.boss.removeEffect(ct) } catch (e) { }
+    try { if (f.boss != null) f.boss.getPersistentData().putDouble('skill', 0) } catch (e) { }
+    f.cast = null
+  }
+  function cast(f, n, target) {
+    if (!jjk() || f.boss == null) return false
+    let ct = effectOf('jujutsucraft:cursed_technique')
+    if (ct == null) return false
+    if (casting(f)) {
+      if (f.cast && f.t - f.cast.t > 240) stopCast(f)      // a technique that never finished
+      else return false
+    }
+    try {
+      let pd = f.boss.getPersistentData()
+      for (let i = 1; i <= 10; i++) pd.putDouble('cnt' + i, 0)
+      pd.putDouble('Damage', 0)
+      pd.putDouble('COOLDOWN_TICKS', 10)
+      pd.putBoolean('attack', false)
+      pd.putBoolean('betrayal', false)
+      pd.putBoolean('PRESS_Z', false)
+      pd.putDouble('skill', 200 + n)
+    } catch (e) { return false }
+    if (target != null) { try { f.boss.setTarget(target) } catch (e) { } }
+    try { f.boss.addEffect(new MobEffectInstance(ct, 2147483647, 0, false, false)) } catch (e) { return false }
+    f.cast = { n: n, t: f.t }
+    return true
+  }
+  // what his Blue, Red and Purple catch: the Sovereign's weight on top of the mod's own damage
+  let TECH = {
+    blue:   { r: 4.5, every: 10, raw: 6, pct: 0.05 },      // it crushes, again and again, while you are caught in it
+    red:    { r: 5.5, once: true, raw: 24, pct: 0.18 },
+    purple: { r: 6.5, once: true, raw: 45, pct: 0.55 }
+  }
+  function ownedBy(f, e) { try { let o = String(e.getPersistentData().getString('OWNER_UUID')); return o !== '' && f.ids != null && f.ids[o] === true } catch (x) { return false } }
+  function jjkTrack(f) {
+    if (f.boss == null || f.t % 2 !== 0 || !jjk()) return
+    let list = null
+    try { list = f.level.getEntitiesWithin(f.boss.boundingBox.inflate(num(R.arenaRadius, 60) + 24)) } catch (e) { return }
+    if (list == null) return
+    f.techs = f.techs || {}
+    f.seen = f.seen || {}
+    let ps = players(f)
+    list.forEach(e => {
+      let kind = null
+      try { kind = JJK_TYPES[String(S.typeId(e))] } catch (x) { }
+      if (kind == null || !ownedBy(f, e)) return
+      let id = idOf(e) || String(kind)
+      let mem = f.techs[id] || (f.techs[id] = { kind: kind, hit: {} })
+      mem.last = f.t
+      f.seen[kind] = f.t
+      let T = TECH[kind], at = P(e)
+      ps.forEach(p => {
+        let q = P(p), dx = q.x - at.x, dy = q.y + 1 - at.y, dz = q.z - at.z
+        if (Math.sqrt(dx * dx + dy * dy + dz * dz) > T.r * (f.phase === 3 ? 1.2 : 1)) return
+        let pid = S.uuidOf(p), h = mem.hit[pid]
+        if (T.once ? h != null : (h != null && f.t - h < T.every)) return
+        mem.hit[pid] = f.t
+        hit(f, p, T.raw * (f.phase === 3 ? 1.25 : 1), { pct: T.pct, ryuo: kind === 'purple' })
+      })
+    })
+    Object.keys(f.techs).forEach(k => { if (f.t - f.techs[k].last > 200) delete f.techs[k] })
+  }
+  // a move that casts the mod's technique, or falls back to his own drawing of it when nothing comes out of the cast
+  function jjkMove(f, m, n, kind, target) {
+    if (!jjk() || !cast(f, n, target)) return false
+    m.jjk = true
+    m.t0 = f.t
+    return true
+  }
+  function jjkWait(f, m, kind) {
+    let seen = f.seen && f.seen[kind] != null && f.seen[kind] >= m.t0
+    if (!seen && f.t - m.t0 >= 40) {
+      // nothing came out: his own version instead, from the start
+      if (!f.jjkMiss) { f.jjkMiss = true; console.warn('[STODD] Ryujin: Jujutsu Craft\'s ' + kind + ' did not appear when cast; he draws his own') }
+      stopCast(f)
+      m.jjk = false
+      m.t = 0
+      return false
+    }
+    return f.t - m.t0 >= 120 || (seen && !casting(f) && f.t - m.t0 >= 30)
+  }
+
+  // ------------------------------------------------------------------ 3.13: the Limitless smothers healing
+  // While he fights, a fighter in his arena heals at most healPerSecond of their max health a second, beyond a store of
+  // healStore of it (for one big heal now and then: a last stand, a potion). Inside his domain the store does not refill.
+  // What is over is taken back - from absorption first - whatever healed it (regeneration, reverse cursed technique, mods).
+  function inVoid(f, p) {
+    if (f.phase !== 2 || f.boss == null) return false
+    let c = f.voidAt || P(f.boss)
+    return d3(P(p), c) <= num(R.domainRadius, 34)
+  }
+  function healClamp(f) {
+    let rate = Math.max(0, num(R.healPerSecond, 0.02)), cap = Math.max(0, num(R.healStore, 0.25))
+    if (rate >= 1 || f.boss == null) return
+    f.heal = f.heal || {}
+    players(f).forEach(p => {
+      let id = S.uuidOf(p), h = hpOf(p), a = absOf(p), max = maxOf(p)
+      if (h == null) return
+      let s = f.heal[id]
+      if (s == null || f.t - s.t > 5) { f.heal[id] = { hp: h, ab: a, store: s ? Math.min(s.store, cap * max) : cap * max, t: f.t, told: s ? s.told : -999 }; return }
+      if (!inVoid(f, p)) s.store = Math.min(cap * max, s.store + rate * max / 20)
+      let gain = (h - s.hp) + Math.max(0, a - s.ab)
+      if (gain > 0.001) {
+        let ok = Math.min(gain, s.store)
+        s.store -= ok
+        let cut = gain - ok
+        if (cut > 0.001) {
+          let fromAb = Math.min(cut, Math.max(0, a - s.ab))
+          if (fromAb > 0) { try { p.setAbsorptionAmount(a - fromAb) } catch (e) { } cut -= fromAb }
+          if (cut > 0) { try { p.setHealth(Math.max(0.5, h - cut)) } catch (e) { } }
+          if (f.t - s.told > 200) { s.told = f.t; try { p.setStatusMessage(Text.aqua('The Limitless smothers your healing')) } catch (e) { } }
+        }
+      }
+      s.hp = hpOf(p)
+      s.ab = absOf(p)
+      s.t = f.t
+    })
   }
   function bodyType(phase) {
     let ids = [BODIES[phase], FALLBACK[phase]]
@@ -184,6 +384,9 @@
     spawning++
     try { ok = f.level.addFreshEntity(e) } catch (x) { console.error('[STODD] Ryujin spawn: ' + x) } finally { spawning-- }
     if (ok === false || String(ok) === 'false') return null
+    f.ids = f.ids || {}
+    let u = idOf(e)
+    if (u != null) f.ids[u] = true
     return e
   }
   function ground(level, x, z, y0) {
@@ -238,7 +441,7 @@
     let n = 1
     try { level.getPlayers().forEach(p => { if (p.username !== starter && alive(p) && hd(P(p), pos) <= R.arenaRadius) n++ }) } catch (e) { }
     fight = { server: server, level: level, c: { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, podium: { x: pos.x, y: pos.y, z: pos.z },
-      phase: 1, t: 0, boss: null, cd: {}, move: null, max: Math.round(num(R.health, 50000) * (1 + num(R.healthPerExtraPlayer, 0.5) * (n - 1))),
+      phase: 1, t: 0, boss: null, cd: {}, move: null, max: Math.round(num(R.health, 50000) * MIGHT * (1 + num(R.healthPerExtraPlayer, 0.5) * (n - 1))),
       lonely: 0, lock: 0, starter: starter, test: !!o.test, testPhase: Math.max(1, Math.min(3, Math.round(num(o.phase, 1)))) }
     let f = fight
     title(f, R.name.toUpperCase(), f.test ? 'Sovereign of the Last Sea (a test fight)' : 'Sovereign of the Last Sea', 'gold')
@@ -282,8 +485,9 @@
     f.boss = e
     try { e.setPose(Pose.EMERGING) } catch (x) { }
     barShow(f)
+    f.cast = null
     if (phase === 2) {
-      title(f, 'DOMAIN EXPANSION', 'Boundless Void', 'dark_purple')
+      if (!jjk()) title(f, 'DOMAIN EXPANSION', 'Boundless Void', 'dark_purple')    // 3.13: with Jujutsu Craft, its Unlimited Void announces itself
       say(f, '[' + R.name + '] "You stand inside me now. Everything, all at once."', 'light_purple')
       sound(f, 'minecraft:block.end_portal.spawn', at, 4, 0.6)
       f.domainAt = f.t
@@ -373,12 +577,14 @@
         })
         return m.t >= 34
       } },
-    blue: { phases: [1, 2, 3], cd: 160, weight: 2, start: (f, m) => {
+    blue: { phases: [1, 2, 3], cd: 140, weight: 3, start: (f, m) => {
         let ps = players(f); if (ps.length === 0) return false
         m.p = pick(ps); pose(f, 'USING_TONGUE'); face(f.boss, P(m.p))
-        say(f, '[' + R.name + '] "Lapse: Blue."', 'aqua')
+        say(f, '[' + R.name + '] "Cursed Technique Lapse: Blue."', 'aqua')
+        jjkMove(f, m, 6, 'blue', m.p)           // 3.13: Jujutsu Craft's own Blue when it is there
       },
       tick: (f, m) => {
+        if (m.jjk) return jjkWait(f, m, 'blue')
         if (m.t === 10) { let q = P(m.p); m.at = { x: q.x, y: q.y + 1.5, z: q.z } }
         if (m.at && m.t >= 10 && m.t <= 54) {
           part(f, 'minecraft:dust 0.15 0.35 1 3', m.at, 0.8, 0.8, 0.8, 0, 20)
@@ -387,18 +593,24 @@
           within(f, m.at, r, p => {
             let q = P(p), dx = m.at.x - q.x, dy = m.at.y - q.y, dz = m.at.z - q.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
             push(p, dx / d * 0.42, dy / d * 0.3 + 0.05, dz / d * 0.42)
-            if (m.t % 10 === 0 && d < 3) hit(f, p, f.phase === 3 ? 6 : 4)
+            if (m.t % 10 === 0 && d < 3.5) hit(f, p, f.phase === 3 ? 7.5 : 6, { pct: 0.05 })
           })
         }
         return m.t >= 56
       } },
-    red: { phases: [1, 2, 3], cd: 140, weight: 2, start: (f, m) => { if (players(f).length === 0) return false; pose(f, 'USING_TONGUE'); say(f, '[' + R.name + '] "Reversal: Red."', 'red') },
+    red: { phases: [1, 2, 3], cd: 120, weight: 3, start: (f, m) => {
+        let ps = players(f); if (ps.length === 0) return false
+        m.p = nearest(f, ps, P(f.boss)); pose(f, 'USING_TONGUE'); face(f.boss, P(m.p))
+        say(f, '[' + R.name + '] "Cursed Technique Reversal: Red."', 'red')
+        jjkMove(f, m, 7, 'red', m.p)
+      },
       tick: (f, m) => {
+        if (m.jjk) return jjkWait(f, m, 'red')
         let h = headOf(f)
         if (m.t < 16 && m.t % 2 === 0) part(f, 'minecraft:dust 1 0.1 0.1 3', h, 0.4, 0.4, 0.4, 0, 10)
         if (m.t === 16) {
           let r = f.phase === 2 ? 40 : 15
-          within(f, h, r, p => { hit(f, p, f.phase === 3 ? 24 : 18); away(h, p, 2.4, 0.7) })
+          within(f, h, r, p => { hit(f, p, f.phase === 3 ? 30 : 24, { pct: 0.18 }); away(h, p, 2.4, 0.7) })
           part(f, 'minecraft:explosion_emitter', h, 0, 0, 0, 0, 1)
           part(f, 'minecraft:dust 1 0.1 0.1 4', h, 4, 2, 4, 0, 120)
           sound(f, 'minecraft:entity.generic.explode', h, 4, 0.8)
@@ -469,12 +681,14 @@
         })
         return m.t >= 60
       } },
-    purple: { phases: [3], cd: 320, weight: 2, start: (f, m) => {
+    purple: { phases: [3], cd: 300, weight: 3, start: (f, m) => {
         m.p = pick(players(f)); if (m.p == null) return false
         pose(f, 'ROARING'); title(f, 'HOLLOW PURPLE', 'Run.', 'dark_purple')
         sound(f, 'minecraft:block.beacon.power_select', P(f.boss), 4, 0.5)
+        jjkMove(f, m, 15, 'purple', m.p)
       },
       tick: (f, m) => {
+        if (m.jjk) return jjkWait(f, m, 'purple')
         let h = headOf(f), l = lookVec(f.boss)
         if (m.t < 50) {
           if (m.p != null && alive(m.p)) face(f.boss, P(m.p))
@@ -493,7 +707,7 @@
             let q = P(p), t = ((q.x - h.x) * dx + (q.y + 1 - h.y) * dy + (q.z - h.z) * dz) / (L * L)
             if (t < 0) return
             let px = h.x + dx * t, py = h.y + dy * t, pz = h.z + dz * t
-            if (Math.sqrt((q.x - px) * (q.x - px) + (q.y + 1 - py) * (q.y + 1 - py) + (q.z - pz) * (q.z - pz)) <= 3.2) { hit(f, p, 45); away(h, p, 2, 0.6) }
+            if (Math.sqrt((q.x - px) * (q.x - px) + (q.y + 1 - py) * (q.y + 1 - py) + (q.z - pz) * (q.z - pz)) <= 3.6) { hit(f, p, 45, { pct: 0.55, ryuo: true }); away(h, p, 2, 0.6) }
           })
           sound(f, 'minecraft:entity.generic.explode', h, 5, 0.5)
           sound(f, 'minecraft:entity.wither.break_block', h, 4, 0.5)
@@ -717,7 +931,7 @@
       m.t++
       let done = true
       try { done = mv.tick(f, m) } catch (e) { console.error('[STODD] Ryujin ' + m.k + ': ' + e) }
-      if (done) { f.move = null; f.gap = f.t + (f.phase === 1 ? 26 : 18); try { f.boss.setPose(Pose.STANDING) } catch (e) { } }
+      if (done) { f.move = null; f.gap = f.t + (f.phase === 1 ? 20 : 14); try { f.boss.setPose(Pose.STANDING) } catch (e) { } }
       return
     }
     if ((f.gap || 0) > f.t) return
@@ -746,28 +960,74 @@
     try { f.boss.getNavigation().stop() } catch (e) { }
   }
 
-  // the Boundless Void: open for the whole of phase two and only then
+  // the Boundless Void: open for the whole of phase two and only then. 3.13: with Jujutsu Craft it is that mod's own
+  // Domain Expansion: Unlimited Void (cast again whenever it closes); the sure hit is STODD's, from its centre, and the
+  // answers are Jujutsu Craft's - Simple Domain or Falling Blossom Emotion blunt it, a domain of your own holds it off
+  function voidUp(f) {
+    let de = effectOf('jujutsucraft:domain_expansion')
+    try { return f.boss != null && de != null && f.boss.hasEffect(de) } catch (e) { return false }
+  }
+  function voidCentre(f) {
+    try {
+      let pd = f.boss.getPersistentData()
+      let x = Number(pd.getDouble('x_pos_doma')), y = Number(pd.getDouble('y_pos_doma')), z = Number(pd.getDouble('z_pos_doma'))
+      if ((x !== 0 || z !== 0) && hd({ x: x, z: z }, f.c) <= num(R.arenaRadius, 60) + 30) return { x: x, y: y, z: z }
+    } catch (e) { }
+    return P(f.boss)
+  }
   function domain(f) {
-    if (f.phase !== 2 || f.boss == null) return
+    if (f.phase !== 2 || f.boss == null) { f.voidAt = null; return }
     let r = num(R.domainRadius, 34), b = P(f.boss)
-    if (f.t % 10 === 0) {
-      for (let i = 0; i < 40; i++) {
-        let u = Math.random() * 2 - 1, th = Math.random() * 2 * Math.PI, s = Math.sqrt(1 - u * u)
-        part(f, i % 3 === 0 ? 'minecraft:end_rod' : 'minecraft:squid_ink', { x: b.x + r * s * Math.cos(th), y: b.y + Math.abs(r * u) * 0.6, z: b.z + r * s * Math.sin(th) }, 0.2, 0.2, 0.2, 0, 1)
+    let useJJK = jjk() && f.voidTry !== false
+    if (useJJK) {
+      let up = voidUp(f)
+      if (!up && !casting(f) && (f.voidNext || 0) <= f.t) {
+        let q = nearest(f, players(f), b)
+        if (q != null && cast(f, 20, q)) {
+          f.voidCast = f.t
+          f.voidNext = f.t + 300
+          title(f, 'DOMAIN EXPANSION', 'Unlimited Void', 'dark_purple')
+        }
+      }
+      if (up) { f.voidFails = 0; f.voidCast = null }
+      if (f.voidCast != null && f.t - f.voidCast === 120 && !voidUp(f)) {
+        f.voidCast = null
+        f.voidFails = (f.voidFails || 0) + 1
+        if (f.voidFails >= 2) { f.voidTry = false; console.warn('[STODD] Ryujin: Jujutsu Craft\'s Unlimited Void did not open twice; his own Boundless Void stands in') }
       }
     }
-    within(f, b, r, p => { if (f.t % 40 === 0) effect(p, 'minecraft:darkness', 60, 0) })
-    let every = Math.max(40, num(R.domainEvery, 140)), len = Math.max(10, num(R.domainTicks, 30))
-    if ((f.t - (f.domainAt || 0)) % every === every - 20) within(f, b, r, p => p.setStatusMessage(Text.lightPurple('The void stirs...')))
-    if ((f.t - (f.domainAt || 0)) % every === 0) {
+    let jjkVoid = useJJK && voidUp(f)
+    let c = jjkVoid ? voidCentre(f) : b
+    f.voidAt = c
+    if (!jjkVoid) {
+      if (useJJK && f.voidTry !== false) return       // his own domain is still opening: no sure hit before it stands
+      if (f.t % 10 === 0) {
+        for (let i = 0; i < 40; i++) {
+          let u = Math.random() * 2 - 1, th = Math.random() * 2 * Math.PI, sq = Math.sqrt(1 - u * u)
+          part(f, i % 3 === 0 ? 'minecraft:end_rod' : 'minecraft:squid_ink', { x: c.x + r * sq * Math.cos(th), y: c.y + Math.abs(r * u) * 0.6, z: c.z + r * sq * Math.sin(th) }, 0.2, 0.2, 0.2, 0, 1)
+        }
+      }
+      within(f, c, r, p => { if (f.t % 40 === 0) effect(p, 'minecraft:darkness', 60, 0) })
+    }
+    let every = Math.max(40, Math.round(num(R.domainEvery, 140) / Math.sqrt(MIGHT))), len = Math.max(10, num(R.domainTicks, 30))
+    let phase = (f.t - (f.domainAt || 0)) % every
+    if (phase === every - 20) within(f, c, r, p => p.setStatusMessage(Text.lightPurple('The void stirs...')))
+    if (phase === 0) {
       let n = 0
-      within(f, b, r, p => {
+      within(f, c, r, p => {
+        if (hasFx(p, 'jujutsucraft:domain_expansion')) { p.setStatusMessage(Text.gold('Your domain holds his sure hit back')); return }
+        if (hasFx(p, 'jujutsucraft:simple_domain') || hasFx(p, 'jujutsucraft:falling_blossom_emotion')) {
+          trueHit(f, p, 0.025)
+          p.setStatusMessage(Text.aqua('Your Simple Domain blunts the sure hit'))
+          return
+        }
         effect(p, 'minecraft:slowness', len, 6); effect(p, 'minecraft:mining_fatigue', len, 4); effect(p, 'minecraft:weakness', len, 2)
         effect(p, 'minecraft:jump_boost', len, 250); effect(p, 'minecraft:blindness', Math.min(len, 25), 0)
+        hit(f, p, 10, { pct: 0.08 })
         p.setStatusMessage(Text.darkPurple('Infinite information floods your mind'))
         n++
       })
-      if (n > 0) { pose(f, 'CROAKING'); sound(f, 'minecraft:ambient.cave', b, 4, 0.5); part(f, 'minecraft:end_rod', { x: b.x, y: b.y + 8, z: b.z }, r / 3, 6, r / 3, 0.02, 200) }
+      if (n > 0) { pose(f, 'CROAKING'); sound(f, 'minecraft:ambient.cave', c, 4, 0.5); part(f, 'minecraft:end_rod', { x: c.x, y: c.y + 8, z: c.z }, r / 3, 6, r / 3, 0.02, 200) }
     }
   }
 
@@ -797,6 +1057,8 @@
       domain(f)
       presence(f)
       moveTick(f)
+      try { jjkTrack(f) } catch (e) { console.error('[STODD] Ryujin techniques: ' + e) }
+      try { healClamp(f) } catch (e) { console.error('[STODD] Ryujin healing: ' + e) }
       // the giant forms walk at the nearest fighter between moves (Zombie AI), kept honest
       if (f.phase !== 3 && f.move == null && ps.length && f.t % 20 === 0) {
         let q = nearest(f, ps, b)
@@ -817,7 +1079,8 @@
     if (fight.phase === 2) return       // inside his own domain the Limitless is turned inward
     let p = S.responsiblePlayer(event.getSource())
     if (p != null && hasHaki(p)) return  // Armament Haki touches what Infinity keeps away
-    let inf = Math.max(0, Math.min(0.95, num(R.infinity, 0.4)))
+    if (p != null && hasFx(p, 'jujutsucraft:domain_amplification')) return   // 3.13: so does Domain Amplification
+    let inf = Math.max(0, Math.min(0.95, Math.max(num(R.infinity, 0.4), num(R.infinityWall, 0.85))))
     event.setAmount(Number(event.getAmount()) * (1 - inf))
     if (Math.random() < 0.3) { try { part(fight, 'minecraft:end_rod', P(v), 1.5, 3, 1.5, 0.01, 6) } catch (e) { } }
   }
@@ -945,5 +1208,5 @@
         return 1
       }))))
   })
-  S.ryujinTest = { get: () => fight, MOVES: MOVES, transform: transform, victory: victory, end: end, store: store, startAt: startAt, summonCmd: summonCmd }
+  S.ryujinTest = { trueHit: trueHit, healClamp: healClamp, cast: cast, jjk: jjk, get: () => fight, MOVES: MOVES, transform: transform, victory: victory, end: end, store: store, startAt: startAt, summonCmd: summonCmd }
 })()
