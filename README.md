@@ -57,9 +57,9 @@ and 3.11's in [changes/3.11.0.md](changes/3.11.0.md).
   the clouds. `/stodd test sky` shows the island, its clouds and its streams.
 - **The Drowned Prince's old shrine (and the Pretender's temple) comes down** on a road handed over to its new
   guardian, including roads 3.12 already handed over.
-- **Cloud seas and bubble domes:** the 3.12 check that keeps STODD's island structures in the overworld could switch
-  them all off if another mod rebuilt the overworld's generator; it now also recognises the overworld by its terrain,
-  and logs what it decided.
+- **Cloud seas and bubble domes are back.** Blueprint (Autumnity's and Endergetic's library) wraps the overworld's
+  biome source just before the world loads, so 3.12's overworld check failed and switched off every STODD island
+  structure from world generation. The check now recognises the overworld by its terrain, and logs what it decided.
 
 3.12.0 made islands biome families, added the Nether and Ender Isles, kept ice away from sky and sunken islands and
 moved Laugh Tale's streams clear of its ring. **A world opened with 3.12 needs 3.12 or later** (`stodd_core:islands` in
