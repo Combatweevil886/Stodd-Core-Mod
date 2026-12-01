@@ -12,7 +12,7 @@
   },
   {
    "type": "patchouli:text",
-   "text": "$(thing)Recording.$() Stand anywhere on an island for 30 seconds, or beside its waystone for 3, and the pose records it (\"Island recorded\"). The needle then moves on to the island after it on the same chain.$(br2)On Dawn Island it picks the nearest first island of the six chains that you have not recorded. On the last island of a chain it points at Raftel."
+   "text": "$(thing)Recording.$() Stand anywhere on an island for 30 seconds, or beside its waystone for 3, and the pose records it (\"Island recorded\"). The needle then moves on to the island after it on the same chain.$(br2)On Dawn Island it points at the first island of $(l:logpose/route)your route$(). On the last island of a chain it points at Raftel."
   },
   {
    "type": "patchouli:text",

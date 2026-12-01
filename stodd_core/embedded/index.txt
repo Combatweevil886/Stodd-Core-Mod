@@ -166,6 +166,7 @@ S	kubejs/server_scripts/stodd/74_sky_streams.js
 S	kubejs/server_scripts/stodd/75_dimension_lock.js
 S	kubejs/server_scripts/stodd/76_isle_test.js
 S	kubejs/server_scripts/stodd/79_bundled.js
+S	kubejs/server_scripts/stodd/77_routes.js
 S	kubejs/assets/stodd/blockstates/bride_coffin.json
 S	kubejs/assets/stodd/blockstates/captains_keg.json
 S	kubejs/assets/stodd/models/block/bride_coffin.json

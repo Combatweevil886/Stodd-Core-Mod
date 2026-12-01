@@ -6,8 +6,9 @@
 //   8-14 blocks out, further when that ground is built on, under water or too steep (out to searchDistance). The four Road
 //   Poneglyph islands get a red one (stodd:road_poneglyph). Each is built ONCE (remembered in the server's data) when a
 //   player first comes near and its chunks are loaded; the ground round it is then smoothed (stodd.core.mc.Tidy).
-//   READ (right-click) a Poneglyph: it speaks of the nearest Road Poneglyph you have not read yet - its number, its island,
-//   how far and which way - and your Log Pose points at that island until you get there.
+//   READ (right-click) a Poneglyph: it speaks of the nearest Road Poneglyph ahead you have not read yet - its number, its
+//   island, how far and which way - and (4.0, 77_routes.js) sets your Log Pose along the chain that Road Poneglyph is on.
+//   4.0: a Road Poneglyph read after its guardian fell (or read again) leads the Log Pose on to the next one the same way.
 //   READ a Road Poneglyph: it is added to the Road Poneglyphs you have read (PlayerPersisted.stodd_logpose.Roads, an int
 //   array the Java Log Pose and the fog round Laugh Tale read). With all four read, the Log Pose on Raftel points at Laugh
 //   Tale and the deep fog lets you (and your ship) through.
@@ -32,7 +33,10 @@
     tidyMargin: 3,            // 3.9.2: the ground this far round a new stone is blended in (0 = off; see also [tidy])
     readCooldownTicks: 60,    // one reading per player per stone this often
     setLock: true,            // reading a Poneglyph sets the Log Pose on the Road Poneglyph's island
-    announce: true            // tell the server when someone has read all four Road Poneglyphs
+    announce: true,           // tell the server when someone has read all four Road Poneglyphs
+    assignRoutes: true,       // 4.0 (77_routes.js): every player is given one of the six chains (their route) on first join
+    routeAssign: 'balanced',  // 4.0: balanced = at random among the least used routes, random = any route
+    leadAlongRoutes: true     // 4.0: Poneglyphs (and Road Poneglyphs read after their guardian) set the Log Pose along the next Road Poneglyph's chain
   }, S.cfg.poneglyphs || {})
   let num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d)
 
@@ -209,6 +213,7 @@
   S.roadsComplete = function (p) { return roadsOf(p).filter(v => v < roadsTotal()).length >= roadsTotal() }
   S.routeNow = route
   S.routeInfo = infoOf
+  S.describeLogPoseKey = describeKey
 
   // ------------------------------------------------------------------ the server's record of the stones
   function store(server) {
@@ -531,8 +536,12 @@
     try { node = r.nodeAt(x, z) } catch (e) { }
     if (!cooled(p, node != null ? 'n' + Number(node.id) : 'b' + (x >> 3) + ',' + (y >> 3) + ',' + (z >> 3))) return
     let read = roadsOf(p), total = roadsTotal()
+    // 4.0: 77_routes.js picks the Road Poneglyph (the nearest one ahead) and leads the Log Pose along its chain
+    let lead = null
+    try { if (S.routeLeadFromStone) lead = S.routeLeadFromStone(p, x, z) } catch (e) { S.log('route lead ' + e) }
     let best = -1, bd = 1e18
-    for (let i = 0; i < total; i++) {
+    if (lead != null) best = lead.road
+    else for (let i = 0; i < total; i++) {
       if (read.indexOf(i) >= 0) continue
       let n = r.roads[i]
       let d = hd(x, z, Number(n.x), Number(n.z))
@@ -543,6 +552,7 @@
       p.tell(Text.darkAqua('[Poneglyph] ').append(Text.white('You have read all ' + total + ' Road Poneglyphs. The way to ' + String(r.p.laughName) + ' lies past '))
         .append(Text.gold(String(r.p.fakeName))).append(Text.white(': sail there, and your Log Pose points on into the fog.')))
       sound(server, name, 'minecraft:block.enchantment_table.use', 1, 0.6)
+      try { if (S.routeLeadOn) { let l = S.routeLeadOn(p); if (l != null && l.res != null && S.routeTellLead) S.routeTellLead(p, l.res, 'On to ' + String(r.p.fakeName) + '.') } } catch (e) { S.log('route lead ' + e) }
       return
     }
     let road = r.roads[best]
@@ -550,14 +560,15 @@
     let px = Number(p.getX()), pz = Number(p.getZ())
     let dist = Math.round(hd(px, pz, info.x, info.z))
     let dir = compass(px, pz, info.x, info.z)
-    if (PC.setLock !== false) setLock(p, info.key)
+    if (PC.setLock !== false && (lead == null || lead.plain)) setLock(p, info.key)
     title(server, name, { text: 'Poneglyph', color: 'dark_aqua' }, { text: 'It speaks of Road Poneglyph ' + roman(best) + ' of ' + roman(total - 1), color: 'red' })
     sound(server, name, 'minecraft:block.enchantment_table.use', 1, 0.6)
     sound(server, name, 'minecraft:ambient.cave', 0.6, 1.4)
     particles(server, name, 'minecraft:enchant', 60)
     p.tell(Text.darkAqua('[Poneglyph] ').append(Text.white('The glyphs speak of ')).append(Text.red('Road Poneglyph ' + roman(best) + ' of ' + roman(total - 1)))
       .append(Text.white(', on ')).append(Text.yellow(info.name)).append(Text.white(': ' + full(dist) + ' blocks to the ' + dir + '.')))
-    if (PC.setLock !== false) p.tell(Text.darkAqua('[Poneglyph] ').append(Text.gray('Your Log Pose points at ' + info.name + ' until you get there.')))
+    if (lead != null && lead.res != null && S.routeTellLead) S.routeTellLead(p, lead.res, 'The glyphs set your course.')
+    else if (PC.setLock !== false) p.tell(Text.darkAqua('[Poneglyph] ').append(Text.gray('Your Log Pose points at ' + info.name + ' until you get there.')))
     p.tell(Text.darkAqua('[Poneglyph] ').append(Text.gray('Road Poneglyphs read: ' + read.length + ' of ' + total + ' (' + roadList(read) + ').')))
   }
 
@@ -612,6 +623,7 @@
     if (read.indexOf(k) >= 0) {
       p.setStatusMessage(Text.darkRed('Road Poneglyph ' + roman(k) + ' of ' + roman(total - 1) + ': ').append(Text.gray('already read (' + read.length + ' of ' + total + ': ' + roadList(read) + ')')))
       sound(server, name, 'minecraft:block.enchantment_table.use', 0.6, 0.8)
+      leadOn(p, r, k, total)   // 4.0: reading it again points the Log Pose on again
       return
     }
     read.push(k)
@@ -631,9 +643,26 @@
         server.tell(Text.gold('[Road Poneglyph] ').append(Text.yellow(name)).append(Text.white(' has read all four Road Poneglyphs. The way to ' + String(r.p.laughName) + ' is open to them.')))
         run(server, 'execute as @a at @s run playsound minecraft:block.bell.resonate master @s ~ ~ ~ 0.8 0.6')
       }
-    } else {
-      p.tell(Text.darkRed('[Road Poneglyph] ').append(Text.gray('Any Poneglyph will tell you where the nearest of the others lies.')))
     }
+    leadOn(p, r, k, total)
+  }
+
+  // 4.0: a Road Poneglyph read (or read again) after its guardian fell points the Log Pose on to the next one, along the
+  // chain it stands on (77_routes.js), or - all read - along the player's route to Raftel
+  function leadOn(p, r, k, total) {
+    let lead = null
+    try { if (S.routeLeadFromRoad) lead = S.routeLeadFromRoad(p, k) } catch (e) { S.log('route lead ' + e) }
+    if (lead == null) {
+      if (lockOf(p) === infoOf(p.level, r.roads[k]).key) setLock(p, '')
+      p.tell(Text.darkRed('[Road Poneglyph] ').append(Text.gray('Any Poneglyph will tell you where the nearest of the others lies.')))
+      return
+    }
+    if (lead.road >= 0) {
+      let ni = infoOf(p.level, r.roads[lead.road])
+      p.tell(Text.darkRed('[Road Poneglyph] ').append(Text.white('Its glyphs name the next stone: ')).append(Text.red('Road Poneglyph ' + roman(lead.road) + ' of ' + roman(total - 1)))
+        .append(Text.white(', on ')).append(Text.yellow(ni.name)).append(Text.white('.')))
+      if (S.routeTellLead) S.routeTellLead(p, lead.res, 'Course set for it.')
+    } else if (S.routeTellLead && lead.res != null) S.routeTellLead(p, lead.res, 'All four read.')
   }
 
   BlockEvents.rightClicked(event => {

@@ -11,6 +11,11 @@
   },
   {
    "type": "patchouli:text",
+   "title": "On to the next",
+   "text": "A Road Poneglyph you have read $(thing)leads on$(): its glyphs name the next red stone you have not read, and your Log Pose is set for the chain it stands on - the island of that chain level with you first, then island by island to the stone.$(br2)Lost the way? Right-click it again, or use $(#1565c0)/stodd route lead$(). With all four read it sends you along your chain to Raftel."
+  },
+  {
+   "type": "patchouli:text",
    "text": "Reading is personal: each pirate must read all four themselves to be let through the $(l:laughtale/fog)fog$() alone. The server is told when someone completes the set.$(br2)$(#1565c0)/stodd poneglyph$() shows which of the four you have read.$(br2)A crew needs only one member who has read all four - if they stay close together."
   }
  ]
