@@ -1,5 +1,5 @@
 {
   "type": "origins:simple",
   "name": "Late Bloomer",
-  "description": "Personal level cap of 35 instead of 20. Health, damage and armor grow faster the higher you go: weakest at the start, strongest at the end."
+  "description": "Weaker blows at first (x0.7), but your damage grows the fastest of any origin (+4% a level) and your health faster still. Your single blow may hit for up to 1000 where everyone else stops at 800."
 }

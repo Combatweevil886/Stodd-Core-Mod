@@ -1,18 +1,18 @@
 {
- "name": "Weakling",
- "icon": "minecraft:wooden_sword",
- "category": "stodd_core:origins",
- "sortnum": 7,
- "pages": [
-  {
-   "type": "patchouli:text",
-   "text": "Starts as the weakest of all, with 7 hearts and a single ring slot - but has the highest ceiling: a level cap of 35, a new set of accessory slots every 5 levels, and the strongest late game.$(br2)$(thing)Paths$(): No power at all: just chrome (100, +6 a level), Haki and growth. Some say the end of the sea holds more for a Weakling than for anyone.",
-   "title": "Weakling"
-  },
-  {
-   "type": "patchouli:text",
-   "title": "Signature",
-   "text": "$(thing)Late Bloomer$(): +25% power XP from everything.$(br2)$(thing)Underdog$(): +30% damage against anything with more health than you; below a quarter of your health, +25% more and Speed."
-  }
- ]
+  "name": "Weakling",
+  "icon": "minecraft:wooden_sword",
+  "category": "stodd_core:origins",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Starts as the weakest of all, with 7 hearts, a single ring slot and weaker blows (x0.7) - but grows the fastest: +4% damage a level and health faster still, a new set of accessory slots every 5 levels (a human's by level 20), and the hardest single blow in the game (up to 1000 damage, everyone else 800). A high-impact origin.$(br2)$(thing)Paths$(): No power at all: just chrome (100, +8 a level), Haki and growth. Some say the end of the sea holds more for a Weakling than for anyone.",
+      "title": "Weakling"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Signature",
+      "text": "$(thing)Late Bloomer$(): +25% power XP from everything.$(br2)$(thing)Underdog$(): +30% damage against anything with more health than you; below a quarter of your health, +25% more and Speed."
+    }
+  ]
 }

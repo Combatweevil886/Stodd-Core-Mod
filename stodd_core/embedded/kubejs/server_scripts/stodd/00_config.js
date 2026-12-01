@@ -143,6 +143,107 @@ global.stodd.cfg = {
     keep: /(_ore|_block|_planks|_log|_stairs|_slab|_wall|_fence|_door|_button|_sapling|_leaves|raw_|_ingot|_nugget)$/
   },
 
+  // ---------------------------------------------------------------- 4.0 THE CYBERWARE USER (27_cyber_origin.js)
+  // Project: Edgerunner clamps the BASE capacity its command sets to 160-320 and works out the Max Load the Ripperdoc checks
+  // as base x its capacity tier x the Epimorphic Skeleton x (1.3 + 0.1 x amplifier) while Immunosuppression
+  // (project_edgerunner:inmunosupresion) is on. So the capacities above 320 in cyberCapacity never reached the game. 4.0: the
+  // Cyberware User's base is held at 320 and a hidden, never-ending Immunosuppression of just the right strength lifts the
+  // Max Load to the origin's target (cyberCapacity + originKits). It also keeps the chrome quiet: on top of it, every
+  // checkTicks their cyberpsychosis is held at zero (pressure, degradation, phase, symptoms, the Cyberpsychosis effect).
+  // extraSkeletonSlots: more Skeleton implants than anyone - hold one and /stodd chrome graft next to a Ripperdoc.
+  cyberOrigin: {
+    enabled: true,
+    origins: ['cyberware_user'],
+    immunoBoost: true,         // false = Edgerunner's own Max Load (a base of 320 at most)
+    bonus: 200,                // on top of cyberCapacity + originKits: 900 at level 1,
+    bonusPerLevel: 5,          //   +30 a level, 1470 at level 20 (was 700 / 1175, and in game never above 320 x tiers)
+    noPsychosis: true,
+    checkTicks: 20,            // how often their cyberpsychosis is held at zero and the boost checked
+    extraSkeletonSlots: 2,     // grafted Skeleton implants on top of the one the Ripperdoc fits
+    graftNeedsRipperdoc: true, // /stodd chrome graft only next to a Ripperdoc (block or creature)
+    ripperdocRadius: 6
+  },
+
+  // ---------------------------------------------------------------- 4.0 THE WEAKLING (applied in stoddDerive)
+  // The Weakling no longer has a higher level cap (20 like everyone). Instead: weaker damage at the start (damageStart x
+  // every hit at level 1), the fastest damage growth (+damagePerLevel a level: x1.23 at level 20, against x1.29 for a
+  // Sorcerer's whole kit and x1.0 for a human), more health growth (healthQuad x (level-1)^2), its accessory slots reaching a
+  // human's at level 20 (a new set every 5 levels), and a higher damage cap: maxHit for one blow where everyone else has
+  // combat.maxHit (800). It is marked high impact on the selection screen. enabled false = 3.14's Weakling (level 35).
+  weakling4: {
+    enabled: true,
+    maxLevel: 20,
+    damageStart: 0.7,
+    damagePerLevel: 0.04,
+    healthQuad: 0.12,
+    attackQuad: 0.006,
+    maxHit: 1000,
+    capacityPerLevel: 8        // light chrome that grows: 100 at level 1, 252 at level 20
+  },
+
+  // ---------------------------------------------------------------- 4.0 ORIGIN LUCK (28_origin_luck.js)
+  // Like fruitLuck for Devil Fruit users: Cyberware Users find chrome (Project: Edgerunner parts and implants), Sorcerers find
+  // cursed objects (Jujutsu Craft's cursed tools and Sukuna's fingers) and Dark Magicians find dark magic (Malum's spirits,
+  // runes, rings). chests / monsters / bosses = the share of the loot chests they open first and of the hostile mobs and
+  // bosses they kill that hold one more (Lootr chests: once per player and chest). common / rare = which ids of the namespaces are picked (rare ones rareShare
+  // of the time); items = extra ids always in the common pool.
+  originLuck: {
+    enabled: true,
+    cyber:   { origins: ['cyberware_user'], chests: 0.10, monsters: 0.004, bosses: 0.3,
+               namespaces: ['project_edgerunner', 'stodd_chrome'], rareShare: 0.2,
+               common: '/(internal_parts|_t[1-3]$|neofiber|inmunosupresores)/', rare: '/./',
+               exclude: '/(icon|guide|music_disc|soldering_iron|sandevistan_|berserk_|cyberpsychosis)/', items: [] },
+    sorcery: { origins: ['sorcerer'], chests: 0.08, monsters: 0.003, bosses: 0.3,
+               namespaces: ['jujutsucraft'], rareShare: 0.15,
+               common: '/^(knife|hammer|naginata|broom|nyoi_staff|g_staff|pistol|sword_[a-z_]+|weapon_nanami|blazing_courage|fester_life_blade|itadori_arm|mei_mei_axe|garuda_item|daitengu_fan|slaughter_demon|dragon_bone)$/',
+               rare: '/^(sukuna_finger|split_soul_katana|inverted_spear_of_heaven|hiten|supreme_martial_solution|sword_of_extermination)$/',
+               exclude: '/(spawn_egg|uniform|clothes_)/', items: [] },
+    magic:   { origins: ['dark_magician'], chests: 0.10, monsters: 0.004, bosses: 0.3,
+               namespaces: ['malum'], rareShare: 0.15,
+               common: '/(_spirit$|^raw_soulstone$|^processed_soulstone$|^hex_ash$|^blighted_gunk$|^soul_stained_steel_(ingot|nugget)$)/',
+               rare: '/^(ring_of_|necklace_of_|belt_of_|rune_of_|[a-z]+_brooch$|staff_of_|mnemonic_hex_staff$|soul_stained_steel_scythe$)/',
+               exclude: '/(creative|spawn_egg|boat)/', items: [] }
+  },
+
+  // ---------------------------------------------------------------- 4.0 WATER WEAKNESS GEAR (29_water_gear.js)
+  // Devil Fruit users (the origin, or anyone who ate a fruit) and heavy chrome (shortCircuit.loadThreshold Load) cannot use
+  // gear that walks on water or otherwise works round their weakness: these items are refused in a Curios slot (and taken
+  // off if worn), boots with these enchantments come off, and these effects end while they are in water.
+  waterGear: {
+    enabled: true,
+    items: ['artifacts:aqua_dashers', 'artifacts:flippers', 'artifacts:snorkel',
+            'relics:aqua_walker', 'relics:amphibian_boot', 'relics:drowned_belt', 'terramity:flippers', 'terramity:scuba_gear',
+            'nameless_trinkets:tear_of_the_sea', 'nameless_trinkets:true_heart_of_the_sea', 'nameless_trinkets:gills',
+            'nameless_trinkets:amphibious_hands'],
+    pattern: '/(water_?walk|aqua_?walk|aqua_?dash|frost_?walk|water_?strid|snorkel|scuba|flipper|gills)/',
+    enchantments: ['minecraft:frost_walker', 'minecraft:depth_strider'],
+    effects: ['minecraft:water_breathing', 'minecraft:conduit_power', 'minecraft:dolphins_grace'],
+    sweepTicks: 40
+  },
+
+  // ---------------------------------------------------------------- 4.0 SPAWN KITS (29_spawn_kits.js)
+  // Off spawn each origin keeps only its own gear: for windowTicks after the first origin is chosen, items from another
+  // origin's power mods are taken out of the inventory (the pack's starter kit hands everyone everything). keep = the power
+  // systems whose items stay; books = systems of which only the books / guides stay (no armour, no weapons); give = items
+  // handed out once if missing. Systems: fruit (True Prime Piece), sorcery (Jujutsu Craft: its own purge, 15_powers.js),
+  // magic (Malum), cyber (Project: Edgerunner and STODD's chrome).
+  spawnKits: {
+    enabled: true,
+    windowTicks: 1200,
+    namespaces: { fruit: ['trueprimepiecetwo', 'tpp_gears'], magic: ['malum'], cyber: ['project_edgerunner', 'stodd_chrome'] },
+    book: '/(book|guide|encyclopedia|tome|scroll|manual|style|codex|journal)/',
+    human:            { keep: [], books: [], give: [] },
+    devil_fruit_user: { keep: ['fruit'], books: [], give: [] },
+    cyberware_user:   { keep: ['cyber'], books: [], give: ['project_edgerunner:guide'] },
+    swordsman:        { keep: [], books: ['fruit', 'sorcery'], give: [] },
+    sorcerer:         { keep: ['sorcery'], books: [], give: [] },
+    dark_magician:    { keep: ['magic'], books: [], give: ['malum:encyclopedia_arcana'] },
+    weakling:         { keep: [], books: [], give: [] },
+    marksman:         { keep: [], books: ['fruit', 'sorcery'], give: [] },
+    brawler:          { keep: ['sorcery'], books: [], give: [] },
+    skyborn:          { keep: [], books: [], give: [] }
+  },
+
 
   // ---------------------------------------------------------------- CITY ISLANDS (49_city.js)
   // Three kinds of city island: a grid of 48 x 48 block city blocks over the whole island, from a central plaza (where the
@@ -996,6 +1097,27 @@ global.stodd.cfg = {
     let vh = C.vihitor || {}
     ms.temple = { enabled: si.temples !== false && vh.enabled !== false, id: 'sky_temple', every: si.templeEvery || 15,
       minRadius: si.templeMinRadius == null ? 72 : si.templeMinRadius }
+    global.stoddDeriveWeakling(C)
+  }
+  // 4.0: the Weakling's level 35 becomes a damage cap and growth (cfg.weakling4)
+  global.stoddDeriveWeakling = function (C) {
+    let w = C.weakling4
+    if (w == null || w.enabled === false) return
+    let max = Number(w.maxLevel) || 20
+    if (C.originLevels == null) C.originLevels = {}
+    if (max <= (Number(C.maxLevel) || 20)) delete C.originLevels.weakling
+    else C.originLevels.weakling = Object.assign({}, C.originLevels.weakling || { overGrowth: 1.14 }, { maxLevel: max })
+    if (C.mastery && C.mastery.weakling) {
+      C.mastery.weakling.healthQuad = Number(w.healthQuad) || 0
+      C.mastery.weakling.attackQuad = Number(w.attackQuad) || 0
+    }
+    if (C.traits) C.traits.weakling = { allStart: Number(w.damageStart) || 1, allPerLevel: Number(w.damagePerLevel) || 0 }
+    // the slots grow to a human's by the last level: rows 0, 2, 4, 6, 7 of the old 35-level table at levels 1, 5, 10, 15, 20
+    let rows = C.slotsByMilestone && C.slotsByMilestone.weakling
+    if (rows && rows.length >= 8 && max === 20) C.slotsByMilestone.weakling = [rows[0], rows[2], rows[4], rows[6], rows[7]]
+    if (C.cyberCapacity && C.cyberCapacity.weakling && w.capacityPerLevel != null) C.cyberCapacity.weakling.perLevel = Number(w.capacityPerLevel)
+    if (C.originMaxHit == null) C.originMaxHit = {}
+    if (w.maxHit != null) C.originMaxHit.weakling = Number(w.maxHit)
   }
 
   let C = global.stodd.cfg

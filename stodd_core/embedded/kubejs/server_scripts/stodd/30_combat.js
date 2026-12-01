@@ -133,7 +133,7 @@
     let melee = direct != null && direct === player
     let mult = 1
     if (tr.nonMelee && !melee) mult *= tr.nonMelee
-    mult *= 1 + (tr.allPerLevel || 0) * L1 + (tr.allQuad || 0) * L1 * L1
+    mult *= (tr.allStart || 1) * (1 + (tr.allPerLevel || 0) * L1 + (tr.allQuad || 0) * L1 * L1)   // 4.0: allStart (the Weakling starts weaker)
     if (tr.sword && S.isSword(player.getMainHandItem())) mult *= tr.sword
     if (tr.swordPerLevel && S.isSword(player.getMainHandItem())) mult *= 1 + tr.swordPerLevel * L1
     if ((tr.projectile || tr.projectilePerLevel) && S.isProjectileHit(src, direct, player)) mult *= (tr.projectile || 1) + (tr.projectilePerLevel || 0) * L1
