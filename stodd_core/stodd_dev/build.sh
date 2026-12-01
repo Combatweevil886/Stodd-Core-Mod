@@ -105,6 +105,8 @@ if out=$(node "$DEV/test/boss_mock.js" "$SCRIPTS" "$TMP/boss-cfg.json" 2>&1); th
 
 echo "== script mock: Poneglyphs (which islands, where they stand)"
 if out=$(node "$DEV/test/poneglyph_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+echo "== script mock: routes (4.0: a route for every player, Poneglyphs and Road Poneglyphs lead the Log Pose along the chains, /stodd route)"
+if out=$(node "$DEV/test/route_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: origin kits (traits, actives, saves) and boss credit (titles and bounties)"
 if out=$(node "$DEV/test/kits_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Ryujin, the final boss of Laugh Tale (podium, three forms, domain, the chest)"

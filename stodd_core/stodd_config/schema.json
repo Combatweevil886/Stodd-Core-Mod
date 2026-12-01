@@ -1348,6 +1348,33 @@
      "pre": []
     },
     {
+     "t": "key",
+     "path": "poneglyphs.assignRoutes",
+     "key": "assignRoutes",
+     "def": true,
+     "re": false,
+     "note": "4.0: give every player one of the six island chains (their route) the first time they join; their Log Pose points at its first island from Dawn Island (77_routes.js)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.routeAssign",
+     "key": "routeAssign",
+     "def": "balanced",
+     "re": false,
+     "note": "4.0: balanced = at random among the least used routes (players are split up), random = any route",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.leadAlongRoutes",
+     "key": "leadAlongRoutes",
+     "def": true,
+     "re": false,
+     "note": "4.0: a Poneglyph, and a Road Poneglyph read after its guardian fell, point the Log Pose along the chain of the next Road Poneglyph (false: straight at its island, as before)",
+     "pre": []
+    },
+    {
      "t": "table",
      "path": "waystonePlaza",
      "pre": [
