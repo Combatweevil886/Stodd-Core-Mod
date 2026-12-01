@@ -79,7 +79,7 @@ public class IsleTest {
         if (live != null) WorldRules.set(WorldRules.fromJson(new String(Files.readAllBytes(Paths.get(live)), java.nio.charset.StandardCharsets.UTF_8), "test: " + live));
         Map<String, List<String>> lists = IslandBiomes.lists();
         List<String> dims = new ArrayList<>(lists.keySet());
-        check(dims.containsAll(List.of("nether", "end", "twilight", "twilight_wilds", "aether", "blight", "distortion")), "the seven dimension isle types have biome lists: " + dims);
+        check(dims.containsAll(List.of("nether", "end", "twilight", "twilight_wilds", "aether", "blight", "distortion", "ac_primordial", "ac_toxic", "ac_magnetic", "ac_abyssal", "ac_forlorn", "ac_candy")), "the dimension and Alex's Caves isle types have biome lists: " + dims);
         Map<String, Integer> total = new LinkedHashMap<>();
         for (long seed : SEEDS) {
             Route r = route(c, seed);

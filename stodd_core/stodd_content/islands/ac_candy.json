@@ -1,0 +1,55 @@
+// Candy Isle (STODD Core 4.0): Alex's Caves' Candy Cavity: frosting over cake over chocolate, lollipops, peppermints and candy canes, soda lakes,
+// gingerbread men and their towns.
+// The ground is the cave's own, swapped in as the island is made ("ground"); blocks missing from the pack are left
+// as they are. Needs Alex's Caves (requiresMod); without it there are none.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "ac_candy",
+  "order": 420,
+  "kind": "plain",
+  "name": "Candy Isle",
+  "color": "light_purple",
+  "share": 0.012,
+  "minDistance": 3000,
+  "requiresMod": "/^alexscaves$/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "ground",
+  "names": [
+    "Sugarcrest",
+    "Gumdrop",
+    "Lollipop",
+    "Frosting",
+    "Peppermint",
+    "Gingerbread"
+  ],
+  "waystone": "waystones:sandy_waystone",
+  "locate": [
+    "candy",
+    "sweets",
+    "gingerbread"
+  ],
+  "climate": {
+    "temperature": "warm",
+    "humidity": "humid"
+  },
+  "biomes": [
+    "alexscaves:candy_cavity"
+  ],
+  "ground": {
+    "depth": 72,
+    "minecraft:grass_block": "alexscaves:block_of_frosting",
+    "minecraft:podzol": "alexscaves:block_of_frosting",
+    "minecraft:dirt": "alexscaves:cake_layer",
+    "minecraft:coarse_dirt": "alexscaves:cake_layer",
+    "minecraft:stone": "alexscaves:block_of_chocolate",
+    "minecraft:deepslate": "alexscaves:block_of_chocolate",
+    "minecraft:gravel": "alexscaves:block_of_chocolate",
+    "minecraft:sand": "alexscaves:block_of_vanilla_frosting",
+    "minecraft:sandstone": "alexscaves:block_of_vanilla_frosting",
+    "minecraft:water": "alexscaves:purple_soda"
+  }
+}

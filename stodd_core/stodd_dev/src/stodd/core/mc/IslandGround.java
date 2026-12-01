@@ -204,7 +204,7 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
                 if (!swap.isEmpty()) { Palette pl = new Palette(swap, depth); pl.barrier = barrier; out.put(e.getKey(), pl); }
             }
             if (fluids.isEmpty()) {
-                for (String f : new String[]{"minecraft:lava"}) { BlockState st = state(f); if (st != null) fluids.put(st.m_60734_(), true); }
+                for (String f : new String[]{"minecraft:lava", "alexscaves:acid"}) { BlockState st = state(f); if (st != null) fluids.put(st.m_60734_(), true); }
                 for (String f : new String[]{"minecraft:water", "minecraft:bubble_column", "minecraft:kelp", "minecraft:kelp_plant",
                         "minecraft:seagrass", "minecraft:tall_seagrass"}) { BlockState st = state(f); if (st != null) watery.put(st.m_60734_(), true); }
             }

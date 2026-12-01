@@ -1,0 +1,76 @@
+{
+  "structures": [
+    {
+      "structure": "mes:manuscript_shrine",
+      "weight": 1
+    },
+    {
+      "structure": "mes:enderbloom_grove",
+      "weight": 1
+    },
+    {
+      "structure": "mes:ender_spire",
+      "weight": 1
+    },
+    {
+      "structure": "mes:mythic_garden",
+      "weight": 1
+    },
+    {
+      "structure": "mes:enderpin_spikes",
+      "weight": 1
+    },
+    {
+      "structure": "mes:monolith",
+      "weight": 1
+    },
+    {
+      "structure": "mes:enderkeep_courtyard",
+      "weight": 1
+    },
+    {
+      "structure": "mes:endscraps",
+      "weight": 1
+    },
+    {
+      "structure": "mes:enderskog",
+      "weight": 1
+    },
+    {
+      "structure": "mes:ruined_pillar",
+      "weight": 1
+    },
+    {
+      "structure": "mes:astral_meteorite",
+      "weight": 1
+    },
+    {
+      "structure": "mes:astral_hideaway",
+      "weight": 1
+    },
+    {
+      "structure": "mes:enderwatch_tower",
+      "weight": 1
+    },
+    {
+      "structure": "mes:mega_ship_crashed",
+      "weight": 1
+    },
+    {
+      "structure": "mes:phantom_citadel",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 40014,
+    "spacing": 7,
+    "separation": 3
+  },
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mes"
+    }
+  ]
+}

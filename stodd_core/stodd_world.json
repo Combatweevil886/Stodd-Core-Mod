@@ -233,6 +233,66 @@
       "hidden": false,
       "active": true,
       "minOriginDistance": 8000
+    },
+    {
+      "id": "ac_primordial",
+      "name": "Primordial Isle",
+      "color": "gold",
+      "weight": 0,
+      "chance": 0.012,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 3000
+    },
+    {
+      "id": "ac_toxic",
+      "name": "Toxic Isle",
+      "color": "green",
+      "weight": 0,
+      "chance": 0.012,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 3000
+    },
+    {
+      "id": "ac_magnetic",
+      "name": "Magnetic Isle",
+      "color": "light_purple",
+      "weight": 0,
+      "chance": 0.012,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 3000
+    },
+    {
+      "id": "ac_abyssal",
+      "name": "Abyssal Isle",
+      "color": "dark_blue",
+      "weight": 0,
+      "chance": 0.012,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 3000
+    },
+    {
+      "id": "ac_forlorn",
+      "name": "Forlorn Isle",
+      "color": "dark_gray",
+      "weight": 0,
+      "chance": 0.012,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 3000
+    },
+    {
+      "id": "ac_candy",
+      "name": "Candy Isle",
+      "color": "light_purple",
+      "weight": 0,
+      "chance": 0.012,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 3000
     }
   ],
   "bands": [
@@ -304,6 +364,48 @@
       "lo": 0.25875000000000004,
       "hi": 0.27375000000000005,
       "minOriginDistance": 8000,
+      "on": true
+    },
+    {
+      "id": "ac_primordial",
+      "lo": 0.27375000000000005,
+      "hi": 0.28575000000000006,
+      "minOriginDistance": 3000,
+      "on": true
+    },
+    {
+      "id": "ac_toxic",
+      "lo": 0.28575000000000006,
+      "hi": 0.29775000000000007,
+      "minOriginDistance": 3000,
+      "on": true
+    },
+    {
+      "id": "ac_magnetic",
+      "lo": 0.29775000000000007,
+      "hi": 0.3097500000000001,
+      "minOriginDistance": 3000,
+      "on": true
+    },
+    {
+      "id": "ac_abyssal",
+      "lo": 0.3097500000000001,
+      "hi": 0.3217500000000001,
+      "minOriginDistance": 3000,
+      "on": true
+    },
+    {
+      "id": "ac_forlorn",
+      "lo": 0.3217500000000001,
+      "hi": 0.3337500000000001,
+      "minOriginDistance": 3000,
+      "on": true
+    },
+    {
+      "id": "ac_candy",
+      "lo": 0.3337500000000001,
+      "hi": 0.3457500000000001,
+      "minOriginDistance": 3000,
       "on": true
     }
   ],
@@ -492,6 +594,54 @@
       "Voidscar",
       "Paradox",
       "Hollow"
+    ],
+    "ac_primordial": [
+      "Dinoroot",
+      "Ambersol",
+      "Fernmaw",
+      "Thunderclaw",
+      "Pewen",
+      "Tremor"
+    ],
+    "ac_toxic": [
+      "Fallout",
+      "Radrock",
+      "Halflife",
+      "Glowmire",
+      "Uranium",
+      "Wasteland"
+    ],
+    "ac_magnetic": [
+      "Lodestone",
+      "Ferrous",
+      "Galena",
+      "Polarity",
+      "Neodym",
+      "Tesla"
+    ],
+    "ac_abyssal": [
+      "Abyss",
+      "Hadal",
+      "Trenchdeep",
+      "Gloomtide",
+      "Abyssmarine",
+      "Leviathan"
+    ],
+    "ac_forlorn": [
+      "Forsaken",
+      "Hollowdark",
+      "Guano",
+      "Watcher",
+      "Coprolith",
+      "Lament"
+    ],
+    "ac_candy": [
+      "Sugarcrest",
+      "Gumdrop",
+      "Lollipop",
+      "Frosting",
+      "Peppermint",
+      "Gingerbread"
     ],
     "sky": [
       "Drift",
@@ -1702,6 +1852,12 @@
       "aether": "waystones:waystone",
       "blight": "waystones:blackstone_waystone",
       "distortion": "waystones:blackstone_waystone",
+      "ac_primordial": "waystones:mossy_waystone",
+      "ac_toxic": "waystones:blackstone_waystone",
+      "ac_magnetic": "waystones:deepslate_waystone",
+      "ac_abyssal": "waystones:deepslate_waystone",
+      "ac_forlorn": "waystones:blackstone_waystone",
+      "ac_candy": "waystones:sandy_waystone",
       "sky": "waystones:waystone",
       "deep": "waystones:deepslate_waystone"
     }
