@@ -69,8 +69,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-3.14.4.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.14.4.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-4.0.0.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.0.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 echo "== the dimension isles' structures (4.0: tags and tight spreads from the island types)"
 python3 -I "$DEV/tools/gen_isle_structures.py" "$TREE" --check || FAIL=1

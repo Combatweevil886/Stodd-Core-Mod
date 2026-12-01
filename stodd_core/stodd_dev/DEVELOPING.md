@@ -272,7 +272,7 @@ the old value in `StoddConfig.RETIRED` (numbers only).
 ## Checks (`build.sh` runs them all)
 * every script parses (`node`), every class in `stodd_content` compiles; 3.14: every file under `embedded/kubejs` is
   in `embedded/index.txt` (the installer copies only what it lists);
-* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-3.14.4.json`
+* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-4.0.0.json`
   (the last release's). It prints every setting that changed - read the list, it should be what you meant; when it is,
   `KEEP=1 sh stodd_dev/build.sh ...` keeps the new one as `baseline/cfg-new.json`: rename it to the new version's name
   and point `build.sh` at it;

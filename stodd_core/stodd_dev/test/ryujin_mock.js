@@ -84,6 +84,9 @@ const ctx = {
   } }
 }
 ctx.global = ctx
+// 4.0: the script shares this file's Math, seeded, so every run is the same run (Ryujin picks his moves at random)
+ctx.Math = Math
+{ let seed = 42; Math.random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 } }
 const S = {
   ready: true, cfg: cfg, J: { CompoundTag: Tag },
   run: (s, c) => { cmds.push(c); let g = /^gamerule mobGriefing (true|false)$/.exec(c); if (g) rules.mobGriefing = g[1] === 'true' }, uuidOf: e => e.username || 'boss' + e.n, log: m => console.log('LOG ' + m),
