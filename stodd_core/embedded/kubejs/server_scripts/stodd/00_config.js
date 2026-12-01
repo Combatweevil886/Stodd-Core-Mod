@@ -33,6 +33,7 @@ global.stodd.cfg = {
     poneglyphEvery: 5,       // a Poneglyph on every this many islands of each chain (0 = none)
     roadPoneglyphs: 4,       // Road Poneglyphs to read before Laugh Tale opens (on that many different chains, deeper and deeper)
     calmBelt: 200,           // width of the Calm Belt along each long side (warnings start there; nobody passes the edge)
+    variety: true,           // 4.0: two islands in a row are never alike (type, city, sky, sunken); false = 3.14's rolls
     startName: 'Dawn Island',
     fakeFinalName: 'Raftel',
     laughTaleName: 'Laugh Tale'

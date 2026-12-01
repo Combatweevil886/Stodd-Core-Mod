@@ -1,0 +1,19 @@
+// Frostbound Isle (STODD Core 3.12): Winter over the whole island: every snowy biome of the pack (snowy plains and taiga, ice spikes, frozen peaks, and the mods' frozen forests and glaciers). Never lifted or sunk.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "frostbound",
+  "order": 200,
+  "kind": "plain",
+  "name": "Frostbound Isle",
+  "color": "aqua",
+  "weight": 7,
+  "requiresMod": null,
+  "mobs": {"namespaces": []},
+  "elevation": "ground",
+  "names": ["Rime", "Frost", "Glacier", "Snowveil", "Hoarfrost", "Icefall", "Winterhold"],
+  "waystone": "waystones:deepslate_waystone",
+  "locate": ["frostbound", "winter", "snow", "frozen"],
+  "climate": {"temperature": "frozen", "humidity": ["arid", "wet"]}
+}

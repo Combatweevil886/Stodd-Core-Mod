@@ -1,0 +1,19 @@
+// Old Growth Isle (STODD Core 3.12): Giant old trees over the whole island: old-growth spruce and pine taiga and the mods' redwoods and ancient forests. Cursed spirits (Jujutsu) roam here too.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "oldgrowth",
+  "order": 220,
+  "kind": "plain",
+  "name": "Old Growth Isle",
+  "color": "green",
+  "weight": 8,
+  "requiresMod": null,
+  "mobs": {"namespaces": [], "alsoFrom": ["gloomwood"]},
+  "elevation": "any",
+  "names": ["Elderwood", "Greatwood", "Redbark", "Ancient", "Titanwood", "Mossgiant"],
+  "waystone": "waystones:mossy_waystone",
+  "locate": ["oldgrowth", "giant", "redwood"],
+  "climate": {"temperature": "cold", "humidity": "wet"}
+}

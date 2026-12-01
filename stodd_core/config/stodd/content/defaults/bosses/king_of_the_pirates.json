@@ -1,0 +1,9 @@
+// Not a boss: the title the One Piece gives on Laugh Tale (63_laugh_tale.js).
+{
+  "id": "king_of_the_pirates",
+  "order": 200,
+  "kind": "title",
+  "titleKey": "stodd:king_of_the_pirates",
+  "title": "King of the Pirates",
+  "titleStyle": "king"
+}

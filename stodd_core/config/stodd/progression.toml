@@ -1,0 +1,492 @@
+# ======================================================================================================================
+#  STODD Core - levels, powers and balance   (config/stodd/progression.toml)
+#  Levels and XP, per-origin growth and damage traits, the power cap, power mastery (what opens at which level), the level links
+#  to True Prime Piece / Jujutsu Craft, boss scaling and the ore tiers. Apply with /reload.
+#  BOSSES (Vihitor, Ryomen-Gyo and their lesser copies, titles and bounties of every boss, your own bosses) are
+#  files in config/stodd/content/bosses since STODD Core 3.9: see config/stodd/content/README.md.
+#
+#  STODD Core writes this file from its defaults and keeps your values when a new version adds settings (it rewrites the
+#  file then, so keep your own notes elsewhere). Delete a line, or the whole file, to get the default back.
+#  Text goes in quotes: "text". Regular expressions go in single quotes: '/^malum$/i'. Lists: [1, 2]. Tables: { a = 1 }.
+#  In the game: /stodd config set <setting> <value>, /stodd config get <setting>, /stodd config reload,
+#  or Mods > STODD Core > Config.
+# ======================================================================================================================
+# ---- LEVELS
+maxLevel = 20   # everyone's cap unless originLevels below says otherwise
+xpBase = 100   # XP from level 1 -> 2
+xpGrowth = 1.3   # each next level needs 30% more (exponential). Total 1->20 = ~48,400 XP
+xpPerMobHealth = 0.5   # kill XP = maxHealth * this
+xpBossMultiplier = 4
+xpPassiveMultiplier = 0.2
+xpMaxPerKill = 5000
+xpBossShareRadius = 64
+xpOre = 3   # per ore block mined (#forge:ores)
+
+# ---- POWER CAP
+# Max damage a single hit from a player (or their pet/summon) can deal. Scales with level.
+capAtLevel1 = 100
+capAtMaxLevel = 500
+playerDamageCap = false   # 3.10: false = no limit on a player's hit; true = the old cap (capAtLevel1 .. capAtMaxLevel)
+
+# ---- 3.10 APEX: LEVELS 15-20
+# One value per level (15 .. 20): extra health, armour, toughness, attack, knockback resistance; damage = x every hit on a mob or boss;
+# regen = health a second; taken = x damage taken from anything but another player. At 15 a player beats a level-10 boss alone; at 20 most mobs fall to one hit.
+apex = { enabled = true, fromLevel = 15, health = [40, 65, 95, 130, 170, 220], armor = [4, 6, 8, 10, 12, 15], toughness = [2, 3, 4, 6, 8, 10], attack = [3, 5, 7, 9, 12, 15], knockbackResistance = [0, 0.05, 0.1, 0.2, 0.3, 0.4], damage = [2.5, 3.5, 5, 7, 9.5, 12], regen = [0.5, 0.75, 1, 1.5, 2, 3], taken = [0.95, 0.92, 0.88, 0.85, 0.82, 0.78] }
+
+# ---- 3.10 ORIGIN KITS (26_origin_kits.js)
+# Each origin's signature traits, and the active ability on Origins' Active Power (Primary) key for six of them.
+# cooldown in ticks; active = false switches an ability off.
+originKits = { enabled = true, human = { xp = 1.2, willCooldown = 300, willCooldownLate = 180, cooldown = 1200, radius = 12, heal = 0.25, seconds = 8 }, devil_fruit_user = { vigor = 0.06, vigorMax = 4, fullHealth = 1.1 }, cyberware_user = { armor = 0.1, armorPerLevel = 0.005, cooldown = 900, seconds = 10, scanRadius = 24, empFrom = 10, regenFrom = 15, heatSeconds = 3, healthPerLevel = 0.6, armorPointsPerLevel = 0.15, toughnessPerLevel = 0.25, capacity = 100, capacityPerLevel = 5 }, swordsman = { riposte = 1.6, riposteSeconds = 3, bleedFrom = 10, cooldown = 200, range = 14, damage = 1.5, perLevel = 1, pvp = false }, sorcerer = { blackFlash = 0.06, blackFlashPerLevel = 0.003, blackFlashDamage = 2.5 }, dark_magician = { harvestFlat = 3, harvest = 0.05, harvestBoss = 0.15, magicTaken = 0.75 }, weakling = { xp = 1.25, underdog = 1.3, neverGiveUp = 1.25 }, marksman = { longShot = 24, longShotBonus = 1.35, steady = 1.2, markBonus = 1.4, cooldown = 500, range = 64, seconds = 12 }, brawler = { comboStep = 0.1, comboMax = 5, comboSeconds = 2, shockRadius = 4, shockShare = 0.6, meleeTaken = 0.85, knockbackResistance = 0.3, secondWindAt = 0.3, secondWindCooldown = 60, cooldown = 800, seconds = 10, radius = 10 }, skyborn = { cooldown = 160, forward = 1.6, up = 0.9, floatSeconds = 3 } }
+
+# ---- 3.10 SUMMONING ITEMS IN CHESTS (73_summon_loot.js)
+# The Sacred Charm, the Drowned Finger and the other mods' summoning items in natural chests: chance = ordinary vanilla chests,
+# rareChance = strongholds, mansions, ancient cities, bastions, end cities; islandChance = the other mods' items in the 3.10 island landmark chests.
+summonLoot = { enabled = true, chance = 0.05, rareChance = 0.12, islandChance = { early = 0.06, mid = 0.12, late = 0.2 } }
+
+# Base growth for everyone, per level above 1
+perLevel = { health = 2, attack = 0.25 }
+
+# ---- BOSS SCALING
+bossMinHealth = 250   # anything this tough (or tagged #forge:bosses) is a "boss"
+bossScanRadius = 96
+bossHealthPerLevel = 0.15   # Lv20 boss = 3.85x health
+bossDamagePerLevel = 0.06   # Lv20 boss = 2.14x damage
+bossLevelInName = true
+bossMaxLevel = 20   # no mob or boss is ever above this level, however strong the players near it are
+
+# ---- ORE / TIERS
+# +15% on high-value modded ores: each mined block has this chance to drop its loot one extra time.
+# (Ancient Debris gets a real +15% worldgen boost instead, see data/stodd/worldgen.)
+oreBonusChance = 0.15
+oreBonusBlocks = "/^(terramity:(deepslate_|nether_|end_)iridium_ore|terramity:profaned_ore|terramity:daemonium_ore|terramity:cosmic_ore|terramity:(bedrock|decayed)_black_matter_ore|terramity:deepslate_dimlite_ore|terramity:gaianite_cluster_ore|antarchy:([a-z]+_)?(uranium|titanium)_ore|mekanism:(deepslate_)?(osmium|uranium)_ore|mythicupgrades:(deepslate_)?necoium_ore|alexscaves:radrock_uranium_ore)$/"
+
+# Vanilla -> Terramity: Terramity's mid/late ores need at least a netherite-tier pickaxe.
+terramityNetheriteOres = [
+  "terramity:deepslate_dimlite_ore", "terramity:gaianite_cluster_ore", "terramity:stellar_remnant",
+  "terramity:daemonium_ore", "terramity:deepslate_iridium_ore", "terramity:nether_iridium_ore",
+  "terramity:end_iridium_ore", "terramity:brimslag", "terramity:bedrock_black_matter_ore",
+  "terramity:decayed_black_matter_ore", "terramity:profaned_ore", "terramity:cosmic_ore",
+]
+
+# Terramity -> Antarchy: Antarchy uranium (and its other rare resources) need a Tier 3 Terramity pickaxe.
+# Exodium, Nyxium and Reverium are Terramity's three parallel top-tier pickaxes.
+antarchyPickaxes = [
+  "terramity:exodium_pickaxe", "terramity:nyxium_pickaxe", "terramity:reverium_pickaxe",
+  "antarchy:ultimate_pickaxe",
+]
+antarchyGatedBlocks = "/^antarchy:(([a-z]+_)?(uranium|titanium)_ore|raw_uranium_block|blood_crystal_cluster|budding_blood_crystal)$/"
+
+# Origins with their OWN level cap. Past level 20 the XP needed per level grows by overGrowth instead of xpGrowth
+# (1.30 per level would put level 35 out of reach: 5.8 million XP). Reaching 35 takes about 690,000 XP in total.
+# capAtMax = the power cap (max single hit) at that origin's final level; it rises in a straight line from capAtLevel1.
+[originLevels]
+weakling = { maxLevel = 35, overGrowth = 1.14, capAtMax = 750 }
+
+# Origin mastery growth, per level above 1.  A "...Quad" term is multiplied by (level - 1) squared, so it
+# grows slowly at first and fast later (the Weakling's way of being the weakest early and the strongest late).
+[mastery]
+human = { health = 1, armor = 0.4, toughness = 0.2 }
+devil_fruit_user = { health = 0.5 }
+cyberware_user = { armor = 0.5, speedPct = 0.005 }
+swordsman = { attackSpeedPct = 0.01, speedPct = 0.005 }
+sorcerer = { health = 0.5, attack = 0.15 }
+dark_magician = { health = 0.3, attack = 0.1 }
+marksman = { health = 0.4, speedPct = 0.002 }
+
+# 14 HP at level 1 (7 hearts). Level 20: 74 HP (below a human's 87). Level 35: 151 HP and a 750 power cap.
+weakling = { armor = 0.3, toughness = 0.1, healthQuad = 0.06, attackQuad = 0.004 }
+brawler = { health = 0.8, armor = 0.3, attackSpeedPct = 0.004 }
+skyborn = { health = 0.25, speedPct = 0.004 }
+
+# Damage traits, applied in KubeJS so they cover ability damage too.
+# all/allPerLevel/allQuad = every hit the player causes        nonMelee = hits that are not a direct melee swing
+# sword/swordPerLevel     = main hand is a sword (the jar adds the flat +25% on top for the Swordsman)
+# projectile/projectilePerLevel = arrows, bolts, thrown weapons, bullets
+[traits]
+devil_fruit_user = { nonMelee = 1.15, allPerLevel = 0.015 }   # melee already gets +15% through an Origins attribute
+sorcerer = { allPerLevel = 0.015 }
+swordsman = { swordPerLevel = 0.02 }
+dark_magician = { nonMelee = 1.2, allPerLevel = 0.01 }
+marksman = { projectilePerLevel = 0.012 }   # the jar adds the flat +25%
+weakling = { allQuad = 6.0e-4 }   # +22% at level 20, +69% at level 35
+
+# Empty-handed melee: + unarmedFlat (+ unarmedFlatPerLevel per level) damage first, then x unarmed. Bare fists do 1 damage,
+# so a multiplier alone would be meaningless. Lv1: (1+4)*1.2 = 6, Lv20: about 17 with the per-level bonus.
+brawler = { unarmedFlat = 4, unarmedFlatPerLevel = 0.35, unarmed = 1.2, allPerLevel = 0.008 }
+
+# Hits made while falling more than diveMinFall blocks: x dive (+ divePerLevel per level)
+skyborn = { dive = 1.35, divePerLevel = 0.01, diveMinFall = 2.5 }
+
+# ---- POWER MASTERY (22_mastery.js)
+# The level is the key to every power system. Each system a player HAS opens in five stages, at levels 1 / 5 / 10 / 15 / 20:
+# Haki          every origin, already Awakened the moment they spawn (startStage below)
+# Devil Fruit   origins whose rule is true, or a 'path' origin that chose it   (same for Cursed Energy and Dark Magic)
+# LEVEL 20 = EVERYTHING IS OPEN, for every origin, the Weakling included (its levels 21-35 only add stats, slots and the power cap).
+# Mastery only ever grants. Nothing is taken away, and a power a mod already gave you stays.
+#
+# What a stage does:
+# * Haki is built in (the `haki` block below): Observation (dodge), Armament (hardening + armour piercing), Conqueror's (aura).
+# * Every system can also open things in its own mod through `unlock`: advancements (found by name at run time), commands
+# and, for Jujutsu Craft, player variables. Those patterns are best guesses: an operator runs /stodd mastery scan to see the
+# advancement ids the installed mods really have and corrects the patterns here.
+[powerMastery]
+enabled = true
+stageLevels = [1, 5, 10, 15, 20]   # level at which stage 0..4 opens; the last one is the full level
+stageNames = ["Dormant", "Awakened", "Honed", "Refined", "Mastered"]
+catchUpTicks = 200   # every 10 s each player is checked once, so nobody stays behind their level
+announce = true
+
+# The lowest stage each system can be at, whatever the level (0 = Dormant, 1 = Awakened ...). haki 1: every origin has
+# Awakened Haki from the moment it spawns; the later stages still open at their levels.
+startStage = { haki = 1, fruit = 0, sorcery = 0, magic = 0 }
+
+[powerMastery.systems]
+haki = { name = "Haki", color = "red", who = "all" }
+fruit = { name = "Devil Fruit", color = "light_purple", who = "rule" }
+sorcery = { name = "Cursed Energy", color = "dark_purple", who = "rule" }
+magic = { name = "Dark Magic", color = "dark_aqua", who = "rule" }
+
+# Haki. system: 'tpp' = True Prime Piece's own Haki, opened and raised by the level (falls back to 'native' when TPP is not
+# installed); 'native' = STODD's old built-in Haki (the native block below); 'off' = neither.
+# True Prime Piece (tpp): every part opens at its stage (1 Awakened = from the start, 2 Honed = level 10, 3 Refined = level 15,
+# 4 Mastered = level 20) and stays open. Its advancement tree (Potential Unleashed, Sixth Sense, Tough Spirit, Blossom of
+# Power, Indomitable Will, Omniscient Presence, Golden Spirit) is granted through unlock.haki below.
+# observation  TPP's Kenbunshoku: while its effect is on, each dodge charge slips one blow (TPP's dodge). charges and
+# rechargeTicks per stage from fromStage (the last = Future Sight). /stodd haki observation off|on switches it.
+# armament     TPP's Busoshoku: its Haki key hardens body and weapons (busohaki: hits logia users, +20% weapon damage)
+# ryou         Advanced Armament, Ryou: +50% weapon damage instead of +20%, and TPP's Ryou moves
+# conqueror    TPP's Haoshoku: its Haki key (switched to Conqueror's) releases bursts as strong as the willpower (1..11;
+# 9 and up = Infusion). TPP reads the willpower from its own bounty, so that bounty is raised to the
+# matching floor: willpower `from` at the conqueror's stage, +1 a level, `to` (11, TPP's top) at Mastered.
+[powerMastery.haki]
+system = "tpp"
+tpp = { observation = { fromStage = 1, charges = [1, 2, 3, 5], rechargeTicks = [400, 300, 200, 120] }, armament = { fromStage = 2 }, ryou = { fromStage = 3 }, conqueror = { fromStage = 3, from = 6, to = 11 }, mirrorBounty = false }
+
+# STODD's old built-in Haki (system 'native', or 'tpp' without True Prime Piece). Each strength scales in equal steps from
+# `fromStage` (a quarter of the maximum at Awakened) to the maximum at Mastered.
+native = true
+observation = { fromStage = 1, dodgeMax = 0.12 }   # chance to slip a hit from a creature: 3 / 6 / 9 / 12 % (Awakened / Honed / Refined / Mastered)
+# hits from creatures hurt 12 % less at most; melee hits add 0.30 x the target's armour (capped at 20) at most
+armament = { fromStage = 2, reductionMax = 0.12, pierceMax = 0.3 }
+# hostile non-boss mobs within `radius` whose max health is at most `healthShare` of yours are weakened and slowed
+conqueror = { fromStage = 4, radius = 10, healthShare = 0.5, effectTicks = 80, everyTicks = 40, maxTargets = 24 }
+
+# Jujutsu Craft, for the origins that hold Cursed Energy. Everything here is JJK's own: its grade advancements (which set its
+# level and so the cursed energy maximum, and open the technique's skills through JJK's own skill tree), the Fame it promotes
+# at, and the advancements its Master items grant. Nothing is ever taken away.
+# grades       STODD level -> JJK grade (and its Fame threshold): Grade 4 at 1 ... Special Grade at 20
+# unlocks      stage -> JJK advancements: Simple Domain + Reverse Cursed Technique at Honed (10), RCT 2, Falling Blossom
+# Emotion and Domain Amplification at Refined (15), Domain Expansion (and its barrierless form and the
+# counter to it), Black Flash and Observation of the Soul at Mastered (20)
+# fullStage    at this stage every advancement JJK's skill selection asks for is granted too (fullGrants), so every move of
+# every technique is open (only the player's own technique's moves can be picked)
+# heavenly     Heavenly Restriction (technique -1) at fullStage: Completely Physically Gifted
+# sixEyes      Six Eyes at fullStage: 'gojo' (Limitless, technique 2, only), 'all', or 'none'
+# rollAtLevel  a Cursed Energy origin that still has no technique at this level gets Jujutsu Craft's own random roll (0 = never)
+[powerMastery.jjk]
+enabled = true
+grades = [
+  { level = 1, id = "sorcerer_grade_4", fame = 50, name = "Grade 4" },
+  { level = 3, id = "sorcerer_grade_3", fame = 200, name = "Grade 3" },
+  { level = 6, id = "sorcerer_grade_2_semi", fame = 500, name = "Semi-Grade 2" },
+  { level = 9, id = "sorcerer_grade_2", fame = 1000, name = "Grade 2" },
+  { level = 12, id = "sorcerer_grade_1_semi", fame = 1750, name = "Semi-Grade 1" },
+  { level = 15, id = "sorcerer_grade_1", fame = 2750, name = "Grade 1" },
+  { level = 20, id = "sorcerer_grade_special", fame = 4000, name = "Special Grade" },
+]
+unlocks = [
+  { stage = 2, ids = ["mastery_simple_domain", "reverse_cursed_technique_1"] },
+  { stage = 3, ids = ["reverse_cursed_technique_2", "mastery_falling_blossom_emotion", "mastery_domain_amplification"] },
+  { stage = 4, ids = ["mastery_domain_expansion", "mastery_open_barrier_type_domain", "anti_open_barrier_type_domain", "black_flash", "observation_of_the_soul"] },
+]
+fullStage = 4
+fullGrants = [
+  "battle_eso", "battle_megumi_fushiguro", "battle_megumi_fushiguro_shibuya", "skill_bathynomus_giganteus",
+  "skill_bird_strike", "skill_blood_wave", "skill_collapse", "skill_convergence", "skill_copy_cursed_speech",
+  "skill_copy_dhruv_lakdawalla", "skill_copy_takako_uro", "skill_cursed_technique_reversal_red",
+  "skill_dabura_1", "skill_dabura_1_combo", "skill_dabura_2", "skill_dabura_2_combo", "skill_dabura_3",
+  "skill_dabura_4", "skill_death_swarm", "skill_deep_concentration", "skill_disaster_flames",
+  "skill_dismantle_itadori", "skill_divergent_fist", "skill_explodethe_air", "skill_flame_laser",
+  "skill_flowing_red_scale", "skill_frost_calm", "skill_garuda", "skill_garuda_soccer",
+  "skill_hollow_technique_purple", "skill_huge_roots", "skill_icefall", "skill_infinity",
+  "skill_instant_spirit_bodyof_distorted_killing", "skill_lava_waves", "skill_maximum_meteor",
+  "skill_maximum_uzumaki", "skill_nue", "skill_open", "skill_piercing_blood", "skill_piercing_blood_itadori",
+  "skill_polymorphic_soul_isomer", "skill_rika_control", "skill_soul_multiplicity", "skill_supernova",
+  "skill_supernova_itadori",
+]
+heavenly = ["completely_physically_gifted", "observation_of_the_soul"]
+sixEyes = "gojo"
+rollAtLevel = 5
+refill = true   # fill the cursed energy when a grade or stage opens
+grantsPerTick = 2   # advancement grants per tick (each one makes JJK recompute the player): the full stage is spread out
+
+# Opens things in the power systems' own mods. stage = the stage at which the entry opens (0..4).
+# advancements: { stage, match }   every advancement in `namespaces` whose path matches is granted to the player
+# commands:     { stage, run }     run once as the server, {p} = the player's name
+# variables:    { stage, name, atLeast }   Jujutsu Craft player variable raised to at least this value (never lowered)
+[powerMastery.unlock]
+
+[powerMastery.unlock.sorcery]
+# Jujutsu Craft itself is driven by the jjk block above; these are for its addons (or anything the jjk block misses)
+namespaces = "/^(jjk_addon|sorceryfight|jujutsucrafts)$/"
+advancements = [
+  { stage = 2, match = "/simple_?domain/" },
+  { stage = 3, match = '/(reverse_?cursed|reverse_?technique|(^|[_\/])rct([_\/]|$))/' },
+  { stage = 4, match = "/(domain_?expansion|black_?flash|maximum_?output)/" },
+]
+commands = []
+variables = []
+
+[powerMastery.unlock.fruit]
+namespaces = "/^(trueprimepiecetwo|true_?prime_?piece|prime_?piece|tpp)$/"
+advancements = [{ stage = 4, match = "/awaken/" }]
+commands = []
+variables = []
+
+[powerMastery.unlock.magic]
+namespaces = "/^malum$/"
+advancements = []
+commands = []
+variables = []
+
+[powerMastery.unlock.haki]
+namespaces = "/^(trueprimepiecetwo|true_?prime_?piece|prime_?piece|tpp)$/"
+
+# True Prime Piece's own Haki advancement tree (display only in TPP: nothing in TPP grants them)
+advancements = [
+  { stage = 1, match = "/^(potentialunleashed|sixth_sense)$/" },
+  { stage = 2, match = "/^toughspirit$/" },
+  { stage = 3, match = "/^(blossomofpower|indomitablewill)$/" },
+  { stage = 4, match = "/^(omniscient_presence|golden_blood)$/" },
+]
+names = { potentialunleashed = "Potential Unleashed", sixth_sense = "Sixth Sense", toughspirit = "Tough Spirit", blossomofpower = "Blossom of Power", indomitablewill = "Indomitable Will", omniscient_presence = "Omniscient Presence", golden_blood = "Golden Spirit" }
+commands = []
+variables = []
+
+# ---- LEVEL LINKS (24_links.js)
+# Ties the STODD level to the other mods' own progression so the two climb in tandem, in BOTH directions:
+# STODD level up  ->  True Prime Piece stat levels / Jujutsu Craft Fame (and so the grade) are raised to match
+# mod stat / Fame up  ->  the STODD level is raised to match
+# Neither side is ever lowered by the other, nothing is applied twice, and a mod that clamps a value is respected.
+# The mods' storage could not be read when this was written, so the names below are GUESSES that the script checks at run time:
+# /stodd link says per link whether it found its fields, and /stodd link scan (operator) lists what the mods really keep on
+# the player so the patterns can be corrected here.
+# type 'nbt'  a number inside the player's capability data (Forge saves it under ForgeCaps): capKey = regex on the capability
+# key, fields = one regex per value, matched against the tag name. Written with entity.mergeNbt (or writeCommands).
+# type 'jjc'  a Jujutsu Craft player variable (first variable whose name matches one of `fields`)
+# mode 'linear'  each STODD level is worth perLevel of the mod's value. The first time the script sees you it treats your
+# current STODD level and mod value as equal, and keeps them in step from then on.
+# mode 'table'   absolute values from `table` (the mod value at each STODD level; a level between two rows uses the lower row)
+# combine        with several fields: 'min' = the mod side only counts when ALL of them have risen (safe), 'max' = when ANY has
+# who            'all', or a power system (fruit / sorcery / magic): only origins that hold it
+[levelLinks]
+enabled = true
+everyTicks = 100   # every 5 s each player is checked (and at once on every STODD level change)
+maxStep = 5   # the mod can raise your STODD level by at most this many levels per check
+verifyWrites = true   # after writing, read the value back; 3 failed writes in a row turns that link read-only
+announce = true
+
+[levelLinks.links]
+
+[levelLinks.links.tppStats]
+name = "True Prime Piece stats"
+who = "all"
+type = "nbt"
+capKey = "/(true_?prime|prime_?piece|tpp)/i"
+fields = [
+  "/^(agility|agi)$/i", "/^(strength|str)$/i", "/^(health|vitality|vit)$/i",
+  "/^(toughness|tough|defen[cs]e)$/i",
+]
+mode = "linear"
+perLevel = 1
+combine = "min"
+writeCommands = []   # optional: commands run instead of mergeNbt, {p} = player, {field} = index, {v} = new value
+
+[levelLinks.links.tppMastery]
+# Every number True Prime Piece keeps with "mastery" in its name (the Devil Fruit's mastery, and any other) grows with
+# the STODD level: at least (level - 1) / (top level - 1) of its maximum, so at your origin's top level it is at its
+# maximum. One way only: it never lowers a mastery you earned, and mastery never moves your level.
+name = "True Prime Piece mastery"
+who = "all"
+type = "nbt"
+capKey = "/(true_?prime|prime_?piece|tpp)/i"
+allMatches = true
+fields = ["/mastery/i"]
+exclude = "/max/i"   # "MaxMastery" and the like are the maximum, not a mastery
+fieldWho = [{ match = "/(fruit|devil|(^|_)df|nomi)/i", who = "fruit" }]   # a fruit's mastery only for origins that may eat one
+mode = "scale"
+max = 100   # the maximum when the mod keeps none next to the number; /stodd link scan shows what it keeps
+writeCommands = []
+
+[levelLinks.links.jjcGrade]
+name = "Jujutsu grade"
+who = "sorcery"
+type = "jjc"
+fields = ["/^PlayerFame$/i", "/^Fame$/i", "/fame/i"]
+mode = "table"
+combine = "min"
+
+# Jujutsu Craft's own Fame thresholds (it promotes at 50 / 200 / 500 / 1000 / 1750 / 2750 / 4000), at the STODD levels of
+# powerMastery.jjk.grades, so the grade the level grants and the Fame JJK promotes at always agree.
+table = [
+  { level = 1, value = 50 },
+  { level = 3, value = 200 },
+  { level = 6, value = 500 },
+  { level = 9, value = 1000 },
+  { level = 12, value = 1750 },
+  { level = 15, value = 2750 },
+  { level = 20, value = 4000 },
+]
+labels = ["Grade 4", "Grade 3", "Semi-Grade 2", "Grade 2", "Semi-Grade 1", "Grade 1", "Special Grade"]
+
+# ---- TITLES AND BOUNTIES (32_bounty.js)
+# Every player carries a title and a bounty in Berries, shown on the name tag above their head (and in the tab list and chat).
+# The title comes from the strongest boss they helped kill (strength = the boss's max health when it died, so a higher-level
+# boss counts as stronger). Its colour shows the player's level (levelColors). Before their first boss they are noTitle.
+# Every boss they help kill raises their bounty by its max health x berriesPerHealth (the killer gets all of it, other players
+# who hit it in the last helperWindowTicks get helperShare; a kind of boss they already killed pays repeatShare).
+# Killing another player pays pvpBase + pvpPerLevel x the loser's level, and the winner takes stealShare of the loser's bounty.
+# The same winner and loser again within pvpCooldownTicks pays nothing. /stodd bounty [player | top]
+# Every kind of boss beaten unlocks its title; /stodd title lists them, /stodd title set <title> shows one, /stodd title auto goes back.
+[bounty]
+enabled = true
+display = "suffix"   # suffix = '[Title] Name B30M' (B = Berries sign) on one line; below_name = the exact bounty as a line under the name; both
+titleFormat = "[{title}] "   # {title} = the title text (keep the trailing space)
+noTitle = "Rookie"   # before the first boss ('' = no title)
+autoTitle = "{boss} Slayer"   # for a boss with no title in config/stodd/content/bosses, {boss} = its name
+boldAtMaxLevel = true   # the title is bold once the player is at their origin's top level
+bountyColor = "gold"
+berriesPerHealth = 100000   # a 300-health Wither = 30,000,000; the same Wither at level 20 (x3.85 health) = 115,000,000
+helperShare = 0.5
+helperWindowTicks = 600   # a hit in the last 30 s makes you a helper
+creditRadius = 40   # 3.10: a boss hurt by a power whose damage names nobody counts for the players this close to it
+repeatShare = 0.25
+pvpBase = 5000000
+pvpPerLevel = 1000000
+stealShare = 0.25
+pvpCooldownTicks = 12000   # 10 minutes
+maxBounty = 999000000000   # 999 billion
+announce = true   # new titles and player kills are told to the whole server
+respectOtherTeams = true   # a player already on a scoreboard team from somewhere else keeps it (and shows no title)
+playerChoice = true   # players may show any title they have earned (/stodd title set); false = always the strongest boss's
+
+# colour of the title by player level (the row with the highest level at or below theirs); names or '#RRGGBB'
+levelColors = [
+  { level = 1, color = "gray" },
+  { level = 5, color = "green" },
+  { level = 10, color = "aqua" },
+  { level = 15, color = "light_purple" },
+  { level = 20, color = "gold" },
+  { level = 25, color = "red" },
+  { level = 30, color = "dark_red" },
+  { level = 35, color = "dark_purple" },
+]
+
+# ---- CONQUEROR'S HAKI AGAINST DOMAIN EXPANSIONS (25_domain_clash.js)
+# Conqueror's Haki (True Prime Piece) judges every Domain Expansion (Jujutsu Craft's, Ryomen-Gyo's Malevolent Shrine, Ryujin's)
+# within range by STODD level: a higher-level Haki user shatters the domain; at the same level the two clash for
+# clashTicks and whoever has the larger share of their health left wins (a tie keeps the domain); a lower level does nothing.
+[domainClash]
+enabled = true
+range = 24   # how far Conqueror's Haki reaches for a domain (blocks)
+clashTicks = 1200   # how long a clash lasts (60 s)
+leash = 64   # run farther than this from the other side and you lose the clash
+mobLevel = 10   # the level of a creature's domain when it has no STODD boss level (3.13.1: stodd_domain_level in its persistent data comes first)
+
+# ---- THE ROAD PONEGLYPH GUARDIANS (70_road_guardians.js, STODD Core 3.8.3)
+# Every Road Poneglyph is guarded by one of the custom bosses. Its island gets that boss's structure (the Sacred Temple of a
+# Vihitor, the Drowned Shrine of a Ryomen-Gyo) and the Road Poneglyph stands in the battle arena under it, locked behind iron
+# bars until the guardian falls. Wake him as always: a Sacred Charm on the pedestal, a Drowned Finger on the altar.
+# While Vihitor himself guards a road his sky temple is not generated (new chunks), and while Ryomen-Gyo does, his sunken shrines are not built.
+[roadGuardians]
+enabled = true   # false = plain Road Poneglyphs by the waystones, and route boss fights on their islands
+# the world generator builds each structure with its island; it is found (and its cage locked) once a player is this close. On land generated before 3.8.8 it is built by commands then instead
+buildRange = 140
+keepBars = true   # broken bars grow back while the guardian lives
+moveOldStone = true   # a Road Poneglyph built beside the waystone before 3.8.3 moves into the arena
+# 3.12.1: when a road passes to its new guardian, the old guardian's Drowned Shrine or Sacred Temple is razed (and on a road 3.12 already handed over, the one left standing is found and razed once)
+razeOld = true
+
+# ---- LAUGH TALE AND THE ONE PIECE (63_laugh_tale.js, world generation: LaughTaleFeature)
+# Laugh Tale floats inside a giant bubble, ringed by a perfect ring of dense cloud with four Knock-Up Streams and four
+# cloud bridges into the island. The island is all beach and nothing spawns there. At its centre an unbreakable chest
+# holds ONE One Piece per world; its first user is crowned. The shape settings are read when Laugh Tale is generated.
+[laughTale]
+enabled = true
+kingLevel = 35   # the level the One Piece gives
+kingLevelWeakling = 50   # ...to a Weakling
+kingTitle = "King of the Pirates"
+kingBounty = 5000000000   # Berries added to the King's bounty
+# the King gets the Crown of the Pirate King: a helmet with absurd defence (30 armour + 30, 20 toughness + 10, +40 max health, no knockback) that only a King can wear. /stodd crown gives a lost one back
+crown = true
+chestNeedsRoads = false   # true = the chest only opens for players who have read every Road Poneglyph (the fog already keeps everyone else out)
+noMobs = true   # nothing spawns inside the bubble or on the cloud ring
+
+# -- world generation (a NEW Laugh Tale only)
+floating = true   # Laugh Tale is a floating island (world generation; needs sky islands on: config/stodd/content/islands/sky.json)
+beach = true   # the whole island is sand: nothing grows or is built on it
+chest = true   # the chest of the One Piece at the very centre
+bubble = true   # the giant bubble round the floating island
+bubbleGap = 24   # blocks between the island's furthest coast and the bubble
+bubbleHeight = 0   # half the bubble's height (0 = enough for the island)
+cloudRing = true   # the ring of dense cloud outside the bubble
+ringGap = 30   # blocks between the bubble and the ring
+ringWidth = 60   # how wide the ring is
+ringDepth = 8   # how thick the ring's cloud is
+streams = 4   # Knock-Up Streams rising from the sea just outside the cloud ring, carrying players, boats and ships up onto it (0-8)
+streamRadius = 12   # how wide each stream is (radius): wider than your ships. They rise from the sea outside the cloud ring (streamGap)
+# 3.12: blocks of open sea between a stream and the cloud ring, so a big ship rising in one never catches on the cloud; at the top it is carried across onto the ring (0-96)
+streamGap = 28
+bridges = 4   # cloud bridges from the ring through the bubble onto the island (0-8)
+bridgeWidth = 15   # wide enough for a ship
+streamShips = true   # ships in a Knock-Up Stream are carried up and set down on the cloud ring
+streamPlayers = true   # 3.12: a player (and their boat) at the top of a stream is thrown across the gap onto the ring
+finalBoss = true   # 3.10: the centre holds the podium that wakes Ryujin (58_ryujin.js) until he falls; then it is the chest of the One Piece
+
+# ---- 3.10 RYUJIN, SOVEREIGN OF THE LAST SEA (58_ryujin.js): the final boss of Laugh Tale
+# health (+healthPerExtraPlayer for each fighter after the first); infinity = share of each blow the Limitless turns aside
+# (Armament Haki goes through); hybridAt / dragonAt = health shares where he becomes the half-dragon (with his domain) and the dragon;
+# damage = x all his moves; domainEvery / domainTicks = how often and how long the Boundless Void overwhelms everyone inside.
+# 3.13: might = x his health and every blow, on top of health / damage; trueDamage = x the share of a fighter's max health each
+# blow takes whatever their armour (stodd:limitless damage); while he fights a fighter heals at most healPerSecond of their max
+# health a second, beyond a store of healStore (none refills inside his domain); infinityWall = share of a blow Infinity stops
+# unless the attacker has Armament Haki or Domain Amplification; jjk = his Blue, Red, Hollow Purple and domain are Jujutsu Craft's own.
+# 3.13.1: domainLevel = his domain's level against Conqueror's Haki (domainClash: a higher-level Haki user shatters it, the same
+# level clashes with him); domainBreakTicks = how long a shattered domain stays shut.
+ryujin = { enabled = true, health = 50000, healthPerExtraPlayer = 0.5, armor = 24, toughness = 14, attack = 28, speed = 0.3, infinity = 0.4, hybridAt = 0.5, dragonAt = 0.25, damage = 1, arenaRadius = 60, leaveAfterTicks = 2400, domainRadius = 34, domainEvery = 140, domainTicks = 30, name = "Ryujin", titleName = "Ryujin, Sovereign of the Last Sea", might = 1.6, trueDamage = 1, healPerSecond = 0.02, healStore = 0.25, infinityWall = 0.85, jjk = true, domainLevel = 20, domainBreakTicks = 600 }
+
+# ---- ISLAND LEVELS AND THE VOYAGE BAR (68_island_levels.js)
+# Monsters and bosses take the level of the island they appear on: the start island is startLevel, the islands grow
+# stronger along the route up to endLevel on Raftel and Laugh Tale (never above bossMaxLevel). While a Log Pose is held a
+# bar shows how far along the way to Raftel you are.
+[islandLevels]
+enabled = true
+startLevel = 1   # the start island
+endLevel = 20   # Raftel and Laugh Tale
+monsters = true   # ordinary monsters get the level too (bosses always do)
+mobHealthPerLevel = 0.08   # an ordinary monster's extra health per level above 1 (bosses use bossHealthPerLevel)
+bossBonus = 1   # the route's boss fights are this many levels above their island
+voyageBar = true   # the voyage bar while holding the Log Pose
+barAlways = false   # show the voyage bar all the time
+
+# ---- BOSSES ALONG THE ROUTE (64_route_bosses.js)
+# One encounter per boss island of the route; tiers 1-6 by how deep into the route the island lies.
+[routeBosses]
+enabled = true
+triggerRange = 70   # a player this close to a boss island's centre starts its encounter
+windUpTicks = 100   # time between the announcement and the boss (5 s)
+levels = [0, 3, 7, 11, 15, 19, 20]   # boss level by tier (index = tier 1-6) - only used with [islandLevels] off; capped at bossMaxLevel
+leash = 96   # a boss further than this from its ring is brought back
+ringSearch = 64   # how far from the waystone open ground for the ring is looked for (3.9.3)
+lightRings = true   # no open ground for the ring (a city, a big centrepiece, cliffs): the braziers are set on what is there, so the boss still comes
+rewards = true   # leave a reward chest in the ring
+
+# 3.9.1 ROAMING BOSSES: each is met on islands whose level is in its spawn.levels, at that island's level.
+roaming = true   # the pack's bosses on ordinary islands too (bosses with spawn.levels in config/stodd/content/bosses)
+roamShare = 0.12   # share of the ordinary route islands with a roaming boss
+roamFromLevel = 2   # none on islands below this level (the start island is level 1)
+roamLevelBonus = 0   # a roaming boss's level = its island's level + this
+roamPreferBoost = 4   # a boss is this many times as likely on the island types in its spawn.prefers
+
+# ---- settings this version of STODD Core does not know: not used, kept here as a reminder ----
+# laughTale.ryujin = { enabled = true, health = 50000, healthPerExtraPlayer = 0.5, armor = 24, toughness = 14, attack = 28, speed = 0.3, infinity = 0.4, hybridAt = 0.5, dragonAt = 0.25, damage = 1, arenaRadius = 60, leaveAfterTicks = 2400, domainRadius = 34, domainEvery = 140, domainTicks = 30, name = "Ryujin", titleName = "Ryujin, Sovereign of the Last Sea", might = 1.6, trueDamage = 1, healPerSecond = 0.02, healStore = 0.25, infinityWall = 0.85, jjk = true, domainLevel = 20, domainBreakTicks = 600 }

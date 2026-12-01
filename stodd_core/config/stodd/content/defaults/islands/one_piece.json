@@ -1,0 +1,21 @@
+// One Piece (hidden): the type of the route's own last islands - Raftel's false twin and Laugh Tale - which the route
+// generator gives them by name. It is never rolled for any other island (3.12: the themed One Piece islands are gone;
+// True Prime Piece's creatures roam every island and sea now). Natural terrain, the route's own climate.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "one_piece",
+  "order": 10,
+  "kind": "plain",
+  "hidden": true,
+  "name": "One Piece",
+  "color": "gold",
+  "weight": 0,
+  "requiresMod": null,
+  "mobs": { "namespaces": [] },
+  "elevation": "any",
+  "names": ["Isle", "Atoll", "Reef", "Harbor", "Cove", "Key"],
+  "waystone": "waystones:sandy_waystone",
+  "locate": ["one_piece"]
+}

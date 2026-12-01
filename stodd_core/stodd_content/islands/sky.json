@@ -34,7 +34,7 @@
     "biome": "natural"
   },
   "clouds": { "enabled": true, "width": 56, "edge": 3, "depth": 6, "sinkers": ["devil_fruit_user"] },
-  "streams": { "count": 1, "radius": 10, "gap": 24, "ships": true, "players": true },
+  "streams": { "count": 1, "radius": 10, "gap": 12, "bridge": 7, "ships": true, "players": true },
   "dressing": {
     "landmarks": true,
     "density": 0.9,

@@ -1,0 +1,53 @@
+// Ryomen-Gyo the Drowned Prince: violet, a sea-green robe and gold, no Malevolent Shrine. Every setting he
+// does not have here is Ryomen-Gyo's own (bosses/ryomengyo.json).
+//
+// 3.11: retired from the roads (the Drunken Captain and the Ruined Sorcerer took Roads II and I). He is only fought where a
+// world from before 3.11 already built his structure on a road.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/bosses/. Field reference: config/stodd/content/README.md
+{
+  "id": "ryomengyo_lesser",
+  "order": 130,
+  "kind": "scripted",
+  "base": "ryomengyo",
+  "enabled": true,
+  "name": "Ryomen-Gyo the Drowned Prince",
+  "health": 1000,
+  "attack": 12,
+  "armor": 6,
+  "toughness": 2,
+  "speed": 0.29,
+  "xp": 600,
+  "title": "Bane of the Drowned Prince",
+  "bounty": 150000000,
+  "titleStyle": "cursed",
+  "guardsRoad": 0,
+  "loot": [
+    { "item": "jujutsucraft:sukuna_finger", "min": 1, "max": 1, "chance": 0.5 },
+    { "item": "project_edgerunner:mantis_blades", "min": 1, "max": 1, "chance": 0.4 },
+    { "item": "trueprimepiecetwo:sea_stone_ingot", "min": 2, "max": 5, "chance": 1 },
+    { "item": "minecraft:heart_of_the_sea", "min": 1, "max": 1, "chance": 1 },
+    { "item": "minecraft:netherite_ingot", "min": 1, "max": 2, "chance": 1 },
+    { "item": "minecraft:diamond_block", "min": 1, "max": 2, "chance": 1 },
+    { "item": "minecraft:gold_block", "min": 4, "max": 8, "chance": 1 },
+    { "item": "minecraft:prismarine_crystals", "min": 8, "max": 16, "chance": 1 },
+    { "item": "minecraft:nautilus_shell", "min": 1, "max": 3, "chance": 1 },
+    { "item": "minecraft:golden_apple", "min": 1, "max": 3, "chance": 1 }
+  ],
+  "tuning": {
+    "phaseTwoAt": 0.4,
+    "reverseCursedTechnique": 0.05,
+    "damageMultiplier": 0.45,
+    "phaseTwoDamage": 1.1,
+    "cleaveShare": 0.05,
+    "observationDodge": 0.04,
+    "observationDodgeTwo": 0.07,
+    "armamentEvery": 400,
+    "armamentEveryTwo": 300,
+    "domainLevel": 10,
+    "castGap": 46,
+    "castGapTwo": 32,
+    "abilities": { "domain": false }
+  }
+}

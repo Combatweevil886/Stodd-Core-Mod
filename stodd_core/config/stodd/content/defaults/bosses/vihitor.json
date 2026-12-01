@@ -1,0 +1,76 @@
+// Vihitor the Strongest (56_vihitor.js): sleeps under his Sacred Temple on one sky island near the end of the route.
+// Offer a Sacred Charm at the Pedestal of the Strongest. His strength is fixed: boss levels do not apply to him.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/bosses/. Field reference: config/stodd/content/README.md
+{
+  "id": "vihitor",
+  "order": 100,
+  "kind": "scripted",
+  "enabled": true,
+  "name": "Vihitor the Strongest",
+  "entity": "auto",
+  "fallbackEntity": "minecraft:husk",
+  "health": 4000,
+  "attack": 30,
+  "armor": 20,
+  "toughness": 12,
+  "speed": 0.32,
+  "arenaRadius": 26,
+  "music": "minecraft:music.dragon",
+  "announce": true,
+  "xp": 2500,
+  "title": "Stronger Than the Strongest",
+  "bounty": 900000000,
+  "titleStyle": "legendary",
+  "guardsRoad": 4,
+  "lair": { "enabled": true, "every": 15, "minRadius": 72 },
+  "loot": [
+    { "item": "auto:gura_gura", "min": 1, "max": 1, "chance": 1 },
+    { "item": "auto:sandevistan", "min": 1, "max": 1, "chance": 1 },
+    { "item": "auto:cyberware", "min": 2, "max": 3, "chance": 1 },
+    {
+      "item": "stodd_chrome:kerenzikov_reflex_core|stodd_chrome:titan_dermal_weave|stodd_chrome:monowire_grips|stodd_chrome:second_heart|stodd_chrome:overclocked_neocortex|stodd_chrome:apex_sprint_actuators",
+      "min": 1,
+      "max": 1,
+      "chance": 0.6
+    },
+    { "item": "minecraft:netherite_ingot", "min": 4, "max": 8, "chance": 1 },
+    { "item": "minecraft:diamond_block", "min": 4, "max": 8, "chance": 1 },
+    { "item": "minecraft:gold_block", "min": 16, "max": 32, "chance": 1 },
+    { "item": "minecraft:emerald_block", "min": 6, "max": 12, "chance": 1 },
+    { "item": "#forge:ingots/osmium", "min": 16, "max": 32, "chance": 0.75 },
+    { "item": "#forge:ingots/uranium", "min": 8, "max": 16, "chance": 0.5 },
+    { "item": "minecraft:nether_star", "min": 1, "max": 2, "chance": 1 },
+    { "item": "minecraft:enchanted_golden_apple", "min": 2, "max": 4, "chance": 1 },
+    { "item": "minecraft:totem_of_undying", "min": 1, "max": 1, "chance": 1 },
+    { "item": "minecraft:echo_shard", "min": 6, "max": 12, "chance": 1 }
+  ],
+  "tuning": {
+    "targetMobs": true,
+    "breaksDomains": true,
+    "hakiLevel": 20,
+    "anywhere": true,
+    "haki": true,
+    "observationDodge": 0.15,
+    "observationDodgeTwo": 0.25,
+    "conquerorsHaki": true,
+    "modVisuals": true,
+    "afterimages": true,
+    "screenEffects": true,
+    "brokenBones": true,
+    "secondHeart": true,
+    "secondHeartHealth": 0.5,
+    "damageMultiplier": 1,
+    "phaseTwoDamage": 1.2,
+    "projectileFactor": 0.65,
+    "introTicks": 70,
+    "castGap": 34,
+    "castGapTwo": 20,
+    "resetTicks": 6000,
+    "cooldownTicks": 6000,
+    "slowFallTicks": 120,
+    "charmGuide": true,
+    "charmRange": 4000
+  }
+}

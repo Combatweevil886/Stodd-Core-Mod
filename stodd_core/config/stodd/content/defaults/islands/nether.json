@@ -1,0 +1,61 @@
+// Nether Isle (STODD Core 3.12): a whole island of Nether biomes - the vanilla five and the pack's modded ones
+// (Better Nether, Biomes O' Plenty, Jaden's Nether Expansion) - with their plants, mobs and structures (fortresses,
+// bastions, nether fossils), on netherrack, nylium, soul sand and basalt. On the ground, in the sea like any island.
+// "biomes": any biome ids (missing ones are left out); "climate" is what the island has if the biome layer is off.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "nether",
+  "order": 300,
+  "kind": "plain",
+  "name": "Nether Isle",
+  "color": "red",
+  "share": 0.05,
+  "minDistance": 4000,
+  "requiresMod": null,
+  "mobs": {"namespaces": []},
+  "elevation": "ground",
+  "names": ["Hellforge", "Cinderhold", "Brimstone", "Netherreach", "Ashgate", "Inferno"],
+  "waystone": "waystones:blackstone_waystone",
+  "locate": ["nether", "hell"],
+  "climate": {"temperature": "hot", "humidity": "arid"},
+  "biomes": [
+    "minecraft:nether_wastes",
+    "minecraft:crimson_forest",
+    "minecraft:warped_forest",
+    "minecraft:soul_sand_valley",
+    "minecraft:basalt_deltas",
+    "biomesoplenty:crystalline_chasm",
+    "biomesoplenty:erupting_inferno",
+    "biomesoplenty:undergrowth",
+    "biomesoplenty:visceral_heap",
+    "biomesoplenty:withered_abyss",
+    "betternether:bone_reef",
+    "betternether:crimson_glowing_woods",
+    "betternether:crimson_pinewood",
+    "betternether:flooded_deltas",
+    "betternether:gloomwood",
+    "betternether:gravel_desert",
+    "betternether:magma_land",
+    "betternether:nether_grasslands",
+    "betternether:nether_jungle",
+    "betternether:nether_mushroom_forest",
+    "betternether:nether_mushroom_forest_edge",
+    "betternether:nether_swampland",
+    "betternether:nether_swampland_terraces",
+    "betternether:old_fungiwoods",
+    "betternether:old_swampland",
+    "betternether:old_warped_woods",
+    "betternether:poor_nether_grasslands",
+    "betternether:soul_plain",
+    "betternether:sulfuric_bone_reef",
+    "betternether:upside_down_forest",
+    "betternether:upside_down_forest_cleared",
+    "betternether:wart_forest",
+    "betternether:wart_forest_edge",
+    "netherexp:black_ice_glaciers",
+    "netherexp:exhaust_mire",
+    "netherexp:sorrowsquash_pastures"
+  ]
+}

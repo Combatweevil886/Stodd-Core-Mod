@@ -1,0 +1,54 @@
+// SKY ISLANDS (raising): one of the normal islands lifted into the sky, with a cloud sea round its shore.
+// Which islands: `share` of all islands (a word or 0-1), and per island type its `elevation` (see the other files).
+// Everything here applies to worlds created afterwards.
+// 3.12: a lifted island keeps its own biomes and their trees and plants (its type's climate), with no STODD ruins on it:
+// `dressing.scatter` is empty and so is `dressing.styles` (add { "id": "sky_ruin", "weight": 10 } ... back to have them).
+// Vihitor's Sacred Temple still stands on some big ones (`landmarks` must stay true for it).
+// `streams` (3.12.1): each Knock-Up Stream rises outside the cloud sea, `gap` blocks clear of it (-1: in the clouds, as
+// before), so big ships do not stick; a ship in one is carried up (`ships`), and whoever reaches the top is set down on
+// the clouds (`players`).
+// `thaw`: a lifted or sunk island, and the sea round it out to `reach` blocks, is never colder than `temperature`, so
+// no ice or icebergs block its streams and drop points.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "sky",
+  "kind": "sky",
+  "name": "Sky",
+  "color": "aqua",
+  "enabled": true,
+  "share": "normal",
+  "minDistance": 700,
+  "minRadius": 40,
+  "names": ["Drift", "Perch", "Aerie", "Cloudhold", "Float", "Eyrie"],
+  "waystone": "waystones:waystone",
+  "terrain": {
+    "height": 190,
+    "heightVariation": 12,
+    "thickness": 48,
+    "spikes": 10,
+    "relief": 0.85,
+    "maxHeight": 316,
+    "beaches": false,
+    "biome": "natural"
+  },
+  "clouds": { "enabled": true, "width": 56, "edge": 3, "depth": 6, "sinkers": ["devil_fruit_user"] },
+  "streams": { "count": 1, "radius": 10, "gap": 12, "bridge": 7, "ships": true, "players": true },
+  "dressing": {
+    "landmarks": true,
+    "density": 0.9,
+    "extraPlants": 0,
+    "foundation": "minecraft:stone",
+    "styles": [],
+    "scatter": []
+  },
+  "thaw": { "enabled": true, "temperature": -0.4, "reach": 112 },
+  "templates": {
+    "sky_ruin": { "size": [17, 12, 17] },
+    "sky_shrine": { "size": [15, 11, 15] },
+    "sky_obelisk": { "size": [11, 21, 11] },
+    "sky_hut": { "size": [13, 11, 13] },
+    "sky_temple": { "size": [95, 80, 95], "foot": 34 }
+  }
+}

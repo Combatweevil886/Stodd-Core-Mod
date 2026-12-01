@@ -1,0 +1,30 @@
+// EXAMPLE (not loaded from here): a new biome island type (STODD Core 3.12). Copy it to config/stodd/content/islands/, give
+// it its own file name / id, and restart the game; islands generated afterwards can be this type.
+// Every island of it is one family of biomes over the WHOLE island, with those biomes' own trees, plants, mobs and
+// structures - no STODD buildings and no repainting.
+{
+  "id": "mushroom",
+  "enabled": true,
+  "kind": "plain",
+  "name": "Mushroom Isle",        // shown when you arrive, in the Log Pose and /stodd locate
+  "color": "light_purple",
+  "share": 0.03,                  // a SPECIAL type: this share of ALL islands (0.03 = one in 33); or "weight" for an
+                                  // ordinary one (against the others: wild 14, woodland 9, ...)
+  "minDistance": 2000,            // a special type: never closer than this to 0,0
+  "requiresMod": null,
+  "mobs": { "namespaces": [] },   // mobs of these mods may only spawn on islands of this type
+  "elevation": "any",             // "any" = may be lifted into the sky / sunk like any island; "ground" = never; or { "sky": 0-1 }
+  "names": ["Spore", "Cap", "Mycel", "Toadstool"],
+  "waystone": "waystones:mossy_waystone",
+  "locate": ["mushroom"],         // /stodd locate mushroom
+
+  // EITHER a climate: the island's temperature and humidity everywhere on it, so the overworld (vanilla and every biome
+  // mod) fills it with the biomes of that climate. Bands: temperature frozen | cold | temperate | warm | hot,
+  // humidity arid | dry | neutral | humid | wet; a band, two bands as a range (["arid", "dry"]) or numbers ([-0.2, 0.1]).
+  "climate": { "temperature": "temperate", "humidity": "wet" },
+
+  // OR a list of biomes (any ids, the Nether's and the End's too; one that is not installed is left out): the island is
+  // made of patches of these. { "id": ..., "weight": 1-20 } for more of one. The climate is then only used if the biome
+  // layer is off (a world from an older STODD Core).
+  "biomes": ["minecraft:mushroom_fields", { "id": "biomesoplenty:fungal_jungle", "weight": 2 }]
+}

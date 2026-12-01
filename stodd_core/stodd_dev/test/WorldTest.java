@@ -131,6 +131,39 @@ public class WorldTest {
         check(unbuilt == 0, "every stream is in a cloud cell, so it is built: " + unbuilt + " not");
         check(noLanding == 0, "every stream has a spot on the clouds to set down on: " + noLanding + " not");
 
+        // 4.0: a cloud bridge joins each stream to its island's cloud sea on the island's side; every other side is open air
+        int bridged = 0, gaps = 0, collars = 0, checked = 0;
+        for (Object[] v : base.values()) {
+            IslandFinder.Island isl = (IslandFinder.Island) v[3];
+            if (!(Boolean) v[1]) continue;
+            for (SkyField.Stream s : sf.skyStreams(isl)) {
+                checked++;
+                double dx = isl.cx - s.x, dz = isl.cz - s.z, len = Math.hypot(dx, dz);
+                dx /= len; dz /= len;
+                boolean joined = false, gap = false;
+                for (int dd = s.r + 2; dd < len; dd++) {
+                    int x = (int) Math.round(s.x + dx * dd), z = (int) Math.round(s.z + dz * dd);
+                    if (sf.skyIslandAt(x, z) != null) break;
+                    SkyField.CloudCell cc = sf.cloudCell(x, z, 1);
+                    boolean cloud = cc != null && cc.topAt(0) > 0;
+                    if (!cloud) { gap = true; break; }
+                    if (sf.distanceToLand(isl, x, z) <= outer - 6) { joined = true; break; }
+                }
+                if (joined && !gap) bridged++; else gaps++;
+                // away from the island and to either side, 5 blocks out from the stream's edge: no cloud
+                double[][] dirs = {{-dx, -dz}, {-dz, dx}, {dz, -dx}};
+                for (double[] u : dirs) {
+                    int x = (int) Math.round(s.x + u[0] * (s.r + 5)), z = (int) Math.round(s.z + u[1] * (s.r + 5));
+                    SkyField.CloudCell cc = sf.cloudCell(x, z, 1);
+                    if (cc != null && cc.topAt(0) > 0 && sf.distanceToLand(isl, x, z) > outer + 2) collars++;
+                }
+            }
+        }
+        System.out.println(checked + " streams: " + bridged + " bridged to the cloud sea, " + gaps + " not, " + collars + " clouded sides");
+        check(checked > 0 && gaps == 0, "4.0: every stream has an unbroken cloud bridge to its cloud sea: " + gaps + " of " + checked + " not");
+        check(collars == 0, "4.0: no cloud on a stream's other sides: " + collars);
+        check(closest < 24 + 10 + outer, "4.0: streams come closer to the ring (gap 12): nearest " + Math.round(closest) + " from land");
+
         // 2. the climate families (IslandClimates): the whole island in its band, the rest left alone
         Map<String, double[]> fams = IslandClimates.families();
         check(fams.containsKey("frostbound") && fams.containsKey("jungle") && !fams.containsKey("wild"), "families: " + fams.keySet());

@@ -1,0 +1,66 @@
+// The Ruined Sorcerer (STODD Core 3.11): guardian of Road Poneglyph I, in the Ruined Castle. Light the four soul-fire
+// wards round the Bride's Coffin (each wakes a wave of the castle's dead), then offer a Promise Ring at the coffin.
+// His fight is 59_sorcerer.js; every knob of it is in "tuning".
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/bosses/. Field reference: config/stodd/content/README.md
+{
+  "id": "ruined_sorcerer",
+  "order": 220,
+  "kind": "scripted",
+  "enabled": true,
+  "name": "The Ruined Sorcerer",
+  "entity": "auto",
+  "fallbackEntity": "minecraft:evoker",
+  "health": 1000,
+  "attack": 12,
+  "armor": 6,
+  "toughness": 2,
+  "speed": 0.28,
+  "arenaRadius": 32,
+  "music": "minecraft:music.nether.soul_sand_valley",
+  "xp": 600,
+  "title": "Kept the Sorcerer's Promise",
+  "bounty": 150000000,
+  "titleStyle": "cursed",
+  "guardsRoad": 1,
+  "loot": [
+    { "item": "stodd:oathbound_katana", "min": 1, "max": 1, "chance": 0.6 },
+    { "item": "jujutsucraft:sukuna_finger", "min": 1, "max": 1, "chance": 0.4 },
+    { "item": "trueprimepiecetwo:sea_stone_ingot", "min": 2, "max": 5, "chance": 1 },
+    { "item": "minecraft:netherite_ingot", "min": 1, "max": 2, "chance": 1 },
+    { "item": "minecraft:diamond_block", "min": 1, "max": 2, "chance": 1 },
+    { "item": "minecraft:gold_block", "min": 4, "max": 8, "chance": 1 },
+    { "item": "minecraft:amethyst_shard", "min": 8, "max": 16, "chance": 1 },
+    { "item": "minecraft:echo_shard", "min": 2, "max": 4, "chance": 1 },
+    { "item": "minecraft:wither_skeleton_skull", "min": 1, "max": 1, "chance": 0.4 },
+    { "item": "minecraft:golden_apple", "min": 1, "max": 3, "chance": 1 }
+  ],
+  "tuning": {
+    "intro": true,
+    "_": "damage is the boss's own blows times damageMultiplier; at venomDemonAt (a share of his health) phase two begins and the Bride comes",
+    "healthPerExtraPlayer": 0.35,
+    "damageMultiplier": 1.0,
+    "venomDemonAt": 0.5,
+    "venomDemonDamage": 1.15,
+    "brideTicks": 600,
+    "brideCooldown": 700,
+    "brideDamageTaken": 1.25,
+    "copyCap": 24,
+    "copyPartial": 0.6,
+    "armamentEvery": 360,
+    "armamentTicks": 140,
+    "armamentGuard": 0.35,
+    "armamentDamage": 1.25,
+    "rct": 0.06,
+    "rctAt": [0.7, 0.25],
+    "speechCost": 0.01,
+    "minions": 6,
+    "wards": true,
+    "wardWave": 2,
+    "wardResetTicks": 600,
+    "ringItem": "stodd:promise_ring",
+    "cooldownTicks": 6000,
+    "leaveAfterTicks": 1800
+  }
+}

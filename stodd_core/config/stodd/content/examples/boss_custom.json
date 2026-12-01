@@ -1,0 +1,33 @@
+// EXAMPLE (not loaded from here): a boss of your own. Any entity becomes a STODD boss with its own name, stats, boss bar,
+// loot, title and bounty. Copy it to config/stodd/content/bosses/ and /reload. Operators: /stodd boss summon <id>.
+{
+  "id": "abyss_warden",
+  "enabled": true,
+  "kind": "custom",
+  "name": "The Abyss Warden",
+  "entity": "minecraft:warden",
+  "health": 1500,
+  "attack": 40,
+  "armor": 10,
+  "toughness": 4,
+  "speed": 0.3,
+  "knockbackResistance": 1.0,
+  "level": "fixed",               // fixed = exactly these stats; island = also scaled by the island's level like other bosses
+  "bossBar": "purple",            // a boss bar in this colour (pink blue red green yellow purple white), or false
+  "effects": [{ "id": "minecraft:fire_resistance", "amplifier": 0 }],
+  "title": "Abyss Breaker",       // the title every player who helps beat it earns
+  "bounty": 200000000,            // a fixed bounty in Berries (leave out: max health x bounty.berriesPerHealth)
+  "titleStyle": "cursed",         // a look from bounty.titleStyles (legendary, cursed, king)
+  "xp": 800,
+  "loot": [
+    { "item": "minecraft:echo_shard", "min": 4, "max": 8, "chance": 1 },
+    { "item": "minecraft:netherite_ingot|minecraft:diamond_block", "min": 1, "max": 2, "chance": 0.5 }
+  ],
+  "spawn": {
+    "islandTypes": ["desert"],    // fought on islands of these types (a ring of braziers round the waystone, like route bosses)
+    "chance": 0.5,                // ...on this share of them
+    "routeTiers": [5],            // and/or one of the candidates of the route's boss islands of these tiers (1-6)
+    // "levels": [14, 20],        // and/or a roaming boss on ordinary islands of these levels (like bosses/route_bosses.json)
+    "tier": 4                     // how it is announced on an island encounter
+  }
+}

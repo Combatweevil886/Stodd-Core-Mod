@@ -246,6 +246,15 @@
     },
     {
      "t": "key",
+     "path": "route.variety",
+     "key": "variety",
+     "def": true,
+     "re": false,
+     "note": "4.0: two islands in a row are never alike: not the same type, not two cities, not two sky or two sunken islands (false = 3.14's rolls)",
+     "pre": []
+    },
+    {
+     "t": "key",
      "path": "route.biomeContrast",
      "key": "biomeContrast",
      "def": 1.0,

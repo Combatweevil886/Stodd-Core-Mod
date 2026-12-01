@@ -1,0 +1,19 @@
+// Highland Isle (STODD Core 3.12): Cold, dry open country: plains, windswept hills, the mods' tundra, moors and prairies.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "highland",
+  "order": 260,
+  "kind": "plain",
+  "name": "Highland Isle",
+  "color": "white",
+  "weight": 6,
+  "requiresMod": null,
+  "mobs": {"namespaces": []},
+  "elevation": "any",
+  "names": ["Steppe", "Moor", "Heath", "Tundra", "Windmere", "Barrow"],
+  "waystone": "waystones:waystone",
+  "locate": ["highland", "steppe", "moor"],
+  "climate": {"temperature": "cold", "humidity": ["arid", "dry"]}
+}

@@ -1,0 +1,120 @@
+// Tribal Town: huts, longhouses and totems in three wood / wall styles.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "city_primitive",
+  "order": 80,
+  "kind": "city",
+  "name": "Tribal Town",
+  "color": "gold",
+  "share": 0.01,              // 3.9.2: a quarter of 3.9.1's 0.04
+  "minDistance": 700,
+  "requiresMod": null,
+  "mobs": { "namespaces": [] },
+  "elevation": "any",
+  "names": ["Camp", "Hollow", "Moot", "Kraal", "Tribe", "Hearth"],
+  "waystone": "waystones:sandy_waystone",
+  "locate": ["tribal", "primitive"],
+  "biome": "stodd:tribal",
+  "foundation": "minecraft:stone",
+  "city": {
+    "plazas": ["tr_plaza", "tr_plaza_b"],
+    "plazaHeights": { "tr_plaza": 16, "tr_plaza_b": 16 },
+    "templates": [
+      { "id": "tr_huts_a", "kind": "huts", "weight": 9, "height": 12 },
+      { "id": "tr_huts_b", "kind": "huts", "weight": 8, "height": 13 },
+      { "id": "tr_huts_c", "kind": "huts", "weight": 7, "height": 13 },
+      { "id": "tr_hall", "kind": "hall", "weight": 6, "height": 12 },
+      { "id": "tr_farm", "kind": "farm", "weight": 7, "height": 6 },
+      { "id": "tr_pens", "kind": "pens", "weight": 7, "height": 6 },
+      { "id": "tr_smithy", "kind": "craft", "weight": 5, "height": 7 },
+      { "id": "tr_shaman", "kind": "sacred", "weight": 4, "height": 14 },
+      { "id": "tr_market", "kind": "market", "weight": 6, "height": 6 },
+      { "id": "tr_watch", "kind": "tower", "weight": 4, "height": 26 },
+      { "id": "tr_grove", "kind": "park", "weight": 6, "height": 13 },
+      { "id": "tr_ringhuts", "kind": "huts", "weight": 7, "height": 11 },
+      { "id": "tr_burial", "kind": "sacred", "weight": 4, "height": 11 },
+      { "id": "tr_arena", "kind": "arena", "weight": 3, "height": 10 },
+      { "id": "tr_orchard", "kind": "farm", "weight": 6, "height": 11 },
+      { "id": "tr_drying", "kind": "craft", "weight": 5, "height": 6 },
+      { "id": "tr_bigfire", "kind": "sacred", "weight": 3, "height": 11 },
+      { "id": "tr_stonering", "kind": "sacred", "weight": 3, "height": 9 },
+      { "id": "tr_stable", "kind": "pens", "weight": 5, "height": 6 },
+      { "id": "tr_huts_a_jun", "kind": "huts", "weight": 7, "height": 12 },
+      { "id": "tr_huts_a_sav", "kind": "huts", "weight": 7, "height": 12 },
+      { "id": "tr_huts_a_dusk", "kind": "huts", "weight": 6, "height": 12 },
+      { "id": "tr_huts_b_jun", "kind": "huts", "weight": 6, "height": 13 },
+      { "id": "tr_huts_b_sav", "kind": "huts", "weight": 6, "height": 13 },
+      { "id": "tr_huts_c_jun", "kind": "huts", "weight": 6, "height": 13 },
+      { "id": "tr_huts_c_sav", "kind": "huts", "weight": 6, "height": 13 },
+      { "id": "tr_hall_jun", "kind": "hall", "weight": 5, "height": 12 },
+      { "id": "tr_hall_sav", "kind": "hall", "weight": 5, "height": 12 },
+      { "id": "tr_hall_dusk", "kind": "hall", "weight": 4, "height": 12 },
+      { "id": "tr_farm_jun", "kind": "farm", "weight": 4, "height": 6 },
+      { "id": "tr_farm_sav", "kind": "farm", "weight": 4, "height": 6 },
+      { "id": "tr_pens_jun", "kind": "pens", "weight": 4, "height": 6 },
+      { "id": "tr_pens_sav", "kind": "pens", "weight": 4, "height": 6 },
+      { "id": "tr_smithy_jun", "kind": "craft", "weight": 4, "height": 7 },
+      { "id": "tr_smithy_sav", "kind": "craft", "weight": 4, "height": 7 },
+      { "id": "tr_smithy_dusk", "kind": "craft", "weight": 3, "height": 7 },
+      { "id": "tr_market_jun", "kind": "market", "weight": 5, "height": 6 },
+      { "id": "tr_market_sav", "kind": "market", "weight": 5, "height": 6 },
+      { "id": "tr_market_dusk", "kind": "market", "weight": 4, "height": 6 },
+      { "id": "tr_watch_jun", "kind": "tower", "weight": 3, "height": 26 },
+      { "id": "tr_watch_sav", "kind": "tower", "weight": 3, "height": 26 },
+      { "id": "tr_watch_dusk", "kind": "tower", "weight": 2, "height": 26 },
+      { "id": "tr_grove_jun", "kind": "park", "weight": 4, "height": 13 },
+      { "id": "tr_grove_sav", "kind": "park", "weight": 4, "height": 13 },
+      { "id": "tr_shaman_jun", "kind": "sacred", "weight": 3, "height": 14 },
+      { "id": "tr_shaman_sav", "kind": "sacred", "weight": 3, "height": 14 }
+    ],
+    "zones": [
+      {
+        "upTo": 0.35,
+        "kind": {
+          "huts": 2,
+          "hall": 1.5,
+          "farm": 0.1,
+          "pens": 0.1,
+          "craft": 1.2,
+          "sacred": 1.6,
+          "market": 2,
+          "tower": 0.3,
+          "park": 0.5,
+          "arena": 0.8
+        }
+      },
+      {
+        "upTo": 0.7,
+        "kind": {
+          "huts": 1,
+          "hall": 1,
+          "farm": 1,
+          "pens": 1,
+          "craft": 1,
+          "sacred": 1,
+          "market": 1,
+          "tower": 1,
+          "park": 1,
+          "arena": 1
+        }
+      },
+      {
+        "upTo": 9.99,
+        "kind": {
+          "huts": 0.8,
+          "hall": 0.5,
+          "farm": 2.4,
+          "pens": 2.2,
+          "craft": 0.8,
+          "sacred": 0.6,
+          "market": 0.3,
+          "tower": 1.8,
+          "park": 1.6,
+          "arena": 0.5
+        }
+      }
+    ]
+  }
+}

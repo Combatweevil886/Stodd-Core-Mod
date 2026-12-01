@@ -636,7 +636,7 @@ public final class Content {
         fields("sky.thaw", "enabled", "temperature", "reach");
         fields("sky.terrain", "height", "heightVariation", "thickness", "spikes", "relief", "maxHeight", "beaches", "biome");
         fields("sky.clouds", "enabled", "width", "edge", "depth", "sinkers");
-        fields("sky.streams", "count", "radius", "gap", "ships", "players");
+        fields("sky.streams", "count", "radius", "gap", "bridge", "ships", "players");
         fields("sky.dressing", "landmarks", "density", "extraPlants", "foundation", "styles", "scatter");
         fields("deep.terrain", "relief");
         fields("deep.dome", "base", "coastDepth", "waterAbove", "margin", "depthBelow", "slope", "lighting", "light", "breakable");
@@ -1166,6 +1166,7 @@ public final class Content {
         from(s + "streams", t, "streams.count", 1L);
         from(s + "streamRadius", t, "streams.radius", 10L);
         from(s + "streamGap", t, "streams.gap", 24L);              // 3.12.1: outside the cloud sea
+        from(s + "streamBridge", t, "streams.bridge", 7L);          // 4.0: a cloud bridge to the cloud sea (width; 0 = none)
         from(s + "streamShips", t, "streams.ships", true);
         from(s + "streamPlayers", t, "streams.players", true);
         from(s + "thaw", t, "thaw.enabled", true);
