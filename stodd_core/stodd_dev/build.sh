@@ -117,6 +117,10 @@ echo "== script mock: routes (4.0: a route for every player, Poneglyphs and Road
 if out=$(node "$DEV/test/route_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: origin kits (traits, actives, saves) and boss credit (titles and bounties)"
 if out=$(node "$DEV/test/kits_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+echo "== script mock: bounties and titles (4.0: level bounty, milestones, numbered /titles, a boss in several forms) and the 800 max hit"
+if out=$(node "$DEV/test/bounty_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
+echo "== script mock: crews (4.0: /crew, captain title, no friendly fire, bounty multipliers, /crew list)"
+if out=$(node "$DEV/test/crews_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Ryujin, the final boss of Laugh Tale (podium, three forms, domain, the chest)"
 if out=$(node "$DEV/test/ryujin_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: the sealed dimensions (3.14: every dimension but the overworld; the open ones; sent home)"
