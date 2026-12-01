@@ -5749,7 +5749,7 @@
      "key": "ryujin",
      "def": {
       "enabled": true,
-      "health": 50000,
+      "health": 4000,
       "healthPerExtraPlayer": 0.5,
       "armor": 24,
       "toughness": 14,
@@ -5773,7 +5773,14 @@
       "infinityWall": 0.85,
       "jjk": true,
       "domainLevel": 20,
-      "domainBreakTicks": 600
+      "domainBreakTicks": 600,
+      "healthCap": 10000,
+      "healRelief": 0.45,
+      "flightTicks": 240,
+      "perchTicks": 160,
+      "flipFastBelow": 0.12,
+      "techniqueGriefing": true,
+      "tppMoves": true
      },
      "re": false,
      "note": "",
@@ -5787,7 +5794,13 @@
       "health a second, beyond a store of healStore (none refills inside his domain); infinityWall = share of a blow Infinity stops",
       "unless the attacker has Armament Haki or Domain Amplification; jjk = his Blue, Red, Hollow Purple and domain are Jujutsu Craft's own.",
       "3.13.1: domainLevel = his domain's level against Conqueror's Haki (domainClash: a higher-level Haki user shatters it, the same",
-      "level clashes with him); domainBreakTicks = how long a shattered domain stays shut."
+      "level clashes with him); domainBreakTicks = how long a shattered domain stays shut.",
+      "4.0: health is at most healthCap whatever the crew and might (health 4,000 x might 1.6: 6,400 alone, 9,600 for two; an old",
+      "health = 50000 is read as 4000); healRelief = share of the healing the Limitless would take back that it lets through (0.45:",
+      "45% less heal-blocking); below dragonAt the dragon flies flightTicks, then crashes and fights as the Half-Wyrm for perchTicks",
+      "(no domain, no Infinity) before taking wing again, both twice as fast below flipFastBelow of his health; techniqueGriefing =",
+      "his Blue, Red, Hollow Purple and meteors break the ground (turns mobGriefing on while they live, back after);",
+      "tppMoves = his dragon moves use True Prime Piece's own projectiles when it is installed."
      ]
     },
     {
