@@ -37,7 +37,7 @@ const content = JSON.parse(contentTxt)
 const types = content.set.islandThemes
 const dims = types.filter(t => t.biomes && t.chance).map(t => t.id)
 const cities = types.filter(t => t.kind === 'city' && t.chance).map(t => t.id)
-check(dims.length === 7, 'the seven dimension isle types have a share and a biome list: ' + dims)
+check(dims.length === 16, 'the dimension, Alex\'s Caves and mixed isle types (16) have a share and a biome list: ' + dims)
 check(cities.length === 3, 'the three city types have a share: ' + cities)
 
 const base = load({})

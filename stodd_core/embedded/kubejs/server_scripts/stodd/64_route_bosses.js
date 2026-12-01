@@ -210,12 +210,17 @@
     if (Number(n.boss) > 0 || n.vihitor || Number(n.road) >= 0) return null
     try { if (n.special()) return null } catch (e) { }
     let id = Number(n.id), s = worldSalt()
-    if (unit(id ^ s, 0x5241) >= Number(BC.roamShare)) return null
     let lvl = nodeLevel(n)
     if (lvl == null || lvl < Number(BC.roamFromLevel)) return null
     if (typeEncounter(level, n) != null) return null
     let th = nodeTheme(level, n)
     if (th == null) return null      // a sky island (or none at all)
+    // 4.0: an island type may have its own share (the mixed isles: 0.7); else bosses.roamShare
+    let tdef = null
+    try { tdef = S.themeById ? S.themeById(th) : null } catch (e) { }
+    if (tdef == null) { let all = S.cfg.islandThemes || []; for (let i = 0; i < all.length; i++) if (all[i] && all[i].id === th) tdef = all[i] }
+    let share = tdef != null && typeof tdef.bossShare === 'number' ? tdef.bossShare : Number(BC.roamShare)
+    if (unit(id ^ s, 0x5241) >= share) return null
     let city = isCityType(th), boost = Math.max(0, Number(BC.roamPreferBoost))
     let cands = [], total = 0
     ROAM.forEach(d => {

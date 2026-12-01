@@ -621,7 +621,7 @@ public final class Content {
     static void fields(String key, String... names) { FIELDS.put(key, new LinkedHashSet<>(Arrays.asList(names))); }
     static {
         String[] common = {"id", "order", "kind", "enabled", "name", "color", "weight", "share", "minDistance", "requiresMod", "mobs",
-            "elevation", "names", "waystone", "locate", "hidden", "templates"};
+            "elevation", "names", "waystone", "locate", "hidden", "templates", "colors", "bossShare"};
         fields("island.plain", concat(common, "city", "biome", "foundation", "climate", "biomes", "ground"));
         fields("island.dressed", concat(common, "biome", "foundation", "paint", "landmarks", "city", "climate"));
         fields("island.city", concat(common, "biome", "foundation", "city", "landmarks", "paint"));
@@ -636,7 +636,7 @@ public final class Content {
         fields("sky.thaw", "enabled", "temperature", "reach");
         fields("sky.terrain", "height", "heightVariation", "thickness", "spikes", "relief", "maxHeight", "beaches", "biome");
         fields("sky.clouds", "enabled", "width", "edge", "depth", "sinkers");
-        fields("sky.streams", "count", "radius", "gap", "ships", "players");
+        fields("sky.streams", "count", "radius", "gap", "bridge", "ships", "players");
         fields("sky.dressing", "landmarks", "density", "extraPlants", "foundation", "styles", "scatter");
         fields("deep.terrain", "relief");
         fields("deep.dome", "base", "coastDepth", "waterAbove", "margin", "depthBelow", "slope", "lighting", "light", "breakable");
@@ -773,6 +773,8 @@ public final class Content {
                 String k = e.getKey();
                 Object v = e.getValue();
                 if (k.equals("depth")) { if (!(v instanceof Number)) bad = "depth should be a number of blocks"; continue; }
+                // 4.0: the block put where a fluid the ground swapped in (lava for water) would touch water
+                if (k.equals("barrier")) { if (!(v instanceof String) || !blockSpec((String) v)) bad = "barrier should be a block id"; continue; }
                 if (k.equals("biomes")) {
                     if (!(v instanceof Map)) { bad = "biomes should map a biome id to its own blocks"; continue; }
                     for (Map.Entry<String, Object> b : asMap(v).entrySet()) {
@@ -916,6 +918,10 @@ public final class Content {
             if (mobs.get("alsoFrom") instanceof List) put(pre + "hosts", mobs.get("alsoFrom"), "islands", id, "mobs.alsoFrom");
             if (t.get("minDistance") != null) put(pre + "minOriginDistance", t.get("minDistance"), "islands", id, "minDistance");
             if (bool(t.get("hidden"), false)) put(pre + "hidden", true, "islands", id, "hidden");
+            // 4.0: a two-coloured name (the mixed isles: first word in the first colour, the rest in the second) and
+            // the share of its islands with a roaming boss (64_route_bosses.js; else bosses.roamShare)
+            if (t.get("colors") instanceof List) put(pre + "colors", t.get("colors"), "islands", id, "colors");
+            if (t.get("bossShare") instanceof Number) put(pre + "bossShare", t.get("bossShare"), "islands", id, "bossShare");
             e.put("kind", kind);
             if (!on) e.put("off", true);
             Object el = t.get("elevation");
@@ -1166,6 +1172,7 @@ public final class Content {
         from(s + "streams", t, "streams.count", 1L);
         from(s + "streamRadius", t, "streams.radius", 10L);
         from(s + "streamGap", t, "streams.gap", 24L);              // 3.12.1: outside the cloud sea
+        from(s + "streamBridge", t, "streams.bridge", 7L);          // 4.0: a cloud bridge to the cloud sea (width; 0 = none)
         from(s + "streamShips", t, "streams.ships", true);
         from(s + "streamPlayers", t, "streams.players", true);
         from(s + "thaw", t, "thaw.enabled", true);

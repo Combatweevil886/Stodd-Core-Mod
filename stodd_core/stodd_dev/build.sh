@@ -21,13 +21,14 @@ $J javac -nowarn --release 17 -d "$TMP/stubs" $(find "$DEV/stubs" -name '*.java'
 $J javac -nowarn --release 17 -cp "$TMP/stubs:$TREE" -d "$TREE" "$DEV"/chrome/src/stodd/chrome/*.java
 $J javac -nowarn --release 17 -cp "$TMP/stubs:$TREE" -d "$TREE" "$DEV"/src/stodd/core/mc/*.java
 ASMX="--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree.analysis=ALL-UNNAMED"
-$J javac $ASMX -nowarn -d "$TMP/patch" "$DEV/src/patch/Patch392.java" "$DEV/src/patch/Patch393.java" "$DEV/src/patch/Patch394.java" "$DEV/src/patch/Patch395.java" "$DEV/src/patch/Patch396.java" "$DEV/src/patch/Patch397.java" "$DEV/src/patch/PatchSmoothGate.java" "$DEV/tools/McRefCheck.java" && $J java $ASMX -cp "$TMP/patch" Patch392 "$TREE"
+$J javac $ASMX -nowarn -d "$TMP/patch" "$DEV/src/patch/Patch392.java" "$DEV/src/patch/Patch393.java" "$DEV/src/patch/Patch394.java" "$DEV/src/patch/Patch395.java" "$DEV/src/patch/Patch396.java" "$DEV/src/patch/Patch397.java" "$DEV/src/patch/PatchSmoothGate.java" "$DEV/src/patch/Patch400W.java" "$DEV/tools/McRefCheck.java" && $J java $ASMX -cp "$TMP/patch" Patch392 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch393 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch394 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch395 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch396 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch397 "$TREE"
 $J java $ASMX -cp "$TMP/patch" PatchSmoothGate "$TREE"
+$J java $ASMX -cp "$TMP/patch" Patch400W "$TREE"
 MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.class stodd/core/mc/LogPoseText.class stodd/core/mc/IslandBiome*.class stodd/core/mc/IslandGround*.class stodd/core/mc/OverworldOnly.class)
 $J java $ASMX -cp "$TMP/patch" McRefCheck "$TREE" "$DEV/tools/mc_names_verified.txt" $MINE || { echo "BUILD FAILED: a Minecraft name in stodd_dev/stubs is not one the jar already uses"; exit 1; }
 $J javac -nowarn -cp "$TREE" -d "$TMP/t" "$DEV"/test/*.java
@@ -71,6 +72,8 @@ EOF
 echo "-- against the last release (stodd_dev/baseline/cfg-3.14.4.json); every line is a setting this build changes:"
 python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.14.4.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
+echo "== the dimension isles' structures (4.0: tags and tight spreads from the island types)"
+python3 -I "$DEV/tools/gen_isle_structures.py" "$TREE" --check || FAIL=1
 [ -n "$KEEP" ] && cp "$TMP/cfg.json" "$DEV/baseline/cfg-new.json" && echo "   kept as stodd_dev/baseline/cfg-new.json"
 
 echo "== Java tests (StoddConfig + content, the world generator's sky / sunken shares)"

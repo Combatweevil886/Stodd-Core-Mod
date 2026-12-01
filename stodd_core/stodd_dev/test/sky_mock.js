@@ -61,8 +61,8 @@ vm.runInContext(fs.readFileSync(path.join(dir, '74_sky_streams.js'), 'utf8'), ct
 const SS = S.skyStreamsTest
 check(SS && typeof SS.carryOff === 'function' && typeof SS.liftShips === 'function', 'the script loads')
 check(errors.length === 0, 'no errors loading: ' + errors.join(' | '))
-check(cfg.skyIslands && cfg.skyIslands.streamGap === 24 && cfg.skyIslands.streamShips === true && cfg.skyIslands.streamPlayers === true,
-  'the settings reach the scripts (skyIslands.streamGap 24, streamShips, streamPlayers): ' + JSON.stringify(cfg.skyIslands && [cfg.skyIslands.streamGap, cfg.skyIslands.streamShips, cfg.skyIslands.streamPlayers]))
+check(cfg.skyIslands && cfg.skyIslands.streamGap === 12 && cfg.skyIslands.streamBridge === 7 && cfg.skyIslands.streamShips === true && cfg.skyIslands.streamPlayers === true,
+  'the settings reach the scripts (skyIslands.streamGap 12, streamBridge 7, streamShips, streamPlayers): ' + JSON.stringify(cfg.skyIslands && [cfg.skyIslands.streamGap, cfg.skyIslands.streamShips, cfg.skyIslands.streamPlayers]))
 
 function tpOf(name) {
   const c = cmds.filter(c => new RegExp(' tp ' + name + ' ').test(c)).pop()

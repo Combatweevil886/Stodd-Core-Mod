@@ -253,6 +253,36 @@ check(S40.allowedAt(lv40, TW.px, TW.pz, 'twilightforest', 70) === true && S40.al
 check(S40.allowedAt(lv40, TW.px, TW.pz, 'aether', 70) === false, 'the Aether\'s not on a Twilight Isle')
 check(S40.allowedAt(lv40, PLAIN.px, PLAIN.pz, 'aether', minY + 15) === false, 'a floating ordinary island still takes no themed creature')
 check(S40.allowedAt(lv40, AE.px, AE.pz, 'minecraft', minY + 15) === true, 'ungated creatures are not asked about')
+// 4.0: fewer natural spawns on the dimension isles (dimensions.isleSpawnShare: the End's packs were a crowd)
+{
+  const ev = (x, z) => ({ getLevel: () => ({ getLevel: () => lv40 }), getX: () => x, getY: () => minY + 15, getZ: () => z })
+  const realRandom = Math.random
+  let kept = 0, keptPlain = 0, keptAe = 0
+  const N = 2000
+  let seq = 0
+  Math.random = () => ((seq++ * 0.6180339887) % 1)
+  for (let k = 0; k < N; k++) {
+    if (!S40.thinIsleSpawn(ev(EN.px, EN.pz), {})) kept++
+    if (!S40.thinIsleSpawn(ev(PLAIN.px, PLAIN.pz), {})) keptPlain++
+    if (!S40.thinIsleSpawn(ev(AE.px, AE.pz), {})) keptAe++
+  }
+  Math.random = realRandom
+  const share = (S40.cfg.dimensions.isleSpawnShare || {}).end
+  check(typeof S40.thinIsleSpawn === 'function' && share === 0.3, 'dimensions.isleSpawnShare reaches the script (end 0.3)')
+  check(Math.abs(kept / N - share) < 0.03, 'an Ender Isle keeps about 30% of its natural spawns: ' + (kept / N))
+  check(keptPlain === N && keptAe === N, 'an ordinary island and the Aether Isle (not listed) keep every one: ' + keptPlain + ', ' + keptAe)
+}
+// 4.0: a mixed isle's name in two colours ("colors"), any other in its type's colour
+{
+  const j1 = JSON.parse(S40.enteringJson({ label: 'Brimstone Void (Riftwar Isle)', theme: { color: 'red', colors: ['red', 'dark_purple'] } }))
+  check(Array.isArray(j1) && j1[1].text === 'Brimstone' && j1[1].color === 'red' && j1[2].text === ' Void (Riftwar Isle)' && j1[2].color === 'dark_purple',
+    'a mixed isle\'s name: first word in the first colour, the rest in the second: ' + JSON.stringify(j1))
+  const j2 = JSON.parse(S40.enteringJson({ label: 'Hellforge (Nether Isle)', theme: { color: 'red' } }))
+  check(j2.text === 'Now entering Hellforge (Nether Isle)' && j2.color === 'red', 'an ordinary island keeps one colour')
+  const mixed = cfg.islandThemes.filter(t => /^mixed_/.test(t.id))
+  check(mixed.length === 3 && mixed.every(t => t.bossShare === 0.7 && t.colors.length === 2),
+    'the three mixed isle types reach the scripts with their two colours and a 70% boss share: ' + mixed.map(t => t.id))
+}
 // the floating isles' names
 const skyEntry = i => ({ x: i.cx, z: i.cz, rad: i.r, sky: true, key: 'sky:' + i.cx + ',' + i.cz, info: null })
 const ai = S40.skyInfo(lv40, skyEntry(AE)), pi = S40.skyInfo(lv40, skyEntry(PLAIN)), ei = S40.skyInfo(lv40, skyEntry(EN))

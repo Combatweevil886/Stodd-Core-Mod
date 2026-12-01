@@ -79,7 +79,7 @@ public class IsleTest {
         if (live != null) WorldRules.set(WorldRules.fromJson(new String(Files.readAllBytes(Paths.get(live)), java.nio.charset.StandardCharsets.UTF_8), "test: " + live));
         Map<String, List<String>> lists = IslandBiomes.lists();
         List<String> dims = new ArrayList<>(lists.keySet());
-        check(dims.containsAll(List.of("nether", "end", "twilight", "twilight_wilds", "aether", "blight", "distortion")), "the seven dimension isle types have biome lists: " + dims);
+        check(dims.containsAll(List.of("nether", "end", "twilight", "twilight_wilds", "aether", "blight", "distortion", "ac_primordial", "ac_toxic", "ac_magnetic", "ac_abyssal", "ac_forlorn", "ac_candy")), "the dimension and Alex's Caves isle types have biome lists: " + dims);
         Map<String, Integer> total = new LinkedHashMap<>();
         for (long seed : SEEDS) {
             Route r = route(c, seed);
@@ -111,6 +111,8 @@ public class IsleTest {
                     double ang = k * Math.PI / 8, rr = isl.radius * 0.5;
                     int x = (int) Math.round(isl.cx + rr * Math.cos(ang)), z = (int) Math.round(isl.cz + rr * Math.sin(ang));
                     if (!isl.contains(x, z)) continue;
+                    // 4.0: a lake inside the island's outline is no land (islandAt null) and keeps the sea's biome
+                    if (sf.rawIslands().islandAt(x, z) == null) continue;
                     ring++;
                     if (type.equals(IslandBiomes.typeAt(sf, x, z))) ok++;
                 }
@@ -120,6 +122,26 @@ public class IsleTest {
             for (Object[] v : all) if (floats(elevation(c, (String) v[2]))) { floaters++; if (sf.isLifted((IslandFinder.Island) v[1])) lifted++; }
             check(floaters == 0 || lifted >= floaters * 0.8, "seed " + seed + ": the floating types (end, aether, blight) float: " + lifted + " of " + floaters);
             for (String t : dims) check(n.getOrDefault(t, 0) > 0, "seed " + seed + ": some " + t + " islands on the route: " + n);
+            // 4.0 (route.variety): two route islands in a row are never alike - not the same type, not two cities of any
+            // kind, not two lifted, not two sunken
+            int pairs = 0, same = 0, cities = 0, ups = 0, downs = 0;
+            int sd = WorldRules.scriptSeed(sf.seed);
+            for (int i = 0; i < r.size(); i++) {
+                Route.Node nd = r.node(i);
+                if (nd.prev < 0 || nd.special() || r.node(nd.prev).special()) continue;
+                IslandFinder.Island a1 = sf.rawIslands().islandAt(nd.bx(), nd.bz());
+                IslandFinder.Island a0 = sf.rawIslands().islandAt(r.node(nd.prev).bx(), r.node(nd.prev).bz());
+                if (a1 == null || a0 == null || a1.key().equals(a0.key()) || Route.isLaugh(a1) || Route.isLaugh(a0)) continue;
+                WorldRules.Theme t1 = WorldRules.get().themeAt(a1.cx, a1.cz, sd), t0 = WorldRules.get().themeAt(a0.cx, a0.cz, sd);
+                pairs++;
+                if (t1 != null && t0 != null && t1.id.equals(t0.id)) same++;
+                if (t1 != null && t0 != null && Route.cityTheme(t1.id) && Route.cityTheme(t0.id)) cities++;
+                if (sf.isLifted(a1) && sf.isLifted(a0) && !(stodd.core.gen.Variety.floats(t1) && stodd.core.gen.Variety.floats(t0))) ups++;
+                if (sf.isSunk(a1) && sf.isSunk(a0)) downs++;
+            }
+            check(pairs > 200, "seed " + seed + ": consecutive route islands compared: " + pairs);
+            check(same == 0 && cities == 0, "seed " + seed + ": no two route islands in a row of one type (" + same + ") or two cities (" + cities + ")");
+            check(ups == 0 && downs == 0, "seed " + seed + ": no two sky (" + ups + ") or sunken (" + downs + ") islands in a row");
             n.forEach((k, v) -> total.merge(k, v, Integer::sum));
         }
 
