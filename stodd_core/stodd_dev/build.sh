@@ -48,6 +48,10 @@ done
 (cd "$TREE/embedded" && awk '{print $2}' index.txt | sort > "$TMP/listed.txt" && find kubejs -type f | sort > "$TMP/embedded.txt")
 UNLISTED=$(comm -23 "$TMP/embedded.txt" "$TMP/listed.txt")
 if [ -n "$UNLISTED" ]; then echo "   NOT in embedded/index.txt, so never installed: $UNLISTED"; FAIL=1; else echo "   every embedded file is in embedded/index.txt"; fi
+# 3.14.3: KubeJS's Rhino (rhino-forge 2001.2.3) has no Math constants - Math.PI is undefined there (node has it, so no mock
+# ever saw it): compass directions read "undefined", and every angle made from Math.PI was NaN. Write the number instead.
+MATHC=$(cd "$TREE/embedded/kubejs" && grep -rnE "Math\.(PI|E|LN2|LN10|LOG2E|LOG10E|SQRT2|SQRT1_2)\b" --include='*.js' . || true)
+if [ -n "$MATHC" ]; then echo "   a Math constant (undefined in KubeJS's Rhino) - write the number:"; echo "$MATHC" | sed 's/^/     /'; FAIL=1; else echo "   no Math constants (undefined in KubeJS's Rhino)"; fi
 
 echo "== the script config and the world rules (stodd_world.json)"
 node "$DEV/tools/load_cfg.js" "$SCRIPTS" "$TMP/builtin.json" > "$TMP/cfg.json"
@@ -56,8 +60,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-3.14.0.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.14.0.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-3.14.4.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-3.14.4.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 [ -n "$KEEP" ] && cp "$TMP/cfg.json" "$DEV/baseline/cfg-new.json" && echo "   kept as stodd_dev/baseline/cfg-new.json"
 
@@ -74,7 +78,17 @@ cp "$DEV"/test/fixtures/old-3.8.8/*.toml "$TMP/root-old/config/stodd/"
 run "fresh config" ConfigTest fresh "$TMP/root-fresh"
 run "user content" ConfigTest user "$TMP/root-user"
 run "old .toml moved" ConfigTest old "$TMP/root-old"
+mkdir -p "$TMP/root-oldg/config/stodd" "$TMP/root-pinned"
+cp "$DEV"/test/fixtures/old-3.8.8/*.toml "$TMP/root-oldg/config/stodd/"
+sed -i 's/^bosses = .*/bosses = ["ryomengyo_lesser", "vihitor_lesser", "ryomengyo", "vihitor"]/' "$TMP/root-oldg/config/stodd/progression.toml"
+run "old road list (3.14.1)" ConfigTest old-guardians "$TMP/root-oldg"
+run "pinned guardians (3.14.1)" ConfigTest pinned-guardians "$TMP/root-pinned"
 run "world generator" WorldTest "$TMP/root-world"
+mkdir -p "$TMP/root-isle"
+run "dimension isles on the route (3.14.2)" IsleTest check "$TMP/root-isle"
+# 3.14.3: an old world.toml with makeover.rarity = "none" took every dimension isle's share to 0 in the scripts' world rules
+if out=$(node "$DEV/test/rarity_mock.js" "$SCRIPTS" "$TMP/builtin.json" "$TMP/rules-dressed-none.json" 2>&1); then echo "   rarities against the shares (3.14.3): $out"; else echo "$out"; FAIL=1; fi
+run "dimension isles with the dressed islands off (3.14.3)" IsleTest check "$TMP/root-isle" "$TMP/rules-dressed-none.json"
 run "ground tidier" TidyTest
 run "road guardian sites" GuardTest "$TREE"
 
@@ -109,6 +123,9 @@ echo "== script mock: Laugh Tale's Knock-Up Streams (clear of the cloud ring: sh
 if out=$(node "$DEV/test/laugh_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: the sky islands' Knock-Up Streams (3.12.1: outside the cloud sea; ships, players and boats set down on the clouds)"
 if out=$(node "$DEV/test/sky_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+echo "== script mock: the dimension isles (3.14.2: /stodd test isles / tp isle / isle on a real route's islands; their creatures on the floating ones; /stodd locate up in the sky; a missing mod's band off)"
+$J java -cp "$CP" IsleTest dump "$TMP/root-isle" 123456789 > "$TMP/islands.json" 2>/dev/null
+if out=$(node "$DEV/test/isle_mock.js" "$SCRIPTS" "$TMP/cfg.json" "$TMP/islands.json" "$TMP/builtin.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 
 if [ "$FAIL" != 0 ]; then echo "BUILD FAILED (see above): no jar written"; exit 1; fi
 echo "== jar"

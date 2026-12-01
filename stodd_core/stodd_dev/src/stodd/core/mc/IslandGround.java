@@ -38,6 +38,10 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
     private static volatile Map<String, Palette> byBiomeId = new HashMap<>();
     private static final Map<Object, Palette> byHolder = new ConcurrentHashMap<>();
     private static final Palette NONE = new Palette(new IdentityHashMap<>(), 0);
+    /** 3.14.2: for /stodd test isle - chunks whose ground was swapped since the game started, blocks not in this pack */
+    private static final java.util.concurrent.atomic.AtomicLong chunks = new java.util.concurrent.atomic.AtomicLong();
+    private static volatile String missingBlocks = "";
+    private static volatile boolean registered;
 
     static final class Palette {
         final Map<Block, BlockState> swap;
@@ -52,6 +56,23 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
         DeferredRegister<Feature<?>> reg = DeferredRegister.create(ForgeRegistries.FEATURES, "stodd_core");
         reg.register("island_ground", IslandGround::new);
         reg.register(modBus);
+        registered = true;
+    }
+
+    /**
+     * 3.14.2: whether the ground swap is working, in words: how many biomes have a ground with blocks of this game, how
+     * many chunks it has changed since the game started, which blocks are missing, or why it is off.
+     */
+    public static String status() {
+        if (!registered) return "off: the feature stodd_core:island_ground was never registered (see the log for [STODD Core] island ground)";
+        if (warned) return "off: it failed while the world generated (see the log for [STODD Core] island ground)";
+        try {
+            Map<String, Palette> pal = palettes();
+            return "on: " + pal.size() + " biome(s) with a ground, " + chunks.get() + " chunk(s) changed since the game started"
+                + (missingBlocks.isEmpty() ? "" : "; not in this pack, left as they are: " + missingBlocks);
+        } catch (Throwable t) {
+            return "off: " + t;
+        }
     }
 
     @Override
@@ -109,6 +130,7 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
                 if (to != null) { level.m_7731_(m, to, 2); changed = true; }
             }
         }
+        if (changed) chunks.incrementAndGet();
         return changed;
     }
 
@@ -147,6 +169,7 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
                 if (!swap.isEmpty()) out.put(e.getKey(), new Palette(swap, depth));
             }
             if (missing.length() > 0) System.out.println("[STODD Core] island ground: not in this pack, left as they are: " + missing);
+            missingBlocks = missing.toString();
             byHolder.clear();
             byBiomeId = out;
             builtFor = stamp;

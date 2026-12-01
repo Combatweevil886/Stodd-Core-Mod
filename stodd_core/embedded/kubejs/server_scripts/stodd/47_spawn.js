@@ -13,10 +13,10 @@
     let need = C.islandLandThreshold + margin
     if (sample(0, 0) > need) return [0, 0]
     for (let r = STEP; r <= MAXR; r += STEP) {
-      let n = Math.max(8, Math.floor(2 * Math.PI * r / STEP))
+      let n = Math.max(8, Math.floor(2 * 3.141592653589793 * r / STEP))
       let best = null, bv = need
       for (let i = 0; i < n; i++) {
-        let a = 2 * Math.PI * i / n
+        let a = 2 * 3.141592653589793 * i / n
         let x = Math.round(r * Math.cos(a)), z = Math.round(r * Math.sin(a))
         let v = sample(x, z)
         if (v > bv) { bv = v; best = [x, z] }

@@ -641,7 +641,7 @@
   // Each one: { phase, cd: [phase one, phase two] ticks, ready(f) -> target or true, start(f, c), tick(f, c) -> true when done }
   function face(boss, to) {
     let b = P(boss)
-    let yaw = Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / Math.PI
+    let yaw = Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / 3.141592653589793
     faceYaw(boss, yaw)
   }
   function root(f) {
@@ -866,7 +866,7 @@
   }
   function body(p) { let q = P(p); q.y += 1.0; return q }
   function ahead(f, k) {
-    let yaw = (yawOf(f.boss) + 90) * Math.PI / 180, b = P(f.boss)
+    let yaw = (yawOf(f.boss) + 90) * 3.141592653589793 / 180, b = P(f.boss)
     return { x: b.x + Math.cos(yaw) * k, y: b.y, z: b.z + Math.sin(yaw) * k, dx: Math.cos(yaw), dz: Math.sin(yaw) }
   }
   function clampArena(f, q) {
@@ -1071,7 +1071,7 @@
       if (c.t >= 6 && c.t <= 14 && c.to != null) {
         let k = (c.t - 5) / 9
         let n = { x: c.from.x + (c.to.x - c.from.x) * k, y: b.y, z: c.from.z + (c.to.z - c.from.z) * k }
-        let yaw = Math.atan2(-(c.to.x - c.from.x), c.to.z - c.from.z) * 180 / Math.PI
+        let yaw = Math.atan2(-(c.to.x - c.from.x), c.to.z - c.from.z) * 180 / 3.141592653589793
         let bad = place(f.boss, n.x, n.y, n.z, yaw, 0, true)
         if (bad != null) oops(f, 'mantis dash', bad)
         particle(f, 'minecraft:crit', n.x, n.y + 1, n.z, 0.4, 0.4, 0.4, 0.2, 4)
@@ -1186,7 +1186,7 @@
         sound(f, 'minecraft:entity.warden.emerge', b.x, b.y, b.z, 3, 0.5)
         for (let r = 3; r <= RA; r += 4) {
           for (let i = 0; i < 12; i++) {
-            let a = i / 12 * Math.PI * 2 + r
+            let a = i / 12 * 3.141592653589793 * 2 + r
             particle(f, 'minecraft:dust 0.55 0 0.05 2', f.c.x + Math.cos(a) * r, f.floorY + 0.2, f.c.z + Math.sin(a) * r, 0.4, 0.05, 0.4, 0, 3)
           }
         }
@@ -1564,7 +1564,7 @@
     stacks.forEach((st, i) => {
       try {
         let ie = new ItemEntity(f.level, q.x, q.y + 1.5, q.z, st)
-        let a = Math.random() * Math.PI * 2, s = 0.15 + Math.random() * 0.25
+        let a = Math.random() * 3.141592653589793 * 2, s = 0.15 + Math.random() * 0.25
         ie.setDeltaMovement(new Vec3(Math.cos(a) * s, 0.55 + Math.random() * 0.3, Math.sin(a) * s))
         try { ie.setUnlimitedLifetime() } catch (e) { try { ie.setExtendedLifetime() } catch (e2) { } }
         try { ie.setGlowingTag(true) } catch (e) { }
@@ -2094,7 +2094,7 @@
       }
       let dx = g.found[0] - q.x, dz = g.found[1] - q.z, d = Math.sqrt(dx * dx + dz * dz)
       if (d < 40) { p.setStatusMessage(Text.darkAqua('Drowned Finger: ').append(Text.red('the shrine is here. Find the altar on the dais.'))); return }
-      let bearing = Math.atan2(-dx, dz) * 180 / Math.PI
+      let bearing = Math.atan2(-dx, dz) * 180 / 3.141592653589793
       let rel = ((bearing - Number(p.getYRot())) % 360 + 360 + 22.5) % 360
       let arrow = ARROWS[Math.floor(rel / 45) % 8]
       p.setStatusMessage(Text.darkAqua('Drowned Finger: ').append(Text.red(arrow + ' ' + Math.round(d) + ' blocks')).append(Text.gray((roadShrines() ? ' to a Drowned Shrine (a Road Poneglyph island)' : ' to a Drowned Shrine (a sunken island)'))))

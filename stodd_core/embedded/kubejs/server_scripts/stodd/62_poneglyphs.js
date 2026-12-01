@@ -87,7 +87,7 @@
   // which way (x, z) lies from (fx, fz): north is -z, east is +x
   let DIRS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west']
   function compass(fx, fz, tx, tz) {
-    let a = Math.atan2(tx - fx, -(tz - fz)) * 180 / Math.PI
+    let a = Math.atan2(tx - fx, -(tz - fz)) * 180 / 3.141592653589793
     a = ((a % 360) + 360) % 360
     return DIRS[Math.floor((a + 22.5) / 45) % 8]
   }
@@ -297,10 +297,10 @@
   // candidate spots on rings round (cx, cz), from minD out; every island starts at its own angle
   function ringSpots(cx, cz, minD, maxD, seed) {
     let out = []
-    let off = (Math.abs(Math.floor(seed) * 7919) % 16) * Math.PI / 8
+    let off = (Math.abs(Math.floor(seed) * 7919) % 16) * 3.141592653589793 / 8
     for (let d = minD; d <= maxD; d += 2) {
       for (let a = 0; a < 16; a++) {
-        let ang = off + a * Math.PI / 8 + (d % 4 === 0 ? Math.PI / 16 : 0)
+        let ang = off + a * 3.141592653589793 / 8 + (d % 4 === 0 ? 3.141592653589793 / 16 : 0)
         out.push({ x: cx + Math.round(d * Math.cos(ang)), z: cz + Math.round(d * Math.sin(ang)), d: d })
       }
     }
