@@ -18,7 +18,7 @@
     "stodd:human/info_4"
   ],
   "icon": {
-    "item": "minecraft:player_head"
+    "item": "nameless_trinkets:scarab_amulet"
   },
   "order": 0,
   "impact": 1,

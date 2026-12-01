@@ -16,7 +16,7 @@
     "stodd:dark_magician/info_5"
   ],
   "icon": {
-    "item": "minecraft:enchanted_book"
+    "item": "malum:soul_stained_steel_scythe"
   },
   "order": 5,
   "impact": 3,

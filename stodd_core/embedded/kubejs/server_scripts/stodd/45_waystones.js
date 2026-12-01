@@ -175,9 +175,9 @@
   function centreSpots(x0, z0, radius) {
     let spots = [[x0, z0]]
     for (let r = 3; r <= radius; r += 3) {
-      let n = Math.max(6, Math.round(2 * Math.PI * r / 5))
-      let off = (Math.abs(x0 * 31 + z0 * 17 + r) % 12) * Math.PI / 12
-      for (let a = 0; a < n; a++) spots.push([x0 + Math.round(r * Math.cos(off + a * 2 * Math.PI / n)), z0 + Math.round(r * Math.sin(off + a * 2 * Math.PI / n))])
+      let n = Math.max(6, Math.round(2 * 3.141592653589793 * r / 5))
+      let off = (Math.abs(x0 * 31 + z0 * 17 + r) % 12) * 3.141592653589793 / 12
+      for (let a = 0; a < n; a++) spots.push([x0 + Math.round(r * Math.cos(off + a * 2 * 3.141592653589793 / n)), z0 + Math.round(r * Math.sin(off + a * 2 * 3.141592653589793 / n))])
     }
     return spots
   }
@@ -232,7 +232,7 @@
     let dest = null
     for (let r = 2; r <= 8 && dest == null; r += 2) {
       for (let a = 0; a < 8 && dest == null; a++) {
-        let x = px + Math.round(r * Math.cos(a * Math.PI / 4)), z = pz + Math.round(r * Math.sin(a * Math.PI / 4))
+        let x = px + Math.round(r * Math.cos(a * 3.141592653589793 / 4)), z = pz + Math.round(r * Math.sin(a * 3.141592653589793 / 4))
         let gy = groundY(level, x, z, py)
         if (gy != null && Math.abs(gy - py) <= 6) dest = [x, gy + 1, z]
       }

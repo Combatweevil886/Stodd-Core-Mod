@@ -1,0 +1,28 @@
+{
+  "type": "palladium:default",
+  "max_stack_size": 1,
+  "rarity": "epic",
+  "creative_mode_tab": "project_edgerunner:project_edgerunner",
+  "tooltip": [
+    {
+      "text": "Rare implant (Skeleton)",
+      "color": "#FFAA00"
+    },
+    {
+      "text": "Tier: 5 | Load: 100",
+      "color": "#BF40BF"
+    },
+    {
+      "text": "Spine plating salvaged from a Sea King: +5 hearts, +6 armor, +4 toughness, 60% knockback resistance.",
+      "color": "#66CCFF"
+    },
+    {
+      "text": "Never assembled: only found in the deepest chests",
+      "color": "#FFAA00"
+    },
+    {
+      "text": "STODD Chrome",
+      "color": "#555555"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-# STODD Core 3.14.0
+# STODD Core 4.0.1
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.14.0.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.1.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,24 +31,90 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.14.0.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.1.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-3.14.0.jar` in `mods/`.
+1. Put `stodd_core-4.0.1.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
 
-**Optional:** `stodd_chrome-1.0.1.jar`, the Project: Edgerunner addon with eleven more implants. It is on the `dist`
-branch too (see `chrome/README.md`).
+**Since 4.0, one jar is everything:** STODD Chrome (21 Project: Edgerunner implants) and Eureka: Smooth Sailing are built
+in. Delete any `stodd_chrome-*.jar` and `smoothsailing-*.jar` from `mods/` (Forge stops at load on a mod id twice).
 
-## What's new in 3.14.0
+## What's new in 4.0.1
 
-All the details are in [changes/3.14.0.md](changes/3.14.0.md); 3.13's are in [changes/3.13.1.md](changes/3.13.1.md) and
-[changes/3.13.0.md](changes/3.13.0.md), 3.12's and 3.11's in `changes/` too.
+**4.0.1 fixes 4.0.0 not starting** ("Mod Sorting failed. Detected Cycles"): the built-in STODD Chrome asked to load
+after KubeJS while STODD Core asks to load before it, and Forge orders whole jars. See [changes/4.0.1.md](changes/4.0.1.md).
+
+## 4.0.0
+
+All the details are in [changes/4.0.0.md](changes/4.0.0.md). In short:
+- **One jar:** STODD Chrome (10 new implants, 21 in all) and Eureka: Smooth Sailing are built in.
+- **Bosses:**
+  - every boss faces its target;
+  - Ryujin: at most 10,000 health, a bigger dragon, form flips and perching, Jujutsu Craft's Blue / Red / Hollow Purple
+    carving the ground, True Prime Piece's Bolo Breath and Meteor Shower;
+  - Vihitor and the Drunken Captain get stronger near death, and the Captain fights with a drunk Ope Ope no Mi;
+  - the Ruined Sorcerer has Yuta's techniques and domain, and venom;
+  - Ryomen-Gyo casts Jujutsu Craft's Malevolent Shrine.
+- **World:**
+  - cloud bridges to the Knock-Up Streams;
+  - no two alike islands in a row;
+  - the dimension isles get their structures, with fewer End creatures and lava-only Nether isles;
+  - Alex's Caves isles;
+  - mixed isles on the last quarter of the Grand Line.
+- **Routes:** every player gets a route, and Poneglyphs point the Log Pose to the next road (`/stodd route`).
+- **Bounties and crews:**
+  - every boss pays its title and bounty;
+  - levels and milestones pay bounty;
+  - `/titles` picks a title by number;
+  - no hit above 800;
+  - `/crew`: captain titles, no friendly fire, bounty multipliers, crews ranked by bounty.
+- **Origins:**
+  - the Cyberware User gets more Max Load, extra Skeleton slots and never cyberpsychosis;
+  - the Weakling is reworked;
+  - origin-themed loot;
+  - no water-walking for fruit users;
+  - origin-only spawn kits and icons;
+  - one shared key layout.
+
+## 3.14.4
+
+All the details are in [changes/3.14.4.md](changes/3.14.4.md); 3.14.1 to 3.14.3 in [changes/3.14.1.md](changes/3.14.1.md),
+[changes/3.14.2.md](changes/3.14.2.md) and [changes/3.14.3.md](changes/3.14.3.md); 3.14.0 in
+[changes/3.14.0.md](changes/3.14.0.md); 3.13's, 3.12's and 3.11's in `changes/` too.
+
+**The guardians of Roads I and II really fight.** Since 3.11 the shared fight kit set a new property on each body it
+made (`e.stoddCustom`), which KubeJS's script engine refuses on a Minecraft entity. So every body was added and then the
+fight failed to start:
+- no boss bar and no attacks;
+- each try at the keg or the coffin left one more body standing;
+- the sleeping Drunken Captain was made again every two seconds.
+
+Fixed, the strays are cleared, and the guardian mock now treats entities as KubeJS does (3.14.3's scripts fail it the
+way the game did).
+
+**Their entrances**, like Vihitor's and Ryomen-Gyo's:
+- **The Captain:** the rum pours into him in his sleep, then a cabin-shaking hiccup. Conqueror's Haki with his title card
+  and bounty, then he leaps out of the cabin onto the deck.
+- **The Sorcerer:** soul fire runs from the wards into the coffin and it bursts under lightning. He rises out of it with
+  the Bride's hands on his shoulders.
+
+Their bars are now the game's own, with the bounty. Each has music, `"music"` in the boss file, and `"intro": false`
+skips the entrance.
+
+**3.14.1 to 3.14.3:**
+- Roads I and II no longer go back to the retired guardians (an old `progression.toml` list).
+- The dimension isles spawn even with an old `makeover.rarity = "none"`.
+- `/stodd test isles`, `tp isle` and `isle` were added.
+- The Aether's creatures spawn on its floating isles.
+- Every angle in the scripts works in game: KubeJS has no `Math.PI`.
+
+## 3.14.0
 
 **The dimension isles.** The Twilight Forest, the Aether and the Distortion come out to sea as islands, as the Nether and
 the End did in 3.12:
@@ -103,7 +169,7 @@ level.dat).
 | `stodd_core/stodd_dev/` | the dev kit: the build script, the Java sources of the newer classes, the bytecode patches, the tests, the model and structure generators, and **[DEVELOPING.md](stodd_core/stodd_dev/DEVELOPING.md)**, the guide to changing anything |
 | `stodd_core/stodd_content/README.md` | the reference for island type and boss files |
 | `changes/` | the change notes |
-| `chrome/` | STODD Chrome, the optional Edgerunner addon |
+| `chrome/README.md` | STODD Chrome, the Edgerunner implants built into the jar since 4.0 (sources in `stodd_core/stodd_dev/chrome/`) |
 
 ## Building it yourself
 
@@ -116,7 +182,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.14.0.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.1.jar
 ```
 
 The script does the following:

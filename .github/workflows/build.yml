@@ -28,8 +28,7 @@ jobs:
           ver=$(tr -d '[:space:]' < stodd_core/embedded/version.txt)
           mkdir -p dist
           sh stodd_core/stodd_dev/build.sh stodd_core "dist/stodd_core-$ver.jar"
-          # STODD Chrome, the Project: Edgerunner addon: unchanged since 1.0.1, kept prebuilt (chrome/README.md)
-          cp chrome/stodd_chrome-*.jar dist/
+          # 4.0: STODD Chrome and Eureka: Smooth Sailing are built into this jar (no separate jars any more; chrome/README.md)
           ls -l dist
       - name: The committed tree is what the build makes
         # build.sh regenerates files from the content definitions (01_content.js's built-in copy, stodd_world.json);

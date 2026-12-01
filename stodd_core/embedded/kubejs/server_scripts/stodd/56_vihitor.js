@@ -298,6 +298,36 @@
   }
   function shake(p, ticks) { if (SCREEN) effect(p, 'trueprimepiecetwo:screen_shake_effect', ticks, 0) }
 
+  // ------------------------------------------------------------------ 4.0: the closer to death, the more of the fruit
+  // In his second phase (after the Second Heart) he grows stronger and swings the Gura Gura more often as his health runs
+  // out: from desperateFrom of his health down to desperateTo his blows go from x1 to x desperateDamage, his cooldowns and
+  // the rest between moves from x1 to x desperateCooldown, and his quake moves weigh up to desperateFruitWeight times more.
+  function fury(f) {
+    let none = { dmg: 1, cd: 1, fruit: 1, k: 0 }
+    if (V.desperation === false || f == null || f.phase !== 2 || f.boss == null) return none
+    let share = 1
+    try { share = Number(f.boss.getHealth()) / Math.max(1, Number(f.boss.getMaxHealth())) } catch (e) { return none }
+    let from = num(V.desperateFrom, 0.5), to = num(V.desperateTo, 0.05)
+    let R = S.bossPowers ? S.bossPowers.ramp : (s, a, b, lo, hi) => (s >= a ? lo : (s <= b ? hi : lo + (hi - lo) * (a - s) / Math.max(0.0001, a - b)))
+    let k = R(share, from, to, 0, 1)
+    return { k: k, dmg: R(share, from, to, 1, Math.max(1, num(V.desperateDamage, 1.5))), cd: R(share, from, to, 1, Math.min(1, Math.max(0.2, num(V.desperateCooldown, 0.45)))),
+      fruit: R(share, from, to, 1, Math.max(1, num(V.desperateFruitWeight, 3))) }
+  }
+  let FRUIT_MOVES = { quake_fist: true, seismic_slam: true, air_grab: true, heaven_shatter: true }
+  // said once a fight as he passes each mark
+  function furyLines(f) {
+    let fu = fury(f)
+    f.furyMark = f.furyMark || 0
+    let marks = [[0.34, 'The tremors in his arms will not stop. Every blow shakes the sky now.'], [0.67, 'Cracks spread through the air around him. He has stopped holding the fruit back.'], [0.95, 'The whole island groans. He laughs - and the sea answers.']]
+    while (f.furyMark < marks.length && fu.k >= marks[f.furyMark][0]) {
+      let line2 = marks[f.furyMark][1]
+      f.furyMark++
+      try { tellNear(f, RA + 30, Text.darkRed('[' + NAME + '] ').append(Text.red(line2))) } catch (e) { }
+      if (f.boss != null) { let q = P(f.boss); sound(f, 'minecraft:entity.warden.roar', q.x, q.y, q.z, 3, 0.6); shakeAll(f, 20) }
+    }
+  }
+  function shakeAll(f, ticks) { try { fighters(f).forEach(p => shake(p, ticks)) } catch (e) { } }
+
   // ------------------------------------------------------------------ damage from Vihitor
   function srcFrom(boss) {
     try { return boss.damageSources().mobAttack(boss) } catch (e) { }
@@ -308,7 +338,7 @@
     if (target == null || f.boss == null) return
     let src = srcFrom(f.boss)
     if (src == null) return
-    amount = amount * DMG * (f.phase === 2 ? num(V.phaseTwoDamage, 1.2) : 1)
+    amount = amount * DMG * (f.phase === 2 ? num(V.phaseTwoDamage, 1.2) : 1) * fury(f).dmg
     let done = false
     try { target.attack(src, amount); done = true } catch (e) { }
     if (!done) { try { target.hurt(src, amount) } catch (e) { oops(f, 'hit', e) } }
@@ -630,7 +660,7 @@
   // Each one: { phase, cd: [phase one, phase two] ticks, ready(f) -> target or true, start(f, c), tick(f, c) -> true when done }
   function face(boss, to) {
     let b = P(boss)
-    let yaw = Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / Math.PI
+    let yaw = Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / 3.141592653589793
     faceYaw(boss, yaw)
   }
   function root(f) {
@@ -859,7 +889,7 @@
       if (c.t === 14) {
         pose(f, 'quake_release')
         swing(f)
-        let yaw = (yawOf(f.boss) + 90) * Math.PI / 180
+        let yaw = (yawOf(f.boss) + 90) * 3.141592653589793 / 180
         let dir = { x: Math.cos(yaw), z: Math.sin(yaw) }
         fxOn(f, f.boss, 'guraglass1', 1.4)
         fxOn(f, f.boss, 'gurashocks', 1)
@@ -922,7 +952,7 @@
       c.r += 1.4
       let n = Math.max(8, Math.min(20, Math.round(c.r * 1.2)))
       for (let i = 0; i < n; i++) {
-        let a = i / n * Math.PI * 2 + c.t * 0.3
+        let a = i / n * 3.141592653589793 * 2 + c.t * 0.3
         let x = c.o.x + Math.cos(a) * c.r, z = c.o.z + Math.sin(a) * c.r
         if (hdist({ x: x, z: z }, f.c) > RA) continue
         particle(f, 'minecraft:block minecraft:polished_blackstone', x, f.floorY + 0.3, z, 0.3, 0.3, 0.3, 0.2, modsOn() ? 2 : 4)
@@ -930,7 +960,7 @@
       }
       if (c.t % 4 === 0) {
         for (let k = 0; k < 3; k++) {
-          let a = Math.random() * Math.PI * 2
+          let a = Math.random() * 3.141592653589793 * 2
           let x = c.o.x + Math.cos(a) * c.r, z = c.o.z + Math.sin(a) * c.r
           if (hdist({ x: x, z: z }, f.c) <= RA) fxAt(f, 'groundcrack', x, f.floorY + 0.1, z)
         }
@@ -990,7 +1020,7 @@
         let t = pick(fighters(f))
         if (t != null) {
           let q = P(t)
-          let yaw = yawOf(t) * Math.PI / 180
+          let yaw = yawOf(t) * 3.141592653589793 / 180
           // 3.11: behind you if there is room for him there (3 blocks of air), else beside you, else in front, else where
           // you stand - before, a player with their back to a wall put him inside it
           let y0 = Math.max(f.floorY, q.y), tx = q.x, tz = q.z
@@ -1126,7 +1156,7 @@
         sound(f, 'minecraft:entity.generic.explode', b.x, b.y, b.z, 3, 0.7)
         if (!modsOn()) {
           for (let i = 0; i < 8; i++) {
-            let a = i * Math.PI / 4
+            let a = i * 3.141592653589793 / 4
             particle(f, 'minecraft:sonic_boom', b.x + Math.cos(a) * 3, b.y + 1.4, b.z + Math.sin(a) * 3, 0, 0, 0, 0, 1)
           }
         }
@@ -1158,7 +1188,7 @@
       c.spots = []
       fighters(f).forEach(p => { let q = P(p); c.spots.push({ x: q.x, z: q.z }) })
       for (let i = 0; i < 5; i++) {
-        let a = Math.random() * Math.PI * 2, r = Math.random() * (RA - 4)
+        let a = Math.random() * 3.141592653589793 * 2, r = Math.random() * (RA - 4)
         c.spots.push({ x: f.c.x + Math.cos(a) * r, z: f.c.z + Math.sin(a) * r })
       }
     },
@@ -1168,7 +1198,7 @@
         if (c.t === 8) c.spots.forEach(sp => fxAt(f, 'gurastuff3', sp.x, f.floorY + 0.1, sp.z))
         if (c.t % 3 === 0) c.spots.forEach(sp => {
           for (let i = 0; i < 8; i++) {
-            let a = i / 8 * Math.PI * 2
+            let a = i / 8 * 3.141592653589793 * 2
             particle(f, 'minecraft:dust 0.7 0.2 1 1.5', sp.x + Math.cos(a) * 3, f.floorY + 0.15, sp.z + Math.sin(a) * 3, 0.05, 0, 0.05, 0, 1)
           }
           particle(f, 'minecraft:falling_dust minecraft:deepslate', sp.x, f.floorY + 12, sp.z, 1.2, 2, 1.2, 0, 6)
@@ -1242,6 +1272,7 @@
       let r = a.ready(f)
       if (!r) return
       let w = WEIGHT[name] || 1
+      if (FRUIT_MOVES[name]) w = Math.round(w * fury(f).fruit)      // 4.0: more of the fruit the closer he is to death
       for (let i = 0; i < w; i++) opts.push({ name: name, target: r === true ? null : r })
     })
     return pick(opts)
@@ -1249,7 +1280,7 @@
   function startCast(f, choice) {
     let a = A[choice.name]
     f.cast = { name: choice.name, t: 0, target: choice.target, b: P(f.boss) }
-    f.cd[choice.name] = f.t + a.cd[f.phase === 2 ? 1 : 0]
+    f.cd[choice.name] = f.t + Math.round(a.cd[f.phase === 2 ? 1 : 0] * fury(f).cd)
     try { a.start(f, f.cast) } catch (e) { oops(f, choice.name + ' (start)', e) }
   }
   function endCast(f) {
@@ -1258,7 +1289,8 @@
     if (a && a.end) { try { a.end(f) } catch (e) { } }
     pose(f, 'STANDING')
     f.cast = null
-    f.nextCast = f.t + (f.phase === 2 ? num(V.castGapTwo, 20) : num(V.castGap, 34))
+    f.nextCast = f.t + Math.round((f.phase === 2 ? num(V.castGapTwo, 20) : num(V.castGap, 34)) * fury(f).cd)
+    if (f.phase === 2) furyLines(f)
   }
 
   // ------------------------------------------------------------------ the fight
@@ -1514,7 +1546,7 @@
     stacks.forEach((st, i) => {
       try {
         let ie = new ItemEntity(f.level, q.x, q.y + 1.5, q.z, st)
-        let a = Math.random() * Math.PI * 2, s = 0.15 + Math.random() * 0.25
+        let a = Math.random() * 3.141592653589793 * 2, s = 0.15 + Math.random() * 0.25
         ie.setDeltaMovement(new Vec3(Math.cos(a) * s, 0.55 + Math.random() * 0.3, Math.sin(a) * s))
         try { ie.setUnlimitedLifetime() } catch (e) { try { ie.setExtendedLifetime() } catch (e2) { } }
         try { ie.setGlowingTag(true) } catch (e) { }
@@ -1906,7 +1938,7 @@
       }
       let dx = g.found[0] - q.x, dz = g.found[1] - q.z, d = Math.sqrt(dx * dx + dz * dz)
       if (d < 40) { p.setStatusMessage(Text.lightPurple('Sacred Charm: ').append(Text.gold('the temple is here. Find the pedestal on the dais.'))); return }
-      let bearing = Math.atan2(-dx, dz) * 180 / Math.PI
+      let bearing = Math.atan2(-dx, dz) * 180 / 3.141592653589793
       let rel = ((bearing - Number(p.getYRot())) % 360 + 360 + 22.5) % 360
       let arrow = ARROWS[Math.floor(rel / 45) % 8]
       p.setStatusMessage(Text.lightPurple('Sacred Charm: ').append(Text.gold(arrow + ' ' + Math.round(d) + ' blocks')).append(Text.gray((roadOn(['vihitor', 'vihitor_lesser']) ? ' to a Sacred Temple (a Road Poneglyph island)' : ' to a Sacred Temple (sky island)'))))

@@ -33,6 +33,7 @@ global.stodd.cfg = {
     poneglyphEvery: 5,       // a Poneglyph on every this many islands of each chain (0 = none)
     roadPoneglyphs: 4,       // Road Poneglyphs to read before Laugh Tale opens (on that many different chains, deeper and deeper)
     calmBelt: 200,           // width of the Calm Belt along each long side (warnings start there; nobody passes the edge)
+    variety: true,           // 4.0: two islands in a row are never alike (type, city, sky, sunken); false = 3.14's rolls
     startName: 'Dawn Island',
     fakeFinalName: 'Raftel',
     laughTaleName: 'Laugh Tale'
@@ -143,6 +144,107 @@ global.stodd.cfg = {
     keep: /(_ore|_block|_planks|_log|_stairs|_slab|_wall|_fence|_door|_button|_sapling|_leaves|raw_|_ingot|_nugget)$/
   },
 
+  // ---------------------------------------------------------------- 4.0 THE CYBERWARE USER (27_cyber_origin.js)
+  // Project: Edgerunner clamps the BASE capacity its command sets to 160-320 and works out the Max Load the Ripperdoc checks
+  // as base x its capacity tier x the Epimorphic Skeleton x (1.3 + 0.1 x amplifier) while Immunosuppression
+  // (project_edgerunner:inmunosupresion) is on. So the capacities above 320 in cyberCapacity never reached the game. 4.0: the
+  // Cyberware User's base is held at 320 and a hidden, never-ending Immunosuppression of just the right strength lifts the
+  // Max Load to the origin's target (cyberCapacity + originKits). It also keeps the chrome quiet: on top of it, every
+  // checkTicks their cyberpsychosis is held at zero (pressure, degradation, phase, symptoms, the Cyberpsychosis effect).
+  // extraSkeletonSlots: more Skeleton implants than anyone - hold one and /stodd chrome graft next to a Ripperdoc.
+  cyberOrigin: {
+    enabled: true,
+    origins: ['cyberware_user'],
+    immunoBoost: true,         // false = Edgerunner's own Max Load (a base of 320 at most)
+    bonus: 200,                // on top of cyberCapacity + originKits: 900 at level 1,
+    bonusPerLevel: 5,          //   +30 a level, 1470 at level 20 (was 700 / 1175, and in game never above 320 x tiers)
+    noPsychosis: true,
+    checkTicks: 20,            // how often their cyberpsychosis is held at zero and the boost checked
+    extraSkeletonSlots: 2,     // grafted Skeleton implants on top of the one the Ripperdoc fits
+    graftNeedsRipperdoc: true, // /stodd chrome graft only next to a Ripperdoc (block or creature)
+    ripperdocRadius: 6
+  },
+
+  // ---------------------------------------------------------------- 4.0 THE WEAKLING (applied in stoddDerive)
+  // The Weakling no longer has a higher level cap (20 like everyone). Instead: weaker damage at the start (damageStart x
+  // every hit at level 1), the fastest damage growth (+damagePerLevel a level: x1.23 at level 20, against x1.29 for a
+  // Sorcerer's whole kit and x1.0 for a human), more health growth (healthQuad x (level-1)^2), its accessory slots reaching a
+  // human's at level 20 (a new set every 5 levels), and a higher damage cap: maxHit for one blow where everyone else has
+  // combat.maxHit (800). It is marked high impact on the selection screen. enabled false = 3.14's Weakling (level 35).
+  weakling4: {
+    enabled: true,
+    maxLevel: 20,
+    damageStart: 0.7,
+    damagePerLevel: 0.04,
+    healthQuad: 0.12,
+    attackQuad: 0.006,
+    maxHit: 1000,
+    capacityPerLevel: 8        // light chrome that grows: 100 at level 1, 252 at level 20
+  },
+
+  // ---------------------------------------------------------------- 4.0 ORIGIN LUCK (28_origin_luck.js)
+  // Like fruitLuck for Devil Fruit users: Cyberware Users find chrome (Project: Edgerunner parts and implants), Sorcerers find
+  // cursed objects (Jujutsu Craft's cursed tools and Sukuna's fingers) and Dark Magicians find dark magic (Malum's spirits,
+  // runes, rings). chests / monsters / bosses = the share of the loot chests they open first and of the hostile mobs and
+  // bosses they kill that hold one more (Lootr chests: once per player and chest). common / rare = which ids of the namespaces are picked (rare ones rareShare
+  // of the time); items = extra ids always in the common pool.
+  originLuck: {
+    enabled: true,
+    cyber:   { origins: ['cyberware_user'], chests: 0.10, monsters: 0.004, bosses: 0.3,
+               namespaces: ['project_edgerunner', 'stodd_chrome'], rareShare: 0.2,
+               common: '/(internal_parts|_t[1-3]$|neofiber|inmunosupresores)/', rare: '/./',
+               exclude: '/(icon|guide|music_disc|soldering_iron|sandevistan_|berserk_|cyberpsychosis)/', items: [] },
+    sorcery: { origins: ['sorcerer'], chests: 0.08, monsters: 0.003, bosses: 0.3,
+               namespaces: ['jujutsucraft'], rareShare: 0.15,
+               common: '/^(knife|hammer|naginata|broom|nyoi_staff|g_staff|pistol|sword_[a-z_]+|weapon_nanami|blazing_courage|fester_life_blade|itadori_arm|mei_mei_axe|garuda_item|daitengu_fan|slaughter_demon|dragon_bone)$/',
+               rare: '/^(sukuna_finger|split_soul_katana|inverted_spear_of_heaven|hiten|supreme_martial_solution|sword_of_extermination)$/',
+               exclude: '/(spawn_egg|uniform|clothes_)/', items: [] },
+    magic:   { origins: ['dark_magician'], chests: 0.10, monsters: 0.004, bosses: 0.3,
+               namespaces: ['malum'], rareShare: 0.15,
+               common: '/(_spirit$|^raw_soulstone$|^processed_soulstone$|^hex_ash$|^blighted_gunk$|^soul_stained_steel_(ingot|nugget)$)/',
+               rare: '/^(ring_of_|necklace_of_|belt_of_|rune_of_|[a-z]+_brooch$|staff_of_|mnemonic_hex_staff$|soul_stained_steel_scythe$)/',
+               exclude: '/(creative|spawn_egg|boat)/', items: [] }
+  },
+
+  // ---------------------------------------------------------------- 4.0 WATER WEAKNESS GEAR (29_water_gear.js)
+  // Devil Fruit users (the origin, or anyone who ate a fruit) and heavy chrome (shortCircuit.loadThreshold Load) cannot use
+  // gear that walks on water or otherwise works round their weakness: these items are refused in a Curios slot (and taken
+  // off if worn), boots with these enchantments come off, and these effects end while they are in water.
+  waterGear: {
+    enabled: true,
+    items: ['artifacts:aqua_dashers', 'artifacts:flippers', 'artifacts:snorkel',
+            'relics:aqua_walker', 'relics:amphibian_boot', 'relics:drowned_belt', 'terramity:flippers', 'terramity:scuba_gear',
+            'nameless_trinkets:tear_of_the_sea', 'nameless_trinkets:true_heart_of_the_sea', 'nameless_trinkets:gills',
+            'nameless_trinkets:amphibious_hands'],
+    pattern: '/(water_?walk|aqua_?walk|aqua_?dash|frost_?walk|water_?strid|snorkel|scuba|flipper|gills)/',
+    enchantments: ['minecraft:frost_walker', 'minecraft:depth_strider'],
+    effects: ['minecraft:water_breathing', 'minecraft:conduit_power', 'minecraft:dolphins_grace'],
+    sweepTicks: 40
+  },
+
+  // ---------------------------------------------------------------- 4.0 SPAWN KITS (29_spawn_kits.js)
+  // Off spawn each origin keeps only its own gear: for windowTicks after the first origin is chosen, items from another
+  // origin's power mods are taken out of the inventory (the pack's starter kit hands everyone everything). keep = the power
+  // systems whose items stay; books = systems of which only the books / guides stay (no armour, no weapons); give = items
+  // handed out once if missing. Systems: fruit (True Prime Piece), sorcery (Jujutsu Craft: its own purge, 15_powers.js),
+  // magic (Malum), cyber (Project: Edgerunner and STODD's chrome).
+  spawnKits: {
+    enabled: true,
+    windowTicks: 1200,
+    namespaces: { fruit: ['trueprimepiecetwo', 'tpp_gears'], magic: ['malum'], cyber: ['project_edgerunner', 'stodd_chrome'] },
+    book: '/(book|guide|encyclopedia|tome|scroll|manual|style|codex|journal)/',
+    human:            { keep: [], books: [], give: [] },
+    devil_fruit_user: { keep: ['fruit'], books: [], give: [] },
+    cyberware_user:   { keep: ['cyber'], books: [], give: ['project_edgerunner:guide'] },
+    swordsman:        { keep: [], books: ['fruit', 'sorcery'], give: [] },
+    sorcerer:         { keep: ['sorcery'], books: [], give: [] },
+    dark_magician:    { keep: ['magic'], books: [], give: ['malum:encyclopedia_arcana'] },
+    weakling:         { keep: [], books: [], give: [] },
+    marksman:         { keep: [], books: ['fruit', 'sorcery'], give: [] },
+    brawler:          { keep: ['sorcery'], books: [], give: [] },
+    skyborn:          { keep: [], books: [], give: [] }
+  },
+
 
   // ---------------------------------------------------------------- CITY ISLANDS (49_city.js)
   // Three kinds of city island: a grid of 48 x 48 block city blocks over the whole island, from a central plaza (where the
@@ -207,7 +309,8 @@ global.stodd.cfg = {
   // see config/stodd/content/islands/sky.json.)
   makeover: {
     enabled: true,
-    // how often an island is dressed (Ember, Sakura, Ruins, Crystal, Skull Cove): the same words or a number as city.rarity
+    // how often an island is dressed (Ember, Sakura, Ruins, Crystal, Skull Cove): the same words or a number as city.rarity.
+    // It does not touch the dimension isles (Nether, Ender, Twilight, Aether...): their share is in their own island type file.
     rarity: 'normal',
     scriptBuilder: false,       // true: the scripts also dress islands on land generated before STODD Core 3 (the 2.3.0 way)
     cell: 48,
@@ -493,7 +596,7 @@ global.stodd.cfg = {
   // health (+ healthPerExtraPlayer for each fighter after the first); infinity = share of each blow the Limitless turns
   // aside in his first and last forms (Armament Haki goes through); hybridAt / dragonAt = health shares where he becomes the
   // half-dragon (his domain is open only then) and the dragon; damage = x all his moves.
-  ryujin: { enabled: true, health: 50000, healthPerExtraPlayer: 0.5, armor: 24, toughness: 14, attack: 28, speed: 0.3,
+  ryujin: { enabled: true, health: 4000, healthPerExtraPlayer: 0.5, armor: 24, toughness: 14, attack: 28, speed: 0.3,
             infinity: 0.4, hybridAt: 0.5, dragonAt: 0.25, damage: 1.0, arenaRadius: 60, leaveAfterTicks: 2400,
             domainRadius: 34, domainEvery: 140, domainTicks: 30, name: 'Ryujin', titleName: 'Ryujin, Sovereign of the Last Sea',
             // 3.13: might = x his health and every blow (on top of health / damage); trueDamage = x the share of a fighter's max
@@ -504,7 +607,16 @@ global.stodd.cfg = {
             might: 1.6, trueDamage: 1.0, healPerSecond: 0.02, healStore: 0.25, infinityWall: 0.85, jjk: true,
             // 3.13.1: domainLevel = his domain's level against Conqueror's Haki (domainClash: a higher-level Haki user shatters
             // it, the same level clashes with him); domainBreakTicks = how long a shattered domain stays shut
-            domainLevel: 20, domainBreakTicks: 600 },
+            domainLevel: 20, domainBreakTicks: 600,
+            // 4.0: healthCap = the most health he has whatever the crew and might (health 4,000 x 1.6 = 6,400 alone, 9,600 for
+            // two; 3.10 to 3.14's health = 50000 is read as 4000); healRelief = share of the healing the Limitless would take
+            // back that it lets through (0.45 = 45% less heal-blocking); below dragonAt the dragon flies flightTicks, then his
+            // wings give out: he crashes and fights as the Half-Wyrm for perchTicks (no domain, no Infinity), then takes wing
+            // again - both twice as fast below flipFastBelow of his health; techniqueGriefing = his Blue, Red, Hollow Purple
+            // and meteors break the ground (mobGriefing is turned on while they live, back off after if it was off);
+            // tppMoves = his dragon moves (Bolo Breath, Meteor Shower, Tatsumaki, Kamaitachi) use True Prime Piece's own
+            // projectiles when it is installed
+            healthCap: 10000, healRelief: 0.45, flightTicks: 240, perchTicks: 160, flipFastBelow: 0.12, techniqueGriefing: true, tppMoves: true },
 
   // -------------------------------------------------------------- 3.10 SUMMONING ITEMS IN CHESTS (73_summon_loot.js)
   // The Sacred Charm, the Drowned Finger and the other mods' summoning items, keys and boss-finding eyes in natural chests:
@@ -537,6 +649,9 @@ global.stodd.cfg = {
   playerDamageCap: false,
   capAtLevel1: 100,
   capAtMaxLevel: 500,
+  // 4.0: the hard ceiling on ONE hit, whoever deals it and whoever takes it (players, mobs, bosses), applied last, after
+  // armour and every other change. A precaution for max-level players. /kill and the void are never capped. 0 = no ceiling.
+  maxHit: 800,
 
   // -------------------------------------------------------------- 3.10 APEX: LEVELS 15-20
   // On top of everything above, from level 15. One value per level: 15, 16, 17, 18, 19, 20 (a Weakling or a King above 20
@@ -803,6 +918,22 @@ global.stodd.cfg = {
     pvpPerLevel: 1000000,
     stealShare: 0.25,
     pvpCooldownTicks: 12000,    // 10 minutes
+    // 4.0: levelling up pays a bounty on reaching each level: level x low up to lowUpTo, level x high from there on
+    // (level 10 = 1,000,000; level 11 = 110,000,000; level 20 = 200,000,000). retroactive: a player who reached levels
+    // before 4.0 is paid for them once.
+    levelBounty: { enabled: true, low: 100000, lowUpTo: 10, high: 10000000, retroactive: true },
+    // 4.0: big moments pay a bounty, each once per player: eating a Devil Fruit, a new cursed technique (Jujutsu Craft), Haki
+    // unlocked (True Prime Piece: Armament, Observation, Conqueror's), a new ability (a True Prime Piece move in any of its
+    // move slots, or one of the advancements matched by `advancements`: Jujutsu Craft's skills and masteries, True Prime
+    // Piece's Geppo, Soru, Sixth Sense...), a new implant (Project: Edgerunner; one never installed before). Player data is
+    // looked at every scanTicks; advancements count the moment they are earned. 0 turns one kind off.
+    milestones: {
+      enabled: true, fruit: 30000000, technique: 20000000, haki: 10000000, ability: 5000000, implant: 2000000, scanTicks: 100,
+      advancements: [
+        '^jujutsucraft:(skill_.+|mastery_.+|reverse_cursed_technique_[0-9]+|black_flash|observation_of_the_soul|anti_open_barrier_type_domain|advancement_six_eyes|completely_physically_gifted)$',
+        '^trueprimepiecetwo:(geppoadv(_[0-9]+)?|soruadv|burstadv|dashadv(_[0-9]+)?|cannonballthrow(_[0-9]+)?|sixth_sense|omniscient_presence|indomitablewill|potentialunleashed|golden_blood|blossomofpower|toughspirit|healinginstinctlvl_[0-9]+|combatregenlvl_[0-9]+)$'
+      ]
+    },
     maxBounty: 999000000000,    // 999 billion
     announce: true,             // new titles and player kills are told to the whole server
     respectOtherTeams: true,    // a player already on a scoreboard team from somewhere else keeps it (and shows no title)
@@ -830,6 +961,23 @@ global.stodd.cfg = {
   },
 
 
+  // ------------------------------------------------------- CREWS (80_crews.js, STODD Core 4.0)
+  // Players band together as pirate crews: /crew create <name>, /crew invite <player>, /crew accept, /crew leave, /crew list.
+  // Invite only. The captain's title becomes "Captain of the <name> Pirates"; crewmates cannot hurt each other.
+  // Every bounty a member gains is multiplied by their place in the crew: captain x1.5, then x1.25, x1.2, x1.15, x1.1 ...
+  // (each next member 0.05 less, never below 1). /crew list ranks the crews by their combined bounty.
+  crews: {
+    enabled: true,
+    maxMembers: 12,
+    friendlyFire: false,        // false = crewmates (and their summons, projectiles and techniques) cannot hurt each other
+    captainTitle: true,         // the captain shows "Captain of the <name> Pirates" in place of their title
+    multipliers: [1.5, 1.25, 1.2, 1.15, 1.1],  // by place in the crew: captain, vice captain, third, ...
+    multiplierStep: 0.05,       // after the list, each next member 0.05 less ...
+    multiplierFloor: 1,         // ... never below this
+    inviteSeconds: 300,         // an invitation lasts 5 minutes
+    nameMax: 24                 // longest crew name (letters, numbers, spaces, ' and -)
+  },
+
   // ------------------------------------------------- CONQUEROR'S HAKI AGAINST DOMAIN EXPANSIONS (25_domain_clash.js)
   // Conqueror's Haki (True Prime Piece) judges every Domain Expansion (Jujutsu Craft's, Ryomen-Gyo's Malevolent Shrine, Ryujin's)
   // within range by STODD level: a higher-level Haki user shatters the domain; at the same level the two clash for
@@ -851,7 +999,11 @@ global.stodd.cfg = {
     // of a mod's working, not places: Jujutsu Craft's cursed spirit storage and Edgerunner's dream
     allow: ['jujutsucraft:cursed_spirit_manipulation_dimension', 'project_edgerunner:dream'],
     bypassCreative: true,       // players in creative or spectator mode pass
-    sendHome: true              // send home anyone found in a sealed dimension (checked every 2 s)
+    sendHome: true,             // send home anyone found in a sealed dimension (checked every 2 s)
+    // 4.0: the share of natural spawns kept on a dimension isle, by island type (1 = all, 0 = none). The End's biomes
+    // spawn endermen in packs everywhere; on a small island that is a crowd. Types not listed keep every spawn.
+    isleSpawnShare: { end: 0.3, blight: 0.6, distortion: 0.6, nether: 0.75 },
+    isleMonsterCap: 6           // 4.0: at most this many monsters within 24 blocks of a new natural spawn on a dimension isle (0 = no cap)
   },
   // ------------------------------------------------------- THE CUSTOM BOSSES (56_vihitor.js, 57_ryomengyo.js, 70_road_guardians.js)
   // Since STODD Core 3.9 every boss is one file in config/stodd/content/bosses: vihitor.json, ryomengyo.json,
@@ -970,8 +1122,12 @@ global.stodd.cfg = {
     let total = 0
     C.islandThemes.forEach(function (t) {
       if (!t.chance) return
-      if (t.kind ? t.kind === 'city' : t.id.indexOf('city') === 0) t.chance = t.chance * cf
-      else t.chance = t.chance * df
+      let kind = t.kind ? String(t.kind) : (t.id.indexOf('city') === 0 ? 'city' : 'dressed')
+      if (kind === 'city') t.chance = t.chance * cf
+      // 3.14.3: makeover.rarity is how often an island is DRESSED. A plain special type (the Nether, Ender, Twilight,
+      // Aether, Blighted and Distortion isles) is not dressed, so it keeps its own share. Before, an old world.toml with
+      // makeover.rarity = "none" (a pack that turned the dressed islands off) gave them all a chance of 0: no dimension isles.
+      else if (kind !== 'plain') t.chance = t.chance * df
       total += t.chance
     })
     // every special theme owns a slice of one roll per island, so together they can have at most the whole roll
@@ -991,6 +1147,27 @@ global.stodd.cfg = {
     let vh = C.vihitor || {}
     ms.temple = { enabled: si.temples !== false && vh.enabled !== false, id: 'sky_temple', every: si.templeEvery || 15,
       minRadius: si.templeMinRadius == null ? 72 : si.templeMinRadius }
+    global.stoddDeriveWeakling(C)
+  }
+  // 4.0: the Weakling's level 35 becomes a damage cap and growth (cfg.weakling4)
+  global.stoddDeriveWeakling = function (C) {
+    let w = C.weakling4
+    if (w == null || w.enabled === false) return
+    let max = Number(w.maxLevel) || 20
+    if (C.originLevels == null) C.originLevels = {}
+    if (max <= (Number(C.maxLevel) || 20)) delete C.originLevels.weakling
+    else C.originLevels.weakling = Object.assign({}, C.originLevels.weakling || { overGrowth: 1.14 }, { maxLevel: max })
+    if (C.mastery && C.mastery.weakling) {
+      C.mastery.weakling.healthQuad = Number(w.healthQuad) || 0
+      C.mastery.weakling.attackQuad = Number(w.attackQuad) || 0
+    }
+    if (C.traits) C.traits.weakling = { allStart: Number(w.damageStart) || 1, allPerLevel: Number(w.damagePerLevel) || 0 }
+    // the slots grow to a human's by the last level: rows 0, 2, 4, 6, 7 of the old 35-level table at levels 1, 5, 10, 15, 20
+    let rows = C.slotsByMilestone && C.slotsByMilestone.weakling
+    if (rows && rows.length >= 8 && max === 20) C.slotsByMilestone.weakling = [rows[0], rows[2], rows[4], rows[6], rows[7]]
+    if (C.cyberCapacity && C.cyberCapacity.weakling && w.capacityPerLevel != null) C.cyberCapacity.weakling.perLevel = Number(w.capacityPerLevel)
+    if (C.originMaxHit == null) C.originMaxHit = {}
+    if (w.maxHit != null) C.originMaxHit.weakling = Number(w.maxHit)
   }
 
   let C = global.stodd.cfg

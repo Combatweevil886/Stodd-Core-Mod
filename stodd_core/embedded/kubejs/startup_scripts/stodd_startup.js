@@ -320,6 +320,7 @@ StartupEvents.registry('entity_type', event => {
 // The final boss of Laugh Tale, in three bodies: the giant (cyberware and the Limitless), the half-dragon hybrid (his
 // domain) and the full Eastern dragon. Zombie copies like Vihitor (the server script moves and fights for them), each with
 // its own GeckoLib model; poses pick the move animations as for Vihitor.
+// 4.0: the dragon's hitbox is 9 x 6 blocks (5 x 4 before), so blows, arrows and techniques find his long body.
 let STODD_RYUJIN_POSES = {
   SPIN_ATTACK: ['blink', 'loop'], LONG_JUMPING: ['slam', 'play'], USING_TONGUE: ['cast', 'play'], SNIFFING: ['aim', 'loop'],
   CROAKING: ['domain', 'loop'], EMERGING: ['roar', 'loop'], SITTING: ['kneel', 'play'], DIGGING: ['breath', 'loop'],
@@ -328,7 +329,7 @@ let STODD_RYUJIN_POSES = {
 StartupEvents.registry('entity_type', event => {
   if (typeof event.createCustom !== 'function') return
   let ZOMBIE = 'net.minecraft.world.entity.monster.Zombie'
-  ;[['stodd:ryujin', 'ryujin', 3.4, 10.0], ['stodd:ryujin_hybrid', 'ryujin_hybrid', 3.8, 11.0], ['stodd:ryujin_dragon', 'ryujin_dragon', 5.0, 4.0]].forEach(d => {
+  ;[['stodd:ryujin', 'ryujin', 3.4, 10.0], ['stodd:ryujin_hybrid', 'ryujin_hybrid', 3.8, 11.0], ['stodd:ryujin_dragon', 'ryujin_dragon', 9.0, 6.0]].forEach(d => {
     let id = d[0], nm = d[1]
     let geo = 'stodd:geo/entity/' + nm + '.geo.json', anim = 'stodd:animations/entity/' + nm + '.animation.json', tex = 'stodd:textures/entity/' + nm + '.png'
     let x = null

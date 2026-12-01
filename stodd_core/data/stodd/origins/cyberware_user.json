@@ -18,10 +18,10 @@
     "stodd:cyberware_user/info_4"
   ],
   "icon": {
-    "item": "minecraft:observer"
+    "item": "project_edgerunner:mantis_blades"
   },
   "order": 2,
   "impact": 2,
   "name": "Cyberware User",
-  "description": "More machine than man. Ships with Kiroshi Optics and the highest cyberware tolerance in the world, but the fewest accessory slots. Can still eat a Devil Fruit."
+  "description": "More machine than man, and built for it. Ships with Kiroshi Optics, the highest cyberware tolerance in the world, extra Skeleton implant slots and a mind that never breaks into cyberpsychosis - but the fewest accessory slots. Can still eat a Devil Fruit."
 }

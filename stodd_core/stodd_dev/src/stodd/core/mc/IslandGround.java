@@ -38,10 +38,16 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
     private static volatile Map<String, Palette> byBiomeId = new HashMap<>();
     private static final Map<Object, Palette> byHolder = new ConcurrentHashMap<>();
     private static final Palette NONE = new Palette(new IdentityHashMap<>(), 0);
+    /** 3.14.2: for /stodd test isle - chunks whose ground was swapped since the game started, blocks not in this pack */
+    private static final java.util.concurrent.atomic.AtomicLong chunks = new java.util.concurrent.atomic.AtomicLong();
+    private static volatile String missingBlocks = "";
+    private static volatile boolean registered;
 
     static final class Palette {
         final Map<Block, BlockState> swap;
         final int depth;
+        /** 4.0: put in place of a fluid this palette swapped in (lava for water) that touches water; null: none */
+        BlockState barrier;
         Palette(Map<Block, BlockState> swap, int depth) { this.swap = swap; this.depth = depth; }
     }
 
@@ -52,6 +58,23 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
         DeferredRegister<Feature<?>> reg = DeferredRegister.create(ForgeRegistries.FEATURES, "stodd_core");
         reg.register("island_ground", IslandGround::new);
         reg.register(modBus);
+        registered = true;
+    }
+
+    /**
+     * 3.14.2: whether the ground swap is working, in words: how many biomes have a ground with blocks of this game, how
+     * many chunks it has changed since the game started, which blocks are missing, or why it is off.
+     */
+    public static String status() {
+        if (!registered) return "off: the feature stodd_core:island_ground was never registered (see the log for [STODD Core] island ground)";
+        if (warned) return "off: it failed while the world generated (see the log for [STODD Core] island ground)";
+        try {
+            Map<String, Palette> pal = palettes();
+            return "on: " + pal.size() + " biome(s) with a ground, " + chunks.get() + " chunk(s) changed since the game started"
+                + (missingBlocks.isEmpty() ? "" : "; not in this pack, left as they are: " + missingBlocks);
+        } catch (Throwable t) {
+            return "off: " + t;
+        }
     }
 
     @Override
@@ -91,6 +114,9 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
         }
         if (!any) return false;
         boolean changed = false;
+        int[] fl = new int[96];
+        BlockState[] bars = new BlockState[32];
+        int nfl = 0;
         for (int i = 0; i < 256; i++) {
             if (col[i] == null) continue;
             int x = x0 + (i & 15), z = z0 + (i >> 4);
@@ -106,10 +132,39 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
                 BlockState s = level.m_8055_(m.m_122178_(x, y, z));
                 if (s.m_60795_()) continue;
                 BlockState to = p.swap.get(s.m_60734_());
-                if (to != null) { level.m_7731_(m, to, 2); changed = true; }
+                if (to != null) {
+                    level.m_7731_(m, to, 2);
+                    changed = true;
+                    // 4.0: remember the fluids swapped in where the palette has a barrier (x, y, z packed)
+                    if (p.barrier != null && fluids.containsKey(to.m_60734_())) {
+                        if (nfl >= bars.length) { fl = java.util.Arrays.copyOf(fl, fl.length * 2); bars = java.util.Arrays.copyOf(bars, bars.length * 2); }
+                        fl[nfl * 3] = x; fl[nfl * 3 + 1] = y; fl[nfl * 3 + 2] = z;
+                        bars[nfl++] = p.barrier;
+                    }
+                }
             }
         }
+        // 4.0: a fluid swapped in (the Nether isle's lava) that touches water - the sea round the island, a waterlogged
+        // plant - becomes the barrier block (magma: the water over it bubbles), so lava never meets the sea
+        for (int k = 0; k < nfl; k++) {
+            int x = fl[k * 3], y = fl[k * 3 + 1], z = fl[k * 3 + 2];
+            if (touchesWater(level, m, x, y, z)) level.m_7731_(m.m_122178_(x, y, z), bars[k], 2);
+        }
+        if (changed) chunks.incrementAndGet();
         return changed;
+    }
+
+    /** blocks that are a fluid (a swap to one of these may need a barrier) and blocks that hold water */
+    private static final Map<Block, Boolean> fluids = new IdentityHashMap<>();
+    private static final Map<Block, Boolean> watery = new IdentityHashMap<>();
+
+    private static boolean touchesWater(WorldGenLevel level, BlockPos.MutableBlockPos m, int x, int y, int z) {
+        int[][] d = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
+        for (int[] o : d) {
+            BlockState s = level.m_8055_(m.m_122178_(x + o[0], y + o[1], z + o[2]));
+            if (watery.containsKey(s.m_60734_())) return true;
+        }
+        return false;
     }
 
     private static Palette paletteOf(Holder<Biome> b, Map<String, Palette> pal) {
@@ -134,8 +189,10 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
             for (Map.Entry<String, Map<String, Object>> e : IslandBiomes.groundByBiome().entrySet()) {
                 Map<Block, BlockState> swap = new IdentityHashMap<>();
                 int depth = 72;
+                BlockState barrier = null;
                 for (Map.Entry<String, Object> b : e.getValue().entrySet()) {
                     if (b.getKey().equals("depth")) { depth = ((Number) b.getValue()).intValue(); continue; }
+                    if (b.getKey().equals("barrier")) { barrier = state(String.valueOf(b.getValue())); if (barrier == null) missing.append(missing.length() == 0 ? "" : ", ").append(b.getValue()); continue; }
                     BlockState from = state(b.getKey()), to = state(String.valueOf(b.getValue()));
                     if (from == null || to == null) {
                         String what = from == null ? b.getKey() : String.valueOf(b.getValue());
@@ -144,9 +201,15 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
                     }
                     swap.put(from.m_60734_(), to);
                 }
-                if (!swap.isEmpty()) out.put(e.getKey(), new Palette(swap, depth));
+                if (!swap.isEmpty()) { Palette pl = new Palette(swap, depth); pl.barrier = barrier; out.put(e.getKey(), pl); }
+            }
+            if (fluids.isEmpty()) {
+                for (String f : new String[]{"minecraft:lava", "alexscaves:acid"}) { BlockState st = state(f); if (st != null) fluids.put(st.m_60734_(), true); }
+                for (String f : new String[]{"minecraft:water", "minecraft:bubble_column", "minecraft:kelp", "minecraft:kelp_plant",
+                        "minecraft:seagrass", "minecraft:tall_seagrass"}) { BlockState st = state(f); if (st != null) watery.put(st.m_60734_(), true); }
             }
             if (missing.length() > 0) System.out.println("[STODD Core] island ground: not in this pack, left as they are: " + missing);
+            missingBlocks = missing.toString();
             byHolder.clear();
             byBiomeId = out;
             builtFor = stamp;

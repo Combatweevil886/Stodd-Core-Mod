@@ -6,16 +6,22 @@
  "pages": [
   {
    "type": "patchouli:text",
-   "text": "Your name tag reads $(thing)[Title] Name B30M$(). The title comes from the strongest boss you have helped kill - until then you are a Rookie - and its colour from your level.$(br2)$(#1565c0)/stodd title$() lists every title you have earned; click one to wear it.",
-   "title": "What they call you"
+   "title": "What they call you",
+   "text": "Your name tag reads $(thing)[Title] Name B30M$(). Every boss you help kill gives you its title - until the first one you are a Rookie - and its colour comes from your level.$(br2)$(#1565c0)/titles$() lists every title you have earned, numbered. $(#1565c0)/titles 3$() wears the third; $(#1565c0)/titles auto$() goes back to your strongest boss, $(#1565c0)/titles none$() hides it."
   },
   {
    "type": "patchouli:text",
-   "text": "$(thing)Bounty.$() A boss pays its health x 100,000 Berries to its killer, half to anyone who hit it in the last 30 seconds, and a quarter for a boss you have already beaten.$(br2)$(thing)Pirates hunt pirates.$() Kill another player and you earn 5M plus 1M per level of theirs, and take a quarter of their bounty - once per ten minutes for the same victim."
+   "title": "Earning a bounty",
+   "text": "$(thing)Bosses.$() A boss pays its health x 100,000 Berries to its killer, half to anyone who fought it in the last 30 seconds, and a quarter for a boss you have already beaten. A guardian pays the bounty on its head.$(br2)$(thing)Levels.$() Reaching a level pays level x 100,000 up to level 10, and level x 10,000,000 from level 11."
   },
   {
    "type": "patchouli:text",
-   "text": "$(#1565c0)/stodd bounty$() shows yours, $(#1565c0)/stodd bounty top$() the ten most wanted."
+   "title": "Big moments",
+   "text": "The World Government takes note when you$(li)eat a Devil Fruit (30M)$(li)awaken a cursed technique (20M)$(li)unlock Haki (10M)$(li)learn a new move, skill or mastery (5M)$(li)install a new implant (2M)$(br2)Each counts once."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "$(thing)Pirates hunt pirates.$() Kill another player and you earn 5M plus 1M per level of theirs, and take a quarter of their bounty - once per ten minutes for the same victim. Not your own crewmates.$(br2)$(#1565c0)/stodd bounty$() shows yours, $(#1565c0)/stodd bounty top$() the ten most wanted."
   }
  ]
 }

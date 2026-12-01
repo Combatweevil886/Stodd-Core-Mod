@@ -381,6 +381,9 @@
       try { if (/^jujutsucraft:/.test(String(S.typeId(e))) && String(e.persistentData.getString('OWNER_UUID')) !== '') return false } catch (x) { }
       try { if (/^jujutsucraft:(blue|red|purple|entity_unlimited_void|domain_expansion_entity)$/.test(String(S.typeId(e)))) return false } catch (x) { }
       try { if (e.getOwnerUUID && e.getOwnerUUID() != null) return false } catch (x) { }
+      // 4.0: True Prime Piece's move effects (the blasts of Ryujin's Bolo Breath and meteors, anyone's moves) are creatures to
+      // the game but no spawn: its blast, beam, cloud and other effect entities are let through
+      try { if (/^trueprimepiecetwo:.*(boom|beam|vfx|explosion|blaze|cloud|puddle|crack|wave|bolt|splash|rocks?_?\d*$|effect|entity$)/.test(String(S.typeId(e)))) return false } catch (x) { }
       try { if (e.isLeashed && e.isLeashed()) return false } catch (x) { }
       return inZone(e.level, Number(e.getX()), Number(e.getY()), Number(e.getZ()))
     } catch (x) { return false }

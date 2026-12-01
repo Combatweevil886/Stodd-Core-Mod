@@ -19,7 +19,7 @@
     "stodd:swordsman/info_5"
   ],
   "icon": {
-    "item": "minecraft:iron_sword"
+    "item": "trueprimepiecetwo:weathered_katana"
   },
   "order": 3,
   "impact": 2,

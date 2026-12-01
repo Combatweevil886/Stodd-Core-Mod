@@ -374,6 +374,74 @@ public final class Content {
         "dragon"));
     private static final String[] TYPE_TABLES = {"islandThemes.", "islandNames.", "waystones.styleByTheme.", "makeover.themes."};
 
+    /**
+     * 3.14.1: the road guardians 3.11 retired, and the guardian that took each one's road. An old .toml's
+     * roadGuardians.bosses (3.8.3 to 3.10: [ryomengyo_lesser, vihitor_lesser, ryomengyo, vihitor]) means these.
+     */
+    static final Map<String, String> RETIRED_GUARDIANS = new LinkedHashMap<>();
+    static {
+        RETIRED_GUARDIANS.put("ryomengyo_lesser", "ruined_sorcerer");
+        RETIRED_GUARDIANS.put("vihitor_lesser", "drunken_captain");
+    }
+    static final String MIGRATED_HEADER = "// Moved here from config/stodd/*.toml by STODD Core 3.9";
+
+    /**
+     * 3.14.1: undo what 3.11 to 3.14's migration wrote from an old .toml's road list. It gave Roads I and II back to the
+     * Drowned Prince and the Pretender (guardsRoad 1 and 2) and took them from the Ruined Sorcerer and the Drunken
+     * Captain (guardsRoad 0), so the world generator went on building the old Drowned Shrine and Sacred Temple. Only
+     * files that migration wrote (its header line) are touched; a file the user wrote by hand is left as it is.
+     */
+    static int repairRetiredGuardians(Path bossDir) {
+        if (bossDir == null || !Files.isDirectory(bossDir)) return 0;
+        Map<String, Path> paths = new HashMap<>();
+        Map<String, Map<String, Object>> defs = new HashMap<>();
+        Map<String, String> headers = new HashMap<>();
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(bossDir, "*.json")) {
+            for (Path f : ds) {
+                String txt = new String(Files.readAllBytes(f), StandardCharsets.UTF_8);
+                if (!txt.startsWith(MIGRATED_HEADER)) continue;
+                Object o;
+                try { o = Lenient.parse(txt); } catch (IllegalArgumentException e) { continue; }
+                if (!(o instanceof Map)) continue;
+                Map<String, Object> d = asMap(o);
+                String id = str(d.get("id"), stem(f.getFileName().toString()));
+                paths.put(id, f);
+                defs.put(id, d);
+                StringBuilder h = new StringBuilder();
+                for (String line : txt.split("\\R")) { if (!line.startsWith("//")) break; h.append(line).append('\n'); }
+                headers.put(id, h.toString());
+            }
+        } catch (IOException e) {
+            Log.warn("[STODD Core] could not check " + bossDir + " for retired road guardians: " + e);
+            return 0;
+        }
+        int n = 0;
+        for (Map.Entry<String, String> e : RETIRED_GUARDIANS.entrySet()) {
+            Map<String, Object> d = defs.get(e.getKey());
+            if (d == null || !(d.get("guardsRoad") instanceof Number) || num(d.get("guardsRoad"), 0) < 1) continue;
+            d.remove("guardsRoad");
+            n += rewriteMigrated(paths.get(e.getKey()), headers.get(e.getKey()), d);
+            Map<String, Object> s = defs.get(e.getValue());
+            if (s != null && s.get("guardsRoad") instanceof Number && num(s.get("guardsRoad"), -1) == 0) {
+                s.remove("guardsRoad");
+                n += rewriteMigrated(paths.get(e.getValue()), headers.get(e.getValue()), s);
+            }
+        }
+        if (n > 0) Log.info("[STODD Core] gave Roads I and II back to the Ruined Sorcerer and the Drunken Captain: " + n
+            + " file(s) in " + bossDir + " still had the retired guardians from an old .toml (3.14.1 fix)");
+        return n;
+    }
+
+    private static int rewriteMigrated(Path f, String header, Map<String, Object> d) {
+        try {
+            writeIfChanged(f, header + Lenient.pretty(d) + "\n");
+            return 1;
+        } catch (IOException e) {
+            Log.warn("[STODD Core] could not rewrite " + f + ": " + e);
+            return 0;
+        }
+    }
+
     /** The retired type a tweak path sets something of, or null. */
     static String retiredIn(String path) {
         for (String t : TYPE_TABLES) {
@@ -405,6 +473,7 @@ public final class Content {
         }
         List<Entry> user = new ArrayList<>();
         if (!builtinOnly && dir != null) {
+            repairRetiredGuardians(dir.resolve("bosses"));
             for (String kind : new String[]{"islands", "bosses", "tweaks"}) {
                 for (Path f : files(dir.resolve(kind))) {
                     String name = String.valueOf(root.relativize(f)).replace('\\', '/');
@@ -552,7 +621,7 @@ public final class Content {
     static void fields(String key, String... names) { FIELDS.put(key, new LinkedHashSet<>(Arrays.asList(names))); }
     static {
         String[] common = {"id", "order", "kind", "enabled", "name", "color", "weight", "share", "minDistance", "requiresMod", "mobs",
-            "elevation", "names", "waystone", "locate", "hidden", "templates"};
+            "elevation", "names", "waystone", "locate", "hidden", "templates", "colors", "bossShare"};
         fields("island.plain", concat(common, "city", "biome", "foundation", "climate", "biomes", "ground"));
         fields("island.dressed", concat(common, "biome", "foundation", "paint", "landmarks", "city", "climate"));
         fields("island.city", concat(common, "biome", "foundation", "city", "landmarks", "paint"));
@@ -567,7 +636,7 @@ public final class Content {
         fields("sky.thaw", "enabled", "temperature", "reach");
         fields("sky.terrain", "height", "heightVariation", "thickness", "spikes", "relief", "maxHeight", "beaches", "biome");
         fields("sky.clouds", "enabled", "width", "edge", "depth", "sinkers");
-        fields("sky.streams", "count", "radius", "gap", "ships", "players");
+        fields("sky.streams", "count", "radius", "gap", "bridge", "ships", "players");
         fields("sky.dressing", "landmarks", "density", "extraPlants", "foundation", "styles", "scatter");
         fields("deep.terrain", "relief");
         fields("deep.dome", "base", "coastDepth", "waterAbove", "margin", "depthBelow", "slope", "lighting", "light", "breakable");
@@ -704,6 +773,8 @@ public final class Content {
                 String k = e.getKey();
                 Object v = e.getValue();
                 if (k.equals("depth")) { if (!(v instanceof Number)) bad = "depth should be a number of blocks"; continue; }
+                // 4.0: the block put where a fluid the ground swapped in (lava for water) would touch water
+                if (k.equals("barrier")) { if (!(v instanceof String) || !blockSpec((String) v)) bad = "barrier should be a block id"; continue; }
                 if (k.equals("biomes")) {
                     if (!(v instanceof Map)) { bad = "biomes should map a biome id to its own blocks"; continue; }
                     for (Map.Entry<String, Object> b : asMap(v).entrySet()) {
@@ -847,6 +918,10 @@ public final class Content {
             if (mobs.get("alsoFrom") instanceof List) put(pre + "hosts", mobs.get("alsoFrom"), "islands", id, "mobs.alsoFrom");
             if (t.get("minDistance") != null) put(pre + "minOriginDistance", t.get("minDistance"), "islands", id, "minDistance");
             if (bool(t.get("hidden"), false)) put(pre + "hidden", true, "islands", id, "hidden");
+            // 4.0: a two-coloured name (the mixed isles: first word in the first colour, the rest in the second) and
+            // the share of its islands with a roaming boss (64_route_bosses.js; else bosses.roamShare)
+            if (t.get("colors") instanceof List) put(pre + "colors", t.get("colors"), "islands", id, "colors");
+            if (t.get("bossShare") instanceof Number) put(pre + "bossShare", t.get("bossShare"), "islands", id, "bossShare");
             e.put("kind", kind);
             if (!on) e.put("off", true);
             Object el = t.get("elevation");
@@ -1097,6 +1172,7 @@ public final class Content {
         from(s + "streams", t, "streams.count", 1L);
         from(s + "streamRadius", t, "streams.radius", 10L);
         from(s + "streamGap", t, "streams.gap", 24L);              // 3.12.1: outside the cloud sea
+        from(s + "streamBridge", t, "streams.bridge", 7L);          // 4.0: a cloud bridge to the cloud sea (width; 0 = none)
         from(s + "streamShips", t, "streams.ships", true);
         from(s + "streamPlayers", t, "streams.players", true);
         from(s + "thaw", t, "thaw.enabled", true);
@@ -1202,6 +1278,15 @@ public final class Content {
             }
         }
         setAt(overlay, "bounty.bossTitles", titles);
+        // 3.14.1: say so when a guardian 3.11 retired still holds a road (its old shrine / temple is built there)
+        for (int r = 0; r < ROADS; r++) {
+            String g = String.valueOf(roads[r]), nw = RETIRED_GUARDIANS.get(g);
+            if (nw == null) continue;
+            Map<String, Object> b = bosses.get(g);
+            problem("warning", b == null ? "b:" + g : where("b:", b), "Road " + (r + 1) + " is still guarded by " + g
+                + ", whom STODD Core 3.11 retired: its old " + (g.startsWith("vihitor") ? "Sacred Temple" : "Drowned Shrine")
+                + " is built there. Set \"guardsRoad\": 0 in that file to give the road back to " + nw);
+        }
         setAt(overlay, "roadGuardians.bosses", new ArrayList<>(Arrays.asList(roads)));
         overlay.put("bossDefs", defs);
     }
@@ -1406,11 +1491,18 @@ public final class Content {
 
     private int migrateRoads(Content base, Object v, Map<String, Map<String, Object>> edits) {
         if (!(v instanceof List)) return 0;
-        List<?> l = (List<?>) v;
+        // 3.14.1: an old list names the guardians 3.11 retired: read them as the ones that took their roads (so the
+        // 3.8.3-3.10 default is today's default, and moves nothing)
+        List<String> l = new ArrayList<>();
+        for (Object o : (List<?>) v) {
+            String id = String.valueOf(o).trim();
+            l.add(RETIRED_GUARDIANS.getOrDefault(id, id));
+        }
+        if (same(l, at(base.overlay, "roadGuardians.bosses"))) return 0;
         int n = 0;
         Set<String> placed = new HashSet<>();
         for (int r = 0; r < Math.min(ROADS, l.size()); r++) {
-            String id = String.valueOf(l.get(r));
+            String id = l.get(r);
             if (!SCRIPTED.containsKey(id)) continue;
             placed.add(id);
             edits.computeIfAbsent("bosses:" + id, x -> new LinkedHashMap<>()).put("guardsRoad", (long) (r + 1));

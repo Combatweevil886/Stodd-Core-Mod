@@ -1,0 +1,51 @@
+// Primordial Isle (STODD Core 4.0): Alex's Caves' Primordial Caves brought up into the sun: ferns, cycads, pewen and ancient trees on limestone, amber,
+// and the dinosaurs that live there (tremorsaurus, vallumraptors, grottoceratops, subterranodons...).
+// The ground is the cave's own, swapped in as the island is made ("ground"); blocks missing from the pack are left
+// as they are. Needs Alex's Caves (requiresMod); without it there are none.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "ac_primordial",
+  "order": 370,
+  "kind": "plain",
+  "name": "Primordial Isle",
+  "color": "gold",
+  "share": 0.012,
+  "minDistance": 3000,
+  "requiresMod": "/^alexscaves$/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "ground",
+  "names": [
+    "Dinoroot",
+    "Ambersol",
+    "Fernmaw",
+    "Thunderclaw",
+    "Pewen",
+    "Tremor"
+  ],
+  "waystone": "waystones:mossy_waystone",
+  "locate": [
+    "primordial",
+    "dinosaur",
+    "dino"
+  ],
+  "climate": {
+    "temperature": "hot",
+    "humidity": "wet"
+  },
+  "biomes": [
+    "alexscaves:primordial_caves"
+  ],
+  "ground": {
+    "depth": 72,
+    "minecraft:stone": "alexscaves:limestone",
+    "minecraft:deepslate": "alexscaves:limestone",
+    "minecraft:andesite": "alexscaves:limestone",
+    "minecraft:diorite": "alexscaves:limestone",
+    "minecraft:granite": "alexscaves:limestone",
+    "minecraft:tuff": "alexscaves:limestone"
+  }
+}
