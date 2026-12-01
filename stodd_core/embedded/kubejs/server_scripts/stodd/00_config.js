@@ -538,6 +538,9 @@ global.stodd.cfg = {
   playerDamageCap: false,
   capAtLevel1: 100,
   capAtMaxLevel: 500,
+  // 4.0: the hard ceiling on ONE hit, whoever deals it and whoever takes it (players, mobs, bosses), applied last, after
+  // armour and every other change. A precaution for max-level players. /kill and the void are never capped. 0 = no ceiling.
+  maxHit: 800,
 
   // -------------------------------------------------------------- 3.10 APEX: LEVELS 15-20
   // On top of everything above, from level 15. One value per level: 15, 16, 17, 18, 19, 20 (a Weakling or a King above 20
@@ -804,6 +807,22 @@ global.stodd.cfg = {
     pvpPerLevel: 1000000,
     stealShare: 0.25,
     pvpCooldownTicks: 12000,    // 10 minutes
+    // 4.0: levelling up pays a bounty on reaching each level: level x low up to lowUpTo, level x high from there on
+    // (level 10 = 1,000,000; level 11 = 110,000,000; level 20 = 200,000,000). retroactive: a player who reached levels
+    // before 4.0 is paid for them once.
+    levelBounty: { enabled: true, low: 100000, lowUpTo: 10, high: 10000000, retroactive: true },
+    // 4.0: big moments pay a bounty, each once per player: eating a Devil Fruit, a new cursed technique (Jujutsu Craft), Haki
+    // unlocked (True Prime Piece: Armament, Observation, Conqueror's), a new ability (a True Prime Piece move in any of its
+    // move slots, or one of the advancements matched by `advancements`: Jujutsu Craft's skills and masteries, True Prime
+    // Piece's Geppo, Soru, Sixth Sense...), a new implant (Project: Edgerunner; one never installed before). Player data is
+    // looked at every scanTicks; advancements count the moment they are earned. 0 turns one kind off.
+    milestones: {
+      enabled: true, fruit: 30000000, technique: 20000000, haki: 10000000, ability: 5000000, implant: 2000000, scanTicks: 100,
+      advancements: [
+        '^jujutsucraft:(skill_.+|mastery_.+|reverse_cursed_technique_[0-9]+|black_flash|observation_of_the_soul|anti_open_barrier_type_domain|advancement_six_eyes|completely_physically_gifted)$',
+        '^trueprimepiecetwo:(geppoadv(_[0-9]+)?|soruadv|burstadv|dashadv(_[0-9]+)?|cannonballthrow(_[0-9]+)?|sixth_sense|omniscient_presence|indomitablewill|potentialunleashed|golden_blood|blossomofpower|toughspirit|healinginstinctlvl_[0-9]+|combatregenlvl_[0-9]+)$'
+      ]
+    },
     maxBounty: 999000000000,    // 999 billion
     announce: true,             // new titles and player kills are told to the whole server
     respectOtherTeams: true,    // a player already on a scoreboard team from somewhere else keeps it (and shows no title)
@@ -830,6 +849,23 @@ global.stodd.cfg = {
     }
   },
 
+
+  // ------------------------------------------------------- CREWS (80_crews.js, STODD Core 4.0)
+  // Players band together as pirate crews: /crew create <name>, /crew invite <player>, /crew accept, /crew leave, /crew list.
+  // Invite only. The captain's title becomes "Captain of the <name> Pirates"; crewmates cannot hurt each other.
+  // Every bounty a member gains is multiplied by their place in the crew: captain x1.5, then x1.25, x1.2, x1.15, x1.1 ...
+  // (each next member 0.05 less, never below 1). /crew list ranks the crews by their combined bounty.
+  crews: {
+    enabled: true,
+    maxMembers: 12,
+    friendlyFire: false,        // false = crewmates (and their summons, projectiles and techniques) cannot hurt each other
+    captainTitle: true,         // the captain shows "Captain of the <name> Pirates" in place of their title
+    multipliers: [1.5, 1.25, 1.2, 1.15, 1.1],  // by place in the crew: captain, vice captain, third, ...
+    multiplierStep: 0.05,       // after the list, each next member 0.05 less ...
+    multiplierFloor: 1,         // ... never below this
+    inviteSeconds: 300,         // an invitation lasts 5 minutes
+    nameMax: 24                 // longest crew name (letters, numbers, spaces, ' and -)
+  },
 
   // ------------------------------------------------- CONQUEROR'S HAKI AGAINST DOMAIN EXPANSIONS (25_domain_clash.js)
   // Conqueror's Haki (True Prime Piece) judges every Domain Expansion (Jujutsu Craft's, Ryomen-Gyo's Malevolent Shrine, Ryujin's)

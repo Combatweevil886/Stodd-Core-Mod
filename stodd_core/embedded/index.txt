@@ -97,6 +97,7 @@ S	kubejs/server_scripts/stodd/25_domain_clash.js
 S	kubejs/server_scripts/stodd/26_origin_kits.js
 S	kubejs/server_scripts/stodd/30_combat.js
 S	kubejs/server_scripts/stodd/32_bounty.js
+S	kubejs/server_scripts/stodd/80_crews.js
 S	kubejs/server_scripts/stodd/35_skyborn.js
 S	kubejs/server_scripts/stodd/40_islands.js
 S	kubejs/server_scripts/stodd/45_waystones.js

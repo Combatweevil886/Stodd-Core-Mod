@@ -5,6 +5,9 @@
 const fs = require('fs'), path = require('path'), vm = require('vm')
 const dir = process.argv[2]
 const cfg = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')).cfg
+// 4.0: the level bounty and the milestones have their own mock (bounty_mock.js); off here so the boss credit is alone
+cfg.bounty.levelBounty = { enabled: false }
+cfg.bounty.milestones = { enabled: false }
 let fails = 0, checks = 0
 function check(ok, what) { checks++; if (!ok) { fails++; console.log('FAIL ' + what) } }
 const errors = [], cmds = [], handlers = {}
@@ -72,7 +75,7 @@ const ctx = {
     throw new Error('no ' + n)
   } },
   ServerEvents: { tick: on('tick'), commandRegistry: on('cmd'), loaded: on('loaded') }, EntityEvents: { death: on('death'), hurt: on('hurt') },
-  PlayerEvents: { tick: on('ptick'), loggedIn: on('login'), loggedOut: on('logout'), respawned: on('respawn') }
+  PlayerEvents: { tick: on('ptick'), loggedIn: on('login'), loggedOut: on('logout'), respawned: on('respawn'), advancement: on('adv') }
 }
 ctx.global = ctx
 ctx.global.stodd = S
