@@ -207,7 +207,8 @@ global.stodd.cfg = {
   // see config/stodd/content/islands/sky.json.)
   makeover: {
     enabled: true,
-    // how often an island is dressed (Ember, Sakura, Ruins, Crystal, Skull Cove): the same words or a number as city.rarity
+    // how often an island is dressed (Ember, Sakura, Ruins, Crystal, Skull Cove): the same words or a number as city.rarity.
+    // It does not touch the dimension isles (Nether, Ender, Twilight, Aether...): their share is in their own island type file.
     rarity: 'normal',
     scriptBuilder: false,       // true: the scripts also dress islands on land generated before STODD Core 3 (the 2.3.0 way)
     cell: 48,
@@ -970,8 +971,12 @@ global.stodd.cfg = {
     let total = 0
     C.islandThemes.forEach(function (t) {
       if (!t.chance) return
-      if (t.kind ? t.kind === 'city' : t.id.indexOf('city') === 0) t.chance = t.chance * cf
-      else t.chance = t.chance * df
+      let kind = t.kind ? String(t.kind) : (t.id.indexOf('city') === 0 ? 'city' : 'dressed')
+      if (kind === 'city') t.chance = t.chance * cf
+      // 3.14.3: makeover.rarity is how often an island is DRESSED. A plain special type (the Nether, Ender, Twilight,
+      // Aether, Blighted and Distortion isles) is not dressed, so it keeps its own share. Before, an old world.toml with
+      // makeover.rarity = "none" (a pack that turned the dressed islands off) gave them all a chance of 0: no dimension isles.
+      else if (kind !== 'plain') t.chance = t.chance * df
       total += t.chance
     })
     // every special theme owns a slice of one roll per island, so together they can have at most the whole roll

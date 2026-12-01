@@ -17,6 +17,9 @@
 //   harder and dodges more, but his aim wanders.
 //   His title and bounty: config/stodd/content/bosses/drunken_captain.json (32_bounty.js). His settings are in the same
 //   file ("tuning"). /stodd captain [summon|reset]
+//   3.14.4: his entrance (introTick, like Vihitor's and Ryomen-Gyo's): the rum pours into him in his sleep, a hiccup that
+//   shakes the cabin, he wakes and stretches, his Conqueror's Haki and his title card with the bounty, and he bursts out of
+//   the cabin onto the deck. "intro": false in his tuning skips it; "music" sets what plays.
 ;(function () {
   let S = global.stodd
   if (!S || !S.ready || !S.fightKit) { console.error('[STODD] 05_util.js / 55_fight_kit.js failed to load - 59_captain.js disabled'); return }
@@ -27,6 +30,7 @@
     healthPerExtraPlayer: 0.35, damageMultiplier: 1, lastCallAt: 0.5, lastCallDamage: 1.2,
     observation: 0.10, observationLastCall: 0.18, drunkDodge: 0.04, drunkDamage: 0.10, maxDrunk: 3, riposte: 0.5,
     swigAt: 0.35, swigHeal: 0.06, swigBreak: 0.05, cooldownTicks: 6000, leaveAfterTicks: 1800, sleeper: true,
+    intro: true, music: 'minecraft:music.dragon',
     boozeItems: ['stodd:rum'],
     boozeWords: ['rum', 'grog', 'ale', 'beer', 'lager', 'stout', 'wine', 'mead', 'sake', 'vodka', 'whiskey', 'whisky', 'cider', 'brandy', 'liquor', 'booze', 'tequila', 'gin', 'soju', 'moonshine', 'spirits', 'cocktail']
   }, S.cfg.drunken_captain || {})
@@ -37,6 +41,8 @@
   let K = S.fightKit({ name: 'The Drunken Captain', radius: () => num(C.arenaRadius, 32), dmg: () => num(C.damageMultiplier, 1), bar: 'stodd:drunken_captain', vRange: 20 })
   let P = K.P, hd = K.hd, d3 = K.d3
   let ENTITY = (C.entity && C.entity !== 'auto') ? String(C.entity) : BOSS_ID
+  let BOUNTY = K.bounty(BOSS_ID)
+  let BAR_SUB = BOUNTY > 0 ? '฿' + K.berries(BOUNTY) : ''
 
   // ------------------------------------------------------------------ booze
   function isBooze(id) {
@@ -78,27 +84,54 @@
   // his chair is two blocks west of the keg (the wreck is never turned); he sits facing it
   function seat(keg) { return { x: keg.x - 1.5, y: keg.y, z: keg.z + 0.5 } }
   let sleepers = {}    // keg key -> the sleeping body
+  let sleepBackoff = {}  // keg key -> game time before which no sleeper is tried there again (one that would not come)
   function isSleeper(e) { try { return e != null && !e.isPlayer() && e.getPersistentData().getBoolean(SLEEP_TAG) } catch (x) { return false } }
   function isCaptain(e) { try { return e != null && !e.isPlayer() && e.getPersistentData().getBoolean(TAG) } catch (x) { return false } }
+  // 3.14.4: bodies nobody keeps track of - the sleeping captains 3.11 to 3.14.3 made again every two seconds, and the
+  // captains the keg woke into no fight - are thrown out when a player comes near (a restart throws them out as well)
+  function sweepStrays(level, keg) {
+    let keep = Object.keys(sleepers).map(k => sleepers[k]).filter(x => x != null), key = K.cooldownKey(keg)
+    if (fight != null && fight.boss != null) keep.push(fight.boss)
+    let n = K.sweep(level, keg, 40, e => isSleeper(e) || isCaptain(e), keep)
+    if (n > 0) console.info('[STODD] The Drunken Captain: ' + n + ' stray bod' + (n === 1 ? 'y' : 'ies') + ' cleared at ' + key)
+    return n
+  }
+  let sweptAt = {}
   function sleepTick(server, level) {
-    if (C.sleeper === false || level == null) return
+    if (level == null) return
+    let now = 0
+    try { now = Number(level.getGameTime()) } catch (e) { }
     kegs(server).forEach(keg => {
       let key = K.cooldownKey(keg), s = sleepers[key]
       let near = false, close = false
       try { level.getPlayers().forEach(p => { let d = d3(P(p), keg); if (d < 48) near = true; if (d < 28) close = true }) } catch (e) { }
+      if (near && (sweptAt[key] == null || now - sweptAt[key] >= 200)) {
+        sweptAt[key] = now
+        try { if (level.hasChunk(Math.floor(keg.x) >> 4, Math.floor(keg.z) >> 4)) sweepStrays(level, keg) } catch (e) { S.log('captain sweep ' + e) }
+      }
+      if (C.sleeper === false) return
       let busy = fight != null && fight.kegKey === key
       if (s != null && (!near || busy || !s.isAlive())) { try { s.discard() } catch (e) { } delete sleepers[key]; s = null }
       if (s != null || busy || !close) return
+      if ((sleepBackoff[key] || 0) > now) return
       if (K.cooldownLeft(level, BOSS, keg) > 0) return
       try { if (!level.hasChunk(Math.floor(keg.x) >> 4, Math.floor(keg.z) >> 4)) return } catch (e) { }
       if (S.routeBuild && S.routeBuild.blockIdAt && S.routeBuild.blockIdAt(level, keg.x, keg.y, keg.z) !== KEG) return
       let f0 = { server: server, level: level, c: keg }
       let at = seat(keg)
-      let e = K.makeBody(f0, [ENTITY, C.fallbackEntity], at, { name: Text.gray(NAME + ' (asleep)'), noAi: true, invulnerable: true, silent: true, yaw: -90,
-        data: { stodd_captain_sleeper: true }, knockback: 1 })
-      if (e == null) return
-      try { e.setPose(K.Pose.SITTING) } catch (x) { }
+      let e = null
+      try {
+        e = K.makeBody(f0, [ENTITY, C.fallbackEntity], at, { name: Text.gray(NAME + ' (asleep)'), noAi: true, invulnerable: true, silent: true, yaw: -90,
+          data: { stodd_captain_sleeper: true }, knockback: 1 })
+      } catch (x) { console.error('[STODD] The Drunken Captain sleeper: ' + x) }
+      if (e == null) {
+        // never try again every two seconds: half a minute, and say why once
+        sleepBackoff[key] = now + 600
+        console.warn('[STODD] The Drunken Captain could not lie down at ' + key + ': ' + (K.why || 'unknown') + ' (trying again in 30 s)')
+        return
+      }
       sleepers[key] = e
+      try { e.setPose(K.Pose.SITTING) } catch (x) { }
     })
     // snoring
     Object.keys(sleepers).forEach(key => {
@@ -119,6 +152,12 @@
     try { f.boss.setCustomName(f.phase === 2 ? Text.red(bossName(f)).bold() : Text.gold(bossName(f)).bold()) } catch (e) { }
     try { f.boss.setCustomNameVisible(true) } catch (e) { }
   }
+  // what makes his body (start, and again if something takes it away mid-fight)
+  function bodyStats(f, health) {
+    return { max: f.max, health: health == null ? f.max : health, attack: num(C.attack, 18), armor: num(C.armor, 12), toughness: num(C.toughness, 6),
+      speed: num(C.speed, 0.3), name: f.phase === 2 ? Text.red(bossName(f)).bold() : Text.gold(bossName(f)).bold(), yaw: -90, scale: 1.3,
+      data: { stodd_drunken_captain: true, stodd_boss_id: BOSS_ID, stodd_boss_name: NAME, stodd_bname: NAME, stodd_blvl: 1, stodd_fixedlvl: true } }
+  }
   function start(player, keg) {
     let server = player.server, level = player.level
     if (fight != null) { K.status(player, NAME + ' is already fighting.', 'gold'); return false }
@@ -130,45 +169,157 @@
     let n = 1
     try { level.getPlayers().forEach(p => { if (!K.same(p, player) && K.alive(p) && hd(P(p), c) <= num(C.arenaRadius, 32)) n++ }) } catch (e) { }
     let f = { server: server, level: level, c: c, keg: keg, kegKey: K.cooldownKey(keg), deck: deck, rec: rec, phase: 1, t: 0, boss: null, cd: {}, move: null,
-      max: Math.round(num(C.health, 1600) * (1 + num(C.healthPerExtraPlayer, 0.35) * (n - 1))), lonely: 0, lock: 44, drunk: 0, mult: 1, bolts: [],
-      swig: false, starter: player.username }
+      max: Math.round(num(C.health, 1600) * (1 + num(C.healthPerExtraPlayer, 0.35) * (n - 1))), lonely: 0, lock: 0, drunk: 0, mult: 1, bolts: [],
+      swig: false, starter: player.username, intro: 0, reforms: 0 }
     fight = f
     let s = sleepers[f.kegKey]
     let at = s != null && s.isAlive() ? P(s) : seat(keg)
     if (s != null) { try { s.discard() } catch (e) { } delete sleepers[f.kegKey] }
     let e = null
-    try { e = K.makeBody(f, [ENTITY, C.fallbackEntity], at, { max: f.max, health: f.max, attack: num(C.attack, 18), armor: num(C.armor, 12), toughness: num(C.toughness, 6),
-      speed: num(C.speed, 0.3), name: Text.gold(NAME).bold(), yaw: -90, scale: 1.3,
-      data: { stodd_drunken_captain: true, stodd_boss_id: BOSS_ID, stodd_boss_name: NAME, stodd_bname: NAME, stodd_blvl: 1, stodd_fixedlvl: true } }) } catch (x) { console.error('[STODD] ' + NAME + ' body: ' + x) }
-    if (e == null) { fight = null; K.status(player, NAME + ' could not wake (see the log).', 'red'); return false }
+    try { e = K.makeBody(f, [ENTITY, C.fallbackEntity], at, bodyStats(f)) } catch (x) { K.why = String(x); console.error('[STODD] ' + NAME + ' body: ' + x) }
+    if (e == null) { fight = null; K.status(player, NAME + ' could not wake: ' + (K.why || 'see the log') + '.', 'red'); return false }
     f.boss = e
-    K.pose(f, 'EMERGING')
-    K.barShow(f, bossName(f), 'gold', 'yellow')
-    K.title(f, NAME.toUpperCase(), 'Guardian of Road Poneglyph II', 'gold')
-    K.say(f, '[' + NAME + '] "*hic* ...who\'s pouring? ...Ahh. That\'s the good stuff. Now - who wants to dance?"', 'gold')
-    K.sound(f, 'minecraft:entity.generic.drink', at, 2, 0.7)
-    K.sound(f, 'minecraft:entity.villager.celebrate', at, 2, 0.5)
+    f.seat = at
+    f.lastPos = P(e); f.lastHp = f.max
     console.info('[STODD] The Drunken Captain: woken by ' + player.username + ' at ' + Math.floor(keg.x) + ' ' + Math.floor(keg.y) + ' ' + Math.floor(keg.z) + ' (' + n + ' fighter' + (n > 1 ? 's' : '') + ', ' + f.max + ' health)')
+    if (C.intro === false) { fightOn(f); return true }
+    // the entrance (introTick): he goes on sleeping a moment, untouchable and still, while the bar fills
+    try { e.setInvulnerable(true) } catch (x) { }
+    try { e.setNoAi(true) } catch (x) { }
+    K.pose(f, 'SITTING')
+    K.barShow(f, bossName(f), 'gold', 'yellow', BAR_SUB)
+    K.barTick(f, 0)
+    let kt = kegTop(f)
+    K.title(f, 'The keg sloshes...', 'and the snoring in the cabin stops', 'gold', 'gray', '5 50 15')
+    K.say(f, '[Captain\'s Keg] ' + player.username + ' pours a drink. Somewhere in the cabin, the snoring stops.', 'gray')
+    K.sound(f, 'minecraft:item.bucket.empty', kt, 1.6, 0.7)
+    K.sound(f, 'minecraft:block.barrel.open', kt, 1.6, 0.6)
+    K.part(f, 'minecraft:dust 0.55 0.27 0.07 1.4', kt, 0.25, 0.2, 0.25, 0, 20)
     return true
   }
-  // he wakes, stretches, and jumps out onto the deck
-  function leap(f) {
-    let from = P(f.boss)
-    try { f.boss.teleportTo(f.deck.x, f.deck.y, f.deck.z) } catch (e) { }
-    K.line(from, f.deck, 1.5, a => K.part(f, 'minecraft:cloud', { x: a.x, y: a.y + 1.5, z: a.z }, 0.2, 0.2, 0.2, 0, 2))
-    K.part(f, 'minecraft:explosion', f.deck, 1, 0.2, 1, 0, 3)
-    K.sound(f, 'minecraft:entity.generic.explode', f.deck, 2, 1.3)
-    K.within(f, f.deck, 4, p => { K.hit(f, p, 6); K.away(f.deck, p, 0.9, 0.5) })
+
+  // ------------------------------------------------------------------ his entrance (3.14.4), as Vihitor and Ryomen-Gyo have
+  // theirs. INTRO ticks, untouchable and with his AI off, the bar filling: the rum pours from the keg into him (0-28), a
+  // hiccup that shakes the cabin and he wakes and stretches (28-68), his Conqueror's Haki roars out with his title card and
+  // the music (68-92), and he bursts out of the cabin door and jumps down onto the deck (92-104). Then the fight.
+  let INTRO = 110
+  function kegTop(f) { return { x: Math.floor(f.keg.x) + 0.5, y: Math.floor(f.keg.y) + 0.9, z: Math.floor(f.keg.z) + 0.5 } }
+  function lerp(a, b, k) { return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k } }
+  // his way out: along the cabin floor and out of the door (the wreck's door is 5 blocks east of the keg), then a jump down
+  // onto the deck; without a wreck (a keg set down by hand) a single hop
+  function leapPath(f) {
+    let a = f.seat || P(f.boss), out = []
+    if (f.rec) {
+      let door = { x: Math.floor(f.keg.x) + 6.5, y: a.y, z: Math.floor(f.keg.z) + 0.5 }
+      for (let i = 1; i <= 5; i++) out.push(lerp(a, door, i / 5))
+      for (let i = 1; i <= 7; i++) { let p = lerp(door, f.deck, i / 7); p.y += Math.sin(i / 7 * 3.141592653589793) * 3.2; out.push(p) }
+    } else {
+      for (let i = 1; i <= 12; i++) { let p = lerp(a, f.deck, i / 12); p.y += Math.sin(i / 12 * 3.141592653589793) * 2.4; out.push(p) }
+    }
+    return out
+  }
+  function reveal(f) {
+    K.pose(f, 'ROARING')
+    K.barShow(f, bossName(f), 'gold', 'yellow', BAR_SUB)
+    K.title(f, NAME.toUpperCase(), 'Guardian of Road Poneglyph II' + (BOUNTY > 0 ? '  ·  Bounty ฿' + K.berries(BOUNTY) : ''), 'gold', 'yellow', '8 70 20')
+    K.music(f, C.music)
+  }
+  function introTick(f) {
+    let it = ++f.intro, b = P(f.boss), head = { x: b.x, y: b.y + 1.7, z: b.z }, kt = kegTop(f)
+    K.barTick(f, Math.min(1, it / 92))
+    if (it < 28) {
+      // a ribbon of rum from the keg to his mouth, and he gulps it down in his sleep
+      if (it % 2 === 0) for (let k = 0; k < 3; k++) K.part(f, 'minecraft:dust 0.55 0.27 0.07 1.1', lerp(kt, head, ((it / 2 + k * 3) % 10) / 10), 0.04, 0.04, 0.04, 0, 2)
+      if (it % 7 === 1) K.sound(f, 'minecraft:entity.generic.drink', b, 1.4, 0.6 + it * 0.015)
+      if (it === 12) K.say(f, '[' + NAME + '] "...mmh? ...rum?"', 'gray')
+    }
+    if (it === 28) {
+      K.pose(f, 'EMERGING')
+      K.say(f, '[' + NAME + '] "*HIC*"', 'yellow')
+      K.sound(f, 'minecraft:entity.player.burp', b, 2.5, 0.5)
+      K.sound(f, 'minecraft:entity.generic.explode', b, 1.2, 1.8)
+      K.part(f, 'minecraft:bubble_pop', head, 0.6, 0.6, 0.6, 0.1, 40)
+      K.part(f, 'minecraft:cloud', head, 0.8, 0.4, 0.8, 0.05, 12)
+      K.players(f).forEach(p => { if (d3(P(p), b) < 20) K.shake(p, 16) })
+    }
+    if (it > 28 && it < 68) {
+      // the old wreck shakes as he stretches: creaks, and dust from the beams of the cabin
+      if (it % 8 === 4) {
+        let a = it * 2.4, sp = { x: b.x + Math.cos(a) * 3, y: b.y + 3.2, z: b.z + Math.sin(a) * 3 }
+        K.sound(f, 'minecraft:block.wood.break', sp, 1.4, 0.5)
+        K.part(f, 'minecraft:falling_dust minecraft:spruce_planks', sp, 1.5, 0.1, 1.5, 0, 10)
+      }
+      if (it === 44) K.say(f, '[' + NAME + '] "...Who\'s pouring? ...Ahh. That\'s the good stuff."', 'gold')
+    }
+    if (it === 68) {
+      // Conqueror's Haki: a black-and-red burst that knocks everyone near back a step (no damage yet), and his title card
+      reveal(f)
+      K.say(f, '[' + NAME + '] "Now then. Who wants to dance?"', 'gold')
+      K.sound(f, 'minecraft:entity.ravager.roar', b, 3, 0.6)
+      K.sound(f, 'minecraft:entity.warden.sonic_charge', b, 2, 0.7)
+      K.run(f, 'photon fx photon:conqstartup entity ' + S.uuidOf(f.boss) + ' 0 1 0 0 0 0 0 false true')
+      K.part(f, 'minecraft:dust 0.1 0 0 2.5', head, 2, 1.5, 2, 0, 50)
+      K.ring(f, 'minecraft:electric_spark', b, 3.5, 18, 0.6)
+      K.within(f, b, 8, p => { K.away(b, p, 0.7, 0.35); K.effect(p, 'minecraft:slowness', 30, 1); K.shake(p, 20); K.status(p, 'Conqueror\'s Haki: the air goes heavy', 'dark_red') })
+    }
+    if (it > 68 && it < 92 && it % 3 === 0) {
+      let a = it * 0.7
+      K.part(f, 'minecraft:dust_color_transition 1 0.8 0.2 1.6 0.1 0.05 0.05', { x: b.x + Math.cos(a) * 1.3, y: b.y + 0.3 + (it - 68) * 0.08, z: b.z + Math.sin(a) * 1.3 }, 0.1, 0.1, 0.1, 0, 4)
+      K.part(f, 'minecraft:dust_color_transition 1 0.8 0.2 1.6 0.1 0.05 0.05', { x: b.x - Math.cos(a) * 1.3, y: b.y + 0.3 + (it - 68) * 0.08, z: b.z - Math.sin(a) * 1.3 }, 0.1, 0.1, 0.1, 0, 4)
+    }
+    if (it === 92) {
+      f.path = leapPath(f)
+      K.pose(f, 'LONG_JUMPING')
+      K.sound(f, 'minecraft:entity.goat.long_jump', b, 2, 0.6)
+      K.face(f.boss, f.deck)
+    }
+    if (it > 92 && it <= 104 && f.path && f.path.length) {
+      let p = f.path[Math.min(f.path.length - 1, it - 93)]
+      K.place(f.boss, p.x, p.y, p.z, null, true)
+      K.face(f.boss, f.deck)
+      K.part(f, 'minecraft:cloud', { x: p.x, y: p.y + 1, z: p.z }, 0.25, 0.4, 0.25, 0, 3)
+      K.part(f, 'minecraft:sweep_attack', { x: p.x, y: p.y + 1.2, z: p.z }, 0.2, 0.2, 0.2, 0, 1)
+    }
+    if (it === 104) land(f)
+    if (it >= INTRO) fightOn(f)
+  }
+  // he lands on the deck: the planks jump, and anyone standing there takes the blow
+  function land(f) {
+    let at = f.deck
+    K.place(f.boss, at.x, at.y, at.z, null, true)
+    K.pose(f, 'CROUCHING')
+    K.part(f, 'minecraft:explosion', at, 1, 0.2, 1, 0, 3)
+    K.part(f, 'minecraft:block minecraft:spruce_planks', at, 2, 0.3, 2, 0.2, 40)
+    K.ring(f, 'minecraft:cloud', at, 3, 16, 0.3)
+    K.sound(f, 'minecraft:entity.generic.explode', at, 2, 1.3)
+    K.sound(f, 'minecraft:block.wood.break', at, 2, 0.5)
+    K.within(f, at, 4, p => { K.hit(f, p, 6); K.away(at, p, 0.9, 0.5) })
+    K.players(f).forEach(p => { if (d3(P(p), at) < 14) K.shake(p, 12) })
+  }
+  // the fight begins: his AI back on (by command if need be, as Vihitor's), touchable, standing
+  function fightOn(f) {
+    f.intro = null
+    f.path = null
+    try { f.boss.setNoAi(false) } catch (e) { }
+    let still = false
+    try { still = !!f.boss.isNoAi() } catch (e) { }
+    if (still) K.run(f, 'data merge entity ' + S.uuidOf(f.boss) + ' {NoAI:0b}')
+    try { f.boss.setInvulnerable(false) } catch (e) { }
+    K.pose(f, 'STANDING')
+    if (C.intro === false) { reveal(f); K.pose(f, 'STANDING') }
+    K.haki(f.boss, 140)      // Armament Haki from his first blow (the tick keeps it up)
+    f.gap = f.t + 10
+    K.barTick(f)
   }
 
   // ------------------------------------------------------------------ his moves
   function wobble(f) { return (Math.random() - 0.5) * f.drunk * 16 }       // a drunk's aim, in degrees
   function aimAt(f, q) {
-    let b = P(f.boss), a = Math.atan2(-(q.x - b.x), q.z - b.z) * 180 / Math.PI + wobble(f)
+    let b = P(f.boss), a = Math.atan2(-(q.x - b.x), q.z - b.z) * 180 / 3.141592653589793 + wobble(f)
     K.faceYaw(f.boss, a)
   }
   function crescent(f, yawOff, dmg) {
-    let b = P(f.boss), y = (Number(f.boss.getYRot()) + yawOff) * Math.PI / 180
+    let b = P(f.boss), y = (Number(f.boss.getYRot()) + yawOff) * 3.141592653589793 / 180
     let dir = { x: -Math.sin(y), z: Math.cos(y) }
     K.bolt(f, { at: { x: b.x + dir.x, y: b.y + 1.3, z: b.z + dir.z }, to: { x: b.x + dir.x * 26, y: b.y + 1.3, z: b.z + dir.z * 26 }, speed: 1.3, life: 22, r: 2.2, pierce: true,
       trail: 'minecraft:sweep_attack', trailN: 1, spread: 0.1,
@@ -232,7 +383,7 @@
     lunge: { phases: [1, 2], cd: 110, weight: 3, start: (f, m) => {
         m.p = K.farthest(players(f), P(f.boss)); if (m.p == null || d3(P(m.p), P(f.boss)) < 5) return false
         K.pose(f, 'LONG_JUMPING'); aimAt(f, P(m.p))
-        let b = P(f.boss), y = Number(f.boss.getYRot()) * Math.PI / 180
+        let b = P(f.boss), y = Number(f.boss.getYRot()) * 3.141592653589793 / 180
         m.to = { x: b.x - Math.sin(y) * 11, y: b.y, z: b.z + Math.cos(y) * 11 }
         K.sound(f, 'minecraft:entity.goat.long_jump', b, 2, 0.6)
       },
@@ -250,7 +401,7 @@
         let b = P(f.boss)
         if (m.t % 6 === 0) {
           K.within(f, b, 5.2, p => { K.hit(f, p, 5); K.toward(b, p, 0.25, 0.1) })
-          for (let a = 0; a < 360; a += 45) K.part(f, 'minecraft:sweep_attack', { x: b.x + Math.cos(a * Math.PI / 180) * 3, y: b.y + 1.2, z: b.z + Math.sin(a * Math.PI / 180) * 3 }, 0, 0, 0, 0, 1)
+          for (let a = 0; a < 360; a += 45) K.part(f, 'minecraft:sweep_attack', { x: b.x + Math.cos(a * 3.141592653589793 / 180) * 3, y: b.y + 1.2, z: b.z + Math.sin(a * 3.141592653589793 / 180) * 3 }, 0, 0, 0, 0, 1)
           K.sound(f, 'minecraft:entity.player.attack.sweep', b, 1.5, 1.2)
         }
         return m.t >= 30
@@ -336,22 +487,52 @@
       })
       // creatures too weak to stand it faint
       try {
-        f.level.getEntities().forEach(e => {
+        K.near(f.level, b, 24).forEach(e => {
           try {
             if (e.isPlayer() || K.same(e, f.boss) || !e.isLiving() || e.getPersistentData().contains('stodd_boss_id')) return
-            if (d3(P(e), b) > 24 || Number(e.getMaxHealth()) > 40) return
+            if (Number(e.getMaxHealth()) > 40) return
             K.effect(e, 'minecraft:slowness', 200, 6); K.effect(e, 'minecraft:weakness', 200, 4)
             K.effect(e, 'trueprimepiecetwo:sleepeffect', 200, 0)
           } catch (x) { }
         })
       } catch (e) { }
-      for (let a = 0; a < 360; a += 20) K.part(f, 'minecraft:electric_spark', { x: b.x + Math.cos(a * Math.PI / 180) * 5, y: b.y + 1, z: b.z + Math.sin(a * Math.PI / 180) * 5 }, 0.4, 1.2, 0.4, 0.3, 6)
+      for (let a = 0; a < 360; a += 20) K.part(f, 'minecraft:electric_spark', { x: b.x + Math.cos(a * 3.141592653589793 / 180) * 5, y: b.y + 1, z: b.z + Math.sin(a * 3.141592653589793 / 180) * 5 }, 0.4, 1.2, 0.4, 0.3, 6)
       K.part(f, 'minecraft:dust 0 0 0 3', b, 4, 2, 4, 0, 80)
       K.sound(f, 'minecraft:entity.lightning_bolt.thunder', b, 3, 1.3)
       K.run(f, 'photon fx photon:conqred entity ' + S.uuidOf(f.boss) + ' 0 1 0 0 0 0 0 false true')
       K.run(f, 'playsound trueprimepiecetwo:conqburstsfx hostile @a ' + K.f1(b.x) + ' ' + K.f1(b.y) + ' ' + K.f1(b.z) + ' 3 1')
     }
     return m.t >= 30
+  }
+
+  // ------------------------------------------------------------------ his body gone (3.14.4)
+  // Not alive: dead (the death event ends the fight; should it never come, this does a moment later), or taken away by
+  // something else (a despawn, another mod, his chunk unloading) while the fight is on. Then, as Vihitor does, he is made
+  // again where he stood with the health he had - three times at most - and with nobody left the fight just ends.
+  // 3.11 to 3.14.3 waited for ever instead: no bar, no moves, and the keg answered "already fighting" until a restart.
+  function bodyGone(f) {
+    let dead = false, removed = false
+    try { dead = f.boss != null && Number(f.boss.getHealth()) <= 0 } catch (e) { }
+    try { removed = f.boss == null || !!f.boss.isRemoved() } catch (e) { removed = true }
+    if (dead) {
+      if (f.deadSince == null) f.deadSince = f.t
+      else if (f.t - f.deadSince >= 6) victory(f)
+      return
+    }
+    if (!removed) return
+    if (f.reforms >= 3 || players(f).length === 0 || f.lastPos == null) {
+      console.warn('[STODD] The Drunken Captain: his body was taken out of the fight (' + (f.reforms >= 3 ? 'three times' : 'nobody left') + '); the fight ends')
+      end(f, false)
+      return
+    }
+    f.reforms++
+    let e = null
+    try { e = K.makeBody(f, [ENTITY, C.fallbackEntity], f.lastPos, bodyStats(f, Math.max(1, num(f.lastHp, f.max)))) } catch (x) { K.why = String(x) }
+    if (e == null) { console.warn('[STODD] The Drunken Captain could not come back: ' + K.why); end(f, false); return }
+    f.boss = e
+    if (f.intro != null) { try { e.setInvulnerable(true) } catch (x) { } try { e.setNoAi(true) } catch (x) { } }
+    console.warn('[STODD] The Drunken Captain was taken out of his fight - brought back (' + f.reforms + ')')
+    K.say(f, '[' + NAME + ' was pulled out of the fight, and staggers back in]', 'gray')
   }
 
   // ------------------------------------------------------------------ the tick
@@ -362,24 +543,22 @@
     if (f == null) return
     try {
       f.t++
-      if (f.boss == null || !f.boss.isAlive()) return
-      if (f.t % 10 === 0) K.barTick(f)
-      if (f.t % 100 === 1) K.haki(f.boss, 140)
-      try { f.boss.clearFire() } catch (e) { }
-      K.boltTick(f)
+      if (f.boss == null || !f.boss.isAlive()) { bodyGone(f); return }
+      f.deadSince = null
+      try { f.lastPos = P(f.boss); f.lastHp = Number(f.boss.getHealth()) } catch (e) { }
       let ps = players(f)
       if (ps.length === 0) {
         if (++f.lonely >= num(C.leaveAfterTicks, 1800)) { K.say(f, '[' + NAME + '] "Pfah. Nobody left to drink with." He staggers back to his cabin.', 'gray'); end(f, false); return }
       } else f.lonely = 0
-      if (f.lock > 0) {
-        f.lock--
-        if (f.lock === 4) leap(f)
-        if (f.lock === 0) K.pose(f, 'STANDING')
-        return
-      }
+      if (f.intro != null) { introTick(f); return }
+      if (f.t % 10 === 0) K.barTick(f)
+      if (f.t % 100 === 1) K.haki(f.boss, 140)
+      try { f.boss.clearFire() } catch (e) { }
+      K.boltTick(f)
+      if (f.lock > 0) { if (--f.lock === 0) K.pose(f, 'STANDING'); return }
       let b = P(f.boss), wet = false
       if (f.t % 20 === 0) { try { wet = !!f.boss.isInWater() } catch (e) { } }      // (a zombie's body would drown into something else)
-      if (wet || hd(b, f.c) > num(C.arenaRadius, 32) + 8 || b.y < f.c.y - 20) { try { f.boss.teleportTo(f.deck.x, f.deck.y, f.deck.z) } catch (e) { } }
+      if (wet || hd(b, f.c) > num(C.arenaRadius, 32) + 8 || b.y < f.c.y - 20) K.place(f.boss, f.deck.x, f.deck.y, f.deck.z, null, true)
       f.mult = (f.phase === 2 ? num(C.lastCallDamage, 1.2) : 1) * (1 + f.drunk * num(C.drunkDamage, 0.1))
       K.moveTick(f, MOVES, f.phase === 2 ? 16 : 24)
       if (f.move == null && ps.length && f.t % 20 === 0) {
@@ -418,6 +597,7 @@
     }
     let f = fight
     if (f == null || !K.same(e, f.boss) || !isBooze(heldId(player))) return
+    if (f.intro != null) { K.status(player, 'He is still waking up. Give him a moment.', 'gold'); event.cancel(); return }
     if (f.drunk >= num(C.maxDrunk, 3)) { K.status(player, '"No more... I can\'t feel my legs. Brilliant."', 'gold'); event.cancel(); return }
     useOne(player)
     f.move = { k: 'gulp', t: 0 }
@@ -431,7 +611,7 @@
   S.bossAttackedHook = function (event) {
     let v = event.getEntity(), f = fight
     if (!isCaptain(v) || f == null || !K.same(v, f.boss)) return prevAttacked ? prevAttacked(event) : false
-    if (f.lock > 0 || (f.move && (f.move.k === 'gulp' || f.move.k === 'swig'))) return false
+    if (f.lock > 0 || f.intro != null || (f.move && (f.move.k === 'gulp' || f.move.k === 'swig'))) return false
     let pl = S.responsiblePlayer(event.getSource())
     if (pl == null) return false
     let chance = (f.phase === 2 ? num(C.observationLastCall, 0.18) : num(C.observation, 0.1)) + f.drunk * num(C.drunkDodge, 0.04)
@@ -439,7 +619,7 @@
     f.kenUntil = f.t + 30
     event.setCanceled(true)
     let b = P(f.boss), q = P(pl), dx = b.x - q.x, dz = b.z - q.z, d = Math.max(0.3, Math.sqrt(dx * dx + dz * dz)), side = Math.random() < 0.5 ? 1 : -1
-    try { f.boss.teleportTo(b.x - dz / d * 2.2 * side, b.y, b.z + dx / d * 2.2 * side) } catch (e) { }
+    K.place(f.boss, b.x - dz / d * 2.2 * side, b.y, b.z + dx / d * 2.2 * side, null, true)
     K.part(f, 'minecraft:cloud', b, 0.3, 0.8, 0.3, 0.01, 6)
     K.sound(f, 'minecraft:entity.illusioner.mirror_move', b, 1.5, 1.3)
     K.status(pl, 'Observation Haki: he sways out of the way like a drunk falling over' + (f.drunk > 0 ? ' (*hic*)' : ''), 'aqua')
@@ -453,7 +633,7 @@
     if (prevHurt) { try { prevHurt(event) } catch (e) { } }
     let v = event.getEntity(), f = fight
     if (!isCaptain(v) || f == null || !K.same(v, f.boss)) return
-    if (f.lock > 0) { event.setAmount(0); return }
+    if (f.lock > 0 || f.intro != null) { event.setAmount(0); return }     // waking up: untouchable
     let a = Number(event.getAmount())
     if (f.move && f.move.k === 'gulp') a *= 1.25            // he is busy drinking
     if (f.move && f.move.k === 'swig') {
@@ -480,7 +660,7 @@
   function lastCall(f) {
     f.phase = 2
     setName(f)
-    K.barShow(f, bossName(f), 'red', 'red')
+    K.barShow(f, bossName(f), 'red', 'red', BAR_SUB)
     K.title(f, 'LAST CALL', 'The patch tears away. Something red burns in the empty socket.', 'red')
     K.say(f, '[' + NAME + '] "Lost this eye to a better man than you. Got a better one now. Let\'s see you up close."', 'red')
     K.sound(f, 'minecraft:block.beacon.activate', P(f.boss), 2, 0.5)
@@ -510,6 +690,7 @@
   }
   function end(f, won) {
     K.barDrop(f)
+    K.stopMusic(f)
     f.bolts = []
     if (!won && f.boss != null) { try { f.boss.discard() } catch (e) { } }
     fight = null
@@ -562,10 +743,17 @@
       }))
       .then(Cm.literal('reset').requires(s => s.hasPermission(2)).executes(ctx => {
         if (fight != null) end(fight, false)
-        kegs(ctx.source.server).forEach(k => { try { K.setCooldown(ctx.source.player ? ctx.source.player.level : null, BOSS, k, 0) } catch (e) { } })
-        ctx.source.sendSystemMessage(Text.gold('[' + NAME + '] ').append(Text.white('back to sleep; every keg can wake him again.')))
+        let lv = S.routeBuild && S.routeBuild.overworld ? S.routeBuild.overworld(ctx.source.server) : (ctx.source.player ? ctx.source.player.level : null)
+        let swept = 0
+        kegs(ctx.source.server).forEach(k => {
+          try { K.setCooldown(lv, BOSS, k, 0) } catch (e) { }
+          try { if (lv != null && lv.hasChunk(Math.floor(k.x) >> 4, Math.floor(k.z) >> 4)) swept += sweepStrays(lv, k) } catch (e) { }
+          sleepBackoff[K.cooldownKey(k)] = 0
+        })
+        ctx.source.sendSystemMessage(Text.gold('[' + NAME + '] ').append(Text.white('back to sleep; every keg can wake him again' + (swept ? ' (' + swept + ' stray bod' + (swept === 1 ? 'y' : 'ies') + ' cleared)' : '') + '.')))
         return 1
       }))))
   })
-  S.captainTest = { get: () => fight, MOVES: MOVES, start: start, offer: offer, isBooze: isBooze, victory: victory, end: end, sleepTick: sleepTick, sleepers: () => sleepers, lastCall: lastCall }
+  S.captainTest = { get: () => fight, MOVES: MOVES, start: start, offer: offer, isBooze: isBooze, victory: victory, end: end, sleepTick: sleepTick, sleepers: () => sleepers, lastCall: lastCall,
+    INTRO: INTRO, sweepStrays: sweepStrays, cfg: C }
 })()

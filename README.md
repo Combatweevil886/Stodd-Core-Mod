@@ -1,6 +1,6 @@
-# STODD Core 3.14.0
+# STODD Core 3.14.4
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.14.0.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-3.14.4.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,13 +31,13 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.14.0.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-3.14.4.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-3.14.0.jar` in `mods/`.
+1. Put `stodd_core-3.14.4.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
@@ -45,10 +45,39 @@ Each run under Actions also has it, as the artifact `stodd_core`.
 **Optional:** `stodd_chrome-1.0.1.jar`, the Project: Edgerunner addon with eleven more implants. It is on the `dist`
 branch too (see `chrome/README.md`).
 
-## What's new in 3.14.0
+## What's new in 3.14.4
 
-All the details are in [changes/3.14.0.md](changes/3.14.0.md); 3.13's are in [changes/3.13.1.md](changes/3.13.1.md) and
-[changes/3.13.0.md](changes/3.13.0.md), 3.12's and 3.11's in `changes/` too.
+All the details are in [changes/3.14.4.md](changes/3.14.4.md); 3.14.1 to 3.14.3 in [changes/3.14.1.md](changes/3.14.1.md),
+[changes/3.14.2.md](changes/3.14.2.md) and [changes/3.14.3.md](changes/3.14.3.md); 3.14.0 in
+[changes/3.14.0.md](changes/3.14.0.md); 3.13's, 3.12's and 3.11's in `changes/` too.
+
+**The guardians of Roads I and II really fight.** Since 3.11 the shared fight kit set a new property on each body it
+made (`e.stoddCustom`), which KubeJS's script engine refuses on a Minecraft entity. So every body was added and then the
+fight failed to start:
+- no boss bar and no attacks;
+- each try at the keg or the coffin left one more body standing;
+- the sleeping Drunken Captain was made again every two seconds.
+
+Fixed, the strays are cleared, and the guardian mock now treats entities as KubeJS does (3.14.3's scripts fail it the
+way the game did).
+
+**Their entrances**, like Vihitor's and Ryomen-Gyo's:
+- **The Captain:** the rum pours into him in his sleep, then a cabin-shaking hiccup. Conqueror's Haki with his title card
+  and bounty, then he leaps out of the cabin onto the deck.
+- **The Sorcerer:** soul fire runs from the wards into the coffin and it bursts under lightning. He rises out of it with
+  the Bride's hands on his shoulders.
+
+Their bars are now the game's own, with the bounty. Each has music, `"music"` in the boss file, and `"intro": false`
+skips the entrance.
+
+**3.14.1 to 3.14.3:**
+- Roads I and II no longer go back to the retired guardians (an old `progression.toml` list).
+- The dimension isles spawn even with an old `makeover.rarity = "none"`.
+- `/stodd test isles`, `tp isle` and `isle` were added.
+- The Aether's creatures spawn on its floating isles.
+- Every angle in the scripts works in game: KubeJS has no `Math.PI`.
+
+## 3.14.0
 
 **The dimension isles.** The Twilight Forest, the Aether and the Distortion come out to sea as islands, as the Nether and
 the End did in 3.12:
@@ -116,7 +145,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.14.0.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-3.14.4.jar
 ```
 
 The script does the following:

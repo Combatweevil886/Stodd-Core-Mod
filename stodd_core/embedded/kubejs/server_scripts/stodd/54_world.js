@@ -131,7 +131,7 @@
     let islands = sh.fraction <= MAX_LAND && sh.biggest <= MAX_BLOB
     add(islands ? 'ok' : 'bad', (islands ? 'ISLANDS: ' : 'NOT ISLANDS: ') + 'sampling ' + sh.total + ' points over ' + (sh.square / 1000).toFixed(1) +
       ' km: ' + pct + '% land, ' + sh.blobs + ' separate landmasses, the biggest is ' + sh.biggest + ' points (about ' +
-      Math.round(Math.sqrt(sh.biggest * 4 / Math.PI) * STEP) + ' blocks across).')
+      Math.round(Math.sqrt(sh.biggest * 4 / 3.141592653589793) * STEP) + ' blocks across).')
     if (islands) add('info', 'New chunks are generated as islands. Chunks generated earlier keep the terrain they had; to see islands there, use a new world.')
     else add('info', 'New chunks will not be islands. If the log shows the world files from more than one pack, remove the extra one; if a world folder already exists on the server, delete it so it is generated again.')
     return L

@@ -151,6 +151,41 @@ public class ConfigTest {
             check(t.contains("Pirate King"), "title renamed: " + t);
             System.out.println(read(d.resolve("bosses/vihitor.json")));
             System.out.println(Content.report());
+        } else if (mode.equals("old-guardians")) {
+            // 3.14.1: an old .toml with 3.8.3-3.10's road list must not hand Roads I and II back to the retired guardians
+            StoddConfig c = StoddConfig.load(root);
+            Path d = root.resolve("config/stodd/content/bosses");
+            eq(String.valueOf(c.value("roadGuardians.bosses")), "[ruined_sorcerer, drunken_captain, ryomengyo, vihitor]", "old default list reads as today's guardians");
+            for (String b : new String[] {"ryomengyo_lesser", "vihitor_lesser", "ruined_sorcerer", "drunken_captain"}) {
+                Path f = d.resolve(b + ".json");
+                check(!Files.exists(f) || !read(f).contains("guardsRoad"), b + " gets no guardsRoad");
+            }
+        } else if (mode.equals("pinned-guardians")) {
+            // 3.14.1: files 3.11-3.14's migration already wrote (lesser bosses on Roads I and II, the new ones taken off)
+            String h = "// Moved here from config/stodd/*.toml by STODD Core 3.9: these settings now live in config/stodd/content.\n"
+                + "// Only the fields that differed from the built-in ones. Field reference: config/stodd/content/README.md\n";
+            Path d = root.resolve("config/stodd/content/bosses");
+            Files.createDirectories(d);
+            Files.write(d.resolve("ryomengyo_lesser.json"), (h + "{ \"id\": \"ryomengyo_lesser\", \"guardsRoad\": 1 }\n").getBytes());
+            Files.write(d.resolve("vihitor_lesser.json"), (h + "{ \"id\": \"vihitor_lesser\", \"guardsRoad\": 2 }\n").getBytes());
+            Files.write(d.resolve("ruined_sorcerer.json"), (h + "{ \"id\": \"ruined_sorcerer\", \"guardsRoad\": 0 }\n").getBytes());
+            Files.write(d.resolve("drunken_captain.json"), (h + "{ \"id\": \"drunken_captain\", \"guardsRoad\": 0, \"health\": 1700 }\n").getBytes());
+            // a hand-written file is the user's own choice: kept (and warned about)
+            Path hand = root.resolve("hand/config/stodd/content/bosses");
+            Files.createDirectories(hand);
+            Files.write(hand.resolve("vihitor_lesser.json"), "{ \"id\": \"vihitor_lesser\", \"guardsRoad\": 2 }\n".getBytes());
+            Files.write(hand.resolve("drunken_captain.json"), "{ \"id\": \"drunken_captain\", \"guardsRoad\": 0 }\n".getBytes());
+            StoddConfig c = StoddConfig.load(root);
+            eq(String.valueOf(c.value("roadGuardians.bosses")), "[ruined_sorcerer, drunken_captain, ryomengyo, vihitor]", "pinned roads given back");
+            for (String b : new String[] {"ryomengyo_lesser", "vihitor_lesser", "ruined_sorcerer", "drunken_captain"})
+                check(!read(d.resolve(b + ".json")).contains("guardsRoad"), b + ".json loses its guardsRoad");
+            check(read(d.resolve("drunken_captain.json")).contains("1700"), "its other settings are kept");
+            check(read(d.resolve("drunken_captain.json")).startsWith("// Moved here"), "its header is kept");
+            check(!Content.problems().contains("retired: its old"), "no warning once repaired");
+            StoddConfig h2 = StoddConfig.load(root.resolve("hand"));
+            eq(String.valueOf(h2.value("roadGuardians.bosses")), "[ruined_sorcerer, vihitor_lesser, ryomengyo, vihitor]", "a hand-written choice is kept");
+            check(read(hand.resolve("vihitor_lesser.json")).contains("guardsRoad"), "the hand-written file is not touched");
+            check(Content.problems().contains("Road 2 is still guarded by vihitor_lesser"), "and is warned about: " + Content.problems());
         }
         System.out.println(checks + " checks, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);

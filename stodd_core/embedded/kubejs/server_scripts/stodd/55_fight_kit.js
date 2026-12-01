@@ -21,6 +21,16 @@
   let ItemEntity = null, ExperienceOrb = null
   try { ItemEntity = Java.loadClass('net.minecraft.world.entity.item.ItemEntity') } catch (e) { }
   try { ExperienceOrb = Java.loadClass('net.minecraft.world.entity.ExperienceOrb') } catch (e) { }
+  // 3.14.4: the boss bar as Vihitor and Ryomen-Gyo draw theirs (a ServerBossEvent: never saved in the world, so a fight
+  // cut short by a restart leaves no bar behind); /bossbar commands only if these cannot be loaded
+  let BossEvent = null, BarColor = null, BarOverlay = null, Component = null, AABB = null
+  try {
+    BossEvent = Java.loadClass('net.minecraft.server.level.ServerBossEvent')
+    BarColor = Java.loadClass('net.minecraft.world.BossEvent$BossBarColor')
+    BarOverlay = Java.loadClass('net.minecraft.world.BossEvent$BossBarOverlay')
+  } catch (e) { BossEvent = null }
+  try { Component = Java.loadClass('net.minecraft.network.chat.Component$Serializer') } catch (e) { }
+  try { AABB = Java.loadClass('net.minecraft.world.phys.AABB') } catch (e) { }
   let num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d)
   function itemExists(id) { try { return !Item.of(id).isEmpty() } catch (e) { return false } }
 
@@ -58,9 +68,41 @@
       } catch (x) { }
     }
     K.alive = p => { try { return p != null && p.isAlive() && !p.isSpectator() && !p.isCreative() } catch (x) { return false } }
-    K.faceYaw = (e, yaw) => { try { e.setYRot(yaw) } catch (x) { } try { e.yBodyRot = yaw; e.yHeadRot = yaw } catch (x) { } }
-    K.face = (e, to) => { let b = K.P(e); K.faceYaw(e, Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / Math.PI) }
-    K.lookVec = e => { let y = Number(e.getYRot()) * Math.PI / 180; return { x: -Math.sin(y), z: Math.cos(y) } }
+    K.faceYaw = (e, yaw) => {
+      try { e.setYRot(yaw) } catch (x) { }
+      try { e.setYHeadRot(yaw) } catch (x) { try { e.yHeadRot = yaw } catch (x2) { } }
+      try { e.yBodyRot = yaw } catch (x) { }
+    }
+    // 3.14.4: moving something, as 56_vihitor.js does it (tested in game there). KubeJS's Rhino cannot always pick one of
+    // several Minecraft methods that share a name: moveTo(x, y, z, yaw, pitch) failed in game ("Can't find method
+    // Entity.m_6027_(number x5)"), and 3.11's fight kit used exactly that one to put a new body in place. So: KubeJS's own
+    // methods first, then the plain Minecraft ones, checking after each that it really moved; for something already in the
+    // world a /tp is the last way. Returns null when it is there, else what went wrong.
+    let atPos = (e, x, y, z) => { try { let p = K.P(e); return Math.abs(p.x - x) < 0.05 && Math.abs(p.y - y) < 0.05 && Math.abs(p.z - z) < 0.05 } catch (err) { return false } }
+    K.place = (e, x, y, z, yaw, inWorld) => {
+      if (e == null) return 'nothing to move'
+      x = Number(x); y = Number(y); z = Number(z)
+      let turn = typeof yaw === 'number' && isFinite(yaw)
+      let ways = []
+      let player = false
+      try { player = !!e.isPlayer() } catch (err) { }
+      if (player) ways.push(() => e.teleportTo(x, y, z))      // a player is told where he now is
+      if (turn) ways.push(() => e.setPositionAndRotation(x, y, z, yaw, 0))
+      ways.push(() => e.setPosition(x, y, z))
+      if (!player) ways.push(() => e.teleportTo(x, y, z))
+      ways.push(() => e.moveTo(x, y, z))
+      ways.push(() => e.setPos(x, y, z))
+      let errs = []
+      for (let i = 0; i < ways.length && !atPos(e, x, y, z); i++) { try { ways[i]() } catch (err) { errs.push(String(err).substring(0, 120)) } }
+      if (!atPos(e, x, y, z) && inWorld) {
+        try { S.run(e.getServer(), 'execute in minecraft:overworld run tp ' + S.uuidOf(e) + ' ' + x + ' ' + y + ' ' + z) } catch (err) { errs.push('tp: ' + err) }
+      }
+      if (turn) K.faceYaw(e, yaw)
+      if (atPos(e, x, y, z)) return null
+      return errs.length ? errs[errs.length - 1] : 'it did not move'
+    }
+    K.face = (e, to) => { let b = K.P(e); K.faceYaw(e, Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / 3.141592653589793) }
+    K.lookVec = e => { let y = Number(e.getYRot()) * 3.141592653589793 / 180; return { x: -Math.sin(y), z: Math.cos(y) } }
     K.hasHaki = p => { try { let eff = K.effectOf('trueprimepiecetwo:busohaki'); return eff != null && p.hasEffect(eff) } catch (x) { return false } }
     // Armament Haki on the boss (True Prime Piece): its blows reach logia users while it lasts
     K.haki = (e, ticks) => K.effect(e, 'trueprimepiecetwo:busohaki', ticks, 0)
@@ -99,7 +141,7 @@
         let q = K.P(p), dx = q.x - b.x, dz = q.z - b.z, d = Math.sqrt(dx * dx + dz * dz)
         if (d > range || Math.abs(q.y - b.y) > 6) return
         let dot = d < 0.01 ? 1 : (dx * l.x + dz * l.z) / d
-        if (Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI <= deg / 2) fn(p, d)
+        if (Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / 3.141592653589793 <= deg / 2) fn(p, d)
       })
     }
     K.within = (f, at, r, fn) => { K.players(f).forEach(p => { let d = K.d3(K.P(p), at); if (d <= r) fn(p, d) }) }
@@ -147,11 +189,16 @@
     let setBase = (e, attr, v) => { try { let a = e.getAttribute(attr); if (a != null) a.setBaseValue(v) } catch (x) { } }
     K.setBase = setBase
     // st: { health, max, attack, armor, toughness, speed, name (a Text), data: { key: value }, noGravity, scale (a fallback's Pehkui scale), yaw }
+    // Returns the body, or null (K.why says why). Never throws: a body that was added to the world is always handed back,
+    // so the caller can keep track of it (3.11 to 3.14.3 threw after adding it - see the end of this function).
+    K.why = ''
     K.makeBody = (f, ids, at, st) => {
+      K.why = ''
       let bt = K.bodyType(ids)
-      if (bt == null) { console.error('[STODD] ' + NAME + ': none of ' + ids.join(', ') + ' is registered'); return null }
-      let e = bt.type.create(f.level)
-      if (e == null) return null
+      if (bt == null) { K.why = 'none of ' + ids.join(', ') + ' is registered'; console.error('[STODD] ' + NAME + ': ' + K.why); return null }
+      let e = null
+      try { e = bt.type.create(f.level) } catch (x) { K.why = 'the game could not create ' + bt.id + ': ' + x }
+      if (e == null) { K.why = K.why || 'the game could not create ' + bt.id; console.error('[STODD] ' + NAME + ': ' + K.why); return null }
       let pd = e.getPersistentData()
       Object.keys(st.data || {}).forEach(k => {
         let v = st.data[k]
@@ -159,7 +206,8 @@
         else if (typeof v === 'number') pd.putInt(k, v)
         else pd.putString(k, String(v))
       })
-      try { e.moveTo(at.x, at.y, at.z, num(st.yaw, 0), 0) } catch (x) { try { e.setPos(at.x, at.y, at.z) } catch (x2) { } }
+      let misplaced = K.place(e, at.x, at.y, at.z, num(st.yaw, 0), false)
+      if (misplaced != null) { K.why = 'could not put ' + bt.id + ' in place: ' + misplaced; console.error('[STODD] ' + NAME + ': ' + K.why); return null }
       if (st.max != null) setBase(e, Attributes.MAX_HEALTH, st.max)
       if (st.attack != null) setBase(e, Attributes.ATTACK_DAMAGE, st.attack)
       if (st.armor != null) setBase(e, Attributes.ARMOR, st.armor)
@@ -183,9 +231,16 @@
       if (!bt.custom && st.scale) S.run(f.server, 'scale set pehkui:base ' + st.scale + ' ' + S.uuidOf(e))
       let ok = null
       spawning++
-      try { ok = f.level.addFreshEntity(e) } catch (x) { console.error('[STODD] ' + NAME + ' spawn: ' + x) } finally { spawning-- }
-      if (ok === false || String(ok) === 'false') return null
-      e.stoddCustom = bt.custom
+      try { ok = f.level.addFreshEntity(e) } catch (x) { K.why = 'adding it failed: ' + x; console.error('[STODD] ' + NAME + ' spawn: ' + x) } finally { spawning-- }
+      if (ok === false || String(ok) === 'false') { K.why = K.why || 'the spawn was cancelled (a mod or script refused it)'; console.error('[STODD] ' + NAME + ': ' + K.why); return null }
+      let gone = false
+      try { gone = !!e.isRemoved() } catch (x) { }
+      if (gone) { K.why = 'it was removed right after spawning'; console.error('[STODD] ' + NAME + ': ' + K.why); return null }
+      // 3.11 to 3.14.3 ended here with "e.stoddCustom = bt.custom". A Minecraft entity is a Java object, and KubeJS's
+      // Rhino refuses a new property on one ('Java class ... has no public instance field or method named
+      // "stoddCustom"'): every body was added to the world and then this threw. So no fight ever started (no bar, no
+      // moves), the keg and the coffin left a body standing at each try, and the sleeping captain was made again every
+      // two seconds, a new one each time. Nothing read it; it is gone.
       return e
     }
 
@@ -194,34 +249,143 @@
       try { f.level.getPlayers().forEach(p => { if (K.hd(K.P(p), f.c) <= K.radius() + num(extra, 50)) p.tell(Text.of(text).color(color || 'gold')) }) } catch (e) { }
     }
     K.status = (p, text, color) => { try { p.setStatusMessage(Text.of(text).color(color || 'gray')) } catch (e) { } }
-    K.title = (f, t, sub, color) => {
+    // t, sub: the title and subtitle; times: 'in stay out' ticks
+    K.title = (f, t, sub, color, subColor, times) => {
       try {
         f.level.getPlayers().forEach(p => {
           if (K.hd(K.P(p), f.c) > K.radius() + 50) return
-          S.run(f.server, 'title ' + p.username + ' times 10 60 20')
-          S.run(f.server, 'title ' + p.username + ' subtitle ' + JSON.stringify({ text: sub || '', color: 'gray' }))
+          S.run(f.server, 'title ' + p.username + ' times ' + (times || '10 60 20'))
+          S.run(f.server, 'title ' + p.username + ' subtitle ' + JSON.stringify({ text: sub || '', color: subColor || 'gray' }))
           S.run(f.server, 'title ' + p.username + ' title ' + JSON.stringify({ text: t, color: color || 'gold', bold: true }))
         })
       } catch (e) { }
     }
+    K.component = json => {
+      try { if (Component != null) return Component.fromJson(JSON.stringify(json)) } catch (e) { }
+      return Text.of(json.text || '')
+    }
+    // the bounty on his head as the bounty board has it (32_bounty.js), e.g. "300,000,000"
+    K.bounty = bossId => {
+      let n = 0
+      try { ((S.cfg.bounty && S.cfg.bounty.bossTitles) || []).concat(global.stoddBossTitleDefaults || []).forEach(t => { if (t && t.boss === bossId && t.bounty) n = t.bounty }) } catch (e) { }
+      return n
+    }
+    K.berries = n => { try { if (S.formatBerriesFull) return String(S.formatBerriesFull(n)) } catch (e) { } return String(n) }
+    // his music for the fight (the music channel, so it fades the game's own), and silence after it
+    K.musicSel = f => '@a[x=' + Math.round(f.c.x) + ',y=' + Math.round(f.c.y) + ',z=' + Math.round(f.c.z) + ',distance=..' + Math.round(K.radius() + 40) + ']'
+    K.music = (f, id) => {
+      if (!id) return
+      f.musicId = String(id)
+      K.run(f, 'playsound ' + f.musicId + ' music ' + K.musicSel(f) + ' ' + K.f1(f.c.x) + ' ' + K.f1(f.c.y) + ' ' + K.f1(f.c.z) + ' 1 1')
+    }
+    K.stopMusic = f => {
+      if (!f.musicId) return
+      K.run(f, 'stopsound @a[x=' + Math.round(f.c.x) + ',y=' + Math.round(f.c.y) + ',z=' + Math.round(f.c.z) + ',distance=..' + Math.round(K.radius() + 80) + '] music ' + f.musicId)
+      f.musicId = null
+    }
+    // a bolt of lightning that only shows (no fire, no damage), as Vihitor's and Ryomen-Gyo's entrances have
+    K.lightning = (f, at) => {
+      try {
+        let bolt = f.level.createEntity('minecraft:lightning_bolt')
+        if (bolt == null) return false
+        try { bolt.setVisualOnly(true) } catch (e) { return false }
+        if (K.place(bolt, at.x, at.y, at.z, null, false) != null) return false
+        f.level.addFreshEntity(bolt)
+        return true
+      } catch (e) { return false }
+    }
+    // True Prime Piece's screen shake, when it is installed
+    K.shake = (p, ticks) => K.effect(p, 'trueprimepiecetwo:screen_shake_effect', ticks, 0)
+    // a ring of particles round a point, on the ground (r: its radius, n: points)
+    K.ring = (f, id, at, r, n, dy) => {
+      for (let i = 0; i < n; i++) {
+        let a = i * 6.283185307179586 / n
+        K.part(f, id, { x: at.x + Math.cos(a) * r, y: at.y + (dy || 0.2), z: at.z + Math.sin(a) * r }, 0.05, 0.05, 0.05, 0, 1)
+      }
+    }
+    // the living things near a point (KubeJS's getEntitiesWithin, as Vihitor finds his prey; every entity if that fails)
+    K.near = (level, c, r) => {
+      let out = [], list = null
+      try { if (AABB != null) list = level.getEntitiesWithin(new AABB(c.x - r, c.y - r, c.z - r, c.x + r, c.y + r, c.z + r)) } catch (e) { list = null }
+      if (list == null) { try { list = level.getEntities() } catch (e) { return out } }
+      let arr = list == null ? [] : (typeof list.toArray === 'function' ? list.toArray() : list)
+      for (let i = 0; i < arr.length; i++) {
+        let e = arr[i]
+        try { if (e != null && !e.isPlayer() && K.d3(K.P(e), c) <= r) out.push(e) } catch (x) { }
+      }
+      return out
+    }
+    // throws out what should not be there: every body near c that matches stray(e) (and is not one of keep)
+    K.sweep = (level, c, r, stray, keep) => {
+      let n = 0
+      K.near(level, c, r).forEach(e => {
+        try {
+          if (!stray(e) || (keep || []).some(k => K.same(k, e))) return
+          e.discard()
+          n++
+        } catch (x) { }
+      })
+      return n
+    }
 
-    // ---------------------------------------------------------------- the boss bar (vanilla /bossbar)
+    // ---------------------------------------------------------------- the boss bar
+    // 3.14.4: a ServerBossEvent like Vihitor's (his name, the bounty on his head, fills as he wakes); /bossbar commands only
+    // without it. f.bar holds it. barTick(f) shows his health, barTick(f, share) a share of the bar (his entrance).
     let BAR = opt.bar || ('stodd:' + NAME.toLowerCase().replace(/[^a-z0-9_]/g, '_'))
-    K.barShow = (f, name, textColor, barColor) => {
-      let js = JSON.stringify({ text: name, color: textColor || 'gold', bold: true })
+    let COLORS = { pink: 'PINK', blue: 'BLUE', red: 'RED', green: 'GREEN', yellow: 'YELLOW', purple: 'PURPLE', white: 'WHITE' }
+    K.barShow = (f, name, textColor, barColor, sub) => {
+      let json = { text: name, color: textColor || 'gold', bold: true }
+      if (sub) json.extra = [{ text: '   ' + sub, color: 'yellow', bold: false }]
+      if (BossEvent != null && f.barCmd !== true) {
+        try {
+          let col = BarColor[COLORS[barColor] || 'RED']
+          if (f.bar == null) {
+            f.bar = new BossEvent(K.component(json), col, BarOverlay.NOTCHED_10)
+            try { f.bar.setDarkenScreen(!!opt.darken) } catch (e) { }
+            try { f.bar.setProgress(0) } catch (e) { }
+          } else {
+            try { f.bar.setName(K.component(json)) } catch (e) { }
+            try { f.bar.setColor(col) } catch (e) { }
+          }
+          return
+        } catch (e) { console.warn('[STODD] ' + NAME + ' boss bar: ' + e + ' - using /bossbar'); f.bar = null }
+      }
+      f.barCmd = true
+      let js = JSON.stringify(json)
       S.run(f.server, 'bossbar add ' + BAR + ' ' + js)
       S.run(f.server, 'bossbar set ' + BAR + ' name ' + js)
-      S.run(f.server, 'bossbar set ' + BAR + ' color ' + (barColor || 'red'))
+      S.run(f.server, 'bossbar set ' + BAR + ' color ' + (COLORS[barColor] ? barColor : 'red'))
       S.run(f.server, 'bossbar set ' + BAR + ' style notched_10')
       S.run(f.server, 'bossbar set ' + BAR + ' max 1000')
     }
-    K.barTick = f => {
+    let barNear = (f, p) => { try { let q = K.P(p); return K.hd(q, f.c) <= K.radius() + 30 && Math.abs(q.y - f.c.y) <= 64 } catch (e) { return false } }
+    K.barTick = (f, share) => {
       let v = 0
-      try { v = Math.round(1000 * Math.max(0, Number(f.boss.getHealth())) / f.max) } catch (e) { }
-      S.run(f.server, 'bossbar set ' + BAR + ' value ' + v)
+      if (typeof share === 'number') v = share
+      else { try { v = Number(f.boss.getHealth()) / f.max } catch (e) { } }
+      v = Math.max(0, Math.min(1, num(v, 0)))
+      if (f.bar != null) {
+        try {
+          f.bar.setProgress(v)
+          let near = {}
+          f.level.getPlayers().forEach(p => { if (barNear(f, p)) { near[S.uuidOf(p)] = true; f.bar.addPlayer(p) } })
+          let gone = []
+          f.bar.getPlayers().forEach(p => { if (!near[S.uuidOf(p)]) gone.push(p) })
+          gone.forEach(p => f.bar.removePlayer(p))
+        } catch (e) { S.log(NAME + ' bar ' + e) }
+        return
+      }
+      if (!f.barCmd) return
+      S.run(f.server, 'bossbar set ' + BAR + ' value ' + Math.round(1000 * v))
       S.run(f.server, 'bossbar set ' + BAR + ' players @a[x=' + Math.floor(f.c.x) + ',y=' + Math.floor(f.c.y - 30) + ',z=' + Math.floor(f.c.z) + ',distance=..' + Math.round(K.radius() + 30) + ']')
     }
-    K.barDrop = f => S.run(f.server, 'bossbar remove ' + BAR)
+    K.barDrop = f => {
+      if (f.bar != null) { try { f.bar.removeAllPlayers() } catch (e) { } f.bar = null }
+      if (f.barCmd) S.run(f.server, 'bossbar remove ' + BAR)
+      f.barCmd = false
+    }
+    // a /bossbar of an older version is kept in the world's save; take it away when the server starts
+    try { ServerEvents.loaded(event => { try { S.run(event.server, 'bossbar remove ' + BAR) } catch (e) { } }) } catch (e) { }
 
     // ---------------------------------------------------------------- moves
     // MOVES: { key: { phases: [1, 2], cd, weight, when(f) (optional), urgent (chosen before the rest once it can be), start(f, m) (false = not now), tick(f, m) -> true when done } }

@@ -64,7 +64,7 @@
   function nice(n) {
     n = Math.max(0, Math.floor(n))
     if (n < 1000) return n
-    let p = Math.pow(10, Math.floor(Math.log(n) / Math.LN10) - 2)
+    let p = Math.pow(10, Math.floor(Math.log(n) / 2.302585092994046) - 2)
     return Math.floor(n / p) * p
   }
   S.formatBerries = compact

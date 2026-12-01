@@ -28,7 +28,9 @@
       let kind = global.stoddKindOf ? global.stoddKindOf(t) : (t.id.indexOf('city') === 0 ? 'city' : 'dressed')
       let isCity = kind === 'city'
       // 3.12: a plain special type (the Nether and Ender isles) needs no city style or makeover
-      let on = !t.off && (kind === 'plain' ? true : isCity ? !!(cc.enabled && cc.styles && cc.styles[t.id]) : !!(mc.enabled && mc.themes && mc.themes[t.id]))
+      // 3.14.2: and a type whose mod is missing (requiresMod: 06_discover.js) is off here too, as it is in 40_islands.js -
+      // before, the generator still made Distortion or Aether isles without their mod, which the scripts called something else
+      let on = !t.off && !!active[t.id] && (kind === 'plain' ? true : isCity ? !!(cc.enabled && cc.styles && cc.styles[t.id]) : !!(mc.enabled && mc.themes && mc.themes[t.id]))
       bands.push({ id: t.id, lo: acc, hi: acc + t.chance, minOriginDistance: t.minOriginDistance == null ? null : t.minOriginDistance, on: on })
       acc += t.chance
     })

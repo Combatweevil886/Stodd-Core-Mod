@@ -22,6 +22,23 @@
   THEMES.forEach(t => { THEME[t.id] = t })
   S.themeOfNamespace = function (ns) { return NS_THEME[ns] || null }
 
+  // 3.14.2: the type of the dimension isle at (x, z) - an island type with a "biomes" list (the Nether, Ender, Twilight,
+  // Twilight Wilds, Aether, Blighted and Distortion isles) - exactly as the world generator gave it its biomes
+  // (IslandBiomes.typeAt, what the island biome layer asks), floating or not; null anywhere else, or without the Java side.
+  // Floating islands are otherwise only 'Sky' to the scripts, so the Aether and Blighted isles (always floating) were
+  // never treated as what they are.
+  let IslandBiomesJ = null, WorldsJ = null
+  try { IslandBiomesJ = Java.loadClass('stodd.core.gen.IslandBiomes'); WorldsJ = Java.loadClass('stodd.core.mc.Worlds') } catch (e) { }
+  S.dimIsleAt = function (level, x, z) {
+    if (IslandBiomesJ == null || WorldsJ == null || level == null) return null
+    try {
+      if (String(level.dimension).indexOf('minecraft:overworld') < 0 || IslandBiomesJ.lists().isEmpty()) return null
+      let T = WorldsJ.of(level)
+      let t = T == null || T.skyField == null ? null : IslandBiomesJ.typeAt(T.skyField, Math.floor(x), Math.floor(z))
+      return t == null ? null : String(t)
+    } catch (e) { return null }
+  }
+
   let ListTag = Java.loadClass('net.minecraft.nbt.ListTag')
   let StringTag = Java.loadClass('net.minecraft.nbt.StringTag')
   let MERGE = C.islandMergeRadius || 170, LINK = C.islandLinkRadius || 460, QUICK = 110
@@ -311,7 +328,7 @@
       let found = false
       for (let d = 16; d <= 48 && !found; d += 16) {
         for (let a = 0; a < 8 && !found; a++) {
-          let px = Math.round(x + d * Math.cos(a * Math.PI / 4)), pz = Math.round(z + d * Math.sin(a * Math.PI / 4))
+          let px = Math.round(x + d * Math.cos(a * 3.141592653589793 / 4)), pz = Math.round(z + d * Math.sin(a * 3.141592653589793 / 4))
           if (probe(px, pz) > 0) { cx = px; cz = pz; found = true }
         }
       }
@@ -405,7 +422,12 @@
     if (e.info != null) return e.info
     let r = regFor(level)
     let hn = hash3(e.x + 5, e.z - 9, r.seed ^ 0x1f3d5b79)
-    e.info = { theme: SKY_THEME, ocean: false, label: islandName(SKY_THEME, hn) + ' (' + SKY_THEME.name + ')', peakX: e.x, peakZ: e.z, key: e.key, sky: true, rad: e.rad }
+    // 3.14.2: a floating dimension isle (the Aether, Blighted and Ender isles always float) says what it is; its name stays
+    // the one the Log Pose gives it. `isle` is its type (theme stays Sky, so nothing else about sky islands changes).
+    let dim = S.dimIsleAt(level, e.x, e.z)
+    let isle = dim != null ? (THEME[dim] || null) : null
+    e.info = { theme: SKY_THEME, isle: isle, ocean: false, label: islandName(SKY_THEME, hn) + ' (' + (isle != null ? isle.name + ', floating' : SKY_THEME.name) + ')',
+      peakX: e.x, peakZ: e.z, key: e.key, sky: true, rad: e.rad }
     return e.info
   }
   // The sky island over (x, z) for a player / mob at height y, or null. Scans the 512-block cell the first time.
@@ -500,6 +522,15 @@
   S.allowedAt = function (level, x, z, ns, y) {
     let need = NS_THEME[ns]
     if (need == null) return true
+    // 3.14.2: on a dimension isle its own creatures are at home, floating or not (the Aether's and Aether Redux's on the
+    // Aether and Blighted isles, which always float: before, 'nothing themed on a sky island' turned every one of them
+    // away); anything else themed stays off it, as on any island
+    let dim = S.dimIsleAt(level, x, z)
+    if (dim != null) {
+      if (dim === need) return true
+      let dt = THEME[dim]
+      return !!(dt && dt.hosts && dt.hosts.indexOf(need) >= 0)
+    }
     // nothing themed spawns on a sky island
     if (y != null && y >= SKY_MIN_Y && S.skyIslandHere(level, Math.floor(x), y, Math.floor(z)) != null) return false
     let isl = S.islandAt(level, Math.floor(x), Math.floor(z))
@@ -560,7 +591,7 @@
     if (lastIsland.get(id) === key) return
     lastIsland.set(id, key)
     if (isl == null || isl.ocean) return
-    S.run(p.server, 'title ' + p.username + ' actionbar {"text":"Now entering ' + isl.label.replace(/"/g, '') + '","color":"' + isl.theme.color + '"}')
+    S.run(p.server, 'title ' + p.username + ' actionbar {"text":"Now entering ' + isl.label.replace(/"/g, '') + '","color":"' + (isl.isle || isl.theme).color + '"}')
   })
 
   // ---------------------------------------------------------------- the Java side

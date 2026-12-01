@@ -242,11 +242,16 @@ Their `tuning` (every knob, with its default, in the built-in files):
 * `drunken_captain`: `lastCallAt` (Last Call: his Conqueror's Haki and the red eye), `observation` / `observationLastCall`
   (the chance he sways out of a blow), `drunkDodge` / `drunkDamage` / `maxDrunk` (what each drink you give him in the fight
   does), `riposte`, `swigAt` / `swigHeal` / `swigBreak` (his flask), `boozeItems` (item ids) and `boozeWords` (a word in an
-  item id that makes it booze), `sleeper` (he snores in his chair until woken), `cooldownTicks`, `leaveAfterTicks`.
+  item id that makes it booze), `sleeper` (he snores in his chair until woken), `cooldownTicks`, `leaveAfterTicks`,
+  `intro` (3.14.4: his entrance - the rum, the hiccup, the roar and title card, the leap onto the deck; `false` wakes him
+  straight into the fight).
 * `ruined_sorcerer`: `venomDemonAt`, `brideTicks` / `brideCooldown` / `brideDamageTaken` (the Bride), `copyCap` /
   `copyPartial` (Copy), `armamentEvery` / `armamentTicks` / `armamentGuard` / `armamentDamage` (his Haki in bursts),
   `rct` / `rctAt` (reverse cursed technique), `speechCost`, `minions`, `wards` (false: the ring alone opens the coffin),
-  `wardWave`, `wardResetTicks`, `ringItem`, `cooldownTicks`, `leaveAfterTicks`.
+  `wardWave`, `wardResetTicks`, `ringItem`, `cooldownTicks`, `leaveAfterTicks`, `intro` (3.14.4: his entrance - soul fire
+  from the wards, the coffin bursting under lightning, his rise and title card; `false` skips it).
+* Both also take `music` (top level, as Vihitor's): the sound played on the music channel for the fight
+  (`minecraft:music.dragon` for the captain, `minecraft:music.nether.soul_sand_valley` for the sorcerer; `""` for none).
 
 ### `kind: "custom"`
 

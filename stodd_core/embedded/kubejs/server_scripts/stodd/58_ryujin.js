@@ -116,8 +116,8 @@
     try { e.setYRot(yaw) } catch (x) { }
     try { e.yBodyRot = yaw; e.yHeadRot = yaw } catch (x) { }
   }
-  function face(e, to) { let b = P(e); faceYaw(e, Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / Math.PI) }
-  function lookVec(e) { let y = Number(e.getYRot()) * Math.PI / 180; return { x: -Math.sin(y), z: Math.cos(y) } }
+  function face(e, to) { let b = P(e); faceYaw(e, Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / 3.141592653589793) }
+  function lookVec(e) { let y = Number(e.getYRot()) * 3.141592653589793 / 180; return { x: -Math.sin(y), z: Math.cos(y) } }
   function hasHaki(p) { try { let eff = effectOf('trueprimepiecetwo:busohaki'); return eff != null && p.hasEffect(eff) } catch (x) { return false } }
 
   // ------------------------------------------------------------------ the fight
@@ -516,7 +516,7 @@
       let q = P(p), dx = q.x - b.x, dz = q.z - b.z, d = Math.sqrt(dx * dx + dz * dz)
       if (d > range || Math.abs(q.y - b.y) > 12) return
       let dot = d < 0.01 ? 1 : (dx * l.x + dz * l.z) / d
-      if (Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI <= deg / 2) fn(p, d)
+      if (Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / 3.141592653589793 <= deg / 2) fn(p, d)
     })
   }
   function within(f, at, r, fn) { players(f).forEach(p => { let d = d3(P(p), at); if (d <= r) fn(p, d) }) }
@@ -547,7 +547,7 @@
         if (m.t === 18) {
           let b = P(f.boss), r = f.phase === 2 ? 11 : 9
           within(f, b, r, p => { hit(f, p, f.phase === 2 ? 30 : 22, { ryuo: true }); away(b, p, 1.3, 0.9) })
-          for (let a = 0; a < 360; a += 30) part(f, 'minecraft:explosion', { x: b.x + Math.cos(a * Math.PI / 180) * r * 0.6, y: b.y + 0.5, z: b.z + Math.sin(a * Math.PI / 180) * r * 0.6 }, 0.5, 0.2, 0.5, 0, 1)
+          for (let a = 0; a < 360; a += 30) part(f, 'minecraft:explosion', { x: b.x + Math.cos(a * 3.141592653589793 / 180) * r * 0.6, y: b.y + 0.5, z: b.z + Math.sin(a * 3.141592653589793 / 180) * r * 0.6 }, 0.5, 0.2, 0.5, 0, 1)
           if (f.phase === 2) { part(f, 'minecraft:electric_spark', b, r / 2, 2, r / 2, 0.4, 200); sound(f, 'minecraft:entity.lightning_bolt.thunder', b, 4, 1.2) }
           sound(f, 'minecraft:entity.generic.explode', b, 4, 0.6)
         }
@@ -558,7 +558,7 @@
         if (m.t % 12 === 0 && m.t <= 24) {
           let p = pick(players(f))
           if (p != null) {
-            let q = P(p), y = Number(p.getYRot()) * Math.PI / 180
+            let q = P(p), y = Number(p.getYRot()) * 3.141592653589793 / 180
             let to = { x: q.x + Math.sin(y) * 3, y: q.y, z: q.z - Math.cos(y) * 3 }
             line(f, P(f.boss), to, 2, a => part(f, 'minecraft:electric_spark', { x: a.x, y: a.y + 4, z: a.z }, 0.6, 2, 0.6, 0, 6))
             try { f.boss.teleportTo(to.x, to.y, to.z) } catch (e) { }
@@ -681,7 +681,7 @@
     tatsumaki: { phases: [3], cd: 220, weight: 2, start: (f, m) => { pose(f, 'SITTING'); say(f, '[' + R.name + '] "Tatsumaki!"', 'white'); sound(f, 'minecraft:item.elytra.flying', P(f.boss), 4, 0.5) },
       tick: (f, m) => {
         let b = P(f.boss)
-        if (m.t % 2 === 0) for (let k = 0; k < 3; k++) { let a = (m.t * 18 + k * 120) * Math.PI / 180, r = 4 + (m.t % 20) / 2; part(f, 'minecraft:cloud', { x: b.x + Math.cos(a) * r, y: b.y - 4 + (m.t % 20), z: b.z + Math.sin(a) * r }, 0.3, 0.3, 0.3, 0.02, 4) }
+        if (m.t % 2 === 0) for (let k = 0; k < 3; k++) { let a = (m.t * 18 + k * 120) * 3.141592653589793 / 180, r = 4 + (m.t % 20) / 2; part(f, 'minecraft:cloud', { x: b.x + Math.cos(a) * r, y: b.y - 4 + (m.t % 20), z: b.z + Math.sin(a) * r }, 0.3, 0.3, 0.3, 0.02, 4) }
         within(f, b, 18, p => {
           let q = P(p), dx = b.x - q.x, dz = b.z - q.z, d = Math.sqrt(dx * dx + dz * dz) || 1
           push(p, dx / d * 0.25 - dz / d * 0.35, 0.18, dz / d * 0.25 + dx / d * 0.35)
@@ -742,7 +742,7 @@
         let b = P(f.boss)
         if (m.t < 30 && m.t % 3 === 0) {
           part(f, 'minecraft:dust 0.1 0 0 3', { x: b.x, y: b.y + 5, z: b.z }, 4, 4, 4, 0, 30)
-          let a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 20
+          let a = Math.random() * 3.141592653589793 * 2, r = 6 + Math.random() * 20
           line(f, { x: b.x, y: b.y + 8, z: b.z }, { x: b.x + Math.cos(a) * r, y: b.y, z: b.z + Math.sin(a) * r }, 1.2, q => part(f, 'minecraft:dust 0.05 0 0 1.6', q, 0.1, 0.1, 0.1, 0, 1))
         }
         if (m.t === 30) {
@@ -753,7 +753,7 @@
             run(f, 'photon fx photon:conqhakiimpactt entity ' + S.uuidOf(p) + ' 0 1 0 0 0 0 0 false true')
           })
           faint(f, b, 40)
-          for (let k = 0; k < 8; k++) { let a = k * Math.PI / 4; part(f, 'minecraft:electric_spark', { x: b.x + Math.cos(a) * 10, y: b.y + 2, z: b.z + Math.sin(a) * 10 }, 1, 3, 1, 0.5, 30) }
+          for (let k = 0; k < 8; k++) { let a = k * 3.141592653589793 / 4; part(f, 'minecraft:electric_spark', { x: b.x + Math.cos(a) * 10, y: b.y + 2, z: b.z + Math.sin(a) * 10 }, 1, 3, 1, 0.5, 30) }
           part(f, 'minecraft:explosion_emitter', { x: b.x, y: b.y + 3, z: b.z }, 0, 0, 0, 0, 1)
           sound(f, 'minecraft:entity.lightning_bolt.thunder', b, 5, 0.6)
           run(f, 'photon fx photon:conqred entity ' + S.uuidOf(f.boss) + ' 0 4 0 0 0 0 0 false true')
@@ -782,7 +782,7 @@
           within(f, at, 12, p => { if (d3(P(p), at) > 4) { hit(f, p, 12, { ryuo: true }); away(at, p, 1.4, 0.6) } })
           line(f, at, { x: at.x, y: at.y + 60, z: at.z }, 1.5, q => part(f, 'minecraft:dust 0.1 0 0 3', q, 0.4, 0.4, 0.4, 0, 3))
           line(f, at, { x: at.x, y: at.y + 60, z: at.z }, 4, q => part(f, 'minecraft:electric_spark', q, 1, 1, 1, 0.5, 8))
-          for (let a = 0; a < 360; a += 24) part(f, 'minecraft:explosion', { x: at.x + Math.cos(a * Math.PI / 180) * 6, y: at.y + 0.5, z: at.z + Math.sin(a * Math.PI / 180) * 6 }, 0.4, 0.2, 0.4, 0, 1)
+          for (let a = 0; a < 360; a += 24) part(f, 'minecraft:explosion', { x: at.x + Math.cos(a * 3.141592653589793 / 180) * 6, y: at.y + 0.5, z: at.z + Math.sin(a * 3.141592653589793 / 180) * 6 }, 0.4, 0.2, 0.4, 0, 1)
           sound(f, 'minecraft:entity.lightning_bolt.thunder', at, 5, 0.5)
           sound(f, 'minecraft:entity.generic.explode', at, 4, 0.5)
         }
@@ -796,7 +796,7 @@
         say(f, '[' + R.name + '] "Burn in the fire under the sea."', 'dark_red')
       },
       tick: (f, m) => {
-        if (m.t < 24 && m.t % 3 === 0) m.at.forEach(a => { for (let k = 0; k < 12; k++) { let t = k * Math.PI / 6; part(f, 'minecraft:soul_fire_flame', { x: a.x + Math.cos(t) * 2.2, y: a.y + 0.1, z: a.z + Math.sin(t) * 2.2 }, 0, 0, 0, 0, 1) } })
+        if (m.t < 24 && m.t % 3 === 0) m.at.forEach(a => { for (let k = 0; k < 12; k++) { let t = k * 3.141592653589793 / 6; part(f, 'minecraft:soul_fire_flame', { x: a.x + Math.cos(t) * 2.2, y: a.y + 0.1, z: a.z + Math.sin(t) * 2.2 }, 0, 0, 0, 0, 1) } })
         if (m.t === 24) m.at.forEach(a => {
           for (let y = 0; y < 8; y++) part(f, 'minecraft:soul_fire_flame', { x: a.x, y: a.y + y, z: a.z }, 0.8, 0.4, 0.8, 0.05, 14)
           part(f, 'minecraft:lava', a, 1, 0.2, 1, 0, 6)
@@ -816,7 +816,7 @@
           if (!alive(p)) return
           let q = P(p)
           if (m.t <= 40) {
-            if (m.t % 4 === 0) for (let k = 0; k < 4; k++) { let a = k * Math.PI / 2 + m.t * 0.1; line(f, { x: q.x + Math.cos(a) * 3, y: q.y, z: q.z + Math.sin(a) * 3 }, { x: q.x, y: q.y + 1.2, z: q.z }, 0.5, c => part(f, 'minecraft:dust 0.35 0.35 0.4 1', c, 0, 0, 0, 0, 1)) }
+            if (m.t % 4 === 0) for (let k = 0; k < 4; k++) { let a = k * 3.141592653589793 / 2 + m.t * 0.1; line(f, { x: q.x + Math.cos(a) * 3, y: q.y, z: q.z + Math.sin(a) * 3 }, { x: q.x, y: q.y + 1.2, z: q.z }, 0.5, c => part(f, 'minecraft:dust 0.35 0.35 0.4 1', c, 0, 0, 0, 0, 1)) }
             if (m.t % 10 === 0) { effect(p, 'minecraft:slowness', 14, 10); effect(p, 'minecraft:jump_boost', 14, 250) }
             if (m.t === 2) p.setStatusMessage(Text.darkGray('Chains of the abyss hold you fast'))
           }
@@ -858,7 +858,7 @@
         if (m.t === 20) {
           let b = P(f.boss), n = Math.min(8 - damnedNear(f), 3 + players(f).length)
           for (let i = 0; i < n; i++) {
-            let a = i * 2 * Math.PI / n, at = { x: b.x + Math.cos(a) * 7, y: b.y + 0.5, z: b.z + Math.sin(a) * 7 }
+            let a = i * 2 * 3.141592653589793 / n, at = { x: b.x + Math.cos(a) * 7, y: b.y + 0.5, z: b.z + Math.sin(a) * 7 }
             let id = i % 2 ? 'minecraft:vex' : 'minecraft:wither_skeleton'
             run(f, 'summon ' + id + ' ' + f1(at.x) + ' ' + f1(at.y) + ' ' + f1(at.z) + ' {Tags:["stodd_ryujin_damned","stodd_allow"],ForgeData:{stodd_allow:1b},PersistenceRequired:1b,CustomName:\'{"text":"Damned Soul","color":"dark_red"}\'' + (id === 'minecraft:wither_skeleton' ? ',HandItems:[{id:"minecraft:netherite_sword",Count:1b},{}]' : '') + '}')
             part(f, 'minecraft:soul_fire_flame', at, 0.4, 1, 0.4, 0.05, 20)
@@ -874,7 +874,7 @@
       },
       tick: (f, m) => {
         if (m.t < 60 && m.t % 4 === 0) {
-          for (let i = 0; i < 24; i++) { let u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s2 = Math.sqrt(1 - u * u), r = 2 + m.t / 15
+          for (let i = 0; i < 24; i++) { let u = Math.random() * 2 - 1, th = Math.random() * 3.141592653589793 * 2, s2 = Math.sqrt(1 - u * u), r = 2 + m.t / 15
             part(f, i % 3 ? 'minecraft:dust 0.05 0 0 3' : 'minecraft:flame', { x: m.sun.x + r * s2 * Math.cos(th), y: m.sun.y + r * u, z: m.sun.z + r * s2 * Math.sin(th) }, 0, 0, 0, 0, 1) }
         }
         if (m.t === 60) { m.at = []; players(f).forEach(p => { let q = P(p); m.at.push(q); for (let i = 0; i < 2; i++) m.at.push({ x: q.x + (Math.random() - 0.5) * 12, y: q.y, z: q.z + (Math.random() - 0.5) * 12 }) }) }
@@ -963,7 +963,7 @@
     let dx = target.x - b.x, dy = target.y - b.y, dz = target.z - b.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
     let sp = Math.min(0.7, d * 0.08)
     try { f.boss.setDeltaMovement(new Vec3(dx / d * sp, dy / d * sp, dz / d * sp)) } catch (e) { }
-    if (f.move == null) faceYaw(f.boss, Math.atan2(-dx, dz) * 180 / Math.PI)
+    if (f.move == null) faceYaw(f.boss, Math.atan2(-dx, dz) * 180 / 3.141592653589793)
     try { f.boss.setNoGravity(true) } catch (e) { }
     try { f.boss.getNavigation().stop() } catch (e) { }
   }
@@ -1077,7 +1077,7 @@
       if (useJJK && f.voidTry !== false) return       // his own domain is still opening: no sure hit before it stands
       if (f.t % 10 === 0) {
         for (let i = 0; i < 40; i++) {
-          let u = Math.random() * 2 - 1, th = Math.random() * 2 * Math.PI, sq = Math.sqrt(1 - u * u)
+          let u = Math.random() * 2 - 1, th = Math.random() * 2 * 3.141592653589793, sq = Math.sqrt(1 - u * u)
           part(f, i % 3 === 0 ? 'minecraft:end_rod' : 'minecraft:squid_ink', { x: c.x + r * sq * Math.cos(th), y: c.y + Math.abs(r * u) * 0.6, z: c.z + r * sq * Math.sin(th) }, 0.2, 0.2, 0.2, 0, 1)
         }
       }

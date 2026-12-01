@@ -8,6 +8,8 @@
 //   /stodd locate wreck           the Captain's Wreck (Road II)      /stodd locate castle      the Ruined Castle (Road I)
 //   /stodd locate ember|sakura|ruins|crystal|skull|onepiece|jujutsu|cyberpunk|arcane|wild
 //   /stodd locate island          nearest island of any kind
+//   /stodd locate nether|end|twilight|twilight_wilds|aether|blight|distortion   the dimension isles (3.14; the floating
+//                                 Ender, Aether and Blighted isles are found up in the sky since 3.14.2)
 //   /stodd locate <what> list     the nearest five          /stodd locate <what> tp    (operators) teleport there
 //   /stodd locate            lists what can be searched for
 //
@@ -45,18 +47,31 @@
     if (live.length === 0) delete TARGETS[k]
     else t.themes = live
   })
+  // 3.14.2: a target with a type that floats by its file (the Ender, Aether and Blighted isles: elevation sky > 0) is also
+  // looked for among the floating islands, where those isles are
+  function floats(id) {
+    let th = S.themeById ? S.themeById(id) : null
+    let el = th != null ? th.elevation : null
+    return el != null && typeof el === 'object' && Number(el.sky) > 0
+  }
+  Object.keys(TARGETS).forEach(k => { let t = TARGETS[k]; if (t.themes != null && t.themes.some(floats)) t.lifts = true })
   S.locateTargets = TARGETS
 
   function test(level, e, t) {
     if (t.temple) return !!e.sky && S.templeAt(level, e) != null
     if (t.sky) return !!e.sky
-    if (e.sky) return false
+    if (e.sky) {
+      // 3.14.2: a floating dimension isle is found by its type (40_islands.js: S.skyInfo's isle)
+      if (t.themes == null || !t.lifts) return false
+      let si = S.islandInfo(level, e)
+      return si != null && si.isle != null && t.themes.indexOf(si.isle.id) >= 0
+    }
     if (t.themes == null) return true
     let info = S.islandInfo(level, e)
     return info != null && !info.ocean && t.themes.indexOf(info.theme.id) >= 0
   }
   function bearing(dx, dz) {
-    let a = Math.atan2(dx, -dz) * 180 / Math.PI
+    let a = Math.atan2(dx, -dz) * 180 / 3.141592653589793
     return DIRS[((Math.round(a / 45) % 8) + 8) % 8]
   }
 
@@ -147,7 +162,7 @@
       job.ri++
       return
     }
-    let res = S.islandsNear(job.level, job.x, job.z, R, job.t.sky ? 1 : CELLS, job.t.sky)
+    let res = S.islandsNear(job.level, job.x, job.z, R, job.t.sky ? 1 : CELLS, job.t.sky || !!job.t.lifts)
     if (!res.complete) return
     let found = res.list.filter(it => test(job.level, it.e, job.t))
     if (found.length >= job.want || job.ri >= RADII.length - 1) { finish(p, job, found); return }
