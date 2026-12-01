@@ -33,6 +33,9 @@ MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.clas
 $J java $ASMX -cp "$TMP/patch" McRefCheck "$TREE" "$DEV/tools/mc_names_verified.txt" $MINE || { echo "BUILD FAILED: a Minecraft name in stodd_dev/stubs is not one the jar already uses"; exit 1; }
 $J javac -nowarn -cp "$TREE" -d "$TMP/t" "$DEV"/test/*.java
 
+echo "== META-INF/mods.toml (4.0.1: one jar, several mods, one load order)"
+python3 "$DEV/tools/check_mods_toml.py" "$TREE/META-INF/mods.toml" || FAIL=1
+
 echo "== the built-in content definitions"
 $J java -cp "$TMP/t:$TREE" Dump "$TMP/empty-root" report 2>/dev/null | head -1
 $J java -cp "$TMP/t:$TREE" Dump > "$TMP/builtin.json"

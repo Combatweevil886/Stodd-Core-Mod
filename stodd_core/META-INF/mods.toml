@@ -5,7 +5,7 @@ issueTrackerURL=""
 
 [[mods]]
 modId="stodd_core"
-version="4.0.0"
+version="4.0.1"
 displayName="STODD Core"
 logoFile="logo.png"
 authors="STODD team"
@@ -115,6 +115,9 @@ description='''Project: Edgerunner implants for the Ripperdoc, so a Cyberware Us
 Palladium circuits and the rarest vanilla materials, and rare implants that are only ever found in chests.
 Built into STODD Core since 4.0. Settings: config/stodd/chrome.json.'''
 
+# 4.0.1: one jar is ONE mod file to Forge, so every entry's ordering counts for the whole file. Only
+# stodd_core orders itself (BEFORE kubejs / survivalisland, AFTER curios); the built-in mods use NONE, or
+# Forge finds a cycle (4.0.0: stodd_chrome AFTER kubejs against stodd_core BEFORE kubejs) and stops at load.
 [[dependencies.stodd_chrome]]
     modId="forge"
     mandatory=true
@@ -126,19 +129,19 @@ Built into STODD Core since 4.0. Settings: config/stodd/chrome.json.'''
     modId="project_edgerunner"
     mandatory=false
     versionRange="[1.1.2,)"
-    ordering="AFTER"
+    ordering="NONE"
     side="BOTH"
 [[dependencies.stodd_chrome]]
     modId="palladium"
     mandatory=false
     versionRange="[4.4.0,)"
-    ordering="AFTER"
+    ordering="NONE"
     side="BOTH"
 [[dependencies.stodd_chrome]]
     modId="kubejs"
     mandatory=false
     versionRange="[2001.6,)"
-    ordering="AFTER"
+    ordering="NONE"
     side="BOTH"
 
 [[mods]]
@@ -165,17 +168,17 @@ since 4.0; it switches itself off when Eureka! Ships is not installed.
     modId="valkyrienskies"
     mandatory=false
     versionRange="[2.4.0,)"
-    ordering="AFTER"
+    ordering="NONE"
     side="BOTH"
 [[dependencies.smoothsailing]]
     modId="vs_eureka"
     mandatory=false
     versionRange="[1.6.0,)"
-    ordering="AFTER"
+    ordering="NONE"
     side="BOTH"
 [[dependencies.smoothsailing]]
     modId="eurekatweaks"
     mandatory=false
     versionRange="[1.0,)"
-    ordering="AFTER"
+    ordering="NONE"
     side="BOTH"
