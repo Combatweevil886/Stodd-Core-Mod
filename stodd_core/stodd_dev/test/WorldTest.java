@@ -250,8 +250,12 @@ public class WorldTest {
         check(caps != null && "aether:aether_grass_block[double_drops=true]".equals(caps.get("minecraft:grass_block")), "the cloudcaps on a Blighted isle keep the type's Aether grass: " + caps);
         check(g.get("twilightforest:thornlands") != null && "twilightforest:deadrock".equals(g.get("twilightforest:thornlands").get("minecraft:stone"))
             && Integer.valueOf(64).equals(g.get("twilightforest:thornlands").get("depth")), "the thornlands are deadrock");
-        check(!g.containsKey("twilightforest:dark_forest") && !g.containsKey("twilightforest:forest") && !g.containsKey("minecraft:crimson_forest"),
-            "biomes with nothing to swap are left alone (the Dark Forest, the Twilight Isle, the Nether)");
+        check(!g.containsKey("twilightforest:dark_forest") && !g.containsKey("twilightforest:forest"),
+            "biomes with nothing to swap are left alone (the Dark Forest, the Twilight Isle)");
+        // 4.0: the Nether isle's ground: water becomes lava, with a magma barrier where it would touch the sea
+        check(g.get("minecraft:crimson_forest") != null && "minecraft:lava".equals(g.get("minecraft:crimson_forest").get("minecraft:water"))
+            && "minecraft:magma_block".equals(g.get("minecraft:crimson_forest").get("barrier")),
+            "a Nether isle's water is lava, with a magma barrier: " + g.get("minecraft:crimson_forest"));
         check("threateningly_mobs:cursed_clump".equals(g.get("threateningly_mobs:cursed_nest").get("minecraft:grass_block"))
             && "threateningly_mobs:orderless_stone".equals(g.get("threateningly_mobs:distortion_land").get("minecraft:stone")), "the Distortion's ground");
         int n = 6, changes = 0;

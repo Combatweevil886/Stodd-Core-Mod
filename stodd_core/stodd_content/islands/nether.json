@@ -1,6 +1,9 @@
 // Nether Isle (STODD Core 3.12): a whole island of Nether biomes - the vanilla five and the pack's modded ones
 // (Better Nether, Biomes O' Plenty, Jaden's Nether Expansion) - with their plants, mobs and structures (fortresses,
 // bastions, nether fossils), on netherrack, nylium, soul sand and basalt. On the ground, in the sea like any island.
+// 4.0: every fluid on the island is lava ("ground" swaps water for lava as the island is made), and where that lava
+// would touch the sea it becomes a magma block instead ("barrier"): a rim of bubbling magma keeps the lava rivers
+// from the water.
 // "biomes": any biome ids (missing ones are left out); "climate" is what the island has if the biome layer is off.
 //
 // Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
@@ -57,5 +60,16 @@
     "netherexp:black_ice_glaciers",
     "netherexp:exhaust_mire",
     "netherexp:sorrowsquash_pastures"
-  ]
+  ],
+  "ground": {
+    "depth": 96,
+    "minecraft:water": "minecraft:lava",
+    "minecraft:seagrass": "minecraft:lava",
+    "minecraft:tall_seagrass": "minecraft:lava",
+    "minecraft:kelp": "minecraft:lava",
+    "minecraft:kelp_plant": "minecraft:lava",
+    "minecraft:ice": "minecraft:lava",
+    "minecraft:packed_ice": "minecraft:netherrack",
+    "barrier": "minecraft:magma_block"
+  }
 }

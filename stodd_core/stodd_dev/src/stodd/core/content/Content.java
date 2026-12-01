@@ -773,6 +773,8 @@ public final class Content {
                 String k = e.getKey();
                 Object v = e.getValue();
                 if (k.equals("depth")) { if (!(v instanceof Number)) bad = "depth should be a number of blocks"; continue; }
+                // 4.0: the block put where a fluid the ground swapped in (lava for water) would touch water
+                if (k.equals("barrier")) { if (!(v instanceof String) || !blockSpec((String) v)) bad = "barrier should be a block id"; continue; }
                 if (k.equals("biomes")) {
                     if (!(v instanceof Map)) { bad = "biomes should map a biome id to its own blocks"; continue; }
                     for (Map.Entry<String, Object> b : asMap(v).entrySet()) {
