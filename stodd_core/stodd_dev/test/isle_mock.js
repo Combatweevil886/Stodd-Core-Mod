@@ -272,6 +272,17 @@ check(S40.allowedAt(lv40, AE.px, AE.pz, 'minecraft', minY + 15) === true, 'ungat
   check(Math.abs(kept / N - share) < 0.03, 'an Ender Isle keeps about 30% of its natural spawns: ' + (kept / N))
   check(keptPlain === N && keptAe === N, 'an ordinary island and the Aether Isle (not listed) keep every one: ' + keptPlain + ', ' + keptAe)
 }
+// 4.0: a mixed isle's name in two colours ("colors"), any other in its type's colour
+{
+  const j1 = JSON.parse(S40.enteringJson({ label: 'Brimstone Void (Riftwar Isle)', theme: { color: 'red', colors: ['red', 'dark_purple'] } }))
+  check(Array.isArray(j1) && j1[1].text === 'Brimstone' && j1[1].color === 'red' && j1[2].text === ' Void (Riftwar Isle)' && j1[2].color === 'dark_purple',
+    'a mixed isle\'s name: first word in the first colour, the rest in the second: ' + JSON.stringify(j1))
+  const j2 = JSON.parse(S40.enteringJson({ label: 'Hellforge (Nether Isle)', theme: { color: 'red' } }))
+  check(j2.text === 'Now entering Hellforge (Nether Isle)' && j2.color === 'red', 'an ordinary island keeps one colour')
+  const mixed = cfg.islandThemes.filter(t => /^mixed_/.test(t.id))
+  check(mixed.length === 3 && mixed.every(t => t.bossShare === 0.7 && t.colors.length === 2),
+    'the three mixed isle types reach the scripts with their two colours and a 70% boss share: ' + mixed.map(t => t.id))
+}
 // the floating isles' names
 const skyEntry = i => ({ x: i.cx, z: i.cz, rad: i.r, sky: true, key: 'sky:' + i.cx + ',' + i.cz, info: null })
 const ai = S40.skyInfo(lv40, skyEntry(AE)), pi = S40.skyInfo(lv40, skyEntry(PLAIN)), ei = S40.skyInfo(lv40, skyEntry(EN))

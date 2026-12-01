@@ -540,6 +540,19 @@
     return !!(isl.theme.hosts && isl.theme.hosts.indexOf(need) >= 0)
   }
 
+  // 4.0: "Now entering <name>" as a JSON text; a mixed isle (its type has "colors": [first, second]) has its name's first
+  // word in the first dimension's colour and the rest in the second's
+  S.enteringJson = function (isl) {
+    let th = isl.isle || isl.theme || {}
+    let label = String(isl.label || '').replace(/["\\]/g, '')
+    let cs = th.colors
+    if (cs != null && cs.length >= 2) {
+      let sp = label.indexOf(' ')
+      if (sp > 0) return '[{"text":"Now entering ","color":"gray"},{"text":"' + label.substring(0, sp) + '","color":"' + cs[0] + '"},{"text":"' + label.substring(sp) + '","color":"' + cs[1] + '"}]'
+    }
+    return '{"text":"Now entering ' + label + '","color":"' + (th.color || 'white') + '"}'
+  }
+
   // 4.0: fewer natural spawns on the dimension isles (dimensions.isleSpawnShare, by type: the End's packs of endermen
   // were a crowd on a small island), and no more than dimensions.isleMonsterCap monsters near a new one. True = cancel.
   let MonsterJ = null, AABBJ = null
@@ -619,7 +632,7 @@
     if (lastIsland.get(id) === key) return
     lastIsland.set(id, key)
     if (isl == null || isl.ocean) return
-    S.run(p.server, 'title ' + p.username + ' actionbar {"text":"Now entering ' + isl.label.replace(/"/g, '') + '","color":"' + (isl.isle || isl.theme).color + '"}')
+    S.run(p.server, 'title ' + p.username + ' actionbar ' + S.enteringJson(isl))
   })
 
   // ---------------------------------------------------------------- the Java side

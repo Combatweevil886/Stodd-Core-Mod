@@ -621,7 +621,7 @@ public final class Content {
     static void fields(String key, String... names) { FIELDS.put(key, new LinkedHashSet<>(Arrays.asList(names))); }
     static {
         String[] common = {"id", "order", "kind", "enabled", "name", "color", "weight", "share", "minDistance", "requiresMod", "mobs",
-            "elevation", "names", "waystone", "locate", "hidden", "templates"};
+            "elevation", "names", "waystone", "locate", "hidden", "templates", "colors", "bossShare"};
         fields("island.plain", concat(common, "city", "biome", "foundation", "climate", "biomes", "ground"));
         fields("island.dressed", concat(common, "biome", "foundation", "paint", "landmarks", "city", "climate"));
         fields("island.city", concat(common, "biome", "foundation", "city", "landmarks", "paint"));
@@ -918,6 +918,10 @@ public final class Content {
             if (mobs.get("alsoFrom") instanceof List) put(pre + "hosts", mobs.get("alsoFrom"), "islands", id, "mobs.alsoFrom");
             if (t.get("minDistance") != null) put(pre + "minOriginDistance", t.get("minDistance"), "islands", id, "minDistance");
             if (bool(t.get("hidden"), false)) put(pre + "hidden", true, "islands", id, "hidden");
+            // 4.0: a two-coloured name (the mixed isles: first word in the first colour, the rest in the second) and
+            // the share of its islands with a roaming boss (64_route_bosses.js; else bosses.roamShare)
+            if (t.get("colors") instanceof List) put(pre + "colors", t.get("colors"), "islands", id, "colors");
+            if (t.get("bossShare") instanceof Number) put(pre + "bossShare", t.get("bossShare"), "islands", id, "bossShare");
             e.put("kind", kind);
             if (!on) e.put("off", true);
             Object el = t.get("elevation");

@@ -293,6 +293,36 @@
       "hidden": false,
       "active": true,
       "minOriginDistance": 3000
+    },
+    {
+      "id": "mixed_nether_end",
+      "name": "Riftwar Isle",
+      "color": "red",
+      "weight": 0,
+      "chance": 0.06,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 75000
+    },
+    {
+      "id": "mixed_twilight_aether",
+      "name": "Duskheaven Isle",
+      "color": "dark_green",
+      "weight": 0,
+      "chance": 0.06,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 75000
+    },
+    {
+      "id": "mixed_nether_twilight",
+      "name": "Emberdusk Isle",
+      "color": "red",
+      "weight": 0,
+      "chance": 0.06,
+      "hidden": false,
+      "active": true,
+      "minOriginDistance": 75000
     }
   ],
   "bands": [
@@ -406,6 +436,27 @@
       "lo": 0.3337500000000001,
       "hi": 0.3457500000000001,
       "minOriginDistance": 3000,
+      "on": true
+    },
+    {
+      "id": "mixed_nether_end",
+      "lo": 0.3457500000000001,
+      "hi": 0.4057500000000001,
+      "minOriginDistance": 75000,
+      "on": true
+    },
+    {
+      "id": "mixed_twilight_aether",
+      "lo": 0.4057500000000001,
+      "hi": 0.4657500000000001,
+      "minOriginDistance": 75000,
+      "on": true
+    },
+    {
+      "id": "mixed_nether_twilight",
+      "lo": 0.4657500000000001,
+      "hi": 0.5257500000000002,
+      "minOriginDistance": 75000,
       "on": true
     }
   ],
@@ -642,6 +693,30 @@
       "Frosting",
       "Peppermint",
       "Gingerbread"
+    ],
+    "mixed_nether_end": [
+      "Brimstone Void",
+      "Cinder Chorus",
+      "Inferno Starfall",
+      "Ashen Purpur",
+      "Magma Endhold",
+      "Hellfire Shulk"
+    ],
+    "mixed_twilight_aether": [
+      "Twilight Skyroot",
+      "Dusk Ambrosia",
+      "Hollow Aerglow",
+      "Mire Cloudrest",
+      "Thorn Zanite",
+      "Glade Holystone"
+    ],
+    "mixed_nether_twilight": [
+      "Ember Thornwild",
+      "Cinder Darkwood",
+      "Crimson Fenmire",
+      "Ash Highmoor",
+      "Soul Glade",
+      "Blaze Rimeglade"
     ],
     "sky": [
       "Drift",
@@ -1858,6 +1933,9 @@
       "ac_abyssal": "waystones:deepslate_waystone",
       "ac_forlorn": "waystones:blackstone_waystone",
       "ac_candy": "waystones:sandy_waystone",
+      "mixed_nether_end": "waystones:blackstone_waystone",
+      "mixed_twilight_aether": "waystones:mossy_waystone",
+      "mixed_nether_twilight": "waystones:blackstone_waystone",
       "sky": "waystones:waystone",
       "deep": "waystones:deepslate_waystone"
     }
