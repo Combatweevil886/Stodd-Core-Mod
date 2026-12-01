@@ -1,0 +1,41 @@
+{
+  "type": "palladium:item_tailoring",
+  "title": {
+    "translate": "tailoring.stodd_chrome.bone_lace_frame"
+  },
+  "tool": {
+    "item": "project_edgerunner:soldering_iron"
+  },
+  "tool_icon": "project_edgerunner:item/soldering_iron_tool_icon_bw",
+  "category": "project_edgerunner:cyberware_tailoring",
+  "requires_unlocking": false,
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "project_edgerunner:skeletal_anchor_t1"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "project_edgerunner:hollow_lattice_t2"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "palladium:titanium_ingot"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:bone_block"
+      },
+      "count": 4
+    }
+  ],
+  "results": {
+    "chest": "stodd_chrome:bone_lace_frame"
+  }
+}

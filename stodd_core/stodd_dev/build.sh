@@ -13,17 +13,21 @@ trap 'rm -rf "$TMP"' EXIT
 SCRIPTS="$TREE/embedded/kubejs/server_scripts/stodd"
 FAIL=0
 
-echo "== compiling stodd.core.content, the ground tidier (gen/Smooth, mc/Tidy against stodd_dev/stubs), the Log Pose hook, Patch392 to Patch397"
-$J javac -nowarn --release 17 -cp "$TREE" -d "$TREE" "$DEV"/src/stodd/core/content/*.java "$DEV"/src/stodd/core/gen/*.java
+echo "== compiling stodd.core.content, stodd.core.bundle (4.0), STODD Chrome's @Mod, the ground tidier (gen/Smooth, mc/Tidy against stodd_dev/stubs), the Log Pose hook, Patch392 to Patch397"
+$J javac -nowarn --release 17 -cp "$TREE" -d "$TREE" "$DEV"/src/stodd/core/content/*.java "$DEV"/src/stodd/core/gen/*.java "$DEV"/src/stodd/core/bundle/*.java
 $J javac -nowarn --release 17 -d "$TMP/stubs" $(find "$DEV/stubs" -name '*.java')
+# 4.0: the mods built in - STODD Chrome's @Mod (against the stub of Forge's @Mod) and Eureka: Smooth Sailing (prebuilt classes in
+# com/combatweevil886/, from smoothsailing-1.0.0.jar; PatchSmoothGate switches it off without Eureka! Ships)
+$J javac -nowarn --release 17 -cp "$TMP/stubs:$TREE" -d "$TREE" "$DEV"/chrome/src/stodd/chrome/*.java
 $J javac -nowarn --release 17 -cp "$TMP/stubs:$TREE" -d "$TREE" "$DEV"/src/stodd/core/mc/*.java
 ASMX="--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree.analysis=ALL-UNNAMED"
-$J javac $ASMX -nowarn -d "$TMP/patch" "$DEV/src/patch/Patch392.java" "$DEV/src/patch/Patch393.java" "$DEV/src/patch/Patch394.java" "$DEV/src/patch/Patch395.java" "$DEV/src/patch/Patch396.java" "$DEV/src/patch/Patch397.java" "$DEV/tools/McRefCheck.java" && $J java $ASMX -cp "$TMP/patch" Patch392 "$TREE"
+$J javac $ASMX -nowarn -d "$TMP/patch" "$DEV/src/patch/Patch392.java" "$DEV/src/patch/Patch393.java" "$DEV/src/patch/Patch394.java" "$DEV/src/patch/Patch395.java" "$DEV/src/patch/Patch396.java" "$DEV/src/patch/Patch397.java" "$DEV/src/patch/PatchSmoothGate.java" "$DEV/tools/McRefCheck.java" && $J java $ASMX -cp "$TMP/patch" Patch392 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch393 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch394 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch395 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch396 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch397 "$TREE"
+$J java $ASMX -cp "$TMP/patch" PatchSmoothGate "$TREE"
 MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.class stodd/core/mc/LogPoseText.class stodd/core/mc/IslandBiome*.class stodd/core/mc/IslandGround*.class stodd/core/mc/OverworldOnly.class)
 $J java $ASMX -cp "$TMP/patch" McRefCheck "$TREE" "$DEV/tools/mc_names_verified.txt" $MINE || { echo "BUILD FAILED: a Minecraft name in stodd_dev/stubs is not one the jar already uses"; exit 1; }
 $J javac -nowarn -cp "$TREE" -d "$TMP/t" "$DEV"/test/*.java
@@ -40,8 +44,12 @@ if bad: sys.exit(1)
 EOF
 python3 "$DEV/tools/make_01.py" "$DEV/src/scripts/01_content.template.js" "$TMP/builtin.json" "$SCRIPTS/01_content.js"
 
+echo "== STODD Chrome (built in since 4.0): its data from stodd_dev/chrome/tools/gen_chrome.py, and its checks"
+python3 -I "$DEV/chrome/tools/gen_chrome.py" "$TREE"
+if out=$(node "$DEV/chrome/tools/test_chrome.js" "$TREE" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out" | grep -E "FAIL|passed"; FAIL=1; fi
+
 echo "== scripts parse"
-for f in "$TREE"/embedded/kubejs/server_scripts/stodd/*.js "$TREE"/embedded/kubejs/startup_scripts/*.js "$TREE"/embedded/kubejs/client_scripts/*.js; do
+for f in "$TREE"/embedded/kubejs/server_scripts/stodd/*.js "$TREE"/embedded/kubejs/startup_scripts/*.js "$TREE"/embedded/kubejs/client_scripts/*.js "$TREE"/data/stodd_chrome/kubejs_scripts/*.js; do
   node -e "require('vm').createScript(require('fs').readFileSync(process.argv[1],'utf8'),{filename:process.argv[1]})" "$f" || FAIL=1
 done
 # 3.14: the installer copies only what embedded/index.txt lists (3.12.1's 74_sky_streams.js was left out of it)

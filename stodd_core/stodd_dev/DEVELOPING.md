@@ -72,6 +72,9 @@ stodd_content/ + config/stodd/content/ ── Java stodd.core.content.Content �
 | `stodd.core.gen.GuardianSpecs` | **3.11, source here**: the road guardian sites added after 3.10 - the Captain's Wreck (`drunken_captain`) and the Ruined Castle (`ruined_sorcerer`): template, cage, size, pedestal, cage and arena offsets. `GuardianPlan.specOf` asks it first (Patch395) |
 | `stodd.core.api` | `StoddApi`: what the scripts call |
 | `stodd.core.addon` | origins / power-mod rules enforced in Java |
+| `stodd.core.bundle` | **4.0, source here**: `Bundled` - the mods built into this jar. `smoothSailing()` (Eureka! Ships installed?) is what Smooth Sailing's constructor asks first (`PatchSmoothGate`); `leftovers()` names an old `stodd_chrome-*.jar` / `smoothsailing-*.jar` still in `mods/` (logged; 79_bundled.js tells operators). Pure Java, reflection only |
+| `stodd.chrome` | **4.0, source in `stodd_dev/chrome/src`**: `StoddChrome`, the `@Mod("stodd_chrome")` of STODD Chrome (compiled against the stub of Forge's `@Mod`). Everything else of STODD Chrome is data, written by `stodd_dev/chrome/tools/gen_chrome.py` |
+| `com.combatweevil886.smoothsailing` | **4.0, prebuilt** (from `smoothsailing-1.0.0.jar`; sources: github.com/Combatweevil886/Eurkea-Addon): Eureka: Smooth Sailing, with `smoothsailing.mixins.json` / `.refmap.json` at the top of the tree and `MixinConfigs` in `META-INF/MANIFEST.MF`. Its mixin plugin skips each mixin whose target class is missing; `PatchSmoothGate` makes `SmoothSailing.<init>` return at once without Eureka. Do not recompile it here |
 
 The `gen` and `config` classes load without Minecraft: they can be run in tests (see `test/WorldTest.java`).
 
@@ -97,6 +100,7 @@ The `gen` and `config` classes load without Minecraft: they can be run in tests 
 | 72_content | `/stodd content` |
 | 73_summon_loot | 3.10: summoning items (ours and the boss mods') in natural chests (`ServerEvents.chestLootTables`) |
 | 76_isle_test | 3.14.2: `/stodd test isles [type]`, `/stodd test tp isle <type> [n]`, `/stodd test isle` (op). The islands come from the generator itself: each route node's island (`skyField.rawIslands().islandAt`) and its type `WorldRules.get().themeAt(cx, cz, scriptSeed)` - what `IslandBiomes.typeAt` gives the biome layer - so floating isles are listed by their type (the Log Pose calls them Sky). `tp isle` goes to the island's peak (high over a floating one, then `spreadplayers` onto it) and skips the island you stand on; `isle` reports the type, the biome and block under you against the type's list and `ground`, and `IslandBiomeSource.status()` / `IslandGround.status()` |
+| 79_bundled | **4.0**: the mods built in. STODD Chrome's rare implants in the deepest chests (and now and then an endgame one; `chromeLoot`: `enabled`, `rareChance`, `endgameChance`, `lateIsleChance`), `S.chromeImplants()` / `S.chromeRare()` (only ids that exist) for other scripts, and the operators told about an old separate jar |
 | 75_dimension_lock | 3.14: every dimension but the overworld is sealed. `global.stoddTravel` (Forge's `EntityTravelToDimensionEvent`, forwarded from `stodd_startup.js`) cancels travel into a sealed dimension for anything (a player, a vehicle with one, a mob) and tells the players where that world's islands are; every 40 ticks a player in a sealed dimension is sent home (`execute in <dim> run tp`: their respawn point if its dimension is open, else the world spawn). `dimensions.allow` (exact ids or `ns:*`) stays open: by default Jujutsu Craft's cursed spirit storage and Edgerunner's dream, which are part of those mods' working. `bypassCreative`, `sendHome`, `lock` |
 | 74_sky_streams | 3.12.1 (**installed only since 3.14**: it was missing from `embedded/index.txt`; `build.sh` now fails when an embedded file is not listed): the sky islands' Knock-Up Streams (outside the cloud sea since 3.12.1): `liftShips` carries a Valkyrien Skies ship in a stream up 6 blocks a step and at the top sets it down on the clouds with its crew; `carryOff` throws a player (and their boat) at the top onto the clouds. Streams from `SkyStreams.near` through `Worlds.of(level).skyField`; an older stream inside the clouds is left alone. `/stodd test sky` (op): the lifted island, cloud sea, streams and dome round you |
 
@@ -207,6 +211,18 @@ the ring wanted flat, open, dry ground and gave up without a word on cities, cen
 Add it to `00_config.js` (default + comment) and to `stodd_config/schema.json` (the same default and comment) so it
 appears in the .toml files. Or, for a script-only list that need not be in the .toml, just `00_config.js` (users can
 still change it with a tweak file).
+
+### The mods built in (4.0)
+STODD Chrome (`stodd_chrome`) and Eureka: Smooth Sailing (`smoothsailing`) are extra `[[mods]]` entries in
+`META-INF/mods.toml`, with their own mod ids so worlds and configs keep working. Their dependencies are not mandatory, so
+the jar loads without Edgerunner / Palladium / Eureka. Forge refuses two copies of one mod id, so the old separate jars
+must be deleted (the change notes and `Bundled.leftovers()` say so).
+* **An implant**: `stodd_dev/chrome/tools/gen_chrome.py` (`IMPLANTS`); a new `special` needs code in
+  `stodd_dev/chrome/script_template.js` and a check in `stodd_dev/chrome/tools/test_chrome.js`; its texture from
+  `gen_chrome_art.py`. `build.sh` runs `gen_chrome.py` (it rewrites the items, models, recipes, tags, lang and
+  `data/stodd_chrome/kubejs_scripts/stodd_chrome.js`, and the implant list in 79_bundled.js) and `test_chrome.js`.
+* **Smooth Sailing**: its classes are prebuilt. A new version: replace `com/combatweevil886/`, the mixin json and refmap,
+  `data/vs_eureka/` from its jar; `PatchSmoothGate` re-applies the gate (it fails loudly if the constructor changed shape).
 
 ### Changing a Java class without its source
 There is no decompiler and no Minecraft on the build machine. Three ways that work:
@@ -328,6 +344,9 @@ the old value in `StoddConfig.RETIRED` (numbers only).
 * `test/poneglyph_mock.js`: which islands get a Poneglyph, and where it stands when the ground by the waystone is built on
   or wooded;
 * `tools/McRefCheck.java`: the stub-compiled classes use only Minecraft names the jar already uses;
+* `stodd_dev/chrome/tools/test_chrome.js` (4.0): STODD Chrome - every implant registered with the Ripperdoc in a real body
+  slot, tagged, its recipe from components that exist, the config written and read back, every special effect (dodge, Second
+  Heart, mark, camo, Chronos, arc, feast) and nothing without the implant;
 * `tools/RefCheck.java`: every field / method reference into a STODD class resolves (catches a patch or a new class
   calling something that is not there).
 Nothing here runs Minecraft: anything that needs the game (placing structures, a fight) must be tried in game.
