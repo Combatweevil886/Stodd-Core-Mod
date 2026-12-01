@@ -194,7 +194,8 @@ p1.hp = 100; f.heal = {}
 tick()
 const store = f.heal[S.uuidOf(p1)].store
 for (let i = 0; i < 40; i++) { p1.hp += 10; tick() }
-check(p1.hp <= 100 + store + 1, 'inside his domain the healing store does not refill: ' + p1.hp.toFixed(1) + ' (store ' + store.toFixed(1) + ')')
+// 4.0: of what is over the store, healRelief (45%) still gets through - but the store itself does not refill
+check(Math.abs(p1.hp - (100 + store + 0.45 * (400 - store))) < 1, 'inside his domain the healing store does not refill (4.0: 45% of the rest gets through): ' + p1.hp.toFixed(1) + ' (store ' + store.toFixed(1) + ')')
 // phase three: Hollow Purple, skill 215, more than half your life
 f.boss.hp = f.max * 0.26
 hurt(f.boss, f.max, null)

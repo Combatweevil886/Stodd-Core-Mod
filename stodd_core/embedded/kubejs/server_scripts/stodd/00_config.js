@@ -494,7 +494,7 @@ global.stodd.cfg = {
   // health (+ healthPerExtraPlayer for each fighter after the first); infinity = share of each blow the Limitless turns
   // aside in his first and last forms (Armament Haki goes through); hybridAt / dragonAt = health shares where he becomes the
   // half-dragon (his domain is open only then) and the dragon; damage = x all his moves.
-  ryujin: { enabled: true, health: 50000, healthPerExtraPlayer: 0.5, armor: 24, toughness: 14, attack: 28, speed: 0.3,
+  ryujin: { enabled: true, health: 4000, healthPerExtraPlayer: 0.5, armor: 24, toughness: 14, attack: 28, speed: 0.3,
             infinity: 0.4, hybridAt: 0.5, dragonAt: 0.25, damage: 1.0, arenaRadius: 60, leaveAfterTicks: 2400,
             domainRadius: 34, domainEvery: 140, domainTicks: 30, name: 'Ryujin', titleName: 'Ryujin, Sovereign of the Last Sea',
             // 3.13: might = x his health and every blow (on top of health / damage); trueDamage = x the share of a fighter's max
@@ -505,7 +505,16 @@ global.stodd.cfg = {
             might: 1.6, trueDamage: 1.0, healPerSecond: 0.02, healStore: 0.25, infinityWall: 0.85, jjk: true,
             // 3.13.1: domainLevel = his domain's level against Conqueror's Haki (domainClash: a higher-level Haki user shatters
             // it, the same level clashes with him); domainBreakTicks = how long a shattered domain stays shut
-            domainLevel: 20, domainBreakTicks: 600 },
+            domainLevel: 20, domainBreakTicks: 600,
+            // 4.0: healthCap = the most health he has whatever the crew and might (health 4,000 x 1.6 = 6,400 alone, 9,600 for
+            // two; 3.10 to 3.14's health = 50000 is read as 4000); healRelief = share of the healing the Limitless would take
+            // back that it lets through (0.45 = 45% less heal-blocking); below dragonAt the dragon flies flightTicks, then his
+            // wings give out: he crashes and fights as the Half-Wyrm for perchTicks (no domain, no Infinity), then takes wing
+            // again - both twice as fast below flipFastBelow of his health; techniqueGriefing = his Blue, Red, Hollow Purple
+            // and meteors break the ground (mobGriefing is turned on while they live, back off after if it was off);
+            // tppMoves = his dragon moves (Bolo Breath, Meteor Shower, Tatsumaki, Kamaitachi) use True Prime Piece's own
+            // projectiles when it is installed
+            healthCap: 10000, healRelief: 0.45, flightTicks: 240, perchTicks: 160, flipFastBelow: 0.12, techniqueGriefing: true, tppMoves: true },
 
   // -------------------------------------------------------------- 3.10 SUMMONING ITEMS IN CHESTS (73_summon_loot.js)
   // The Sacred Charm, the Drowned Finger and the other mods' summoning items, keys and boss-finding eyes in natural chests:

@@ -34,6 +34,38 @@
   let num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d)
   function itemExists(id) { try { return !Item.of(id).isEmpty() } catch (e) { return false } }
 
+  // 4.0: another mod's ids found by their names when the game runs. STODD is built without some of the mods it works with
+  // (True Prime Piece's jar is not at hand), so a fight that wants, say, its Boro Breath looks it up here instead of
+  // naming it: S.discover(kind, ns, path, not, category) -> the matching ids, best first ([] when there are none).
+  //   kind: 'entity' | 'sound' | 'effect' | 'particle'; ns / path / not: regular expressions on the two halves of the id;
+  //   category (entities only): 'misc' keeps projectiles and the like, not creatures.
+  // The registries are read once per question and kept; whatever is found is in the log, so a missing move says why.
+  let discoverMemo = {}
+  S.discover = function (kind, ns, path, not, category) {
+    let key = kind + '|' + ns + '|' + path + '|' + not + '|' + (category || '')
+    if (discoverMemo[key] != null) return discoverMemo[key]
+    let out = []
+    try {
+      let reg = { entity: BuiltInRegistries.ENTITY_TYPE, sound: BuiltInRegistries.SOUND_EVENT, effect: BuiltInRegistries.MOB_EFFECT, particle: BuiltInRegistries.PARTICLE_TYPE }[kind]
+      if (reg == null) return (discoverMemo[key] = out)
+      let it = reg.keySet().iterator()
+      while (it.hasNext()) {
+        let k = it.next(), id = String(k), i = id.indexOf(':')
+        let n = i < 0 ? 'minecraft' : id.substring(0, i), pth = i < 0 ? id : id.substring(i + 1)
+        if (!ns.test(n) || !path.test(pth) || (not != null && not.test(pth))) continue
+        if (category && kind === 'entity') {
+          let cat = ''
+          try { cat = String(reg.get(k).getCategory()).toLowerCase() } catch (e) { }
+          if (cat !== '' && cat.indexOf(category) < 0) continue
+        }
+        out.push(id)
+      }
+    } catch (e) { console.warn('[STODD] looking up ' + kind + ' ids: ' + e) }
+    // the shortest names first: "boro_breath" before "boro_breath_explosion_particle_thing"
+    out.sort((a, b) => a.length - b.length || (a < b ? -1 : 1))
+    return (discoverMemo[key] = out)
+  }
+
   S.fightKit = function (opt) {
     let K = { Vec3: Vec3, Pose: Pose, Attributes: Attributes, InteractionHand: InteractionHand, num: num }
     let NAME = opt.name || 'boss'
@@ -69,9 +101,11 @@
     }
     K.alive = p => { try { return p != null && p.isAlive() && !p.isSpectator() && !p.isCreative() } catch (x) { return false } }
     K.faceYaw = (e, yaw) => {
-      try { e.setYRot(yaw) } catch (x) { }
+      let done = false
+      try { e.setYRot(yaw); done = true } catch (x) { }
+      if (!done) { try { e.setRotation(yaw, 0) } catch (x) { } }
       try { e.setYHeadRot(yaw) } catch (x) { try { e.yHeadRot = yaw } catch (x2) { } }
-      try { e.yBodyRot = yaw } catch (x) { }
+      try { e.setYBodyRot(yaw) } catch (x) { try { e.yBodyRot = yaw } catch (x2) { } }
     }
     // 3.14.4: moving something, as 56_vihitor.js does it (tested in game there). KubeJS's Rhino cannot always pick one of
     // several Minecraft methods that share a name: moveTo(x, y, z, yaw, pitch) failed in game ("Can't find method
@@ -102,6 +136,47 @@
       return errs.length ? errs[errs.length - 1] : 'it did not move'
     }
     K.face = (e, to) => { let b = K.P(e); K.faceYaw(e, Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / 3.141592653589793) }
+    // 4.0: TURNING TO WHOEVER HE FIGHTS. 3.11 to 3.14.4 turned a guardian only when one of his moves began, so between
+    // moves (and through most of each move) he kept looking the way he was summoned. Every fight on this kit now turns its
+    // boss each tick (K.faceTick, from K.moveTick) towards the one he fights, the way Vihitor's engage() always has:
+    //   during a move: where a dash is going (m.to), else the move's target (m.p), else the nearest fighter;
+    //   between moves: his target (getTarget), else the nearest fighter.
+    // He turns at most turnRate degrees a tick (opt.turnRate, 30 between moves, 40 in a move), so he swings round rather
+    // than snapping. A move that must keep its own heading sets m.noFace; a fight can set f.noFace to stop it for a while.
+    K.yawTo = (e, to) => { let b = K.P(e); return Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / 3.141592653589793 }
+    K.turnTo = (e, to, maxStep) => {
+      let want = K.yawTo(e, to), cur = want
+      try { cur = Number(e.getYRot()) } catch (x) { }
+      if (!isFinite(cur)) cur = want
+      let d = (want - cur) % 360
+      if (d > 180) d -= 360
+      if (d < -180) d += 360
+      let s = num(maxStep, 360)
+      let yaw = Math.abs(d) <= s ? want : cur + (d > 0 ? s : -s)
+      K.faceYaw(e, yaw)
+      return yaw
+    }
+    K.foe = f => {
+      let m = f.move
+      if (m != null && m.p != null) { try { if (m.p.isAlive() && (!m.p.isPlayer() || K.alive(m.p))) return m.p } catch (x) { } }
+      let t = null
+      try { t = f.boss.getTarget() } catch (x) { }
+      if (t != null) { try { if (t.isAlive() && (!t.isPlayer() || K.alive(t))) return t } catch (x) { } }
+      return K.nearest(K.players(f), K.P(f.boss))
+    }
+    K.faceTick = f => {
+      if (f == null || f.boss == null || f.noFace) return null
+      let m = f.move
+      if (m != null && m.noFace) return null
+      let to = null, foe = null
+      if (m != null && m.to != null && typeof m.to.x === 'number' && typeof m.to.z === 'number') to = m.to
+      if (to == null) { foe = K.foe(f); if (foe != null) to = K.P(foe) }
+      if (to == null || K.hd(to, K.P(f.boss)) < 0.3) return null
+      let yaw = K.turnTo(f.boss, to, num(opt.turnRate, m != null ? 40 : 30))
+      // and his head (and so the model's) follows: the mob's own look control would pull it back to its old heading
+      if (foe != null) { try { f.boss.getLookControl().setLookAt(foe, 30, 30) } catch (x) { } }
+      return yaw
+    }
     K.lookVec = e => { let y = Number(e.getYRot()) * 3.141592653589793 / 180; return { x: -Math.sin(y), z: Math.cos(y) } }
     K.hasHaki = p => { try { let eff = K.effectOf('trueprimepiecetwo:busohaki'); return eff != null && p.hasEffect(eff) } catch (x) { return false } }
     // Armament Haki on the boss (True Prime Piece): its blows reach logia users while it lasts
@@ -409,6 +484,8 @@
     }
     // gap: ticks of rest after a move
     K.moveTick = (f, MOVES, gap) => {
+      // 4.0: he turns to whoever he fights, every tick (the move's own aim, after this, has the last word)
+      try { K.faceTick(f) } catch (e) { }
       if (f.move != null) {
         let m = f.move, mv = MOVES[m.k]
         m.t++
