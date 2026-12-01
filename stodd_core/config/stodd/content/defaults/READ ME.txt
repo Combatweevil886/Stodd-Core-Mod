@@ -1,3 +1,0 @@
-Copies of STODD Core's built-in island types and bosses, rewritten on every start: edits here are IGNORED.
-To change one, make a file in ../islands or ../bosses with the same "id" and only the fields you change.
-To start from a copy, use /stodd content new island <id> like <other id>. Field reference: ../README.md

@@ -1664,6 +1664,32 @@
      "re": false,
      "note": "send home anyone found in a sealed dimension (checked every 2 s)",
      "pre": []
+    },
+    {
+     "t": "key",
+     "path": "dimensions.isleSpawnShare",
+     "key": "isleSpawnShare",
+     "def": {
+      "end": 0.3,
+      "blight": 0.6,
+      "distortion": 0.6,
+      "nether": 0.75
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "4.0: the share of natural spawns kept on a dimension isle, by island type (1 = all, 0 = none). The End's biomes",
+      "spawn endermen in packs everywhere; on a small island that is a crowd. Types not listed keep every spawn."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "dimensions.isleMonsterCap",
+     "key": "isleMonsterCap",
+     "def": 6,
+     "re": false,
+     "note": "4.0: at most this many monsters within 24 blocks of a new natural spawn on a dimension isle (0 = no cap)",
+     "pre": []
     }
    ]
   },

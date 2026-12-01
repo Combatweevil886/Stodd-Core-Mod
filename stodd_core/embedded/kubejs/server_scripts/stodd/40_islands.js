@@ -540,6 +540,33 @@
     return !!(isl.theme.hosts && isl.theme.hosts.indexOf(need) >= 0)
   }
 
+  // 4.0: fewer natural spawns on the dimension isles (dimensions.isleSpawnShare, by type: the End's packs of endermen
+  // were a crowd on a small island), and no more than dimensions.isleMonsterCap monsters near a new one. True = cancel.
+  let MonsterJ = null, AABBJ = null
+  try { MonsterJ = Java.loadClass('net.minecraft.world.entity.monster.Monster'); AABBJ = Java.loadClass('net.minecraft.world.phys.AABB') } catch (e) { }
+  S.thinIsleSpawn = function (event, entity) {
+    let D = (S.cfg && S.cfg.dimensions) || {}
+    let share = D.isleSpawnShare || {}, cap = D.isleMonsterCap || 0
+    let level = null
+    try { level = event.getLevel().getLevel() } catch (e) { return false }
+    let x = event.getX(), y = event.getY(), z = event.getZ()
+    let dim = S.dimIsleAt(level, x, z)
+    if (dim == null) return false
+    let keep = share[dim]
+    if (typeof keep === 'number' && keep < 1 && Math.random() >= keep) return true
+    if (cap > 0 && MonsterJ != null && AABBJ != null) {
+      let mon = false
+      try { mon = entity instanceof MonsterJ } catch (e) { }
+      if (mon) {
+        try {
+          let n = level.getEntitiesOfClass(MonsterJ, new AABBJ(x - 24, y - 16, z - 24, x + 24, y + 16, z + 24)).size()
+          if (n >= cap) return true
+        } catch (e) { }
+      }
+    }
+    return false
+  }
+
   // Natural / structure / spawner spawns (forwarded MobSpawnEvent.FinalizeSpawn)
   let GATED = { NATURAL: 1, CHUNK_GENERATION: 1, STRUCTURE: 1, SPAWNER: 1, PATROL: 1, EVENT: 1, REINFORCEMENT: 1, JOCKEY: 1 }
   global.stoddFinalizeSpawn = function (event) {
@@ -547,6 +574,7 @@
     let entity = event.getEntity()
     if (type === 'SPAWNER') entity.getPersistentData().putBoolean('stodd_spawner', true)
     if (!GATED[type]) { entity.getPersistentData().putBoolean('stodd_ok', true); return }
+    if ((type === 'NATURAL' || type === 'CHUNK_GENERATION') && S.thinIsleSpawn(event, entity)) { event.setSpawnCancelled(true); return }
     let ns = S.ns(S.typeId(entity))
     if (NS_THEME[ns] == null) return
     let level = event.getLevel().getLevel()

@@ -853,7 +853,11 @@ global.stodd.cfg = {
     // of a mod's working, not places: Jujutsu Craft's cursed spirit storage and Edgerunner's dream
     allow: ['jujutsucraft:cursed_spirit_manipulation_dimension', 'project_edgerunner:dream'],
     bypassCreative: true,       // players in creative or spectator mode pass
-    sendHome: true              // send home anyone found in a sealed dimension (checked every 2 s)
+    sendHome: true,             // send home anyone found in a sealed dimension (checked every 2 s)
+    // 4.0: the share of natural spawns kept on a dimension isle, by island type (1 = all, 0 = none). The End's biomes
+    // spawn endermen in packs everywhere; on a small island that is a crowd. Types not listed keep every spawn.
+    isleSpawnShare: { end: 0.3, blight: 0.6, distortion: 0.6, nether: 0.75 },
+    isleMonsterCap: 6           // 4.0: at most this many monsters within 24 blocks of a new natural spawn on a dimension isle (0 = no cap)
   },
   // ------------------------------------------------------- THE CUSTOM BOSSES (56_vihitor.js, 57_ryomengyo.js, 70_road_guardians.js)
   // Since STODD Core 3.9 every boss is one file in config/stodd/content/bosses: vihitor.json, ryomengyo.json,
