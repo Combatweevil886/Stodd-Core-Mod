@@ -17,6 +17,17 @@
 //   harder and dodges more, but his aim wanders.
 //   His title and bounty: config/stodd/content/bosses/drunken_captain.json (32_bounty.js). His settings are in the same
 //   file ("tuning"). /stodd captain [summon|reset]
+//   4.0: THE OPE OPE NO MI. He ate the Op-Op Fruit decades ago and has been drunk ever since, so he uses it the way he
+//   fights: sloppily. Every trick needs a ROOM first (a blue dome he draws round himself - sometimes lopsided, sometimes
+//   a tiny one that pops); inside it: SHAMBLES (swaps places - with you, between two of you, or you with a barrel up in
+//   the air, and now and then himself with nothing, so he ends up somewhere silly), TAKT (lifts you, or the wreck's junk,
+//   and drops it - or himself), MES (a heart-cube out of you: weak and slow until you hit him - or, drunk enough, his own
+//   flask), INJECTION SHOT (a lunge straight through the room), and at Last Call COUNTER SHOCK (a jolt that can go back
+//   through himself) and GAMMA KNIFE (a cut inside you that no armour stops, wherever his wandering aim puts it). A
+//   hiccup can break any of them off. With True Prime Piece, its own Ope Ope look: the ROOM dome, Shambles, Takt's ground
+//   crack, the Mes cube, Counter Shock, Gamma Knife and Radio Knife Photon effects, its sounds and its screen effects
+//   (55_boss_powers.js; tppOpe: false for STODD's drawing only). The damage is always his own. And the closer he is to the bottom of the bottle in Last Call, the harder and
+//   faster he swings (desperate* in his tuning: a gentler version of Vihitor's). opeOpe: false keeps him to sword and Haki.
 //   3.14.4: his entrance (introTick, like Vihitor's and Ryomen-Gyo's): the rum pours into him in his sleep, a hiccup that
 //   shakes the cabin, he wakes and stretches, his Conqueror's Haki and his title card with the bounty, and he bursts out of
 //   the cabin onto the deck. "intro": false in his tuning skips it; "music" sets what plays.
@@ -31,6 +42,8 @@
     observation: 0.10, observationLastCall: 0.18, drunkDodge: 0.04, drunkDamage: 0.10, maxDrunk: 3, riposte: 0.5,
     swigAt: 0.35, swigHeal: 0.06, swigBreak: 0.05, cooldownTicks: 6000, leaveAfterTicks: 1800, sleeper: true,
     intro: true, music: 'minecraft:music.dragon',
+    desperation: true, desperateTo: 0.05, desperateDamage: 1.2, desperateCooldown: 0.75,
+    opeOpe: true, tppOpe: true, roomRadius: 15, roomRadiusTwo: 20, roomTicks: 420, mesTicks: 120, misfire: 0.15, misfirePerDrunk: 0.07, hiccupBreak: 0.08,
     boozeItems: ['stodd:rum'],
     boozeWords: ['rum', 'grog', 'ale', 'beer', 'lager', 'stout', 'wine', 'mead', 'sake', 'vodka', 'whiskey', 'whisky', 'cider', 'brandy', 'liquor', 'booze', 'tequila', 'gin', 'soju', 'moonshine', 'spirits', 'cocktail']
   }, S.cfg.drunken_captain || {})
@@ -312,6 +325,287 @@
     K.barTick(f)
   }
 
+  // ------------------------------------------------------------------ 4.0: the closer to the bottom of the bottle
+  // In Last Call, from lastCallAt of his health down to desperateTo: blows x1 -> x desperateDamage, cooldowns and rests
+  // x1 -> x desperateCooldown (a gentler version of Vihitor's)
+  function fury(f) {
+    if (C.desperation === false || f == null || f.phase !== 2 || f.boss == null) return { dmg: 1, cd: 1, k: 0 }
+    let share = 1
+    try { share = Number(f.boss.getHealth()) / Math.max(1, f.max) } catch (e) { return { dmg: 1, cd: 1, k: 0 } }
+    let R = S.bossPowers ? S.bossPowers.ramp : (s0, a, b, lo, hi) => (s0 >= a ? lo : (s0 <= b ? hi : lo + (hi - lo) * (a - s0) / Math.max(0.0001, a - b)))
+    let from = num(C.lastCallAt, 0.5), to = num(C.desperateTo, 0.05)
+    return { k: R(share, from, to, 0, 1), dmg: R(share, from, to, 1, Math.max(1, num(C.desperateDamage, 1.2))), cd: R(share, from, to, 1, Math.min(1, Math.max(0.3, num(C.desperateCooldown, 0.75)))) }
+  }
+
+  // ------------------------------------------------------------------ 4.0: the Ope Ope no Mi, drunk
+  let TPP = S.bossPowers ? S.bossPowers.tpp : null
+  function opeOn() { return C.tppOpe !== false && TPP != null && TPP.on() }
+  function opeSound(f, g, alt, at, vol, pitch) { K.sound(f, opeOn() ? TPP.sound(g, alt) : alt, at, vol, pitch) }
+  function opePart(f, g, alt, at, dx, dy, dz, sp, n) { K.part(f, alt, at, dx, dy, dz, sp, n) }
+  // True Prime Piece's own Ope Ope look: its Photon effect on someone, and its harmless status effects (55_boss_powers.js)
+  function opeFx(f, e, g, oy) { if (opeOn() && e != null) TPP.fx(f.server, e, g, oy) }
+  function opeMark(e, name, ticks) { if (opeOn() && e != null) TPP.effect(e, name, ticks, 0) }
+  function roomUp(f) { return f.room != null && f.room.until > f.t }
+  function inRoom(f, q) { return roomUp(f) && d3(q, f.room.c) <= f.room.r }
+  function roomPlayers(f) { return roomUp(f) ? players(f).filter(p => inRoom(f, P(p))) : [] }
+  // a drunk's chance to botch a trick: misfire + misfirePerDrunk x how drunk he is
+  function botch(f) { return Math.random() < num(C.misfire, 0.15) + f.drunk * num(C.misfirePerDrunk, 0.07) }
+  function roomTick(f) {
+    if (f.room == null) return
+    if (f.room.until <= f.t) {
+      if (!f.room.gone) { f.room.gone = true; opeSound(f, 'roomclose', 'minecraft:block.beacon.deactivate', f.room.c, 2, 1.2); K.ring(f, 'minecraft:end_rod', f.room.c, f.room.r, 24, 0.3) }
+      return
+    }
+    if (f.t % 8 !== 0) return
+    let c = f.room.c, r = f.room.r
+    // the dome: light blue specks over a half sphere round him (True Prime Piece's ROOM particle on top when it has one)
+    for (let i = 0; i < 26; i++) {
+      let u = Math.random(), th = Math.random() * 2 * 3.141592653589793, sq = Math.sqrt(1 - u * u)
+      K.part(f, 'minecraft:dust 0.45 0.8 1 1.6', { x: c.x + r * sq * Math.cos(th), y: c.y + r * u, z: c.z + r * sq * Math.sin(th) }, 0.05, 0.05, 0.05, 0, 1)
+    }
+  }
+  function hic(f, why) {
+    let b = P(f.boss)
+    K.say(f, '[' + NAME + '] "*HIC*" ' + (why || ''), 'yellow')
+    K.part(f, 'minecraft:bubble_pop', { x: b.x, y: b.y + 2, z: b.z }, 0.4, 0.4, 0.4, 0.05, 12)
+    K.sound(f, 'minecraft:entity.player.burp', b, 2, 0.6 + Math.random() * 0.3)
+  }
+  // a hiccup mid-cast breaks a trick off (more likely the drunker he is); asked once per trick
+  function hiccupBreak(f, m) {
+    if (m.hicChecked) return false
+    m.hicChecked = true
+    if (Math.random() >= num(C.hiccupBreak, 0.08) + f.drunk * 0.04) return false
+    hic(f, '- the trick slips through his fingers.')
+    K.pose(f, 'STANDING')
+    f.lock = 12
+    return true
+  }
+  // a random spot in his ROOM, on the ground
+  function roomSpot(f) {
+    let c = f.room.c, r = Math.max(3, f.room.r - 2), a = Math.random() * 2 * 3.141592653589793, d = Math.sqrt(Math.random()) * r
+    let x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d
+    let y = K.ground(f.level, x, z, c.y)
+    return { x: x, y: Math.abs(y - c.y) > 4 ? c.y : y, z: z }
+  }
+  function swapFx(f, a, b) {
+    opeSound(f, 'shambles', 'minecraft:entity.enderman.teleport', a, 2, 1.4)
+    opePart(f, 'shambles', 'minecraft:reverse_portal', { x: a.x, y: a.y + 1, z: a.z }, 0.4, 0.8, 0.4, 0.05, 20)
+    opePart(f, 'shambles', 'minecraft:reverse_portal', { x: b.x, y: b.y + 1, z: b.z }, 0.4, 0.8, 0.4, 0.05, 20)
+    K.part(f, 'minecraft:dust 0.45 0.8 1 1.2', { x: b.x, y: b.y + 1, z: b.z }, 0.5, 0.8, 0.5, 0, 12)
+  }
+  function giveHeartBack(f) {
+    if (f.mesHeld == null) return
+    let hp = f.mesHeld.p
+    f.mesHeld = null
+    try { ['minecraft:weakness', 'minecraft:slowness', 'minecraft:mining_fatigue'].forEach(id => K.unEffect(hp, id)) } catch (e) { }
+    try { K.status(hp, 'He fumbles the cube: your heart is back where it belongs', 'green') } catch (e) { }
+  }
+  function opeMoves() {
+    return {
+      // ROOM: everything else of the fruit needs it. Drunk, it comes out lopsided - or as a tiny bubble that pops.
+      room: { phases: [1, 2], cd: 200, weight: 5, when: f => !roomUp(f),
+        start: (f, m) => {
+          if (players(f).length === 0) return false
+          K.pose(f, 'ROARING')
+          m.flop = botch(f)
+          K.say(f, '[' + NAME + '] ' + (m.flop ? '"Rooo... ROOM! ...wait. That\'s not right."' : '"ROOM."'), 'aqua')
+          opeSound(f, 'room', 'minecraft:block.beacon.activate', P(f.boss), 2, m.flop ? 1.6 : 0.9)
+        },
+        tick: (f, m) => {
+          let b = P(f.boss)
+          if (m.t < 12 && m.t % 2 === 0) K.ring(f, 'minecraft:dust 0.45 0.8 1 1.4', b, 1 + m.t * 0.6, 16, 0.2)
+          if (m.t === 12) {
+            let r = f.phase === 2 ? num(C.roomRadiusTwo, 20) : num(C.roomRadius, 15)
+            let c = { x: b.x + (Math.random() - 0.5) * f.drunk * 3, y: b.y, z: b.z + (Math.random() - 0.5) * f.drunk * 3 }
+            if (m.flop) r = 5
+            f.room = { c: c, r: r, until: f.t + (m.flop ? 60 : num(C.roomTicks, 420)) }
+            opePart(f, 'room', 'minecraft:end_rod', { x: c.x, y: c.y + 1, z: c.z }, r * 0.5, 1, r * 0.5, 0.01, 40)
+            K.ring(f, 'minecraft:dust 0.45 0.8 1 2', c, r, 48, 0.2)
+            K.within(f, c, r, p => K.status(p, m.flop ? 'A wobbly little ROOM. It will not last.' : 'You are inside his ROOM: in here he moves anything he likes', 'aqua'))
+            if (m.flop) hic(f, '')
+            else { opeFx(f, f.boss, 'roomopen', 0); opeFx(f, f.boss, 'room', 0) }      // True Prime Piece's own ROOM
+          }
+          return m.t >= 16
+        } },
+      // SHAMBLES: swaps places. With you (and a cut); between two of you; you with a barrel up in the air; or himself with nothing.
+      shambles: { phases: [1, 2], cd: 110, weight: 4, when: f => roomPlayers(f).length > 0,
+        start: (f, m) => { m.p = K.pick(roomPlayers(f)); if (m.p == null) return false; K.pose(f, 'CROUCHING'); K.say(f, '[' + NAME + '] "Shambles!"', 'aqua'); aimAt(f, P(m.p)) },
+        tick: (f, m) => {
+          if (m.t === 4 && hiccupBreak(f, m)) return true
+          if (m.t === 8 && K.alive(m.p)) {
+            let b = P(f.boss), q = P(m.p), roll = Math.random(), ps = roomPlayers(f).filter(p => !K.same(p, m.p))
+            if (botch(f)) {
+              // he swaps himself with a barrel that is not there: somewhere silly in his room, dizzy
+              let to = roomSpot(f)
+              swapFx(f, b, to)
+              K.place(f.boss, to.x, to.y, to.z, null, true)
+              opeMark(f.boss, 'shamblesed', 20)
+              K.say(f, '[' + NAME + '] "...Where\'d the barrel go? Where\'d *I* go?"', 'gray')
+              K.effect(f.boss, 'minecraft:slowness', 30, 2)
+              f.lock = 20
+            } else if (roll < 0.45) {
+              // with you: he is where you were, you are where he was, and he is already cutting
+              swapFx(f, b, q)
+              K.place(f.boss, q.x, q.y, q.z, null, true)
+              K.place(m.p, b.x, b.y, b.z, null, true)
+              opeMark(f.boss, 'shamblesed', 20); opeMark(m.p, 'shamblesed', 20)
+              m.cut = true
+            } else if (roll < 0.7 && ps.length > 0) {
+              let o = K.pick(ps), r = P(o)
+              swapFx(f, q, r)
+              K.place(m.p, r.x, r.y, r.z, null, true)
+              K.place(o, q.x, q.y, q.z, null, true)
+              opeMark(m.p, 'shamblesed', 20); opeMark(o, 'shamblesed', 20)
+              K.status(m.p, 'Shambles: you and ' + o.username + ' trade places', 'aqua')
+              K.status(o, 'Shambles: you and ' + m.p.username + ' trade places', 'aqua')
+            } else {
+              // you with a barrel high over the room: the barrel lands where you stood, you fall
+              let to = roomSpot(f)
+              to.y += 9
+              swapFx(f, q, to)
+              K.place(m.p, to.x, to.y, to.z, null, true)
+              opeMark(m.p, 'shamblesed', 20)
+              K.part(f, 'minecraft:block minecraft:barrel', q, 0.4, 0.4, 0.4, 0.2, 30)
+              K.sound(f, 'minecraft:block.barrel.close', q, 2, 0.6)
+              K.status(m.p, 'Shambles: you swapped places with a barrel up in the air', 'aqua')
+            }
+          }
+          if (m.cut && m.t === 12 && K.alive(m.p)) { aimAt(f, P(m.p)); K.swing(f); opeFx(f, f.boss, 'radio', 1.3); opeSound(f, 'radio', 'minecraft:entity.player.attack.sweep', P(f.boss), 2, 1); if (d3(P(m.p), P(f.boss)) < 5) K.hit(f, m.p, 9); K.sound(f, 'minecraft:entity.player.attack.sweep', P(f.boss), 2, 1.1) }
+          return m.t >= 16
+        } },
+      // TAKT: up you go - or up goes the wreck's junk, and down it comes on you. Drunk, sometimes it is him that goes up.
+      takt: { phases: [1, 2], cd: 150, weight: 3, when: f => roomPlayers(f).length > 0,
+        start: (f, m) => { m.ps = roomPlayers(f).slice(0, f.phase === 2 ? 4 : 2); if (m.ps.length === 0) return false; K.pose(f, 'USING_TONGUE'); K.say(f, '[' + NAME + '] "Takt."', 'aqua'); m.junk = Math.random() < 0.5; m.self = botch(f) },
+        tick: (f, m) => {
+          if (m.t === 4 && hiccupBreak(f, m)) return true
+          if (m.t === 8) {
+            opeSound(f, 'takt', 'minecraft:entity.illusioner.cast_spell', P(f.boss), 2, 0.8)
+            if (m.self) {
+              K.push(f.boss, 0, 1.1, 0)
+              K.say(f, '[' + NAME + '] "Whoa - whoa - not ME -"', 'gray')
+            } else if (m.junk) {
+              m.drops = m.ps.filter(K.alive).map(p => P(p))
+              m.drops.forEach(q => K.part(f, 'minecraft:block minecraft:spruce_planks', { x: q.x, y: q.y + 8, z: q.z }, 0.8, 0.3, 0.8, 0, 20))
+            } else {
+              m.ps.forEach(p => { if (K.alive(p)) { opeFx(f, p, 'takt', 0); K.push(p, 0, 1.25, 0); K.effect(p, 'minecraft:levitation', 14, 1); K.status(p, 'Takt: he lifts you into the air', 'aqua') } })
+            }
+          }
+          if (m.junk && !m.self && m.t === 20 && m.drops) {
+            m.drops.forEach(q => {
+              let at = { x: q.x + (Math.random() - 0.5) * f.drunk, y: q.y, z: q.z + (Math.random() - 0.5) * f.drunk }
+              K.part(f, 'minecraft:block minecraft:barrel', at, 1, 0.3, 1, 0.2, 30)
+              K.part(f, 'minecraft:explosion', at, 0.3, 0.1, 0.3, 0, 1)
+              K.within(f, at, 3, p => opeFx(f, p, 'takt', 0))
+              K.sound(f, 'minecraft:block.wood.break', at, 2, 0.6)
+              K.within(f, at, 2.6, p => { K.hit(f, p, 10); K.effect(p, 'minecraft:slowness', 30, 1) })
+            })
+          }
+          if (!m.junk && !m.self && m.t === 22) m.ps.forEach(p => { if (K.alive(p)) { K.unEffect(p, 'minecraft:levitation'); K.push(p, 0, -1.6, 0); K.hit(f, p, 6) } })
+          if (m.self && m.t === 22) { K.within(f, P(f.boss), 3, p => K.hit(f, p, 5)); f.lock = 16; hic(f, '"...meant to do that."') }
+          return m.t >= 26
+        } },
+      // MES: a heart in a little cube, out of your chest. While he holds it you are weak and slow - hit him and he drops it.
+      // Drunk enough, he pulls out his own flask instead.
+      mes: { phases: [1, 2], cd: 260, weight: 2, when: f => f.mesHeld == null && roomPlayers(f).some(p => d3(P(p), P(f.boss)) < 10),
+        start: (f, m) => { m.p = K.nearest(roomPlayers(f), P(f.boss)); if (m.p == null) return false; K.pose(f, 'LONG_JUMPING'); aimAt(f, P(m.p)); K.say(f, '[' + NAME + '] "Mes!"', 'aqua') },
+        tick: (f, m) => {
+          if (m.t === 4 && hiccupBreak(f, m)) return true
+          if (m.t === 8 && K.alive(m.p)) {
+            if (f.drunk > 0 && botch(f)) {
+              K.say(f, '[' + NAME + '] He pulls a cube out of the air... it is his own flask. He drinks it.', 'gray')
+              try { f.boss.heal(f.max * 0.02) } catch (e) { }
+              f.drunk = Math.min(num(C.maxDrunk, 3), f.drunk + 1)
+              return true
+            }
+            let q = P(m.p), l = K.lookVec(f.boss)
+            K.place(f.boss, q.x - l.x * 1.5, q.y, q.z - l.z * 1.5, null, true)
+            K.swing(f)
+            opeSound(f, 'mes', 'minecraft:block.amethyst_block.break', q, 2, 0.7)
+            K.part(f, 'minecraft:dust 0.45 0.8 1 1.6', { x: q.x, y: q.y + 1.2, z: q.z }, 0.25, 0.25, 0.25, 0, 20)
+            K.part(f, 'minecraft:heart', { x: q.x, y: q.y + 1.4, z: q.z }, 0.2, 0.2, 0.2, 0, 3)
+            K.hit(f, m.p, 6, { armorless: true })
+            opeFx(f, m.p, 'mes', 1); opeMark(m.p, 'messcreen', 20)
+            let t = num(C.mesTicks, 120)
+            K.effect(m.p, 'minecraft:weakness', t, 1); K.effect(m.p, 'minecraft:slowness', t, 1); K.effect(m.p, 'minecraft:mining_fatigue', t, 1)
+            K.status(m.p, 'Mes: he has your heart in a cube. Hit him to get it back.', 'red')
+            f.mesHeld = { p: m.p, until: f.t + t }
+          }
+          return m.t >= 14
+        } },
+      // INJECTION SHOT: straight through the room, blade first
+      injection: { phases: [1, 2], cd: 130, weight: 3, when: f => roomPlayers(f).some(p => d3(P(p), P(f.boss)) >= 5),
+        start: (f, m) => {
+          m.p = K.farthest(roomPlayers(f), P(f.boss)); if (m.p == null) return false
+          K.pose(f, 'CROUCHING'); aimAt(f, P(m.p))
+          K.say(f, '[' + NAME + '] "Injection... *hic* ...Shot!"', 'aqua')
+          opeSound(f, 'injection', 'minecraft:item.trident.riptide_2', P(f.boss), 2, 1.2)
+        },
+        tick: (f, m) => {
+          if (m.t === 6 && hiccupBreak(f, m)) return true
+          if (m.t < 10 && K.alive(m.p)) aimAt(f, P(m.p))
+          if (m.t === 10) {
+            let b = P(f.boss), l = K.lookVec(f.boss), to = { x: b.x + l.x * 16, y: b.y, z: b.z + l.z * 16 }
+            if (roomUp(f) && d3(to, f.room.c) > f.room.r) { let k = Math.max(2, f.room.r - 1) / Math.max(1, d3(to, f.room.c)); to = { x: f.room.c.x + (to.x - f.room.c.x) * k, y: b.y, z: f.room.c.z + (to.z - f.room.c.z) * k } }
+            K.line(b, to, 0.8, a => K.part(f, 'minecraft:dust 0.45 0.8 1 1.2', { x: a.x, y: a.y + 1.2, z: a.z }, 0.05, 0.05, 0.05, 0, 1))
+            players(f).forEach(p => { if (K.segDist(b, to, P(p)).d < 1.6) { K.hit(f, p, 12); K.away(b, p, 0.6, 0.3) } })
+            K.place(f.boss, to.x, to.y, to.z, null, true)
+            opeFx(f, f.boss, 'injection', 1)
+            K.sound(f, 'minecraft:entity.player.attack.strong', to, 2, 1.2)
+          }
+          return m.t >= 16
+        } },
+      // COUNTER SHOCK (Last Call): a jolt through you - or, with a hiccup at the wrong moment, back through himself
+      counter: { phases: [2], cd: 220, weight: 3, when: f => roomPlayers(f).some(p => d3(P(p), P(f.boss)) < 7),
+        start: (f, m) => { m.p = K.nearest(roomPlayers(f), P(f.boss)); if (m.p == null) return false; K.pose(f, 'SNIFFING'); aimAt(f, P(m.p)); K.say(f, '[' + NAME + '] "Counter Shock!"', 'aqua'); m.self = botch(f) },
+        tick: (f, m) => {
+          if (m.t < 10 && m.t % 2 === 0) K.part(f, 'minecraft:electric_spark', P(f.boss), 0.4, 0.8, 0.4, 0.2, 8)
+          if (m.t === 10) {
+            let b = P(f.boss)
+            opeSound(f, 'counter', 'minecraft:entity.lightning_bolt.impact', b, 2, 1.4)
+            if (m.self) {
+              K.part(f, 'minecraft:electric_spark', b, 0.6, 1.2, 0.6, 0.4, 40)
+              opeFx(f, f.boss, 'counter', 1)
+              try { f.boss.setHealth(Math.max(1, Number(f.boss.getHealth()) - f.max * 0.02)) } catch (e) { }
+              K.say(f, '[' + NAME + '] "*HIC*-ZZZT! ...ow."', 'yellow')
+              f.lock = 30
+            } else if (K.alive(m.p) && d3(P(m.p), b) < 8) {
+              let q = P(m.p), l = K.lookVec(f.boss)
+              K.place(f.boss, q.x - l.x * 1.2, q.y, q.z - l.z * 1.2, null, true)
+              K.part(f, 'minecraft:electric_spark', q, 0.5, 1, 0.5, 0.4, 40)
+              K.hit(f, m.p, 16, { armorless: true })
+              opeFx(f, m.p, 'counter', 1); opeMark(m.p, 'countershockimpacteffect', 20)
+              K.effect(m.p, 'minecraft:slowness', 40, 4); K.effect(m.p, 'minecraft:mining_fatigue', 40, 2)
+              K.shake(m.p, 20)
+              K.status(m.p, 'Counter Shock: your heart skips', 'red')
+            }
+          }
+          return m.t >= 16
+        } },
+      // GAMMA KNIFE (Last Call): a blade of light that cuts inside you - armour does nothing. His aim wanders: it marks a
+      // spot near you, and whoever stands there when it fires takes it
+      gamma: { phases: [2], cd: 300, weight: 2, when: f => roomPlayers(f).length > 0,
+        start: (f, m) => {
+          let p = K.pick(roomPlayers(f)); if (p == null) return false
+          let q = P(p), w = 1 + f.drunk * 1.2
+          m.at = { x: q.x + (Math.random() - 0.5) * w, y: q.y, z: q.z + (Math.random() - 0.5) * w }
+          K.pose(f, 'CROUCHING'); aimAt(f, m.at)
+          K.say(f, '[' + NAME + '] "Gamma... Knife."', 'light_purple')
+          opeSound(f, 'gamma', 'minecraft:block.beacon.power_select', P(f.boss), 2, 1.6)
+        },
+        tick: (f, m) => {
+          if (m.t === 6 && hiccupBreak(f, m)) return true
+          if (m.t < 22 && m.t % 2 === 0) K.ring(f, 'minecraft:dust 0.8 0.5 1 1.2', m.at, 1.8, 14, 0.1)
+          if (m.t === 22) {
+            let b = P(f.boss)
+            K.line({ x: b.x, y: b.y + 1.4, z: b.z }, { x: m.at.x, y: m.at.y + 1, z: m.at.z }, 0.6, a => K.part(f, 'minecraft:end_rod', a, 0, 0, 0, 0, 1))
+            K.within(f, m.at, 2, p => { K.hit(f, p, 18, { armorless: true }); opeFx(f, p, 'gamma', 1); opeMark(p, 'gammashocked', 60); opeMark(p, 'gammaknifescreen', 20); K.effect(p, 'minecraft:wither', 60, 1); K.status(p, 'Gamma Knife: it cuts you from the inside', 'light_purple') })
+            K.sound(f, 'minecraft:entity.warden.sonic_boom', m.at, 1.4, 1.8)
+          }
+          return m.t >= 28
+        } }
+    }
+  }
+
   // ------------------------------------------------------------------ his moves
   function wobble(f) { return (Math.random() - 0.5) * f.drunk * 16 }       // a drunk's aim, in degrees
   function aimAt(f, q) {
@@ -465,6 +759,8 @@
         return m.t >= 30
       } }
   }
+  // 4.0: the Ope Ope no Mi moves (opeOpe: false in his tuning keeps him to his sword and Haki)
+  if (C.opeOpe !== false) { let om = opeMoves(); Object.keys(om).forEach(k => { MOVES[k] = om[k] }) }
   function hiccup(f) {
     K.say(f, '[' + NAME + '] "*HIC*" (drunk: ' + f.drunk + '/' + num(C.maxDrunk, 3) + ')', 'yellow')
     K.part(f, 'minecraft:bubble_pop', P(f.boss), 0.5, 1.2, 0.5, 0.05, 14)
@@ -559,8 +855,13 @@
       let b = P(f.boss), wet = false
       if (f.t % 20 === 0) { try { wet = !!f.boss.isInWater() } catch (e) { } }      // (a zombie's body would drown into something else)
       if (wet || hd(b, f.c) > num(C.arenaRadius, 32) + 8 || b.y < f.c.y - 20) K.place(f.boss, f.deck.x, f.deck.y, f.deck.z, null, true)
-      f.mult = (f.phase === 2 ? num(C.lastCallDamage, 1.2) : 1) * (1 + f.drunk * num(C.drunkDamage, 0.1))
-      K.moveTick(f, MOVES, f.phase === 2 ? 16 : 24)
+      let fu = fury(f)
+      f.mult = (f.phase === 2 ? num(C.lastCallDamage, 1.2) : 1) * (1 + f.drunk * num(C.drunkDamage, 0.1)) * fu.dmg
+      roomTick(f)
+      if (f.mesHeld != null && (f.mesHeld.until <= f.t || !K.alive(f.mesHeld.p))) f.mesHeld = null
+      let before = f.move
+      K.moveTick(f, MOVES, Math.round((f.phase === 2 ? 16 : 24) * fu.cd))
+      if (f.move != null && f.move !== before && MOVES[f.move.k]) f.cd[f.move.k] = f.t + Math.round(MOVES[f.move.k].cd * fu.cd)    // 4.0: faster near the end
       if (f.move == null && ps.length && f.t % 20 === 0) {
         let q = K.nearest(ps, b)
         try { f.boss.setTarget(q) } catch (e) { }
@@ -635,6 +936,7 @@
     if (!isCaptain(v) || f == null || !K.same(v, f.boss)) return
     if (f.lock > 0 || f.intro != null) { event.setAmount(0); return }     // waking up: untouchable
     let a = Number(event.getAmount())
+    giveHeartBack(f)                                         // 4.0: hit him and he drops the heart he took with Mes
     if (f.move && f.move.k === 'gulp') a *= 1.25            // he is busy drinking
     if (f.move && f.move.k === 'swig') {
       f.move.taken = (f.move.taken || 0) + a
@@ -692,6 +994,8 @@
     K.barDrop(f)
     K.stopMusic(f)
     f.bolts = []
+    f.room = null
+    giveHeartBack(f)
     if (!won && f.boss != null) { try { f.boss.discard() } catch (e) { } }
     fight = null
   }
@@ -755,5 +1059,5 @@
       }))))
   })
   S.captainTest = { get: () => fight, MOVES: MOVES, start: start, offer: offer, isBooze: isBooze, victory: victory, end: end, sleepTick: sleepTick, sleepers: () => sleepers, lastCall: lastCall,
-    INTRO: INTRO, sweepStrays: sweepStrays, cfg: C }
+    INTRO: INTRO, sweepStrays: sweepStrays, cfg: C, fury: fury, roomUp: roomUp }
 })()

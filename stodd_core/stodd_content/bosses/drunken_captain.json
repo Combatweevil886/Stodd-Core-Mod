@@ -55,6 +55,27 @@
     "cooldownTicks": 6000,
     "leaveAfterTicks": 1800,
     "sleeper": true,
+    // 4.0: in Last Call, from lastCallAt of his health down to desperateTo, his blows grow to x desperateDamage and
+    // his cooldowns and rests shrink to x desperateCooldown (gentler than Vihitor's)
+    "desperation": true,
+    "desperateTo": 0.05,
+    "desperateDamage": 1.2,
+    "desperateCooldown": 0.75,
+    // 4.0: the Ope Ope no Mi, used drunk. ROOM first (roomRadius, roomRadiusTwo in Last Call, roomTicks long), then
+    // Shambles, Takt, Mes (mesTicks), Injection Shot; Counter Shock and Gamma Knife in Last Call. A trick misfires
+    // with the chance misfire + misfirePerDrunk x how drunk he is; a hiccup breaks one off with hiccupBreak + 0.04 x
+    // drunk
+    "opeOpe": true,
+    // 4.0: with True Prime Piece, the fruit's own look (its Photon effects, sounds, screen effects) on his Ope Ope
+    // moves; false for STODD's drawing only
+    "tppOpe": true,
+    "roomRadius": 15,
+    "roomRadiusTwo": 20,
+    "roomTicks": 420,
+    "mesTicks": 120,
+    "misfire": 0.15,
+    "misfirePerDrunk": 0.07,
+    "hiccupBreak": 0.08,
     "boozeItems": ["stodd:rum"],
     "boozeWords": ["rum", "grog", "ale", "beer", "lager", "stout", "wine", "mead", "sake", "vodka", "whiskey", "whisky", "cider", "brandy", "liquor", "booze", "tequila", "gin", "soju", "moonshine", "spirits", "cocktail"]
   }

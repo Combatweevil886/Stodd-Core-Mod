@@ -298,6 +298,36 @@
   }
   function shake(p, ticks) { if (SCREEN) effect(p, 'trueprimepiecetwo:screen_shake_effect', ticks, 0) }
 
+  // ------------------------------------------------------------------ 4.0: the closer to death, the more of the fruit
+  // In his second phase (after the Second Heart) he grows stronger and swings the Gura Gura more often as his health runs
+  // out: from desperateFrom of his health down to desperateTo his blows go from x1 to x desperateDamage, his cooldowns and
+  // the rest between moves from x1 to x desperateCooldown, and his quake moves weigh up to desperateFruitWeight times more.
+  function fury(f) {
+    let none = { dmg: 1, cd: 1, fruit: 1, k: 0 }
+    if (V.desperation === false || f == null || f.phase !== 2 || f.boss == null) return none
+    let share = 1
+    try { share = Number(f.boss.getHealth()) / Math.max(1, Number(f.boss.getMaxHealth())) } catch (e) { return none }
+    let from = num(V.desperateFrom, 0.5), to = num(V.desperateTo, 0.05)
+    let R = S.bossPowers ? S.bossPowers.ramp : (s, a, b, lo, hi) => (s >= a ? lo : (s <= b ? hi : lo + (hi - lo) * (a - s) / Math.max(0.0001, a - b)))
+    let k = R(share, from, to, 0, 1)
+    return { k: k, dmg: R(share, from, to, 1, Math.max(1, num(V.desperateDamage, 1.5))), cd: R(share, from, to, 1, Math.min(1, Math.max(0.2, num(V.desperateCooldown, 0.45)))),
+      fruit: R(share, from, to, 1, Math.max(1, num(V.desperateFruitWeight, 3))) }
+  }
+  let FRUIT_MOVES = { quake_fist: true, seismic_slam: true, air_grab: true, heaven_shatter: true }
+  // said once a fight as he passes each mark
+  function furyLines(f) {
+    let fu = fury(f)
+    f.furyMark = f.furyMark || 0
+    let marks = [[0.34, 'The tremors in his arms will not stop. Every blow shakes the sky now.'], [0.67, 'Cracks spread through the air around him. He has stopped holding the fruit back.'], [0.95, 'The whole island groans. He laughs - and the sea answers.']]
+    while (f.furyMark < marks.length && fu.k >= marks[f.furyMark][0]) {
+      let line2 = marks[f.furyMark][1]
+      f.furyMark++
+      try { tellNear(f, RA + 30, Text.darkRed('[' + NAME + '] ').append(Text.red(line2))) } catch (e) { }
+      if (f.boss != null) { let q = P(f.boss); sound(f, 'minecraft:entity.warden.roar', q.x, q.y, q.z, 3, 0.6); shakeAll(f, 20) }
+    }
+  }
+  function shakeAll(f, ticks) { try { fighters(f).forEach(p => shake(p, ticks)) } catch (e) { } }
+
   // ------------------------------------------------------------------ damage from Vihitor
   function srcFrom(boss) {
     try { return boss.damageSources().mobAttack(boss) } catch (e) { }
@@ -308,7 +338,7 @@
     if (target == null || f.boss == null) return
     let src = srcFrom(f.boss)
     if (src == null) return
-    amount = amount * DMG * (f.phase === 2 ? num(V.phaseTwoDamage, 1.2) : 1)
+    amount = amount * DMG * (f.phase === 2 ? num(V.phaseTwoDamage, 1.2) : 1) * fury(f).dmg
     let done = false
     try { target.attack(src, amount); done = true } catch (e) { }
     if (!done) { try { target.hurt(src, amount) } catch (e) { oops(f, 'hit', e) } }
@@ -1242,6 +1272,7 @@
       let r = a.ready(f)
       if (!r) return
       let w = WEIGHT[name] || 1
+      if (FRUIT_MOVES[name]) w = Math.round(w * fury(f).fruit)      // 4.0: more of the fruit the closer he is to death
       for (let i = 0; i < w; i++) opts.push({ name: name, target: r === true ? null : r })
     })
     return pick(opts)
@@ -1249,7 +1280,7 @@
   function startCast(f, choice) {
     let a = A[choice.name]
     f.cast = { name: choice.name, t: 0, target: choice.target, b: P(f.boss) }
-    f.cd[choice.name] = f.t + a.cd[f.phase === 2 ? 1 : 0]
+    f.cd[choice.name] = f.t + Math.round(a.cd[f.phase === 2 ? 1 : 0] * fury(f).cd)
     try { a.start(f, f.cast) } catch (e) { oops(f, choice.name + ' (start)', e) }
   }
   function endCast(f) {
@@ -1258,7 +1289,8 @@
     if (a && a.end) { try { a.end(f) } catch (e) { } }
     pose(f, 'STANDING')
     f.cast = null
-    f.nextCast = f.t + (f.phase === 2 ? num(V.castGapTwo, 20) : num(V.castGap, 34))
+    f.nextCast = f.t + Math.round((f.phase === 2 ? num(V.castGapTwo, 20) : num(V.castGap, 34)) * fury(f).cd)
+    if (f.phase === 2) furyLines(f)
   }
 
   // ------------------------------------------------------------------ the fight
