@@ -111,6 +111,7 @@ S	kubejs/server_scripts/stodd/56_vihitor.js
 S	kubejs/server_scripts/stodd/57_ryomengyo.js
 S	kubejs/server_scripts/stodd/58_ryujin.js
 S	kubejs/server_scripts/stodd/55_fight_kit.js
+S	kubejs/server_scripts/stodd/55_boss_powers.js
 S	kubejs/server_scripts/stodd/59_captain.js
 S	kubejs/server_scripts/stodd/59_sorcerer.js
 S	kubejs/server_scripts/stodd/60_downgrade.js
