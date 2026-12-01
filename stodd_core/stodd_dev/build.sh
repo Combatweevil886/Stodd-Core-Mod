@@ -121,6 +121,8 @@ echo "== script mock: bounties and titles (4.0: level bounty, milestones, number
 if out=$(node "$DEV/test/bounty_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 echo "== script mock: crews (4.0: /crew, captain title, no friendly fire, bounty multipliers, /crew list)"
 if out=$(node "$DEV/test/crews_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
+echo "== script mock: 4.0 origins (the Weakling, the Cyberware User's Max Load / no cyberpsychosis / grafts, origin luck, spawn kits, water gear, key layout)"
+if out=$(node "$DEV/test/origins4_mock.js" "$TREE/embedded/kubejs" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Ryujin, the final boss of Laugh Tale (podium, three forms, domain, the chest)"
 if out=$(node "$DEV/test/ryujin_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 echo "== script mock: the sealed dimensions (3.14: every dimension but the overworld; the open ones; sent home)"

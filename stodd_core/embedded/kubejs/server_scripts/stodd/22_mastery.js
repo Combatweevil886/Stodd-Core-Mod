@@ -280,8 +280,9 @@
     let out = []
     if (tr == null) return out
     let L1 = Math.max(0, level - 1)
-    let all = (tr.allPerLevel || 0) * L1 + (tr.allQuad || 0) * L1 * L1
+    let all = (tr.allStart || 1) * (1 + (tr.allPerLevel || 0) * L1 + (tr.allQuad || 0) * L1 * L1) - 1   // 4.0: allStart
     if (all > 0) out.push('all damage +' + pct(all) + '%')
+    else if (all < 0) out.push('all damage -' + pct(-all) + '%')
     if (tr.swordPerLevel) out.push('sword damage +' + pct(tr.swordPerLevel * L1) + '%')
     if (tr.projectilePerLevel) out.push('projectile damage +' + pct(tr.projectilePerLevel * L1) + '%')
     if (tr.unarmedFlatPerLevel) out.push('fists +' + (Math.round(((tr.unarmedFlat || 0) + tr.unarmedFlatPerLevel * L1) * 10) / 10) + ' flat')

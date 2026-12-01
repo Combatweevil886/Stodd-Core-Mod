@@ -116,6 +116,40 @@ tick(); tick()
 b.fx[CQ] = true
 tick(); tick()
 check(log.join() === 'cancel', 'Conqueror\'s Haki let loose (True Prime Piece\'s cooldown appears) does the same')
+// 4.0: player against player
+entities.forEach(e => { e.removed = true })
+while (S.domainClashes().length) tick()
+const LEASH = Math.max(Math.max(4, (cfg.domainClash || {}).range || 24), (cfg.domainClash || {}).leash || 64)
+const C1 = Ent('Cid', 0, 0, { player: true, level: 12, fx: { [DE]: true } }), D1 = Ent('Dan', 4, 0, { player: true, level: 12 })
+entities.push(C1, D1)
+S.conquerorsBurst(D1, null, 24)
+check(S.inDomainClash(C1) && S.inDomainClash(D1), 'PvP: two level-12 players, one\'s Haki against the other\'s domain: a clash')
+const E1 = Ent('Eve', -4, 0, { player: true, level: 12 })
+entities.push(E1)
+S.conquerorsBurst(E1, null, 24)
+check(S.domainClashes().length === 1 && !S.inDomainClash(E1), 'PvP: a second Haki user cannot open another clash on a domain already clashing')
+D1.fx[DE] = true
+check(S.conquerorsBurst(C1, null, 24) === 0, 'PvP: someone already in a clash cannot let loose another burst')
+delete D1.fx[DE]
+D1.x = LEASH + 30
+tick()
+check(!S.inDomainClash(C1) && C1.fx[DE] && D1.said.some(t => /fled/.test(t)), 'PvP: the Haki user running off loses: the domain holds')
+D1.x = 4
+S.conquerorsBurst(D1, null, 24)
+C1.removed = true
+tick()
+check(!S.inDomainClash(D1) && S.domainClashes().length === 0 && D1.said.some(t => /fell/.test(t)), 'PvP: the domain user leaving (logging out, dying) loses the clash at once')
+C1.removed = false; C1.fx[DE] = true; C1.hp = 100
+const H1 = Ent('Hana', 0, 3, { player: true, level: 15, fx: { [DE]: true } })
+entities.push(H1)
+S.conquerorsBurst(H1, null, 24)
+check(H1.fx[DE] && !C1.fx[DE], 'PvP: a Haki user with a domain of their own shatters a lower player\'s domain and keeps theirs')
+C1.fx[DE] = true; C1.lvl = 15
+S.conquerorsBurst(C1, null, 24)
+check(S.inDomainClash(C1) && S.inDomainClash(H1), 'PvP: two players with domains at the same level, one lets loose Haki: their clash')
+C1.hp = 20; H1.hp = 95
+for (let i = 0; i < CLASH; i++) tick()
+check(H1.fx[DE] && !S.inDomainClash(H1), 'PvP: the domain user with more health left keeps the domain')
 check(errors.length === 0, 'no errors: ' + errors.slice(0, 3).join(' | '))
 console.log(checks + ' checks, ' + fails + ' failed')
 process.exit(fails ? 1 : 0)

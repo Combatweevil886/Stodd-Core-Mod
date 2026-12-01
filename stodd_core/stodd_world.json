@@ -2091,19 +2091,6 @@
           "curio": 0
         },
         {
-          "charm": 1,
-          "hands": 1,
-          "ring": 2,
-          "necklace": 1,
-          "head": 1,
-          "back": 0,
-          "belt": 0,
-          "body": 0,
-          "bracelet": 0,
-          "feet": 0,
-          "curio": 0
-        },
-        {
           "charm": 2,
           "hands": 2,
           "ring": 2,
@@ -2111,19 +2098,6 @@
           "head": 1,
           "back": 0,
           "belt": 0,
-          "body": 0,
-          "bracelet": 0,
-          "feet": 1,
-          "curio": 0
-        },
-        {
-          "charm": 3,
-          "hands": 2,
-          "ring": 3,
-          "necklace": 1,
-          "head": 1,
-          "back": 0,
-          "belt": 1,
           "body": 0,
           "bracelet": 0,
           "feet": 1,
@@ -2139,19 +2113,6 @@
           "belt": 1,
           "body": 1,
           "bracelet": 0,
-          "feet": 1,
-          "curio": 0
-        },
-        {
-          "charm": 5,
-          "hands": 3,
-          "ring": 4,
-          "necklace": 2,
-          "head": 1,
-          "back": 0,
-          "belt": 1,
-          "body": 1,
-          "bracelet": 1,
           "feet": 1,
           "curio": 0
         },
@@ -2215,7 +2176,7 @@
       },
       "weakling": {
         "base": 100,
-        "perLevel": 6
+        "perLevel": 8
       },
       "brawler": {
         "base": 180,

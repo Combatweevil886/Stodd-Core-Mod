@@ -266,9 +266,12 @@
       let inv = player.getInventory()
       let n = inv.getContainerSize()
       let holder = S.mayHoldJjkResources(player), noArmor = S.mustNotWearJjkArmor(player)
+      let origin = S.getOrigin(player), pathRole = origin != null && C.rules[origin] && C.rules[origin].sorcery === 'path'
       for (let i = 0; i < n; i++) {
         let st = inv.getItem(i)
         if (!S.isJjkStarterStack(st)) continue
+        // 4.0: a choice role (the Swordsman, the Marksman) keeps the books of the path it may still choose, nothing else
+        if (pathRole && /(book|guide|scroll|manual|tome)/.test(String(st.id))) continue
         if (holder && !(S.isSorceryStack(st) && !S.isSorceryResource(st))) {
           if (noArmor && i >= 36 && i <= 39) { let off = inv.removeItemNoUpdate(i); if (!inv.add(off)) player.drop(off, false) }
           continue

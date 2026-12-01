@@ -195,6 +195,16 @@
     let d = S.data(p)
     if (!d.contains('lvl')) { d.putInt('lvl', 1); d.putInt('lxp', 0) }
     syncScore(p)
+    // 4.0: an origin whose cap came down (the Weakling's 35 is now 20, with a damage cap instead) is brought to it
+    event.server.scheduleInTicks(50, () => {
+      try {
+        let pl = event.player, cap = S.maxLevelFor(pl)
+        if (S.getOrigin(pl) != null && S.getLevel(pl) > cap) {
+          S.setLevel(pl, cap, 0)
+          pl.tell(Text.gold('[Level] ').append(Text.white('Your origin now tops out at level ' + cap + ' (it grows harder instead): you are level ' + cap + '.')))
+        }
+      } catch (e) { }
+    })
     event.server.scheduleInTicks(60, () => { try { S.applyStats(event.player) } catch (e) { } })
   })
 
