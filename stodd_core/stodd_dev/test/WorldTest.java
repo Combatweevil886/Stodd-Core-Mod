@@ -256,6 +256,41 @@ public class WorldTest {
         check(g.get("minecraft:crimson_forest") != null && "minecraft:lava".equals(g.get("minecraft:crimson_forest").get("minecraft:water"))
             && "minecraft:magma_block".equals(g.get("minecraft:crimson_forest").get("barrier")),
             "a Nether isle's water is lava, with a magma barrier: " + g.get("minecraft:crimson_forest"));
+        // 4.0.2: the grass safety net - grass left on a Nether or End biome becomes the dimension's own, and the mixed isles'
+        // Nether and End biomes get the same (a ground goes with the biome), while their Twilight and Aether halves keep theirs
+        Map<String, Object> wastes = g.get("minecraft:nether_wastes"), crimson = g.get("minecraft:crimson_forest"), warped = g.get("minecraft:warped_forest"),
+            soul = g.get("minecraft:soul_sand_valley"), deltas = g.get("minecraft:basalt_deltas"), jungleN = g.get("betternether:nether_jungle");
+        check(wastes != null && "minecraft:netherrack".equals(wastes.get("minecraft:grass_block")) && "minecraft:netherrack".equals(wastes.get("minecraft:dirt"))
+            && "minecraft:netherrack".equals(wastes.get("minecraft:snow_block")) && "minecraft:lava".equals(wastes.get("minecraft:water")), "the Nether wastes: grass and dirt become netherrack, water still lava: " + wastes);
+        check("minecraft:crimson_nylium".equals(crimson.get("minecraft:grass_block")) && "minecraft:netherrack".equals(crimson.get("minecraft:dirt"))
+            && "minecraft:warped_nylium".equals(warped.get("minecraft:grass_block")), "the crimson and warped forests: grass becomes their nylium");
+        check("minecraft:soul_soil".equals(soul.get("minecraft:grass_block")) && "minecraft:soul_sand".equals(soul.get("minecraft:sand"))
+            && "minecraft:basalt".equals(deltas.get("minecraft:grass_block")) && "minecraft:blackstone".equals(deltas.get("minecraft:sand")), "the soul sand valley and the deltas: their own");
+        check(jungleN != null && "minecraft:netherrack".equals(jungleN.get("minecraft:grass_block")) && Integer.valueOf(96).equals(jungleN.get("depth")), "a modded Nether biome too: " + jungleN);
+        for (String b : new String[]{"minecraft:end_barrens", "minecraft:end_midlands", "endergetic:poise_forest", "stodd:chorus_highlands"}) {
+            Map<String, Object> e = g.get(b);
+            check(e != null && "minecraft:end_stone".equals(e.get("minecraft:grass_block")) && "minecraft:end_stone".equals(e.get("minecraft:dirt"))
+                && "minecraft:end_stone".equals(e.get("minecraft:stone")), b + ": grass, dirt and stone become end stone: " + e);
+        }
+        List<String> rift = IslandBiomes.listOf("mixed_nether_end"), ember = IslandBiomes.listOf("mixed_nether_twilight"), dusk = IslandBiomes.listOf("mixed_twilight_aether");
+        check(rift != null && ember != null && dusk != null, "the mixed isles have their lists");
+        int riftBad = 0, emberBad = 0, duskBad = 0;
+        java.util.Set<String> noGrass = new java.util.HashSet<>(Arrays.asList("minecraft:netherrack", "minecraft:crimson_nylium", "minecraft:warped_nylium",
+            "minecraft:soul_soil", "minecraft:basalt", "minecraft:end_stone"));
+        for (String b : rift) { Map<String, Object> e = g.get(b); if (e == null || !noGrass.contains(String.valueOf(e.get("minecraft:grass_block")))) riftBad++; }
+        for (String b : ember) {
+            Map<String, Object> e = g.get(b);
+            if (b.startsWith("twilightforest:") ? e != null && e.get("minecraft:grass_block") != null
+                : e == null || !noGrass.contains(String.valueOf(e.get("minecraft:grass_block")))) emberBad++;
+        }
+        for (String b : dusk) {
+            Map<String, Object> e = g.get(b);
+            if (b.startsWith("twilightforest:") ? e != null && e.get("minecraft:grass_block") != null
+                : e == null || !String.valueOf(e.get("minecraft:grass_block")).startsWith("aether")) duskBad++;
+        }
+        check(riftBad == 0, "the Riftwar Isle: every biome, Nether and End, has no grass left: " + riftBad + " of " + rift.size() + " without");
+        check(emberBad == 0, "the Emberdusk Isle: its Nether biomes no grass, its Twilight ones keep their grass: " + emberBad + " wrong");
+        check(duskBad == 0, "the Duskheaven Isle: Aether grass on its Aether half, its Twilight half keeps its grass: " + duskBad + " wrong");
         check("threateningly_mobs:cursed_clump".equals(g.get("threateningly_mobs:cursed_nest").get("minecraft:grass_block"))
             && "threateningly_mobs:orderless_stone".equals(g.get("threateningly_mobs:distortion_land").get("minecraft:stone")), "the Distortion's ground");
         int n = 6, changes = 0;

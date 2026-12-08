@@ -1,5 +1,7 @@
 package net.minecraft.resources;
-/** STUB */
+/** STUB (4.0.2: keeps its id, so test/surface/SurfaceTest.java can make biome keys) */
 public class ResourceLocation {
-    public ResourceLocation(String id) { }
+    private final String id;
+    public ResourceLocation(String id) { this.id = id; }
+    @Override public String toString() { return id; }
 }

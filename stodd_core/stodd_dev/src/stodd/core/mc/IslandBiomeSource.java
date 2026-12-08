@@ -335,6 +335,15 @@ public final class IslandBiomeSource extends BiomeSource {
         if (!off.isEmpty()) st.append("; types with none of their biomes: ").append(off);
         if (!dropped.isEmpty()) st.append("; left out over feature order: ").append(dropped);
         if (!missing.isEmpty()) st.append("; not in this pack: ").append(missing);
+        // 4.0.2: TerraBlender would put the vanilla overworld's grass and dirt on these biomes (IslandBiomeSurface)
+        List<ResourceKey<Biome>> keys = new ArrayList<>();
+        for (Holder<Biome>[] hs : lists.values()) for (Holder<Biome> h : hs) {
+            try {
+                Optional<ResourceKey<Biome>> k = h.m_203543_();
+                if (k.isPresent() && !keys.contains(k.get())) keys.add(k.get());
+            } catch (Throwable t) { }
+        }
+        st.append("; ground rules: ").append(IslandBiomeSurface.install(gen, keys));
         status = st.toString();
     }
 

@@ -73,6 +73,7 @@ public class IsleTest {
         Path root = Paths.get(a[1]).toAbsolutePath();
         StoddConfig c = StoddConfig.load(root);
         if (a[0].equals("dump")) { dump(c, Long.parseLong(a[2])); return; }
+        if (a[0].equals("toggles")) { toggles(c, a[2]); return; }
         // 3.14.3: IsleTest check <root> <rules.json> - the world rules the scripts hand the generator in game (StoddApi.configure),
         // here those of a pack whose old world.toml has makeover.rarity = "none" (test/rarity_mock.js writes them)
         String live = a.length > 2 ? a[2] : null;
@@ -164,6 +165,42 @@ public class IsleTest {
         check(dist == 0 && distBiomes == 0, "with its band off no island is a Distortion Isle: " + dist + " typed, " + distBiomes + " with its biomes");
         WorldRules.set(before);
         System.out.println(checks + " checks, " + fails + " failed (dimension isles on " + SEEDS.length + " routes: " + total + ")");
+        if (fails > 0) System.exit(1);
+    }
+
+    /**
+     * 4.0.2: IsleTest toggles <root> <rules.json> - a world whose world.toml ([islandToggles], ConfigTest toggles) switched
+     * the Nether, Riftwar and Desert isles and the sky islands off, with the world rules the scripts make of it
+     * (test/toggles_mock.js): no island of those types, none with their biomes, none lifted, and the rest still there.
+     */
+    static void toggles(StoddConfig c, String rules) throws Exception {
+        WorldRules.set(WorldRules.fromJson(new String(Files.readAllBytes(Paths.get(rules)), java.nio.charset.StandardCharsets.UTF_8), "test: " + rules));
+        Set<String> gone = Set.of("nether", "mixed_nether_end", "desert");
+        Map<String, Integer> total = new java.util.TreeMap<>();
+        int typedGone = 0, biomesGone = 0, lifted = 0, sunk = 0, endGround = 0;
+        for (long seed : SEEDS) {
+            Route r = route(c, seed);
+            SkyField sf = field(c, seed, r);
+            for (Object[] v : islands(r, sf)) {
+                String type = (String) v[2];
+                IslandFinder.Island isl = (IslandFinder.Island) v[1];
+                total.merge(type, 1, Integer::sum);
+                if (gone.contains(type)) typedGone++;
+                String bt = IslandBiomes.typeAt(sf, isl.cx, isl.cz);
+                if (bt != null && gone.contains(bt)) biomesGone++;
+                if (sf.isLifted(isl)) lifted++;
+                if (sf.isSunk(isl)) sunk++;
+                if (type.equals("end") && !sf.isLifted(isl) && "end".equals(bt)) endGround++;
+            }
+        }
+        check(typedGone == 0, "no island of a switched-off type (the Nether, Riftwar and Desert isles): " + typedGone);
+        check(biomesGone == 0, "and none with their biomes: " + biomesGone);
+        check(lifted == 0, "sky = false: no island is lifted, the Ender, Aether and Blighted isles neither: " + lifted);
+        check(sunk > 0, "the sunken islands stay: " + sunk);
+        check(endGround > 0 && endGround == total.getOrDefault("end", 0), "the Ender Isles are on the ground, with their biomes: " + endGround);
+        for (String t : new String[]{"wild", "frostbound", "jungle", "city", "end", "aether", "twilight", "mixed_nether_twilight", "mixed_twilight_aether"})
+            check(total.getOrDefault(t, 0) > 0, "still some " + t + " islands: " + total);
+        System.out.println(checks + " checks, " + fails + " failed (" + total + ")");
         if (fails > 0) System.exit(1);
     }
 

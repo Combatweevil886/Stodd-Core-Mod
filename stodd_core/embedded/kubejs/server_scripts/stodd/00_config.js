@@ -1037,6 +1037,47 @@ global.stodd.cfg = {
   // sunken) is one file in config/stodd/content/islands since STODD Core 3.9: its name, how often it comes up, its mobs,
   // names, waystone, biome, landmarks or city, and whether it may be lifted or sunk. 01_content.js turns them into
   // islandThemes, islandNames and the rest. Island names: a made-up word from these syllables plus a word of its type.
+  // >>> islandToggles (tools/gen_island_toggles.py)
+  // ---------------------------------------------------------------- ISLAND TYPES ON OR OFF (4.0.2)
+  // One switch per island type (world.toml [islandToggles]): false = never made, as "enabled": false in its file in
+  // config/stodd/content/islands (its islands become other types); true = as its file says. Read by the Java side
+  // (Content.applyToggles) before anything else sees the types. New land only; Wild stays on if every ordinary type is off.
+  islandToggles: {
+    cyberpunk: true,             // Night City (also city.nightCity; needs Project: Edgerunner; ordinary)
+    wild: true,                  // Wild (any climate; also what the open sea counts as; ordinary)
+    city: true,                  // City (modern cities; city.enabled switches every city)
+    city_future: true,           // Neo City (futuristic cities)
+    city_primitive: true,        // Tribal Town (tribal towns)
+    frostbound: true,            // Frostbound Isle (ordinary)
+    boreal: true,                // Boreal Isle (ordinary)
+    oldgrowth: true,             // Old Growth Isle (ordinary)
+    gloomwood: true,             // Gloomwood Isle (ordinary)
+    woodland: true,              // Woodland Isle (ordinary)
+    meadow: true,                // Meadow Isle (ordinary)
+    highland: true,              // Highland Isle (ordinary)
+    jungle: true,                // Jungle Isle (ordinary)
+    savanna: true,               // Savanna Isle (ordinary)
+    desert: true,                // Desert Isle (ordinary)
+    nether: true,                // Nether Isle (the Nether's biomes, lava instead of water)
+    end: true,                   // Ender Isle (the End's biomes, floating)
+    twilight: true,              // Twilight Isle (the Twilight Forest's forests; needs the Twilight Forest)
+    twilight_wilds: true,        // Twilight Wilds (the Twilight Forest's far lands; needs the Twilight Forest)
+    aether: true,                // Aether Isle (the Aether's biomes, floating; needs the Aether)
+    blight: true,                // Blighted Isle (Aether Redux's Blight, floating; needs Aether Redux)
+    distortion: true,            // Distortion Isle (Threateningly Mobs' Distortion; needs Threateningly Mobs)
+    ac_primordial: true,         // Primordial Isle (dinosaurs; needs Alex's Caves)
+    ac_toxic: true,              // Toxic Isle (needs Alex's Caves)
+    ac_magnetic: true,           // Magnetic Isle (needs Alex's Caves)
+    ac_abyssal: true,            // Abyssal Isle (sunken; needs Alex's Caves)
+    ac_forlorn: true,            // Forlorn Isle (needs Alex's Caves)
+    ac_candy: true,              // Candy Isle (needs Alex's Caves)
+    mixed_nether_end: true,      // Riftwar Isle (the Nether against the End, last quarter of the route only)
+    mixed_twilight_aether: true, // Duskheaven Isle (the Twilight Forest against the Aether, last quarter of the route only; needs the Twilight Forest)
+    mixed_nether_twilight: true, // Emberdusk Isle (the Nether against the Twilight Forest, last quarter of the route only; needs the Twilight Forest)
+    sky: true,                   // sky islands: normal islands lifted into the sky. false = none: the Ender, Aether and Blighted isles stay on the ground
+    deep: true                   // sunken islands: islands sunk under the sea in a bubble dome. false = none: the Abyssal isle stays on the surface
+  },
+  // <<< islandToggles
   islandSyllables: ['ka', 'ro', 'mi', 'ze', 'tsu', 'na', 'vel', 'dor', 'shi', 'ra', 'ku', 'lo', 'bel', 'yu', 'gan', 'te', 'mor', 'ai'],
   // Which island type the open sea counts as (whose mobs may spawn there). 3.12: 'wild' - One Piece mobs are no longer limited to islands of a type.
   oceanTheme: 'wild',

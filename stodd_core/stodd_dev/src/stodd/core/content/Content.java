@@ -103,6 +103,13 @@ public final class Content {
     final Map<String, List<String>> biomeLists = new LinkedHashMap<>();
     /** 3.14: island type id -> its ground (IslandBiomes.setGrounds: the blocks of another dimension's islands) */
     final Map<String, Map<String, Object>> grounds = new LinkedHashMap<>();
+    /**
+     * 4.0.2: island type id -> its biomes for the grounds, of every type with a ground, switched on or not: a ground goes
+     * with its biomes, so a mixed isle's Nether biomes keep the Nether's ground with the Nether Isle switched off
+     */
+    final Map<String, List<String>> groundLists = new LinkedHashMap<>();
+    /** 4.0.2: the island types switched off by [islandToggles] in config/stodd/world.toml, in roll order */
+    final List<String> toggledOff = new ArrayList<>();
     final List<String> builtinFiles = new ArrayList<>();
     final Map<String, String> builtinText = new LinkedHashMap<>();
     long stamp;
@@ -328,6 +335,7 @@ public final class Content {
             else if ("warning".equals(p.get("level"))) w++;
         }
         b.append("; ").append(e).append(" errors, ").append(w).append(" warnings");
+        if (!c.toggledOff.isEmpty()) b.append("; switched off in world.toml: ").append(String.join(", ", c.toggledOff));
         return b.toString();
     }
 
@@ -518,9 +526,93 @@ public final class Content {
         }
         sortInto(islands, types, "i:", seq);
         sortInto(bs, bosses, "b:", seq);
+        applyToggles();
         for (Map<String, Object> t : types.values()) checkIsland(t);
         for (Map<String, Object> b : bosses.values()) checkBoss(b);
         compile();
+    }
+
+    // ------------------------------------------------------------------ 4.0.2: the island type switches
+
+    /** The table of config/stodd/world.toml with one switch per island type (stodd_config/schema.json, 00_config.js). */
+    public static final String TOGGLES = "islandToggles";
+
+    /**
+     * [islandToggles] of config/stodd/world.toml: island type id -> on. StoddConfig.load reads the content before its .toml
+     * files, so the table is read here, from the file (a set or an edit reloads both). Empty without the file.
+     */
+    static Map<String, Boolean> readToggles(Path root) {
+        Map<String, Boolean> out = new LinkedHashMap<>();
+        if (root == null) return out;
+        Path f = root.resolve("config").resolve("stodd").resolve("world.toml");
+        if (!Files.isRegularFile(f)) return out;
+        try {
+            Map<String, Object> m = stodd.core.config.Toml.parse(new String(Files.readAllBytes(f), StandardCharsets.UTF_8));
+            for (Map.Entry<String, Object> e : m.entrySet()) {
+                if (!e.getKey().startsWith(TOGGLES + ".")) continue;
+                Object v = e.getValue();
+                String sv = String.valueOf(v).trim();
+                Boolean b = v instanceof Boolean ? (Boolean) v : sv.equalsIgnoreCase("false") ? Boolean.FALSE : sv.equalsIgnoreCase("true") ? Boolean.TRUE : null;
+                if (b != null) out.put(e.getKey().substring(TOGGLES.length() + 1), b);
+            }
+        } catch (Throwable t) {
+            Log.warn("[STODD Core] could not read [" + TOGGLES + "] in " + f + ": " + t);
+        }
+        return out;
+    }
+
+    /**
+     * A type switched off in [islandToggles] is as one with "enabled": false (true leaves it as its file says). A hidden
+     * type is never switched off (the route gives it to Raftel and Laugh Tale by name), and if the switches would leave no
+     * ordinary type that needs no mod, Wild (else the first one switched off) stays on: the islands no special type takes
+     * need one.
+     */
+    private void applyToggles() {
+        if (builtinOnly || root == null) return;
+        Map<String, Boolean> sw = readToggles(root);
+        if (sw.isEmpty()) return;
+        String where = "config/stodd/world.toml [" + TOGGLES + "]";
+        for (Map.Entry<String, Boolean> e : sw.entrySet()) {
+            Map<String, Object> t = types.get(e.getKey());
+            if (t == null && !RETIRED.contains(e.getKey())) problem("warning", where, e.getKey() + ": there is no island type with this id");
+            if (t != null && !e.getValue() && bool(t.get("hidden"), false))
+                problem("warning", where, e.getKey() + " = false: a hidden type cannot be switched off (the route gives it to its own islands by name)");
+        }
+        for (Map<String, Object> t : types.values()) {
+            String id = String.valueOf(t.get("id"));
+            if (!Boolean.FALSE.equals(sw.get(id)) || !bool(t.get("enabled"), true) || bool(t.get("hidden"), false)) continue;
+            t.put("enabled", false);
+            toggledOff.add(id);
+        }
+        if (!toggledOff.isEmpty() && ordinaryOn() == 0) {
+            String keep = null;
+            if (toggledOff.contains("wild") && ordinary(types.get("wild"))) keep = "wild";
+            else for (String id : toggledOff) if (ordinary(types.get(id))) { keep = id; break; }
+            if (keep != null) {
+                types.get(keep).put("enabled", true);
+                toggledOff.remove(keep);
+                problem("warning", where, "every ordinary island type (no share, no mod needed) was switched off: " + keep
+                    + " stays on, for the islands no special type takes");
+            }
+        }
+        if (!toggledOff.isEmpty()) problem("note", where, "switched off: " + String.join(", ", toggledOff)
+            + " (never made on land generated from now on; their islands become other types)");
+    }
+
+    /** an island type the islands are rolled among by weight, that needs no mod: no share, not hidden, not sky or sunken */
+    static boolean ordinary(Map<String, Object> t) {
+        if (t == null) return false;
+        String kind = str(t.get("kind"), "");
+        if (kind.equals("sky") || kind.equals("deep")) return false;
+        if (t.get("share") != null || bool(t.get("hidden"), false)) return false;
+        if (t.get("requiresMod") != null) return false;
+        return num(t.get("weight"), 10) > 0;
+    }
+
+    private int ordinaryOn() {
+        int n = 0;
+        for (Map<String, Object> t : types.values()) if (ordinary(t) && bool(t.get("enabled"), true)) n++;
+        return n;
     }
 
     private void sortInto(Map<String, Map<String, Object>> from, Map<String, Map<String, Object>> to, String pre, Map<String, Integer> seq) {
@@ -939,7 +1031,8 @@ public final class Content {
                     for (int k = 0; k < wt; k++) ids.add(bid);
                 }
                 if (on && !ids.isEmpty()) biomeLists.put(id, ids);
-                if (on && t.get("ground") instanceof Map) grounds.put(id, asMap(t.get("ground")));
+                // 4.0.2: the ground of a switched-off type too (it goes with the biomes: the mixed isles share them)
+                if (t.get("ground") instanceof Map && !ids.isEmpty()) { grounds.put(id, asMap(t.get("ground"))); groundLists.put(id, ids); }
                 put(pre + "biomes", t.get("biomes"), "islands", id, "biomes");
                 e.put("biomes", ids.size());
             }
@@ -1328,7 +1421,7 @@ public final class Content {
         IslandClimates.set(climates, bool(at(overlay, "skyIslands.thaw"), true), num(at(overlay, "skyIslands.thawTemperature"), -0.4),
             (int) num(at(overlay, "skyIslands.thawReach"), 112));
         IslandBiomes.set(biomeLists, 144);
-        IslandBiomes.setGrounds(grounds);
+        IslandBiomes.setGrounds(grounds, groundLists);
     }
 
     private void log() {

@@ -109,6 +109,316 @@
     },
     {
      "t": "table",
+     "path": "islandToggles",
+     "pre": [
+      "---- ISLAND TYPES ON OR OFF (STODD Core 4.0.2)",
+      "One switch per island type (config/stodd/content/islands). false = that type is never made, as \"enabled\": false",
+      "in its file: its islands become other types (a special type's share goes to the ordinary ones). true = as its",
+      "file says. Only land generated from now on changes (a new world, or islands nobody has reached yet): restart the",
+      "server after a change. If every ordinary type is off, Wild stays on. A type whose mod is missing is off whatever",
+      "its switch says. \"ordinary\": rolled by weight among the ordinary types; the others take a share of all islands.",
+      "The hidden One Piece type (Raftel and Laugh Tale) has no switch."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.cyberpunk",
+     "key": "cyberpunk",
+     "def": true,
+     "re": false,
+     "note": "Night City (also city.nightCity; needs Project: Edgerunner; ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.wild",
+     "key": "wild",
+     "def": true,
+     "re": false,
+     "note": "Wild (any climate; also what the open sea counts as; ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.city",
+     "key": "city",
+     "def": true,
+     "re": false,
+     "note": "City (modern cities; city.enabled switches every city)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.city_future",
+     "key": "city_future",
+     "def": true,
+     "re": false,
+     "note": "Neo City (futuristic cities)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.city_primitive",
+     "key": "city_primitive",
+     "def": true,
+     "re": false,
+     "note": "Tribal Town (tribal towns)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.frostbound",
+     "key": "frostbound",
+     "def": true,
+     "re": false,
+     "note": "Frostbound Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.boreal",
+     "key": "boreal",
+     "def": true,
+     "re": false,
+     "note": "Boreal Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.oldgrowth",
+     "key": "oldgrowth",
+     "def": true,
+     "re": false,
+     "note": "Old Growth Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.gloomwood",
+     "key": "gloomwood",
+     "def": true,
+     "re": false,
+     "note": "Gloomwood Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.woodland",
+     "key": "woodland",
+     "def": true,
+     "re": false,
+     "note": "Woodland Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.meadow",
+     "key": "meadow",
+     "def": true,
+     "re": false,
+     "note": "Meadow Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.highland",
+     "key": "highland",
+     "def": true,
+     "re": false,
+     "note": "Highland Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.jungle",
+     "key": "jungle",
+     "def": true,
+     "re": false,
+     "note": "Jungle Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.savanna",
+     "key": "savanna",
+     "def": true,
+     "re": false,
+     "note": "Savanna Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.desert",
+     "key": "desert",
+     "def": true,
+     "re": false,
+     "note": "Desert Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.nether",
+     "key": "nether",
+     "def": true,
+     "re": false,
+     "note": "Nether Isle (the Nether's biomes, lava instead of water)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.end",
+     "key": "end",
+     "def": true,
+     "re": false,
+     "note": "Ender Isle (the End's biomes, floating)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.twilight",
+     "key": "twilight",
+     "def": true,
+     "re": false,
+     "note": "Twilight Isle (the Twilight Forest's forests; needs the Twilight Forest)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.twilight_wilds",
+     "key": "twilight_wilds",
+     "def": true,
+     "re": false,
+     "note": "Twilight Wilds (the Twilight Forest's far lands; needs the Twilight Forest)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.aether",
+     "key": "aether",
+     "def": true,
+     "re": false,
+     "note": "Aether Isle (the Aether's biomes, floating; needs the Aether)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.blight",
+     "key": "blight",
+     "def": true,
+     "re": false,
+     "note": "Blighted Isle (Aether Redux's Blight, floating; needs Aether Redux)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.distortion",
+     "key": "distortion",
+     "def": true,
+     "re": false,
+     "note": "Distortion Isle (Threateningly Mobs' Distortion; needs Threateningly Mobs)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_primordial",
+     "key": "ac_primordial",
+     "def": true,
+     "re": false,
+     "note": "Primordial Isle (dinosaurs; needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_toxic",
+     "key": "ac_toxic",
+     "def": true,
+     "re": false,
+     "note": "Toxic Isle (needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_magnetic",
+     "key": "ac_magnetic",
+     "def": true,
+     "re": false,
+     "note": "Magnetic Isle (needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_abyssal",
+     "key": "ac_abyssal",
+     "def": true,
+     "re": false,
+     "note": "Abyssal Isle (sunken; needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_forlorn",
+     "key": "ac_forlorn",
+     "def": true,
+     "re": false,
+     "note": "Forlorn Isle (needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_candy",
+     "key": "ac_candy",
+     "def": true,
+     "re": false,
+     "note": "Candy Isle (needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.mixed_nether_end",
+     "key": "mixed_nether_end",
+     "def": true,
+     "re": false,
+     "note": "Riftwar Isle (the Nether against the End, last quarter of the route only)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.mixed_twilight_aether",
+     "key": "mixed_twilight_aether",
+     "def": true,
+     "re": false,
+     "note": "Duskheaven Isle (the Twilight Forest against the Aether, last quarter of the route only; needs the Twilight Forest)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.mixed_nether_twilight",
+     "key": "mixed_nether_twilight",
+     "def": true,
+     "re": false,
+     "note": "Emberdusk Isle (the Nether against the Twilight Forest, last quarter of the route only; needs the Twilight Forest)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.sky",
+     "key": "sky",
+     "def": true,
+     "re": false,
+     "note": "sky islands: normal islands lifted into the sky. false = none: the Ender, Aether and Blighted isles stay on the ground",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.deep",
+     "key": "deep",
+     "def": true,
+     "re": false,
+     "note": "sunken islands: islands sunk under the sea in a bubble dome. false = none: the Abyssal isle stays on the surface",
+     "pre": []
+    },
+    {
+     "t": "table",
      "path": "route",
      "pre": [
       "---- THE ROUTE (the island world itself, STODD Core 3.8)",

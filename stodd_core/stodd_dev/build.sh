@@ -47,6 +47,8 @@ for p in bad: print('  ', p['level'], p['where'], p['text'])
 if bad: sys.exit(1)
 EOF
 python3 "$DEV/tools/make_01.py" "$DEV/src/scripts/01_content.template.js" "$TMP/builtin.json" "$SCRIPTS/01_content.js"
+# 4.0.2: one switch per island type in world.toml ([islandToggles]), from the built-in types (schema.json, 00_config.js)
+python3 -I "$DEV/tools/gen_island_toggles.py" "$TREE" | sed 's/^/   /'
 
 echo "== STODD Chrome (built in since 4.0): its data from stodd_dev/chrome/tools/gen_chrome.py, and its checks"
 python3 -I "$DEV/chrome/tools/gen_chrome.py" "$TREE"
@@ -72,8 +74,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-4.0.0.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.0.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-4.0.2.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.2.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 echo "== the dimension isles' structures (4.0: tags and tight spreads from the island types)"
 python3 -I "$DEV/tools/gen_isle_structures.py" "$TREE" --check || FAIL=1
@@ -97,6 +99,12 @@ cp "$DEV"/test/fixtures/old-3.8.8/*.toml "$TMP/root-oldg/config/stodd/"
 sed -i 's/^bosses = .*/bosses = ["ryomengyo_lesser", "vihitor_lesser", "ryomengyo", "vihitor"]/' "$TMP/root-oldg/config/stodd/progression.toml"
 run "old road list (3.14.1)" ConfigTest old-guardians "$TMP/root-oldg"
 run "pinned guardians (3.14.1)" ConfigTest pinned-guardians "$TMP/root-pinned"
+# 4.0.2: [islandToggles] - the Java side, the scripts (test/toggles_mock.js) and the route the generator makes of them
+mkdir -p "$TMP/root-toggles"
+run "island switches (4.0.2)" ConfigTest toggles "$TMP/root-toggles"
+$J java -cp "$CP" Dump "$TMP/root-toggles" > "$TMP/toggles-content.json" 2>/dev/null
+if out=$(node "$DEV/test/toggles_mock.js" "$SCRIPTS" "$TMP/toggles-content.json" "$TMP/builtin.json" "$TMP/rules-toggles.json" 2>&1); then echo "   island switches in the scripts (4.0.2): $out"; else echo "$out"; FAIL=1; fi
+run "island switches on the route (4.0.2)" IsleTest toggles "$TMP/root-toggles" "$TMP/rules-toggles.json"
 run "world generator" WorldTest "$TMP/root-world"
 mkdir -p "$TMP/root-isle"
 run "dimension isles on the route (3.14.2)" IsleTest check "$TMP/root-isle"
@@ -105,6 +113,15 @@ if out=$(node "$DEV/test/rarity_mock.js" "$SCRIPTS" "$TMP/builtin.json" "$TMP/ru
 run "dimension isles with the dressed islands off (3.14.3)" IsleTest check "$TMP/root-isle" "$TMP/rules-dressed-none.json"
 run "ground tidier" TidyTest
 run "road guardian sites" GuardTest "$TREE"
+# 4.0.2: TerraBlender gave the vanilla Nether and End biomes its vanilla overworld rules first (grass and dirt on top of
+# the Nether and End isles); IslandBiomeSurface puts STODD's rule first for the island biomes. Against the stubs and a
+# stand-in TerraBlender of the real API's shape (test/surface/terrablender), and once without TerraBlender.
+$J javac -nowarn -cp "$TMP/stubs" -d "$TMP/st-tb" "$DEV"/test/surface/terrablender/api/*.java
+$J javac -nowarn -cp "$TMP/st-tb:$TMP/stubs:$TREE" -d "$TMP/st" "$DEV"/test/surface/*.java
+OLDCP=$CP
+CP="$TMP/st:$TMP/st-tb:$TMP/stubs:$TREE"; run "the Nether and End isles' ground under TerraBlender (4.0.2)" SurfaceTest
+CP="$TMP/st:$TMP/stubs:$TREE"; run "the same without TerraBlender (4.0.2)" SurfaceTestNoTb
+CP=$OLDCP
 
 echo "== script mock: custom bosses, route tiers, island-type encounters, roaming bosses"
 mkdir -p "$TMP/root-boss/config/stodd/content/bosses"

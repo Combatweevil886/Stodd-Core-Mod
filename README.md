@@ -1,6 +1,6 @@
-# STODD Core 4.0.1
+# STODD Core 4.0.2
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.1.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.2.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,13 +31,13 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.1.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.2.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-4.0.1.jar` in `mods/`.
+1. Put `stodd_core-4.0.2.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
@@ -45,7 +45,17 @@ Each run under Actions also has it, as the artifact `stodd_core`.
 **Since 4.0, one jar is everything:** STODD Chrome (21 Project: Edgerunner implants) and Eureka: Smooth Sailing are built
 in. Delete any `stodd_chrome-*.jar` and `smoothsailing-*.jar` from `mods/` (Forge stops at load on a mod id twice).
 
-## What's new in 4.0.1
+## What's new in 4.0.2
+
+See [changes/4.0.2.md](changes/4.0.2.md).
+- **No more grass on the Nether and End isles.** TerraBlender gave the vanilla Nether and End biomes its overworld grass
+  before STODD's own ground. STODD's surface rule now comes first for the island biomes, and a ground safety net turns any
+  grass that is left into the Nether's or the End's own blocks. The mixed isles (Riftwar, Emberdusk, Duskheaven) get both
+  fixes. Only land generated with 4.0.2 changes.
+- **A switch for every island type:** `[islandToggles]` in `config/stodd/world.toml` (or
+  `/stodd config set islandToggles.<type> false`). A switched-off type is never made.
+
+## 4.0.1
 
 **4.0.1 fixes 4.0.0 not starting** ("Mod Sorting failed. Detected Cycles"): the built-in STODD Chrome asked to load
 after KubeJS while STODD Core asks to load before it, and Forge orders whole jars. See [changes/4.0.1.md](changes/4.0.1.md).
@@ -182,7 +192,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.1.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.2.jar
 ```
 
 The script does the following:
