@@ -1,0 +1,24 @@
+{
+  "type": "palladium:default",
+  "max_stack_size": 1,
+  "rarity": "epic",
+  "creative_mode_tab": "project_edgerunner:project_edgerunner",
+  "tooltip": [
+    {
+      "text": "Endgame implant (Arms)",
+      "color": "#AAAAAA"
+    },
+    {
+      "text": "Tier: 5 | Load: 80",
+      "color": "#BF40BF"
+    },
+    {
+      "text": "Heavy-lift arm frames: +8 attack damage, +10% attack speed, punches that send things flying.",
+      "color": "#66CCFF"
+    },
+    {
+      "text": "STODD Chrome",
+      "color": "#555555"
+    }
+  ]
+}

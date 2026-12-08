@@ -1,0 +1,24 @@
+{
+  "type": "palladium:default",
+  "max_stack_size": 1,
+  "rarity": "rare",
+  "creative_mode_tab": "project_edgerunner:project_edgerunner",
+  "tooltip": [
+    {
+      "text": "Midgame implant (Arms)",
+      "color": "#AAAAAA"
+    },
+    {
+      "text": "Tier: 3 | Load: 24",
+      "color": "#BF40BF"
+    },
+    {
+      "text": "Hydraulic rams in both forearms: +3 attack damage, every punch knocks back harder.",
+      "color": "#66CCFF"
+    },
+    {
+      "text": "STODD Chrome",
+      "color": "#555555"
+    }
+  ]
+}

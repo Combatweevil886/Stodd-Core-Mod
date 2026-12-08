@@ -1,22 +1,22 @@
 {
- "name": "Cyberware User",
- "icon": "minecraft:redstone",
- "category": "stodd_core:origins",
- "sortnum": 3,
- "pages": [
-  {
-   "type": "patchouli:text",
-   "text": "More machine than man. Starts with Kiroshi Optics and the highest cyberware tolerance in the world, but the fewest accessory slots. Can still eat a Devil Fruit.$(br2)$(thing)Paths$(): Fruit: yes. Cursed Energy: no. Dark Magic: no. Chrome: the most (700, +25 a level).",
-   "title": "Cyberware User"
-  },
-  {
-   "type": "patchouli:text",
-   "title": "Signature",
-   "text": "$(thing)Overclock$(): Active (Primary key, 45 s): 10 s of Speed II, Haste II, Strength II, Resistance and Jump Boost, and your Kiroshis light up every hostile within 24 blocks. From level 10 your hits are EMPs (Slowness II); from level 15 you also regenerate. A 3 s heat-sink slow follows."
-  },
-  {
-   "type": "patchouli:text",
-   "text": "$(thing)Subdermal Armor$(): Takes 10% less damage from everything, 0.5% more a level (19.5% at level 20). More health, armour and toughness every level.$(br2)$(thing)Smart-link$(): Every hit +1.5% a level; guns, arrows and thrown weapons x1.2 on top. Tolerance 700, +25 a level."
-  }
- ]
+  "name": "Cyberware User",
+  "icon": "minecraft:redstone",
+  "category": "stodd_core:origins",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "More machine than man. Starts with Kiroshi Optics and the highest cyberware tolerance in the world, but the fewest accessory slots. Can still eat a Devil Fruit.$(br2)$(thing)Paths$(): Fruit: yes. Cursed Energy: no. Dark Magic: no. Chrome: the most (900, +30 a level), never cyberpsychosis, and 2 extra Skeleton implants grafted at a Ripperdoc ($(thing)/stodd chrome graft$()).",
+      "title": "Cyberware User"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Signature",
+      "text": "$(thing)Overclock$(): Active (Primary key, 45 s): 10 s of Speed II, Haste II, Strength II, Resistance and Jump Boost, and your Kiroshis light up every hostile within 24 blocks. From level 10 your hits are EMPs (Slowness II); from level 15 you also regenerate. A 3 s heat-sink slow follows."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(thing)Subdermal Armor$(): Takes 10% less damage from everything, 0.5% more a level (19.5% at level 20). More health, armour and toughness every level.$(br2)$(thing)Smart-link$(): Every hit +1.5% a level; guns, arrows and thrown weapons x1.2 on top. Tolerance 900, +30 a level."
+    }
+  ]
 }

@@ -6,7 +6,7 @@
  "pages": [
   {
    "type": "patchouli:text",
-   "text": "Rings, charms, belts, necklaces and the rest go in accessory slots, and how many you have is part of your origin: a Standard Human has the most, a Cyberware User the fewest, a Skyborn exactly 20.$(br2)The $(l:origins/weakling)Weakling$() starts with one ring slot and gains more every five levels, matching a human at level 35.",
+   "text": "Rings, charms, belts, necklaces and the rest go in accessory slots, and how many you have is part of your origin: a Standard Human has the most, a Cyberware User the fewest, a Skyborn exactly 20.$(br2)The $(l:origins/weakling)Weakling$() starts with one ring slot and gains more every five levels, matching a human at level 20.",
    "title": "Curios"
   }
  ]

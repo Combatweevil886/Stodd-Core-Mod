@@ -38,13 +38,29 @@ public final class IslandBiomes {
      * block map over the type's. Read by stodd.core.mc.IslandGround; a block of a mod that is not installed is left out.
      */
     private static volatile Map<String, Map<String, Object>> grounds = Collections.emptyMap();
+    /** 4.0.2: the biomes of every type with a ground, switched on or not (null: the types' lists) */
+    private static volatile Map<String, List<String>> groundLists = null;
     private static volatile int groundStamp;
 
-    public static void setGrounds(Map<String, Map<String, Object>> m) {
+    public static void setGrounds(Map<String, Map<String, Object>> m) { setGrounds(m, null); }
+
+    /**
+     * 4.0.2: with the biomes of each type that has a ground, switched on or not: a ground goes with its biomes, so a mixed
+     * isle's Nether and End biomes keep the Nether's and the End's ground with those isles switched off.
+     */
+    public static void setGrounds(Map<String, Map<String, Object>> m, Map<String, List<String>> biomes) {
         Map<String, Map<String, Object>> c = new LinkedHashMap<>();
         if (m != null) for (Map.Entry<String, Map<String, Object>> e : m.entrySet())
             if (e.getValue() != null && !e.getValue().isEmpty()) c.put(e.getKey(), Collections.unmodifiableMap(new LinkedHashMap<>(e.getValue())));
+        Map<String, List<String>> gl = null;
+        if (biomes != null) {
+            gl = new LinkedHashMap<>();
+            for (Map.Entry<String, List<String>> e : biomes.entrySet())
+                if (e.getValue() != null && !e.getValue().isEmpty()) gl.put(e.getKey(), Collections.unmodifiableList(new ArrayList<>(e.getValue())));
+            gl = Collections.unmodifiableMap(gl);
+        }
         grounds = Collections.unmodifiableMap(c);
+        groundLists = gl;
         groundStamp++;
     }
 
@@ -59,8 +75,9 @@ public final class IslandBiomes {
     @SuppressWarnings("unchecked")
     public static Map<String, Map<String, Object>> groundByBiome() {
         Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        Map<String, List<String>> gl = groundLists;
         for (Map.Entry<String, Map<String, Object>> g : grounds.entrySet()) {
-            List<String> biomes = lists.get(g.getKey());
+            List<String> biomes = gl != null && gl.containsKey(g.getKey()) ? gl.get(g.getKey()) : lists.get(g.getKey());
             if (biomes == null) continue;
             Map<String, Object> base = new LinkedHashMap<>();
             int depth = 72;

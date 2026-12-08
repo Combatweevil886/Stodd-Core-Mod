@@ -1,0 +1,23 @@
+{
+ "name": "Crews",
+ "icon": "minecraft:black_banner",
+ "category": "stodd_core:bosses",
+ "sortnum": 5,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "title": "Raise a flag",
+   "text": "$(#1565c0)/crew create Straw Hat$() founds $(thing)The Straw Hat Pirates$() with you as captain. Your title becomes $(thing)Captain of the Straw Hat Pirates$().$(br2)Crews are invite only: the captain or vice captain sends $(#1565c0)/crew invite <player>$(), and they answer $(#1565c0)/crew accept$() or $(#1565c0)/crew deny$()."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Sailing together",
+   "text": "Crewmates cannot hurt each other - not with fists, shots, fruits or techniques - so you can throw everything at a boss together.$(br2)Every bounty you earn is raised by your place in the crew: captain x1.5, vice captain x1.25, then x1.2, x1.15, x1.1, and 0.05 less for each one after, never below x1."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Commands",
+   "text": "$(li)$(#1565c0)/crew$(): your crew$(li)$(#1565c0)/crew list$(): every crew on the sea, by combined bounty$(li)$(#1565c0)/crew info <crew>$()$(li)$(#1565c0)/crew leave$()$(li)$(#1565c0)/crew say <message>$()$(li)captain: $(#1565c0)kick$(), $(#1565c0)promote$(), $(#1565c0)transfer$(), $(#1565c0)rename$(), $(#1565c0)disband$()"
+  }
+ ]
+}

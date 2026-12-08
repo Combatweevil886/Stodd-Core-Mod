@@ -210,12 +210,17 @@
     if (Number(n.boss) > 0 || n.vihitor || Number(n.road) >= 0) return null
     try { if (n.special()) return null } catch (e) { }
     let id = Number(n.id), s = worldSalt()
-    if (unit(id ^ s, 0x5241) >= Number(BC.roamShare)) return null
     let lvl = nodeLevel(n)
     if (lvl == null || lvl < Number(BC.roamFromLevel)) return null
     if (typeEncounter(level, n) != null) return null
     let th = nodeTheme(level, n)
     if (th == null) return null      // a sky island (or none at all)
+    // 4.0: an island type may have its own share (the mixed isles: 0.7); else bosses.roamShare
+    let tdef = null
+    try { tdef = S.themeById ? S.themeById(th) : null } catch (e) { }
+    if (tdef == null) { let all = S.cfg.islandThemes || []; for (let i = 0; i < all.length; i++) if (all[i] && all[i].id === th) tdef = all[i] }
+    let share = tdef != null && typeof tdef.bossShare === 'number' ? tdef.bossShare : Number(BC.roamShare)
+    if (unit(id ^ s, 0x5241) >= share) return null
     let city = isCityType(th), boost = Math.max(0, Number(BC.roamPreferBoost))
     let cands = [], total = 0
     ROAM.forEach(d => {
@@ -333,7 +338,7 @@
       S.run(server, pre + 'fill ' + (best.x - RR) + ' ' + best.y + ' ' + (best.z - RR) + ' ' + (best.x + RR) + ' ' + (best.y + 14) + ' ' + (best.z + RR) + ' minecraft:air replace #minecraft:logs')
       S.run(server, pre + 'fill ' + (best.x - RR) + ' ' + best.y + ' ' + (best.z - RR) + ' ' + (best.x + RR) + ' ' + (best.y + 14) + ' ' + (best.z + RR) + ' minecraft:air replace #minecraft:leaves')
       for (let k = 0; k < 8; k++) {
-        let a = k * Math.PI / 4
+        let a = k * 3.141592653589793 / 4
         let px = best.x + Math.round(RR * Math.cos(a)), pz = best.z + Math.round(RR * Math.sin(a))
         S.run(server, pre + 'fill ' + px + ' ' + (best.y - 3) + ' ' + pz + ' ' + px + ' ' + (best.y + 1) + ' ' + pz + ' minecraft:polished_blackstone_bricks')
         S.run(server, pre + 'setblock ' + px + ' ' + (best.y + 2) + ' ' + pz + ' ' + fire)
@@ -360,7 +365,7 @@
       spot = { x: x, z: z, y: y }
     }
     for (let k = 0; k < 8; k++) {
-      let a = k * Math.PI / 4
+      let a = k * 3.141592653589793 / 4
       let px = spot.x + Math.round(RR * Math.cos(a)), pz = spot.z + Math.round(RR * Math.sin(a))
       let py = columnTop(level, px, pz)
       if (py != null && Math.abs(py - spot.y) <= 8) S.run(server, pre + 'setblock ' + px + ' ' + py + ' ' + pz + ' ' + fire + ' keep')
@@ -391,7 +396,7 @@
     S.run(server, 'kill @e[tag=' + tag + ']')   // a leftover from before a restart
     let custom = false
     group.forEach((id, i) => {
-      let a = i * 2 * Math.PI / group.length
+      let a = i * 2 * 3.141592653589793 / group.length
       let x = e.getInt('x') + (group.length > 1 ? Math.round(3 * Math.cos(a)) : 0), z = e.getInt('z') + (group.length > 1 ? Math.round(3 * Math.sin(a)) : 0)
       let def = String(id).charAt(0) === '@' && S.customBossDef ? S.customBossDef(id) : null
       if (def != null) {

@@ -78,6 +78,13 @@
     "cleaveShare": 0.08,
     "domainTicks": 100,
     "domainDamage": 3,
+    // 4.0: with Jujutsu Craft his Dismantle (105), Cleave (106), Fuga (107) and Malevolent Shrine (120) are that
+    // mod's own techniques, cast as its Sukuna casts them; one that does not come out falls back to his own drawing.
+    // jjkDomain false keeps his own shrine; jjkDomainShare: his own sure-hit cuts while Jujutsu Craft's domain
+    // (which cuts too) stands
+    "jjk": true,
+    "jjkDomain": true,
+    "jjkDomainShare": 0.5,
     "projectileFactor": 0.85,
     "introTicks": 70,
     "castGap": 38,

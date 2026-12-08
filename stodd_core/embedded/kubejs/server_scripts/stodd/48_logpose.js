@@ -169,7 +169,7 @@
   function arrow(p, tx, tz) {
     try {
       let yaw = Number(typeof p.getYRot === 'function' ? p.getYRot() : p.yaw)
-      let want = Math.atan2(-(tx - p.x), tz - p.z) * 180 / Math.PI
+      let want = Math.atan2(-(tx - p.x), tz - p.z) * 180 / 3.141592653589793
       let rel = ((want - yaw) % 360 + 540) % 360 - 180
       return ARROWS[((Math.round(rel / 45) % 8) + 8) % 8]
     } catch (e) { return '' }

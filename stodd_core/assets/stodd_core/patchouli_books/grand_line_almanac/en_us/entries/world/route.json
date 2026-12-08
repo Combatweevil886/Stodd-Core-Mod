@@ -6,12 +6,12 @@
  "pages": [
   {
    "type": "patchouli:text",
-   "text": "The world is a strip of sea $(thing)8,000 blocks wide and 100,000 long$(). Dawn Island sits near one end at 0, 0. From it six chains of islands fan out, run side by side down the whole length, and close in again on $(thing)Raftel$() near the far end.$(br2)Each chain has about eighty islands, 900 to 1,400 blocks apart. Pick one and follow it - or cross between them: neighbouring chains are about 1,300 blocks apart.",
+   "text": "The world is a strip of sea $(thing)8,000 blocks wide and 100,000 long$(). Dawn Island sits near one end at 0, 0. From it six chains of islands fan out, run side by side down the whole length, and close in again on $(thing)Raftel$() near the far end.$(br2)Each chain has about eighty islands, 900 to 1,400 blocks apart. You are given one to follow - $(l:logpose/route)your route$() - and the Poneglyphs move you between them: neighbouring chains are about 1,300 blocks apart.",
    "title": "One long sea"
   },
   {
    "type": "patchouli:text",
-   "text": "Along every chain:$(li)a $(l:bosses/route_bosses)boss island$() about every seventh island, and roaming bosses between them,$(li)a $(l:poneglyphs/poneglyphs)Poneglyph$() on every island with a boss,$(li)and somewhere, on four of the six chains, a $(l:poneglyphs/road)Road Poneglyph$().$(br2)$(#1565c0)/stodd route$() tells you which chain you are on, how far along, and how many Road Poneglyphs you have read."
+   "text": "Along every chain:$(li)a $(l:bosses/route_bosses)boss island$() about every seventh island, and roaming bosses between them,$(li)a $(l:poneglyphs/poneglyphs)Poneglyph$() on every island with a boss,$(li)and somewhere, on four of the six chains, a $(l:poneglyphs/road)Road Poneglyph$().$(br2)$(#1565c0)/stodd route$() tells you which chain you are on, how far along, your route and the next Road Poneglyph."
   },
   {
    "type": "patchouli:text",

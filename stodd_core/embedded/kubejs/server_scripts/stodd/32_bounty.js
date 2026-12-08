@@ -4,7 +4,13 @@
 //   above their head through a scoreboard team of their own (prefix = the title, coloured by the player's level; suffix = the
 //   bounty), or with display = below_name / both as a score line under the name.
 //   Bosses raise the bounty; killing a player pays a reward and takes a share of the loser's bounty.
-//   Every kind of boss a player has beaten unlocks its title: /stodd title lists them and /stodd title set <title> shows one.
+//   Every kind of boss a player has beaten unlocks its title: /titles (or /stodd title) lists them, numbered, and /titles <n>
+//   shows one.
+//   4.0: every boss pays each fighter its title and its bounty, whatever ends it (the death event, Forge's, a body that is
+//   only removed); the title is given first and on its own, so nothing in the bounty can keep it back. Levelling up pays
+//   (levelBounty), and so do the big moments (milestones): a Devil Fruit eaten, a new cursed technique, a new ability or
+//   Haki, a new implant. A crew member's gains are multiplied by their place in the crew (80_crews.js); a captain shows
+//   "Captain of the <name> Pirates".
 // Settings: bounty in 00_config.js / config/stodd/progression.toml.
 ;(function () {
   let S = global.stodd
@@ -62,9 +68,11 @@
   }
   // rewards are rounded to 3 significant figures (123,456,789 -> 123,000,000), like a wanted poster
   function nice(n) {
+    n = Number(n)
+    if (!isFinite(n)) return 0
     n = Math.max(0, Math.floor(n))
     if (n < 1000) return n
-    let p = Math.pow(10, Math.floor(Math.log(n) / Math.LN10) - 2)
+    let p = Math.pow(10, Math.floor(Math.log(n) / 2.302585092994046) - 2)
     return Math.floor(n / p) * p
   }
   S.formatBerries = compact
@@ -79,7 +87,23 @@
     return v
   }
   S.getBounty = bountyOf
-  S.addBounty = function (p, amount) { return setBounty(p, bountyOf(p) + amount) }
+  S.addBounty = function (p, amount) {
+    amount = Number(amount)
+    if (!isFinite(amount)) amount = 0
+    return setBounty(p, bountyOf(p) + amount)
+  }
+  // 4.0: a bounty EARNED (a boss, a level, a milestone, a player taken down): the crew multiplier (80_crews.js) on top,
+  // rounded like a wanted poster. Returns { amount, total, mult }.
+  function gain(p, amount) {
+    let mult = 1
+    try { if (S.crewMultiplier) mult = Number(S.crewMultiplier(p)) || 1 } catch (x) { S.log('crew multiplier ' + x) }
+    let a = Number(amount) * mult
+    if (!isFinite(a) || a < 0) a = 0
+    a = nice(a)
+    return { amount: a, total: S.addBounty(p, a), mult: mult }
+  }
+  S.gainBounty = gain
+  function multText(g) { return g.mult > 1.0001 ? Text.aqua('  (crew x' + (Math.round(g.mult * 100) / 100) + ')') : Text.of('') }
 
   // Every title a player has earned: one per kind of boss they helped kill (bTitles: boss id -> title, bPows: boss id -> strength)
   function earned(p) {
@@ -94,6 +118,8 @@
   S.earnedTitles = earned
   // The title shown: the one the player picked (/stodd title set) if they still hold it, otherwise their strongest boss's
   function titleOf(p) {
+    // 4.0: a crew's captain is "Captain of the <name> Pirates" (80_crews.js)
+    try { if (S.crewCaptainTitle) { let ct = S.crewCaptainTitle(p); if (ct) return String(ct) } } catch (x) { S.log('captain title ' + x) }
     let d = S.data(p)
     let chosen = String(d.getString('bChosen'))
     if (chosen !== '' && B.playerChoice !== false) {
@@ -130,6 +156,16 @@
       e.putInt('l', S.getLevel(p))
       board(p.server).put(S.uuidOf(p), e)
     } catch (x) { S.log('bounty record ' + x) }
+  }
+  S.recordBounty = record
+  // the bounty board's entry of a player who may be offline: { n, b, t, l } or null
+  S.bountyBoardEntry = function (server, uuid) {
+    try {
+      let bd = board(server)
+      if (!bd.contains(uuid)) return null
+      let e = bd.getCompound(uuid)
+      return { n: String(e.getString('n')), b: Number(e.getLong('b')), t: String(e.getString('t')), l: e.getInt('l') }
+    } catch (x) { return null }
   }
 
   // ------------------------------------------------------- styled titles
@@ -313,6 +349,10 @@
       noteHit(v, event.source)
     } catch (x) { S.log('bounty hurt ' + x) }
   })
+  // 4.0: Forge's LivingDamageEvent too (30_combat.js calls this): a hit KubeJS's hurt event did not see still makes a fighter
+  S.bountyNoteHit = function (v, src) {
+    try { if (v != null && !v.isPlayer() && S.isBoss(v)) noteHit(v, src) } catch (x) { S.log('bounty note hit ' + x) }
+  }
 
   function online(server, uuid) {
     try { return server.getPlayerList().getPlayer(UUID.fromString(uuid)) } catch (x) { return null }
@@ -327,6 +367,8 @@
     return String(B.autoTitle || '{boss} Slayer').replace('{boss}', name)
   }
 
+  // 4.0: the title first and on its own, then the bounty: a failure in one can no longer keep the other back (before 3.14.3
+  // the bounty's rounding came out NaN, the bounty threw, and the title - only made the shown one after it - never came).
   function creditBoss(p, info, share) {
     let d = S.data(p)
     if (!d.contains('bKills')) d.put('bKills', new CompoundTag())
@@ -336,32 +378,40 @@
     let before = kills.getInt(info.type)
     kills.putInt(info.type, before + 1)
     let unlocked = !ts.contains(info.type)
-    ts.putString(info.type, info.title)
-    if (info.power > pw.getDouble(info.type)) pw.putDouble(info.type, info.power)
-    let amount = nice(info.power * num(B.berriesPerHealth, 100000) * share * (before > 0 ? num(B.repeatShare, 0.25) : 1))
-    let total = S.addBounty(p, amount)
-    let msg = Text.gold('[Bounty] ').append(Text.white(info.name + (share < 1 ? ' (assist)' : '') + ': ')).append(berries(amount))
-      .append(Text.gray('  Bounty: ')).append(berries(total))
-    p.tell(msg)
-    let strongest = info.power > d.getDouble('bPower')
-    if (strongest) {
-      d.putDouble('bPower', info.power)
-      d.putString('bBoss', info.type)
-      d.putString('bTitle', info.title)
-    }
+    let strongest = false
+    try {
+      ts.putString(info.type, info.title)
+      if (info.power > pw.getDouble(info.type)) pw.putDouble(info.type, info.power)
+      strongest = info.power > d.getDouble('bPower') || String(d.getString('bTitle')) === ''
+      if (strongest) {
+        d.putDouble('bPower', info.power)
+        d.putString('bBoss', info.type)
+        d.putString('bTitle', info.title)
+      }
+    } catch (x) { console.error('[STODD] Bounty: the title of ' + info.name + ' for ' + p.username + ': ' + x) }
+    let g = { amount: 0, total: bountyOf(p), mult: 1 }
+    try {
+      g = gain(p, info.power * num(B.berriesPerHealth, 100000) * share * (before > 0 ? num(B.repeatShare, 0.25) : 1))
+      p.tell(Text.gold('[Bounty] ').append(Text.white(info.name + (share < 1 ? ' (assist)' : '') + ': +')).append(berries(g.amount))
+        .append(multText(g)).append(Text.gray('  Bounty: ')).append(berries(g.total)))
+    } catch (x) { console.error('[STODD] Bounty: the bounty of ' + info.name + ' for ' + p.username + ': ' + x) }
     record(p)
-    let legendary = styleOf(info.title) != null
-    if (strongest && !picked(p)) {
-      S.run(p.server, 'title ' + p.username + ' times 10 ' + (legendary ? 90 : 50) + ' 20')
-      S.run(p.server, 'title ' + p.username + ' subtitle ' + JSON.stringify({ text: legendary ? 'Legendary title' : 'New title', color: legendary ? 'gold' : 'gray' }))
-      S.run(p.server, 'title ' + p.username + ' title ' + JSON.stringify(titleJson(info.title, levelColor(S.getLevel(p)), true, null)))
-      if (legendary) S.run(p.server, 'execute at ' + p.username + ' run playsound minecraft:ui.toast.challenge_complete master ' + p.username + ' ~ ~ ~ 1 0.8')
-      tellAll(p.server, Text.gold('[Title] ').append(Text.yellow(p.username)).append(Text.white(' is now known as ')).append(titleText(p))
-        .append(Text.white(' for defeating ' + info.name + '.')))
-    } else if (unlocked && B.playerChoice !== false) {
-      p.tell(Text.gold('[Title] ').append(Text.white('Unlocked ')).append(toText(titleJson(info.title, levelColor(S.getLevel(p)), false, null)))
-        .append(Text.gray('. Show it with /stodd title set ' + info.title)))
-    }
+    try {
+      let legendary = styleOf(info.title) != null
+      if (strongest && !picked(p)) {
+        S.run(p.server, 'title ' + p.username + ' times 10 ' + (legendary ? 90 : 50) + ' 20')
+        S.run(p.server, 'title ' + p.username + ' subtitle ' + JSON.stringify({ text: legendary ? 'Legendary title' : 'New title', color: legendary ? 'gold' : 'gray' }))
+        S.run(p.server, 'title ' + p.username + ' title ' + JSON.stringify(titleJson(info.title, levelColor(S.getLevel(p)), true, null)))
+        if (legendary) S.run(p.server, 'execute at ' + p.username + ' run playsound minecraft:ui.toast.challenge_complete master ' + p.username + ' ~ ~ ~ 1 0.8')
+        tellAll(p.server, Text.gold('[Title] ').append(Text.yellow(p.username)).append(Text.white(' is now known as '))
+          .append(toText(titleJson(info.title, levelColor(S.getLevel(p)), false, null))).append(Text.white(' for defeating ' + info.name + '.')))
+      } else if (unlocked) {
+        let n = 0
+        earned(p).forEach((e, i) => { if (e.type === info.type) n = i + 1 })
+        p.tell(Text.gold('[Title] ').append(Text.white('Unlocked ')).append(toText(titleJson(info.title, levelColor(S.getLevel(p)), false, null)))
+          .append(Text.gray(B.playerChoice !== false ? '. Show it with /titles ' + n : '.')))
+      }
+    } catch (x) { S.log('bounty title message ' + x) }
     refresh(p, false)
   }
 
@@ -420,18 +470,66 @@
     if (paid.has(id)) return
     let credit = creditsOf(v, src)
     paid.set(id, Number(v.level.getGameTime()))
-    // a mod that cancels the death (a totem, a second phase) leaves the boss alive: no credit then
-    server.scheduleInTicks(1, () => {
+    // a mod that cancels the death (a totem, a second phase) leaves the boss alive: no credit then; nor when the boss goes on
+    // in another body (4.0: Ryujin's forms - a blow past a threshold kills one body and the next takes over)
+    server.scheduleInTicks(3, () => {
       try {
         if (v.isAlive() && Number(v.getHealth()) > 0) { paid.delete(id); return }
+        if (nextForm(v)) { paid.delete(id); console.info('[STODD] Bounty: ' + infoOf(v).name + ' goes on in another form - paid when it falls for good'); return }
         hitters.delete(id); tracked.delete(id)
         payOut(v, credit)
       } catch (x) { S.log('bounty boss ' + x) }
     })
   }
+  // another living body of the same boss (stodd_boss_id) in another form (stodd_bname) near the one that fell
+  function nextForm(v) {
+    let pd = v.getPersistentData()
+    if (!pd.contains('stodd_boss_id') || !pd.contains('stodd_bname')) return false
+    let bid = String(pd.getString('stodd_boss_id')), form = String(pd.getString('stodd_bname'))
+    let found = false
+    try {
+      v.level.getEntities().forEach(e => {
+        if (found) return
+        try {
+          if (e == null || !e.isLiving() || !e.isAlive() || S.uuidOf(e) === S.uuidOf(v)) return
+          let q = e.getPersistentData()
+          if (!q.contains('stodd_boss_id') || String(q.getString('stodd_boss_id')) !== bid) return
+          if (String(q.getString('stodd_bname')) === form) return
+          let dx = Number(e.getX()) - Number(v.getX()), dz = Number(e.getZ()) - Number(v.getZ())
+          if (dx * dx + dz * dz <= 160 * 160) found = true
+        } catch (x) { }
+      })
+    } catch (x) { }
+    return found
+  }
+  // 4.0: a fight script's own victory pays too (once): a boss its script ends without a death this file saw
+  S.bossFell = function (v, src) {
+    try {
+      if (v == null) return false
+      let id = S.uuidOf(v)
+      if (paid.has(id)) return false
+      paid.set(id, Number(v.level.getGameTime()))
+      hitters.delete(id); tracked.delete(id)
+      payOut(v, creditsOf(v, src || null))
+      return true
+    } catch (x) { S.log('bounty boss fell ' + x); return false }
+  }
+  // the road guardians' victories (59_captain.js, 59_sorcerer.js) call S.roadGuardianBeaten(server, boss, fight): that call
+  // pays the fight's body too, if nothing paid it yet. Wrapped lazily, as 70_road_guardians.js loads after this file.
+  function wrapGuardians() {
+    let g = S.roadGuardianBeaten
+    if (typeof g !== 'function' || g.stoddPays === true) return
+    let w = function (server, boss, f) {
+      server.scheduleInTicks(5, () => { try { if (f && f.boss) S.bossFell(f.boss, null) } catch (x) { S.log('bounty guardian ' + x) } })
+      return g(server, boss, f)
+    }
+    w.stoddPays = true
+    S.roadGuardianBeaten = w
+  }
   // the sweep: a boss players hurt that is now gone with no health left (or removed as killed) died without the event
   let sweep = 0
   ServerEvents.tick(event => {
+    if (sweep % 100 === 0) wrapGuardians()
     if (++sweep % 20 !== 7 || tracked.size === 0) return
     let now = -1, done = []
     tracked.forEach((t, id) => {
@@ -456,6 +554,191 @@
     })
     done.forEach(id => tracked.delete(id))
     if (paid.size > 200) { let keep = []; paid.forEach((t, id) => { if (now - t < 6000) keep.push([id, t]) }); paid.clear(); keep.forEach(k => paid.set(k[0], k[1])) }
+  })
+
+  // ------------------------------------------------------- 4.0: levelling up
+  // Reaching a level pays level x low (up to lowUpTo) or level x high (above it), once per level per player. The highest
+  // level paid is kept (bLvlPaid): a level lost and gained again pays nothing, and so does an operator setting it back.
+  let LB = B.levelBounty || {}
+  function levelWorth(l) { return l <= num(LB.lowUpTo, 10) ? l * num(LB.low, 100000) : l * num(LB.high, 10000000) }
+  S.levelBountyOf = levelWorth
+  function payLevels(p) {
+    if (LB.enabled === false) return 0
+    let d = S.data(p), lvl = S.getLevel(p)
+    if (!d.contains('bLvlPaid')) d.putInt('bLvlPaid', LB.retroactive === false ? lvl : 1)
+    let paidTo = d.getInt('bLvlPaid')
+    if (lvl <= paidTo) return 0
+    let sum = 0
+    for (let l = paidTo + 1; l <= lvl; l++) sum += levelWorth(l)
+    d.putInt('bLvlPaid', lvl)
+    let g = gain(p, sum)
+    if (g.amount > 0) {
+      p.tell(Text.gold('[Bounty] ').append(Text.white(lvl - paidTo > 1 ? 'Levels ' + (paidTo + 1) + '-' + lvl + ': +' : 'Level ' + lvl + ': +'))
+        .append(berries(g.amount)).append(multText(g)).append(Text.gray('  Bounty: ')).append(berries(g.total)))
+      if (lvl > num(LB.lowUpTo, 10) && paidTo <= num(LB.lowUpTo, 10))
+        tellAll(p.server, Text.gold('[Bounty] ').append(Text.yellow(p.username)).append(Text.white(' has become a real threat: bounty raised to ')).append(berries(g.total)).append(Text.white('.')))
+    }
+    return g.amount
+  }
+  S.payLevelBounty = payLevels
+
+  // ------------------------------------------------------- 4.0: milestones
+  // Each player's big moments, each paid once (bSeen keeps what was already counted):
+  //   fruit      True Prime Piece's own player data (ForgeCaps trueprimepiecetwo:player_variables): `devilfruit` ("Ope",
+  //              "Gomu"...); without it, 10_origins.js's held-power reader
+  //   technique  Jujutsu Craft's PlayerCurseTechnique / PlayerCurseTechnique2
+  //   haki       True Prime Piece's busounlocked / kenunlocked / haounlocked
+  //   ability    a True Prime Piece move in any of its move slots (move1-8, savemove1-7, twosavemove1-7), and the
+  //              advancements matched by milestones.advancements (Jujutsu Craft's skill_ / mastery_ ones, Black Flash,
+  //              Reverse Cursed Technique; True Prime Piece's Geppo, Soru, Sixth Sense ...), paid the moment they are earned
+  //   implant    Edgerunner's installed body slots (an implant never installed before)
+  // On a player's first look, the abilities and Haki they already have are only remembered (what they unlocked before 4.0 is
+  // not known to be new); a fruit, a technique and implants already held are paid then, once.
+  let MS = B.milestones || {}
+  let EMPTY = /^(|""|none|null|empty|nothing|0|false)$/i
+  let ADV = []
+  ;(MS.advancements || []).forEach(r => { try { ADV.push(new RegExp(String(r))) } catch (x) { console.error('[STODD] Bounty: bad milestones.advancements entry ' + r) } })
+  let HAKI = { busounlocked: 'Armament Haki', kenunlocked: 'Observation Haki', haounlocked: "Conqueror's Haki" }
+  let MOVE_KEYS = []
+  for (let i = 1; i <= 8; i++) MOVE_KEYS.push('move' + i)
+  for (let i = 1; i <= 7; i++) { MOVE_KEYS.push('savemove' + i); MOVE_KEYS.push('twosavemove' + i) }
+  function seenTag(p) {
+    let d = S.data(p)
+    if (!d.contains('bSeen')) d.put('bSeen', new CompoundTag())
+    return d.getCompound('bSeen')
+  }
+  function capOf(p, re) {
+    try {
+      let caps = p.getNbt().getCompound('ForgeCaps')
+      let keys = caps.getAllKeys().toArray()
+      for (let i = 0; i < keys.length; i++) { let k = String(keys[i]); if (re.test(k)) return caps.getCompound(k) }
+    } catch (x) { }
+    return null
+  }
+  function strOf(tag, k) {
+    try {
+      if (!tag.contains(k)) return ''
+      let v = String(tag.getString(k)).trim().replace(/^"+|"+$/g, '').trim()
+      return EMPTY.test(v) ? '' : v
+    } catch (x) { return '' }
+  }
+  // what the player holds now: { fruit, technique, haki, ability, implant } -> [ { id, name } ]
+  function holdings(p) {
+    let h = { fruit: [], technique: [], haki: [], ability: [], implant: [] }
+    let add = (kind, id, name) => { if (!h[kind].some(e => e.id === id)) h[kind].push({ id: id, name: name }) }
+    let tpp = capOf(p, /^trueprimepiece/i)
+    try {
+      let fruit = tpp != null ? strOf(tpp, 'devilfruit') : ''
+      if (fruit === '' && S.heldPower) {
+        let f = S.heldPower(p, 'fruit')
+        if (f != null) {
+          let m = /([a-z0-9_]+_no_mi)/i.exec(String(f)) || /:\s*"([^"]+)"/.exec(String(f))
+          fruit = m ? String(m[1]) : String(f)
+          if (EMPTY.test(fruit)) fruit = ''
+        }
+      }
+      if (fruit !== '') add('fruit', fruit.toLowerCase(), fruit.replace(/_no_mi$/i, '').replace(/_/g, ' ') + ' no Mi')
+    } catch (x) { S.log('milestone fruit ' + x) }
+    try {
+      let t = S.jjcTechnique ? Number(S.jjcTechnique(p)) : 0
+      if (t > 0) add('technique', String(Math.floor(t)), '')
+      let t2 = S.jjcVarGet ? S.jjcVarGet(p, 'PlayerCurseTechnique2') : null
+      if (t2 != null && Number(t2) > 0) add('technique', String(Math.floor(Number(t2))), '')
+    } catch (x) { S.log('milestone technique ' + x) }
+    if (tpp != null) {
+      try { Object.keys(HAKI).forEach(k => { if (tpp.contains(k) && tpp.getBoolean(k)) add('haki', k, HAKI[k]) }) } catch (x) { S.log('milestone haki ' + x) }
+      try { MOVE_KEYS.forEach(k => { let v = strOf(tpp, k); if (v !== '') add('ability', 'tpp:' + v.toLowerCase(), v) }) } catch (x) { S.log('milestone moves ' + x) }
+    }
+    try {
+      let data = S.chromeData ? S.chromeData(p) : null
+      if (data != null) {
+        ;['installed_body_slots', 'installed_physical', 'installed_components'].forEach(k => {
+          let m = data[k]
+          if (m == null || typeof m !== 'object') return
+          Object.keys(m).forEach(slot => {
+            let id = String(m[slot] || '')
+            if (/^[a-z0-9_.-]+:[a-z0-9_/.-]+$/.test(id) && !/(^minecraft:air$|empty)/.test(id)) add('implant', id, prettyId(id))
+          })
+        })
+      }
+    } catch (x) { S.log('milestone implants ' + x) }
+    return h
+  }
+  S.bountyHoldings = holdings
+  let MS_TEXT = { fruit: 'Devil Fruit eaten', technique: 'Cursed technique awakened', haki: 'Haki awakened', ability: 'New ability', implant: 'New implant' }
+  function prettyId(id) {
+    let s = String(id).replace(/^[a-z0-9_.-]+:/, '').replace(/[_/.]+/g, ' ').trim()
+    return s.replace(/\b([a-z])/g, (m, c) => c.toUpperCase())
+  }
+  // pays a list of new [kind, name] moments in one message
+  function payMoments(p, list) {
+    let total = 0, lines = []
+    list.forEach(m => {
+      let worth = num(MS[m.kind], 0)
+      if (worth <= 0) return
+      total += worth
+      lines.push(MS_TEXT[m.kind] + (m.name ? ': ' + m.name : ''))
+    })
+    if (total <= 0) return 0
+    let g = gain(p, total)
+    if (g.amount > 0) {
+      p.tell(Text.gold('[Bounty] ').append(Text.white(lines.slice(0, 3).join(', ') + (lines.length > 3 ? ' and ' + (lines.length - 3) + ' more' : '') + ': +'))
+        .append(berries(g.amount)).append(multText(g)).append(Text.gray('  Bounty: ')).append(berries(g.total)))
+      record(p); refresh(p, false)
+    }
+    return g.amount
+  }
+  function scanMilestones(p) {
+    if (MS.enabled === false) return 0
+    let seen = seenTag(p)
+    let first = !seen.contains('_init')
+    let h = holdings(p)
+    let fresh = []
+    Object.keys(h).forEach(kind => {
+      h[kind].forEach(e => {
+        let key = kind + '|' + e.id
+        if (seen.contains(key)) return
+        seen.putBoolean(key, true)
+        if (first && (kind === 'ability' || kind === 'haki')) return   // unlocked before 4.0: not known to be new
+        fresh.push({ kind: kind, name: e.name })
+      })
+    })
+    if (first) seen.putBoolean('_init', true)
+    return fresh.length ? payMoments(p, fresh) : 0
+  }
+  S.scanBountyMilestones = scanMilestones
+  // an advancement that stands for a new ability, paid the moment it is earned (once: bSeen 'adv|<id>')
+  function advancementEarned(p, id, title) {
+    if (MS.enabled === false || p == null) return 0
+    id = String(id)
+    if (!ADV.some(r => r.test(id))) return 0
+    let seen = seenTag(p), key = 'adv|' + id
+    if (seen.contains(key)) return 0
+    seen.putBoolean(key, true)
+    let name = title == null ? '' : String(title).trim()
+    if (name === '' || /^advancements\./.test(name)) name = prettyId(id).replace(/^(Skill|Mastery|Advancement) /, '')
+    return payMoments(p, [{ kind: 'ability', name: name }])
+  }
+  S.bountyAdvancement = advancementEarned
+  PlayerEvents.advancement(event => {
+    try {
+      let a = event.advancement, id = null
+      try { id = a.id() } catch (x) { }
+      if (id == null) { try { id = a.getId() } catch (x) { } }
+      if (id == null) { try { id = event.getAdvancement().getId() } catch (x) { } }
+      let title = null
+      try { title = a.getTitle().getString() } catch (x) { }
+      if (id != null) advancementEarned(event.player, String(id), title)
+    } catch (x) { S.log('bounty advancement ' + x) }
+  })
+  let msTick = 0
+  ServerEvents.tick(event => {
+    let every = Math.max(20, num(MS.scanTicks, 100))
+    if (++msTick % 40 === 13) {
+      try { event.server.getPlayerList().getPlayers().forEach(p => { try { if (payLevels(p) > 0) { record(p); refresh(p, false) } } catch (x) { S.log('level bounty ' + x) } }) } catch (x) { }
+    }
+    if (msTick % every !== 29 % every) return
+    try { event.server.getPlayerList().getPlayers().forEach(p => { try { if (!p.isSpectator()) scanMilestones(p) } catch (x) { S.log('milestones ' + x) } }) } catch (x) { }
   })
 
   // ----------------------------------------------------------------- PvP
@@ -484,9 +767,13 @@
         lastClaim.set(key, now)
         let vb = bountyOf(loser)
         let steal = Math.floor(vb * Math.max(0, Math.min(1, num(B.stealShare, 0.25))))
-        let reward = nice(num(B.pvpBase, 5000000) + num(B.pvpPerLevel, 1000000) * vLevel)
+        let mates = false
+        try { mates = !!(S.sameCrew && S.sameCrew(k, loser)) } catch (x) { }
+        if (mates) { k.tell(Text.gold('[Bounty] ').append(Text.gray('No bounty for taking down your own crewmate.'))); return }
         if (steal > 0) setBounty(loser, vb - steal)
-        let total = S.addBounty(k, reward + steal)
+        let g = gain(k, num(B.pvpBase, 5000000) + num(B.pvpPerLevel, 1000000) * vLevel)
+        let reward = g.amount
+        let total = S.addBounty(k, steal)
         let msg = Text.gold('[Bounty] ').append(Text.yellow(k.username)).append(Text.white(' took down ')).append(Text.yellow(loser.username))
         if (steal > 0) msg = msg.append(Text.white(' and claimed ')).append(berries(steal)).append(Text.white(' of their bounty'))
         msg = msg.append(Text.white(' (+')).append(berries(reward)).append(Text.white('). Bounty now ')).append(berries(total)).append(Text.white('.'))
@@ -524,18 +811,21 @@
     return 1
   }
 
-  // /stodd title: the titles you have earned, strongest boss first; click one (or /stodd title set <title | number>) to show it
+  // /titles (or /stodd title): the titles you have earned, numbered, strongest boss first; /titles <number> (or a click) shows one
   function listTitles(src, p) {
     let list = earned(p), cur = titleOf(p), col = levelColor(S.getLevel(p))
     src.sendSystemMessage(Text.gold('==== Your titles ====').append(Text.gray(picked(p) ? '  (picked)' : '  (automatic: strongest boss)')))
+    let cap = null
+    try { if (S.crewCaptainTitle) cap = S.crewCaptainTitle(p) } catch (x) { }
+    if (cap) src.sendSystemMessage(Text.gray('*. ').append(toText(titleJson(String(cap), col, false, null))).append(Text.green('  <- showing while you captain your crew')))
     if (list.length === 0) { src.sendSystemMessage(Text.gray('None yet. Defeat a boss to earn its title.')); return 1 }
     list.forEach((e, i) => {
       let line = Text.gray((i + 1) + '. ').append(toText(titleJson(e.title, col, false, null))).append(Text.gray('  (' + e.type + ')'))
       if (e.title === cur) line = line.append(Text.green('  <- showing'))
-      try { line = line.clickRunCommand('/stodd title set ' + e.title).hover(Text.gray('Click to show this title')) } catch (x) { }
+      try { line = line.clickRunCommand('/titles ' + (i + 1)).hover(Text.gray('Click to show this title')) } catch (x) { }
       src.sendSystemMessage(line)
     })
-    src.sendSystemMessage(Text.gray('/stodd title set <title or number>   /stodd title auto   /stodd title none'))
+    src.sendSystemMessage(Text.gray('/titles <number> shows that title   /titles auto = your strongest boss   /titles none = no title'))
     return 1
   }
   function chooseTitle(src, p, wanted) {
@@ -544,10 +834,25 @@
     let w = String(wanted).trim(), hit = null
     if (/^[0-9]+$/.test(w)) hit = list[Number(w) - 1] || null
     if (hit == null) list.forEach(e => { if (hit == null && e.title.toLowerCase() === w.toLowerCase()) hit = e })
-    if (hit == null) { src.sendSystemMessage(Text.red('You have not earned "' + w + '". /stodd title lists the ones you have.')); return 0 }
+    if (hit == null) { src.sendSystemMessage(Text.red(/^[0-9]+$/.test(w) ? 'You have no title number ' + w + '. /titles lists the ones you have.' : 'You have not earned "' + w + '". /titles lists the ones you have.')); return 0 }
     S.data(p).putString('bChosen', hit.title)
     record(p); refresh(p, true)
-    src.sendSystemMessage(Text.green('Now showing ').append(titleText(p)).append(Text.green('.')))
+    let capNow = null
+    try { if (S.crewCaptainTitle) capNow = S.crewCaptainTitle(p) } catch (x) { }
+    src.sendSystemMessage(Text.green('Now showing ').append(toText(titleJson(hit.title, levelColor(S.getLevel(p)), false, null)))
+      .append(Text.green(capNow ? ' once you are no longer a captain.' : '.')))
+    return 1
+  }
+
+  function titleAuto(src, p) {
+    S.data(p).remove('bChosen'); record(p); refresh(p, true)
+    src.sendSystemMessage(Text.green('Your title follows your strongest boss again: ').append(titleText(p)))
+    return 1
+  }
+  function titleNone(src, p) {
+    if (B.playerChoice === false) { src.sendSystemMessage(Text.red('Choosing titles is turned off on this server.')); return 0 }
+    S.data(p).putString('bChosen', 'none'); record(p); refresh(p, true)
+    src.sendSystemMessage(Text.green('Title hidden. /titles auto brings it back.'))
     return 1
   }
 
@@ -556,6 +861,15 @@
     let Arguments = event.arguments
     let LongArg = Java.loadClass('com.mojang.brigadier.arguments.LongArgumentType')
     let StrArg = Java.loadClass('com.mojang.brigadier.arguments.StringArgumentType')
+    let IntArg = Java.loadClass('com.mojang.brigadier.arguments.IntegerArgumentType')
+    // 4.0: /titles - the numbered list; /titles <n> picks one (/title is the game's own command)
+    event.register(Commands.literal('titles')
+      .executes(ctx => listTitles(ctx.source, ctx.source.getPlayerOrException()))
+      .then(Commands.literal('auto').executes(ctx => titleAuto(ctx.source, ctx.source.getPlayerOrException())))
+      .then(Commands.literal('none').executes(ctx => titleNone(ctx.source, ctx.source.getPlayerOrException())))
+      .then(Commands.literal('list').executes(ctx => listTitles(ctx.source, ctx.source.getPlayerOrException())))
+      .then(Commands.argument('number', IntArg.integer(1))
+        .executes(ctx => chooseTitle(ctx.source, ctx.source.getPlayerOrException(), String(IntArg.getInteger(ctx, 'number'))))))
     event.register(Commands.literal('stodd').then(Commands.literal('title')
       .executes(ctx => listTitles(ctx.source, ctx.source.getPlayerOrException()))
       .then(Commands.literal('set').then(Commands.argument('title', StrArg.greedyString())
@@ -564,19 +878,8 @@
           return builder.buildFuture()
         })
         .executes(ctx => chooseTitle(ctx.source, ctx.source.getPlayerOrException(), StrArg.getString(ctx, 'title')))))
-      .then(Commands.literal('auto').executes(ctx => {
-        let p = ctx.source.getPlayerOrException()
-        S.data(p).remove('bChosen'); record(p); refresh(p, true)
-        ctx.source.sendSystemMessage(Text.green('Your title follows your strongest boss again: ').append(titleText(p)))
-        return 1
-      }))
-      .then(Commands.literal('none').executes(ctx => {
-        let p = ctx.source.getPlayerOrException()
-        if (B.playerChoice === false) { ctx.source.sendSystemMessage(Text.red('Choosing titles is turned off on this server.')); return 0 }
-        S.data(p).putString('bChosen', 'none'); record(p); refresh(p, true)
-        ctx.source.sendSystemMessage(Text.green('Title hidden. /stodd title auto brings it back.'))
-        return 1
-      }))
+      .then(Commands.literal('auto').executes(ctx => titleAuto(ctx.source, ctx.source.getPlayerOrException())))
+      .then(Commands.literal('none').executes(ctx => titleNone(ctx.source, ctx.source.getPlayerOrException())))
     ))
     event.register(Commands.literal('stodd').then(Commands.literal('bounty')
       .executes(ctx => info(ctx.source, ctx.source.getPlayerOrException()))

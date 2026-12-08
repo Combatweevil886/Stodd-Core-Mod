@@ -1,0 +1,24 @@
+{
+  "type": "palladium:default",
+  "max_stack_size": 1,
+  "rarity": "rare",
+  "creative_mode_tab": "project_edgerunner:project_edgerunner",
+  "tooltip": [
+    {
+      "text": "Midgame implant (Skeleton)",
+      "color": "#AAAAAA"
+    },
+    {
+      "text": "Tier: 3 | Load: 22",
+      "color": "#BF40BF"
+    },
+    {
+      "text": "Titanium lacing through the bones: +2 hearts, +2 armor, 20% knockback resistance.",
+      "color": "#66CCFF"
+    },
+    {
+      "text": "STODD Chrome",
+      "color": "#555555"
+    }
+  ]
+}

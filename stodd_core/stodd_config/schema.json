@@ -109,6 +109,316 @@
     },
     {
      "t": "table",
+     "path": "islandToggles",
+     "pre": [
+      "---- ISLAND TYPES ON OR OFF (STODD Core 4.0.2)",
+      "One switch per island type (config/stodd/content/islands). false = that type is never made, as \"enabled\": false",
+      "in its file: its islands become other types (a special type's share goes to the ordinary ones). true = as its",
+      "file says. Only land generated from now on changes (a new world, or islands nobody has reached yet): restart the",
+      "server after a change. If every ordinary type is off, Wild stays on. A type whose mod is missing is off whatever",
+      "its switch says. \"ordinary\": rolled by weight among the ordinary types; the others take a share of all islands.",
+      "The hidden One Piece type (Raftel and Laugh Tale) has no switch."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.cyberpunk",
+     "key": "cyberpunk",
+     "def": true,
+     "re": false,
+     "note": "Night City (also city.nightCity; needs Project: Edgerunner; ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.wild",
+     "key": "wild",
+     "def": true,
+     "re": false,
+     "note": "Wild (any climate; also what the open sea counts as; ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.city",
+     "key": "city",
+     "def": true,
+     "re": false,
+     "note": "City (modern cities; city.enabled switches every city)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.city_future",
+     "key": "city_future",
+     "def": true,
+     "re": false,
+     "note": "Neo City (futuristic cities)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.city_primitive",
+     "key": "city_primitive",
+     "def": true,
+     "re": false,
+     "note": "Tribal Town (tribal towns)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.frostbound",
+     "key": "frostbound",
+     "def": true,
+     "re": false,
+     "note": "Frostbound Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.boreal",
+     "key": "boreal",
+     "def": true,
+     "re": false,
+     "note": "Boreal Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.oldgrowth",
+     "key": "oldgrowth",
+     "def": true,
+     "re": false,
+     "note": "Old Growth Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.gloomwood",
+     "key": "gloomwood",
+     "def": true,
+     "re": false,
+     "note": "Gloomwood Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.woodland",
+     "key": "woodland",
+     "def": true,
+     "re": false,
+     "note": "Woodland Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.meadow",
+     "key": "meadow",
+     "def": true,
+     "re": false,
+     "note": "Meadow Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.highland",
+     "key": "highland",
+     "def": true,
+     "re": false,
+     "note": "Highland Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.jungle",
+     "key": "jungle",
+     "def": true,
+     "re": false,
+     "note": "Jungle Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.savanna",
+     "key": "savanna",
+     "def": true,
+     "re": false,
+     "note": "Savanna Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.desert",
+     "key": "desert",
+     "def": true,
+     "re": false,
+     "note": "Desert Isle (ordinary)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.nether",
+     "key": "nether",
+     "def": true,
+     "re": false,
+     "note": "Nether Isle (the Nether's biomes, lava instead of water)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.end",
+     "key": "end",
+     "def": true,
+     "re": false,
+     "note": "Ender Isle (the End's biomes, floating)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.twilight",
+     "key": "twilight",
+     "def": true,
+     "re": false,
+     "note": "Twilight Isle (the Twilight Forest's forests; needs the Twilight Forest)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.twilight_wilds",
+     "key": "twilight_wilds",
+     "def": true,
+     "re": false,
+     "note": "Twilight Wilds (the Twilight Forest's far lands; needs the Twilight Forest)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.aether",
+     "key": "aether",
+     "def": true,
+     "re": false,
+     "note": "Aether Isle (the Aether's biomes, floating; needs the Aether)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.blight",
+     "key": "blight",
+     "def": true,
+     "re": false,
+     "note": "Blighted Isle (Aether Redux's Blight, floating; needs Aether Redux)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.distortion",
+     "key": "distortion",
+     "def": true,
+     "re": false,
+     "note": "Distortion Isle (Threateningly Mobs' Distortion; needs Threateningly Mobs)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_primordial",
+     "key": "ac_primordial",
+     "def": true,
+     "re": false,
+     "note": "Primordial Isle (dinosaurs; needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_toxic",
+     "key": "ac_toxic",
+     "def": true,
+     "re": false,
+     "note": "Toxic Isle (needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_magnetic",
+     "key": "ac_magnetic",
+     "def": true,
+     "re": false,
+     "note": "Magnetic Isle (needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_abyssal",
+     "key": "ac_abyssal",
+     "def": true,
+     "re": false,
+     "note": "Abyssal Isle (sunken; needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_forlorn",
+     "key": "ac_forlorn",
+     "def": true,
+     "re": false,
+     "note": "Forlorn Isle (needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.ac_candy",
+     "key": "ac_candy",
+     "def": true,
+     "re": false,
+     "note": "Candy Isle (needs Alex's Caves)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.mixed_nether_end",
+     "key": "mixed_nether_end",
+     "def": true,
+     "re": false,
+     "note": "Riftwar Isle (the Nether against the End, last quarter of the route only)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.mixed_twilight_aether",
+     "key": "mixed_twilight_aether",
+     "def": true,
+     "re": false,
+     "note": "Duskheaven Isle (the Twilight Forest against the Aether, last quarter of the route only; needs the Twilight Forest)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.mixed_nether_twilight",
+     "key": "mixed_nether_twilight",
+     "def": true,
+     "re": false,
+     "note": "Emberdusk Isle (the Nether against the Twilight Forest, last quarter of the route only; needs the Twilight Forest)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.sky",
+     "key": "sky",
+     "def": true,
+     "re": false,
+     "note": "sky islands: normal islands lifted into the sky. false = none: the Ender, Aether and Blighted isles stay on the ground",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "islandToggles.deep",
+     "key": "deep",
+     "def": true,
+     "re": false,
+     "note": "sunken islands: islands sunk under the sea in a bubble dome. false = none: the Abyssal isle stays on the surface",
+     "pre": []
+    },
+    {
+     "t": "table",
      "path": "route",
      "pre": [
       "---- THE ROUTE (the island world itself, STODD Core 3.8)",
@@ -242,6 +552,15 @@
      "def": 200,
      "re": false,
      "note": "width of the Calm Belt along each long side (warnings start there; nobody passes the edge)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "route.variety",
+     "key": "variety",
+     "def": true,
+     "re": false,
+     "note": "4.0: two islands in a row are never alike: not the same type, not two cities, not two sky or two sunken islands (false = 3.14's rolls)",
      "pre": []
     },
     {
@@ -1348,6 +1667,33 @@
      "pre": []
     },
     {
+     "t": "key",
+     "path": "poneglyphs.assignRoutes",
+     "key": "assignRoutes",
+     "def": true,
+     "re": false,
+     "note": "4.0: give every player one of the six island chains (their route) the first time they join; their Log Pose points at its first island from Dawn Island (77_routes.js)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.routeAssign",
+     "key": "routeAssign",
+     "def": "balanced",
+     "re": false,
+     "note": "4.0: balanced = at random among the least used routes (players are split up), random = any route",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "poneglyphs.leadAlongRoutes",
+     "key": "leadAlongRoutes",
+     "def": true,
+     "re": false,
+     "note": "4.0: a Poneglyph, and a Road Poneglyph read after its guardian fell, point the Log Pose along the chain of the next Road Poneglyph (false: straight at its island, as before)",
+     "pre": []
+    },
+    {
      "t": "table",
      "path": "waystonePlaza",
      "pre": [
@@ -1654,6 +2000,32 @@
      "def": true,
      "re": false,
      "note": "send home anyone found in a sealed dimension (checked every 2 s)",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "dimensions.isleSpawnShare",
+     "key": "isleSpawnShare",
+     "def": {
+      "end": 0.3,
+      "blight": 0.6,
+      "distortion": 0.6,
+      "nether": 0.75
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "4.0: the share of natural spawns kept on a dimension isle, by island type (1 = all, 0 = none). The End's biomes",
+      "spawn endermen in packs everywhere; on a small island that is a crowd. Types not listed keep every spawn."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "dimensions.isleMonsterCap",
+     "key": "isleMonsterCap",
+     "def": 6,
+     "re": false,
+     "note": "4.0: at most this many monsters within 24 blocks of a new natural spawn on a dimension isle (0 = no cap)",
      "pre": []
     }
    ]
@@ -3233,6 +3605,18 @@
      "re": false,
      "note": "3.10: false = no limit on a player's hit; true = the old cap (capAtLevel1 .. capAtMaxLevel)",
      "pre": []
+    },
+    {
+     "t": "key",
+     "path": "maxHit",
+     "key": "maxHit",
+     "def": 800,
+     "re": false,
+     "note": "",
+     "pre": [
+      "4.0: the hard ceiling on ONE hit, whoever deals it and whoever takes it (players, mobs, bosses), applied last, after",
+      "armour and every other change. A precaution for max-level players. /kill and the void are never capped. 0 = no ceiling."
+     ]
     },
     {
      "t": "key",
@@ -5125,6 +5509,52 @@
     },
     {
      "t": "key",
+     "path": "bounty.levelBounty",
+     "key": "levelBounty",
+     "def": {
+      "enabled": true,
+      "low": 100000,
+      "lowUpTo": 10,
+      "high": 10000000,
+      "retroactive": true
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "4.0: levelling up pays a bounty on reaching each level: level x low up to lowUpTo, level x high from there on",
+      "(level 10 = 1,000,000; level 11 = 110,000,000; level 20 = 200,000,000). retroactive: a player who reached levels",
+      "before 4.0 is paid for them once."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "bounty.milestones",
+     "key": "milestones",
+     "def": {
+      "enabled": true,
+      "fruit": 30000000,
+      "technique": 20000000,
+      "haki": 10000000,
+      "ability": 5000000,
+      "implant": 2000000,
+      "scanTicks": 100,
+      "advancements": [
+       "^jujutsucraft:(skill_.+|mastery_.+|reverse_cursed_technique_[0-9]+|black_flash|observation_of_the_soul|anti_open_barrier_type_domain|advancement_six_eyes|completely_physically_gifted)$",
+       "^trueprimepiecetwo:(geppoadv(_[0-9]+)?|soruadv|burstadv|dashadv(_[0-9]+)?|cannonballthrow(_[0-9]+)?|sixth_sense|omniscient_presence|indomitablewill|potentialunleashed|golden_blood|blossomofpower|toughspirit|healinginstinctlvl_[0-9]+|combatregenlvl_[0-9]+)$"
+      ]
+     },
+     "re": false,
+     "note": "",
+     "pre": [
+      "4.0: big moments pay a bounty, each once per player: eating a Devil Fruit, a new cursed technique (Jujutsu Craft), Haki",
+      "unlocked (True Prime Piece: Armament, Observation, Conqueror's), a new ability (a True Prime Piece move in any of its",
+      "move slots, or one of the advancements matched by `advancements`: Jujutsu Craft's skills and masteries, True Prime",
+      "Piece's Geppo, Soru, Sixth Sense...), a new implant (Project: Edgerunner; one never installed before). Player data is",
+      "looked at every scanTicks; advancements count the moment they are earned. 0 turns one kind off."
+     ]
+    },
+    {
+     "t": "key",
      "path": "bounty.maxBounty",
      "key": "maxBounty",
      "def": 999000000000,
@@ -5202,6 +5632,104 @@
      "pre": [
       "colour of the title by player level (the row with the highest level at or below theirs); names or '#RRGGBB'"
      ]
+    },
+    {
+     "t": "table",
+     "path": "crews",
+     "pre": [
+      "---- CREWS (80_crews.js, STODD Core 4.0)",
+      "Players band together as pirate crews: /crew create <name>, /crew invite <player>, /crew accept, /crew leave, /crew list.",
+      "Invite only. The captain's title becomes \"Captain of the <name> Pirates\"; crewmates cannot hurt each other.",
+      "Every bounty a member gains is multiplied by their place in the crew: captain x1.5, then x1.25, x1.2, x1.15, x1.1 ...",
+      "(each next member 0.05 less, never below 1). /crew list ranks the crews by their combined bounty."
+     ]
+    },
+    {
+     "t": "key",
+     "path": "crews.enabled",
+     "key": "enabled",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "crews.maxMembers",
+     "key": "maxMembers",
+     "def": 12,
+     "re": false,
+     "note": "",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "crews.friendlyFire",
+     "key": "friendlyFire",
+     "def": false,
+     "re": false,
+     "note": "false = crewmates (and their summons, projectiles and techniques) cannot hurt each other",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "crews.captainTitle",
+     "key": "captainTitle",
+     "def": true,
+     "re": false,
+     "note": "the captain shows \"Captain of the <name> Pirates\" in place of their title",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "crews.multipliers",
+     "key": "multipliers",
+     "def": [
+      1.5,
+      1.25,
+      1.2,
+      1.15,
+      1.1
+     ],
+     "re": false,
+     "note": "by place in the crew: captain, vice captain, third, ...",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "crews.multiplierStep",
+     "key": "multiplierStep",
+     "def": 0.05,
+     "re": false,
+     "note": "after the list, each next member 0.05 less ...",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "crews.multiplierFloor",
+     "key": "multiplierFloor",
+     "def": 1,
+     "re": false,
+     "note": "... never below this",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "crews.inviteSeconds",
+     "key": "inviteSeconds",
+     "def": 300,
+     "re": false,
+     "note": "an invitation lasts 5 minutes",
+     "pre": []
+    },
+    {
+     "t": "key",
+     "path": "crews.nameMax",
+     "key": "nameMax",
+     "def": 24,
+     "re": false,
+     "note": "longest crew name (letters, numbers, spaces, ' and -)",
+     "pre": []
     },
     {
      "t": "table",
@@ -5566,7 +6094,7 @@
      "key": "ryujin",
      "def": {
       "enabled": true,
-      "health": 50000,
+      "health": 4000,
       "healthPerExtraPlayer": 0.5,
       "armor": 24,
       "toughness": 14,
@@ -5590,7 +6118,14 @@
       "infinityWall": 0.85,
       "jjk": true,
       "domainLevel": 20,
-      "domainBreakTicks": 600
+      "domainBreakTicks": 600,
+      "healthCap": 10000,
+      "healRelief": 0.45,
+      "flightTicks": 240,
+      "perchTicks": 160,
+      "flipFastBelow": 0.12,
+      "techniqueGriefing": true,
+      "tppMoves": true
      },
      "re": false,
      "note": "",
@@ -5604,7 +6139,13 @@
       "health a second, beyond a store of healStore (none refills inside his domain); infinityWall = share of a blow Infinity stops",
       "unless the attacker has Armament Haki or Domain Amplification; jjk = his Blue, Red, Hollow Purple and domain are Jujutsu Craft's own.",
       "3.13.1: domainLevel = his domain's level against Conqueror's Haki (domainClash: a higher-level Haki user shatters it, the same",
-      "level clashes with him); domainBreakTicks = how long a shattered domain stays shut."
+      "level clashes with him); domainBreakTicks = how long a shattered domain stays shut.",
+      "4.0: health is at most healthCap whatever the crew and might (health 4,000 x might 1.6: 6,400 alone, 9,600 for two; an old",
+      "health = 50000 is read as 4000); healRelief = share of the healing the Limitless would take back that it lets through (0.45:",
+      "45% less heal-blocking); below dragonAt the dragon flies flightTicks, then crashes and fights as the Half-Wyrm for perchTicks",
+      "(no domain, no Infinity) before taking wing again, both twice as fast below flipFastBelow of his health; techniqueGriefing =",
+      "his Blue, Red, Hollow Purple and meteors break the ground (turns mobGriefing on while they live, back after);",
+      "tppMoves = his dragon moves use True Prime Piece's own projectiles when it is installed."
      ]
     },
     {

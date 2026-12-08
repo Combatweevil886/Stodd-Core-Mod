@@ -1,0 +1,40 @@
+{
+  "structures": [
+    {
+      "structure": "betternether:altars",
+      "weight": 3
+    },
+    {
+      "structure": "betternether:gardens",
+      "weight": 2
+    },
+    {
+      "structure": "betternether:jungle_temples",
+      "weight": 2
+    },
+    {
+      "structure": "betternether:pillars",
+      "weight": 2
+    },
+    {
+      "structure": "betternether:portals",
+      "weight": 1
+    },
+    {
+      "structure": "betternether:pyramid",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 40013,
+    "spacing": 6,
+    "separation": 2
+  },
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "betternether"
+    }
+  ]
+}

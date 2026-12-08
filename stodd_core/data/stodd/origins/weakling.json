@@ -21,7 +21,7 @@
     "item": "minecraft:stick"
   },
   "order": 6,
-  "impact": 1,
+  "impact": 3,
   "name": "Weakling",
-  "description": "Starts as the weakest of all, with 7 hearts and a single ring slot, but has the highest ceiling: a personal level cap of 35, a new accessory slot every 5 levels until a human's pockets are matched, and the strongest late game. No Devil Fruit and no special power at all: just chrome, Haki and sheer growth."
+  "description": "Starts as the weakest of all: 7 hearts, a single ring slot and weaker blows. But nobody grows faster: damage and health climb harder every level, a new accessory slot comes every 5 levels until a human's pockets are matched at level 20, and the Weakling's single blow can hit harder than anyone's (a 1000 damage cap, everyone else 800). No Devil Fruit and no special power at all: just chrome, Haki and sheer growth."
 }
