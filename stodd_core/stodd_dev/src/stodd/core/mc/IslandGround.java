@@ -145,10 +145,14 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
             }
         }
         // 4.0: a fluid swapped in (the Nether isle's lava) that touches water - the sea round the island, a waterlogged
-        // plant - becomes the barrier block (magma: the water over it bubbles), so lava never meets the sea
+        // plant - becomes the barrier block (magma: the water over it bubbles), so lava never meets the sea.
+        // 4.0.3: only water that stays water. The chunks are swapped one at a time, so the water just over a chunk's edge
+        // was often the same lake or river, still waiting for its own chunk's swap: every lava lake and river on a Nether
+        // isle got a line of magma along each chunk edge (a grid). Water in a column the island's ground will turn to lava
+        // too is not the sea.
         for (int k = 0; k < nfl; k++) {
             int x = fl[k * 3], y = fl[k * 3 + 1], z = fl[k * 3 + 2];
-            if (touchesWater(level, m, x, y, z)) level.m_7731_(m.m_122178_(x, y, z), bars[k], 2);
+            if (touchesWater(level, m, x, y, z, x0, z0, pal)) level.m_7731_(m.m_122178_(x, y, z), bars[k], 2);
         }
         if (changed) chunks.incrementAndGet();
         return changed;
@@ -158,24 +162,53 @@ public final class IslandGround extends Feature<NoneFeatureConfiguration> {
     private static final Map<Block, Boolean> fluids = new IdentityHashMap<>();
     private static final Map<Block, Boolean> watery = new IdentityHashMap<>();
 
-    private static boolean touchesWater(WorldGenLevel level, BlockPos.MutableBlockPos m, int x, int y, int z) {
+    private static boolean touchesWater(WorldGenLevel level, BlockPos.MutableBlockPos m, int x, int y, int z, int x0, int z0, Map<String, Palette> pal) {
         int[][] d = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
         for (int[] o : d) {
-            BlockState s = level.m_8055_(m.m_122178_(x + o[0], y + o[1], z + o[2]));
-            if (watery.containsKey(s.m_60734_())) return true;
+            int nx = x + o[0], ny = y + o[1], nz = z + o[2];
+            BlockState s = level.m_8055_(m.m_122178_(nx, ny, nz));
+            if (!watery.containsKey(s.m_60734_())) continue;
+            // in this chunk every column of the island has been swapped: water left here is the sea
+            boolean inside = nx >= x0 && nx < x0 + 16 && nz >= z0 && nz < z0 + 16;
+            if (inside || !turnsToFluid(level, m, nx, ny, nz, s, pal)) return true;
         }
         return false;
+    }
+
+    /**
+     * 4.0.3: whether the block at (x, y, z), in a chunk not swapped yet, will become a fluid there (lava) - the same test
+     * the swap makes: the column's top is in a biome with a ground, (x, y, z) is within its depth and its biome's palette
+     * turns this block into a fluid.
+     */
+    static boolean turnsToFluid(WorldGenLevel level, BlockPos.MutableBlockPos m, int x, int y, int z, BlockState s, Map<String, Palette> pal) {
+        int t = level.m_6924_(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
+        if (t < level.m_141937_() || y > t) return false;
+        Palette top = paletteOf(level.m_204166_(m.m_122178_(x, t, z)), pal);
+        if (top == NONE || y < t - top.depth) return false;
+        Palette p = paletteOf(level.m_204166_(m.m_122178_(x, y, z)), pal);
+        if (p == NONE) return false;
+        BlockState to = p.swap.get(s.m_60734_());
+        return to != null && fluids.containsKey(to.m_60734_());
     }
 
     private static Palette paletteOf(Holder<Biome> b, Map<String, Palette> pal) {
         if (b == null) return NONE;
         Palette p = byHolder.get(b);
         if (p == null) {
-            p = pal.get(IslandBiomeSource.idOf(b));
+            p = pal.get(idOf(b));
             if (p == null) p = NONE;
             byHolder.put(b, p);
         }
         return p;
+    }
+
+    /** a biome's id (as IslandBiomeSource.idOf; here so the ground needs nothing of the biome source: test/ground) */
+    static String idOf(Holder<?> h) {
+        try {
+            Optional<?> k = h.m_203543_();
+            if (k.isPresent()) return String.valueOf(((net.minecraft.resources.ResourceKey<?>) k.get()).m_135782_());
+        } catch (Throwable t) { }
+        return "";
     }
 
     /** biome id -> its palette, built from IslandBiomes.groundByBiome() with the blocks this game has */

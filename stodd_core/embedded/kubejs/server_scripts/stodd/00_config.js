@@ -34,6 +34,12 @@ global.stodd.cfg = {
     roadPoneglyphs: 4,       // Road Poneglyphs to read before Laugh Tale opens (on that many different chains, deeper and deeper)
     calmBelt: 200,           // width of the Calm Belt along each long side (warnings start there; nobody passes the edge)
     variety: true,           // 4.0: two islands in a row are never alike (type, city, sky, sunken); false = 3.14's rolls
+    // 4.0.3: the shape of the chains. 'weave': each chain zig-zags across the Grand Line on long diagonal legs (south-east,
+    // then south-west...), the chains cross one another and where two meet they share an island (a fork: the Log Pose
+    // can take either way on from it). 'straight': 4.0.2's six side-by-side lanes heading due south. 'auto' (default):
+    // weave in a world made with 4.0.3 or later, straight in an older world (so its islands stay where they are); the
+    // choice is written in the world's data/stodd_route_style.txt when the world is first started.
+    style: 'auto',
     startName: 'Dawn Island',
     fakeFinalName: 'Raftel',
     laughTaleName: 'Laugh Tale'
@@ -624,6 +630,19 @@ global.stodd.cfg = {
   // bastions and end cities; islandChance = the other mods' items in the 3.10 island landmark chests (by tier).
   summonLoot: { enabled: true, chance: 0.05, rareChance: 0.12, islandChance: { early: 0.06, mid: 0.12, late: 0.2 } },
 
+  // -------------------------------------------------------------- 4.0.3 VOYAGE LOOT (81_voyage_loot.js)
+  // The further along the Grand Line (the level of the waters, 68_island_levels.js), the better the finds: charms (curios
+  // trinkets), weapons, armour, spears and Devil Fruits, picked from every item in the pack and ranked (weapons and spears
+  // by attack damage, armour by protection, charms by rarity). The first time a player opens a loot chest in the overworld
+  // (a Lootr chest: the first time for them) it may hold finds: chests = [chance at Dawn Island, chance at Raftel], a second
+  // from level 'second', a third from level 'third'. A boss a player kills drops 'bossFinds' of them, 'bossBonus' levels
+  // further on; a monster now and then one (monsters = [at Dawn Island, at Raftel]). weights: how often each kind (fruit
+  // grows to fruitLate by Raftel; none for an origin that may never eat one). Items stronger than maxAttack or matching
+  // exclude are never given. /stodd voyage lists the pools.
+  voyageLoot: { enabled: true, chests: [0.35, 0.85], second: 8, third: 15, bosses: 1.0, bossFinds: 2, bossBonus: 3, monsters: [0.005, 0.02],
+    weights: { charm: 24, weapon: 24, armor: 24, spear: 10, fruit: 3 }, fruitLate: 15, maxAttack: 60,
+    exclude: '/(creative|debug|admin|cheat|infinit|omni|developer|placeholder|[:_]test([_]|$)|[:_]dev_)/' },
+
   // -------------------------------------------------------------- 3.10 ORIGIN KITS (26_origin_kits.js)
   // Each origin's signature traits, and the active ability on Origins' "Active Power (Primary)" key for six of them.
   // cooldown in ticks (the same as the Origins power's own, which draws the bar); active: false = no ability.
@@ -1003,7 +1022,13 @@ global.stodd.cfg = {
     // 4.0: the share of natural spawns kept on a dimension isle, by island type (1 = all, 0 = none). The End's biomes
     // spawn endermen in packs everywhere; on a small island that is a crowd. Types not listed keep every spawn.
     isleSpawnShare: { end: 0.3, blight: 0.6, distortion: 0.6, nether: 0.75 },
-    isleMonsterCap: 6           // 4.0: at most this many monsters within 24 blocks of a new natural spawn on a dimension isle (0 = no cap)
+    isleMonsterCap: 6,          // 4.0: at most this many monsters within 24 blocks of a new natural spawn on a dimension isle (0 = no cap)
+    // 4.0.3: an island type's "fauna" (config/stodd/content/islands: the six Alex's Caves isles have one) is topped up round
+    // every player on an island of that type: its creatures are brought in, in groups, on its own ground (or in its water)
+    // a little way off (24 blocks or more), until the type's cap is reached within isleFaunaRadius blocks.
+    isleFauna: true,            // false = no top-up (the creatures the biomes spawn on their own still come)
+    isleFaunaEvery: 200,        // ticks between two tries for one player (200 = 10 s)
+    isleFaunaRadius: 48         // the area round a player that is counted and filled (blocks)
   },
   // ------------------------------------------------------- THE CUSTOM BOSSES (56_vihitor.js, 57_ryomengyo.js, 70_road_guardians.js)
   // Since STODD Core 3.9 every boss is one file in config/stodd/content/bosses: vihitor.json, ryomengyo.json,

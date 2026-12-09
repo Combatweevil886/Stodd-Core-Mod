@@ -183,6 +183,12 @@ public final class IslandBiomeSource extends BiomeSource {
     }
 
     static void onServerAboutToStart(ServerAboutToStartEvent event) {
+        // 4.0.3: this world's route style (woven in a new world, straight in an older one), before any route is made
+        try {
+            RouteStyle.decide(event.getServer());
+        } catch (Throwable t) {
+            System.err.println("[STODD Core] routes: style not decided (" + t + ")");
+        }
         try {
             install(event.getServer());
         } catch (Throwable t) {

@@ -21,7 +21,7 @@ $J javac -nowarn --release 17 -d "$TMP/stubs" $(find "$DEV/stubs" -name '*.java'
 $J javac -nowarn --release 17 -cp "$TMP/stubs:$TREE" -d "$TREE" "$DEV"/chrome/src/stodd/chrome/*.java
 $J javac -nowarn --release 17 -cp "$TMP/stubs:$TREE" -d "$TREE" "$DEV"/src/stodd/core/mc/*.java
 ASMX="--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED --add-exports java.base/jdk.internal.org.objectweb.asm.tree.analysis=ALL-UNNAMED"
-$J javac $ASMX -nowarn -d "$TMP/patch" "$DEV/src/patch/Patch392.java" "$DEV/src/patch/Patch393.java" "$DEV/src/patch/Patch394.java" "$DEV/src/patch/Patch395.java" "$DEV/src/patch/Patch396.java" "$DEV/src/patch/Patch397.java" "$DEV/src/patch/PatchSmoothGate.java" "$DEV/src/patch/Patch400W.java" "$DEV/tools/McRefCheck.java" && $J java $ASMX -cp "$TMP/patch" Patch392 "$TREE"
+$J javac $ASMX -nowarn -d "$TMP/patch" "$DEV/src/patch/Patch392.java" "$DEV/src/patch/Patch393.java" "$DEV/src/patch/Patch394.java" "$DEV/src/patch/Patch395.java" "$DEV/src/patch/Patch396.java" "$DEV/src/patch/Patch397.java" "$DEV/src/patch/PatchSmoothGate.java" "$DEV/src/patch/Patch400W.java" "$DEV/src/patch/Patch403R.java" "$DEV/tools/McRefCheck.java" && $J java $ASMX -cp "$TMP/patch" Patch392 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch393 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch394 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch395 "$TREE"
@@ -29,6 +29,7 @@ $J java $ASMX -cp "$TMP/patch" Patch396 "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch397 "$TREE"
 $J java $ASMX -cp "$TMP/patch" PatchSmoothGate "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch400W "$TREE"
+$J java $ASMX -cp "$TMP/patch" Patch403R "$TREE"
 MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.class stodd/core/mc/LogPoseText.class stodd/core/mc/IslandBiome*.class stodd/core/mc/IslandGround*.class stodd/core/mc/OverworldOnly.class)
 $J java $ASMX -cp "$TMP/patch" McRefCheck "$TREE" "$DEV/tools/mc_names_verified.txt" $MINE || { echo "BUILD FAILED: a Minecraft name in stodd_dev/stubs is not one the jar already uses"; exit 1; }
 $J javac -nowarn -cp "$TREE" -d "$TMP/t" "$DEV"/test/*.java
@@ -74,8 +75,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-4.0.2.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.2.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-4.0.3.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.3.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 echo "== the dimension isles' structures (4.0: tags and tight spreads from the island types)"
 python3 -I "$DEV/tools/gen_isle_structures.py" "$TREE" --check || FAIL=1
@@ -106,6 +107,9 @@ $J java -cp "$CP" Dump "$TMP/root-toggles" > "$TMP/toggles-content.json" 2>/dev/
 if out=$(node "$DEV/test/toggles_mock.js" "$SCRIPTS" "$TMP/toggles-content.json" "$TMP/builtin.json" "$TMP/rules-toggles.json" 2>&1); then echo "   island switches in the scripts (4.0.2): $out"; else echo "$out"; FAIL=1; fi
 run "island switches on the route (4.0.2)" IsleTest toggles "$TMP/root-toggles" "$TMP/rules-toggles.json"
 run "world generator" WorldTest "$TMP/root-world"
+# 4.0.3: woven routes in a new world (chains on diagonal legs, crossing, sharing islands); an older world's route is 4.0.2's
+mkdir -p "$TMP/root-route"
+run "woven routes (4.0.3)" RouteTest "$TMP/root-route"
 mkdir -p "$TMP/root-isle"
 run "dimension isles on the route (3.14.2)" IsleTest check "$TMP/root-isle"
 # 3.14.3: an old world.toml with makeover.rarity = "none" took every dimension isle's share to 0 in the scripts' world rules
@@ -121,6 +125,12 @@ $J javac -nowarn -cp "$TMP/st-tb:$TMP/stubs:$TREE" -d "$TMP/st" "$DEV"/test/surf
 OLDCP=$CP
 CP="$TMP/st:$TMP/st-tb:$TMP/stubs:$TREE"; run "the Nether and End isles' ground under TerraBlender (4.0.2)" SurfaceTest
 CP="$TMP/st:$TMP/stubs:$TREE"; run "the same without TerraBlender (4.0.2)" SurfaceTestNoTb
+# 4.0.3: no magma grid on the Nether isle's lava lakes and rivers (IslandGround.place on a stand-in world, chunks in many
+# orders; test/ground/stub has a BlockPos that keeps its place)
+mkdir -p "$TMP/gs" "$TMP/gs-stub"
+$J javac -nowarn -cp "$TMP/stubs" -d "$TMP/gs-stub" "$DEV"/test/ground/stub/net/minecraft/core/BlockPos.java
+$J javac -nowarn -cp "$TMP/gs-stub:$TMP/stubs:$TREE" -d "$TMP/gs" "$DEV"/test/ground/GroundSeamTest.java
+CP="$TMP/gs:$TMP/gs-stub:$TMP/stubs:$TREE"; run "the Nether isle's lava without chunk-edge magma (4.0.3)" GroundSeamTest
 CP=$OLDCP
 
 echo "== script mock: custom bosses, route tiers, island-type encounters, roaming bosses"
@@ -165,6 +175,10 @@ if out=$(node "$DEV/test/sky_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then ech
 echo "== script mock: the dimension isles (3.14.2: /stodd test isles / tp isle / isle on a real route's islands; their creatures on the floating ones; /stodd locate up in the sky; a missing mod's band off)"
 $J java -cp "$CP" IsleTest dump "$TMP/root-isle" 123456789 > "$TMP/islands.json" 2>/dev/null
 if out=$(node "$DEV/test/isle_mock.js" "$SCRIPTS" "$TMP/cfg.json" "$TMP/islands.json" "$TMP/builtin.json" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+# 4.0.3: one mod's creatures at home on every island type it belongs to (Alex's Caves' six isles); the isles' fauna top-up
+if out=$(node "$DEV/test/fauna_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   island creatures (4.0.3): $out"; else echo "$out"; FAIL=1; fi
+# 4.0.3: voyage loot - better charms, weapons, armour, spears and fruits the further along the Grand Line
+if out=$(node "$DEV/test/voyage_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   voyage loot (4.0.3): $out"; else echo "$out"; FAIL=1; fi
 
 if [ "$FAIL" != 0 ]; then echo "BUILD FAILED (see above): no jar written"; exit 1; fi
 echo "== jar"

@@ -103,6 +103,7 @@ S	kubejs/server_scripts/stodd/29_water_gear.js
 S	kubejs/server_scripts/stodd/30_combat.js
 S	kubejs/server_scripts/stodd/32_bounty.js
 S	kubejs/server_scripts/stodd/80_crews.js
+S	kubejs/server_scripts/stodd/81_voyage_loot.js
 S	kubejs/server_scripts/stodd/35_skyborn.js
 S	kubejs/server_scripts/stodd/40_islands.js
 S	kubejs/server_scripts/stodd/45_waystones.js
@@ -174,6 +175,7 @@ S	kubejs/server_scripts/stodd/75_dimension_lock.js
 S	kubejs/server_scripts/stodd/76_isle_test.js
 S	kubejs/server_scripts/stodd/79_bundled.js
 S	kubejs/server_scripts/stodd/77_routes.js
+S	kubejs/server_scripts/stodd/78_isle_fauna.js
 S	kubejs/assets/stodd/blockstates/bride_coffin.json
 S	kubejs/assets/stodd/blockstates/captains_keg.json
 S	kubejs/assets/stodd/models/block/bride_coffin.json

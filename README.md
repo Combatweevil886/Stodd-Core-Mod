@@ -1,6 +1,6 @@
-# STODD Core 4.0.2
+# STODD Core 4.0.3
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.2.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.3.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,13 +31,13 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.2.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.3.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-4.0.2.jar` in `mods/`.
+1. Put `stodd_core-4.0.3.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
@@ -45,7 +45,23 @@ Each run under Actions also has it, as the artifact `stodd_core`.
 **Since 4.0, one jar is everything:** STODD Chrome (21 Project: Edgerunner implants) and Eureka: Smooth Sailing are built
 in. Delete any `stodd_chrome-*.jar` and `smoothsailing-*.jar` from `mods/` (Forge stops at load on a mod id twice).
 
-## What's new in 4.0.2
+## What's new in 4.0.3
+
+See [changes/4.0.3.md](changes/4.0.3.md).
+- **Woven routes:** in a new world the six chains no longer run side by side due south. Each sails long diagonal legs,
+  south-east then south-west, and they cross one another. Where two meet they share an island, and the Log Pose can take
+  either way on from it. A world made before 4.0.3 keeps its straight routes (`route.style` in `world.toml` overrides).
+- **The Alex's Caves isles have their creatures:** the spawn gate let the mod's creatures onto the Candy Isle alone, and
+  most of them only spawn as a cave is made or in the dark. Each of the six isles now keeps its own creatures round the
+  players on it. The same gate fix lets the Twilight Forest's creatures onto every Twilight isle and Aether Redux's onto
+  the Aether isles.
+- **Better loot further along the Grand Line:** loot chests, bosses and now and then a monster give charms, weapons,
+  armour, spears and Devil Fruits from the whole pack, weakest near Dawn Island and the best by Raftel.
+- **More varied boss islands:** a boss island now draws from all the pack's bosses that fit its level, not only a short
+  list per tier, and never repeats one of the three boss islands before it on its chain.
+- **No magma grid on the Nether isles' lava lakes and rivers.** Only newly generated chunks change.
+
+## 4.0.2
 
 See [changes/4.0.2.md](changes/4.0.2.md).
 - **No more grass on the Nether and End isles.** TerraBlender gave the vanilla Nether and End biomes its overworld grass
@@ -192,7 +208,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.2.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.3.jar
 ```
 
 The script does the following:

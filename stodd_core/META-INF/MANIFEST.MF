@@ -3,7 +3,7 @@ Specification-Title: stodd_core
 Specification-Vendor: STODD
 Specification-Version: 1
 Implementation-Title: STODD Core
-Implementation-Version: 4.0.2
+Implementation-Version: 4.0.3
 Implementation-Vendor: STODD
 Automatic-Module-Name: stodd_core
 Created-By: 21.0.13.0.3 (Ubuntu)

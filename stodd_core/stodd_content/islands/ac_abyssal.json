@@ -1,7 +1,8 @@
 // Abyssal Isle (STODD Core 4.0): Alex's Caves' Abyssal Chasm: always a sunken island, under its dome on the sea floor - abyssmarine and muck,
 // bioluminescent anemones and tube worms.
 // The ground is the cave's own, swapped in as the island is made ("ground"); blocks missing from the pack are left
-// as they are. Needs Alex's Caves (requiresMod); without it there are none.
+// as they are. Its creatures are topped up round players on it ("fauna", 4.0.3: 78_isle_fauna.js).
+// Needs Alex's Caves (requiresMod); without it there are none.
 //
 // Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
 // change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
@@ -16,6 +17,19 @@
   "requiresMod": "/^alexscaves$/i",
   "mobs": {
     "namespaces": []
+  },
+  "fauna": {
+    "cap": 12,
+    "mobs": [
+      { "id": "alexscaves:lanternfish", "weight": 6, "group": [3, 6], "in": "water" },
+      { "id": "alexscaves:sea_pig", "weight": 4, "group": [2, 4], "in": "water" },
+      { "id": "alexscaves:tripodfish", "weight": 3, "group": [1, 2], "in": "water" },
+      { "id": "alexscaves:gossamer_worm", "weight": 2, "group": [1, 2], "in": "water" },
+      { "id": "alexscaves:deep_one", "weight": 2, "group": [1, 2], "in": "water" },
+      { "id": "alexscaves:deep_one_knight", "weight": 1, "group": [1, 1], "in": "water" },
+      { "id": "alexscaves:deep_one_mage", "weight": 1, "group": [1, 1], "in": "water" },
+      { "id": "alexscaves:hullbreaker", "weight": 1, "group": [1, 1], "in": "water", "max": 1 }
+    ]
   },
   "elevation": {
     "sky": 0,

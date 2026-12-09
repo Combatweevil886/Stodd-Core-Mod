@@ -41,6 +41,10 @@
     roamFromLevel: 2,           // none on islands below this level (the start island is level 1)
     roamLevelBonus: 0,          // a roaming boss's level = its island's level + this (boss islands: islandLevels.bossBonus)
     roamPreferBoost: 4,         // a boss is this many times as likely on the island types in its spawn.prefers
+    // 4.0.3: a boss island's boss is drawn from its tier's pool AND every roaming boss met at the island's level (the
+    // pack's bosses from all its mods), never the same as one of the three boss islands before it on its chain.
+    // false = 4.0.2's way (its tier's pool only, the first boss whose mod is there)
+    islandVariety: true,
     // candidates per tier, tried in a per-island order; the first whose entity exists is used. A list = spawned together.
     pools: {
       1: [['block_factorys_bosses:pirate_captain'], ['mutantmonsters:mutant_zombie'], ['mutantmonsters:mutant_skeleton'], ['minecraft:ravager', 'minecraft:vindicator', 'minecraft:vindicator', 'minecraft:pillager']],
@@ -276,11 +280,71 @@
   // 3.9.3: entities that were summoned and did not appear (refused by their mod, or Peaceful): not tried again this session
   let refused = {}
   function usable(id) { return entityExists(id) && !refused[String(id)] }
+  // ------------------------------------------------------------------ 4.0.3: varied boss islands
+  // Before, a boss island took the first boss of its tier's pool that was installed, from a place set by its id: a
+  // handful of bosses (Mutant Monsters, the Pirate Captain...) on every chain. Now every boss met at the island's level
+  // joins in (the roaming bosses of config/stodd/content/bosses: Cataclysm, EEEAB's, Terramity, Legendary Monsters...),
+  // picked by weight in an order fixed for the island and the world, and never one of the three boss islands' before it
+  // on its chain.
+  function hashStr(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h }
+  let bossPick = new Map()   // node id -> { key, group, d } (d: the roaming boss's definition, or null for a pool group)
+  function prevBossNodes(n, k) {
+    let out = []
+    try {
+      let r = S.routeNow(), c = Number(n.chain)
+      let l = r.chainNodes[c], at = -1
+      for (let i = 0; i < l.length; i++) if (Number(l[i]) === Number(n.id)) at = i
+      for (let i = at - 1; i >= 0 && out.length < k; i--) { let m = r.node(Number(l[i])); if (m != null && Number(m.boss) > 0) out.push(m) }
+    } catch (e) { }
+    return out
+  }
+  function bossIslandChoice(n, level, depth) {
+    let id = Number(n.id)
+    if (bossPick.has(id)) return bossPick.get(id)
+    let tier = Math.max(1, Math.min(6, Number(n.boss)))
+    let pool = BC.pools[tier] || BC.pools[String(tier)] || []
+    let cands = [], seen = {}
+    function cand(group, w, d) {
+      let key = group.join('+')
+      if (seen[key] || !(w > 0) || !group.every(usable)) return
+      seen[key] = 1
+      cands.push({ key: key, group: group, w: w, d: d })
+    }
+    pool.forEach(g => cand(g, 1.5, null))
+    let lvl = nodeLevel(n)
+    if (lvl != null && level != null) {
+      try { lvl += S.islandBossBonus ? S.islandBossBonus() : 0 } catch (e) { }
+      let th = nodeTheme(level, n), city = th != null && isCityType(th)
+      ROAM.forEach(d => {
+        if (lvl < d.lo || lvl > d.hi) return
+        let pref = th != null && d.prefers.indexOf(th) >= 0
+        if ((city || d.only) && !pref) return
+        cand(d.group, d.weight * (pref ? 2 : 1), d)
+      })
+    }
+    if (cands.length === 0) return null
+    let avoid = {}
+    if (depth < 6) prevBossNodes(n, 3).forEach(m => { let c = bossIslandChoice(m, level, depth + 1); if (c != null) avoid[c.key] = 1 })
+    let s = worldSalt(), best = null, bestK = -1, any = null, anyK = -1
+    cands.forEach(c => {
+      let k = Math.pow(Math.max(1e-9, unit(id ^ s, hashStr(c.key) & 0x7fffffff)), 1 / c.w)
+      if (k > anyK) { anyK = k; any = c }
+      if (!avoid[c.key] && k > bestK) { bestK = k; best = c }
+    })
+    let res = best || any
+    bossPick.set(id, res)
+    return res
+  }
+  S.routeBossChoice = bossIslandChoice
   function groupFor(n, level) {
     if (Number(n.boss) <= 0 && level != null) {
       let enc = encounterOf(level, n)
       if (enc != null && enc.kind === 'type') return ['@' + enc.d.id]
       if (enc != null && enc.kind === 'roam') return enc.d.group
+    }
+    if (BC.islandVariety !== false && Number(n.boss) > 0) {
+      let c = bossIslandChoice(n, level, 0)
+      if (c != null) return c.group
     }
     let tier = Math.max(1, Math.min(6, Number(n.boss)))
     let pool = BC.pools[tier] || BC.pools[String(tier)] || []
@@ -426,7 +490,9 @@
             pd.putInt('stodd_rbn', Number(n.id))
             let type = S.typeId ? String(S.typeId(en)) : ''
             // 3.9.1: a roaming mod boss counts as a boss (bounty, title) even when its mod does not tag it as one
-            if (enc != null && enc.kind === 'roam' && !enc.d.custom && type === String(enc.d.group[0]) && !pd.contains('stodd_boss_id')) pd.putString('stodd_boss_id', type)
+            // (4.0.3: and so does one fought on a boss island)
+            let rd = enc != null && enc.kind === 'roam' ? enc.d : (enc != null && enc.kind === 'boss' && bossPick.has(Number(n.id)) ? (bossPick.get(Number(n.id)) || {}).d : null)
+            if (rd != null && !rd.custom && type === String(rd.group[0]) && !pd.contains('stodd_boss_id')) pd.putString('stodd_boss_id', type)
             if (BAR[type] && !pd.contains('stodd_cboss')) {
               let i = type.indexOf(':')
               pd.putString('stodd_bar', BAR[type])
@@ -448,6 +514,7 @@
           } else {
             group.forEach(g => { if (String(g).charAt(0) !== '@') refused[String(g)] = true })
             roamCache.delete(Number(n.id))
+            bossPick.clear()   // 4.0.3: the boss islands choose again without it
             noSpot.set(Number(n.id), RB.gameTime(level) + 400)
             note(level, n, group.join(' + ') + ' did not appear (its mod refused it here?); another boss is tried in 20 s')
           }

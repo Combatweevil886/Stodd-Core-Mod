@@ -123,10 +123,14 @@ public final class Variety {
         t = raw(r, bx, bz, seed);
         WorldRules.Theme prev = null;
         if (n.prev >= 0 && depth < 4000) prev = nodeTheme(r, route, route.node(n.prev), seed, depth + 1);
+        // 4.0.3: an island two woven chains share has the other chain's island before it too (RouteWeave)
+        WorldRules.Theme other = null;
+        if (depth < 4000 && RouteWeave.summary(route).startsWith("woven"))
+            for (int b : RouteWeave.before(route, n)) if (b != n.prev) { other = nodeTheme(r, route, route.node(b), seed, depth + 1); break; }
         boolean up = n.vihitor;
-        for (int i = 1; i <= 24 && clash(t, prev, up); i++) {
+        for (int i = 1; i <= 24 && (clash(t, prev, up) || clash(t, other, up)); i++) {
             WorldRules.Theme c = raw(r, bx + i * 37, bz - i * 53, seed);
-            if (c != null && !clash(c, prev, up)) { t = c; break; }
+            if (c != null && !clash(c, prev, up) && !clash(c, other, up)) { t = c; break; }
         }
         if (t == null) return null;
         if (THEMES.size() > 100000) THEMES.clear();

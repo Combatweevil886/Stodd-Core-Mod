@@ -5,7 +5,7 @@ issueTrackerURL=""
 
 [[mods]]
 modId="stodd_core"
-version="4.0.2"
+version="4.0.3"
 displayName="STODD Core"
 logoFile="logo.png"
 authors="STODD team"

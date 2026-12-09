@@ -714,13 +714,16 @@ public final class Content {
     static {
         String[] common = {"id", "order", "kind", "enabled", "name", "color", "weight", "share", "minDistance", "requiresMod", "mobs",
             "elevation", "names", "waystone", "locate", "hidden", "templates", "colors", "bossShare"};
-        fields("island.plain", concat(common, "city", "biome", "foundation", "climate", "biomes", "ground"));
+        fields("island.plain", concat(common, "city", "biome", "foundation", "climate", "biomes", "ground", "fauna"));
         fields("island.dressed", concat(common, "biome", "foundation", "paint", "landmarks", "city", "climate"));
         fields("island.city", concat(common, "biome", "foundation", "city", "landmarks", "paint"));
         fields("island.sky", "id", "order", "kind", "enabled", "name", "color", "share", "minDistance", "minRadius", "names", "waystone",
             "terrain", "clouds", "streams", "dressing", "templates", "thaw");
         fields("island.deep", "id", "order", "kind", "enabled", "name", "color", "share", "names", "waystone", "terrain", "dome", "shafts", "village");
         fields("mobs", "namespaces", "alsoFrom");
+        // 4.0.3: the creatures topped up round players on an island of the type (78_isle_fauna.js)
+        fields("fauna", "cap", "mobs");
+        fields("fauna.mob", "id", "weight", "group", "max", "in", "night");
         fields("landmarks", "density", "center", "centerRotation", "scatter");
         fields("city", "like", "plazas", "plazaHeights", "plazaHeight", "templates", "zones");
         fields("elevation", "sky", "sunken", "deep");
@@ -884,6 +887,31 @@ public final class Content {
         }
         if (kind.equals("dressed") && !(t.get("landmarks") instanceof Map) && t.get("paint") == null && t.get("biome") == null)
             problem("note", w, "kind dressed but no landmarks, paint or biome: nothing will change on its islands");
+        // 4.0.3: the creatures topped up round players on its islands
+        if (t.get("fauna") != null) {
+            if (!(t.get("fauna") instanceof Map)) problem("error", w, "fauna should be { \"cap\": 8, \"mobs\": [ { \"id\": \"alexscaves:grottoceratops\", \"weight\": 5, \"group\": [1, 3] } ] }");
+            else {
+                Map<String, Object> fa = asMap(t.get("fauna"));
+                keys(w + " fauna", "fauna", fa);
+                if (fa.get("cap") != null && (!(fa.get("cap") instanceof Number) || num(fa.get("cap"), 0) < 1)) problem("error", w, "fauna.cap should be a number of 1 or more");
+                if (!(fa.get("mobs") instanceof List) || ((List<?>) fa.get("mobs")).isEmpty()) problem("error", w, "fauna.mobs should be a list of creatures [{ \"id\": \"ns:id\", \"weight\": 1 }]");
+                else for (Object o : (List<?>) fa.get("mobs")) {
+                    if (!(o instanceof Map)) { problem("error", w, "fauna.mobs: each creature should be { \"id\": \"ns:id\", \"weight\": 1 }"); continue; }
+                    Map<String, Object> m = asMap(o);
+                    keys(w + " fauna.mobs", "fauna.mob", m);
+                    String mid = String.valueOf(m.get("id"));
+                    if (!mid.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) problem("error", w, "fauna.mobs: \"" + mid + "\" is not an entity id (\"ns:id\")");
+                    if (m.get("weight") != null && (!(m.get("weight") instanceof Number) || num(m.get("weight"), 0) < 0)) problem("error", w, "fauna.mobs " + mid + ": weight should be a number of 0 or more");
+                    if (m.get("max") != null && (!(m.get("max") instanceof Number) || num(m.get("max"), 0) < 1)) problem("error", w, "fauna.mobs " + mid + ": max should be a number of 1 or more");
+                    if (m.get("in") != null && !Arrays.asList("land", "water").contains(String.valueOf(m.get("in")))) problem("error", w, "fauna.mobs " + mid + ": in should be \"land\" or \"water\"");
+                    if (m.get("night") != null && !(m.get("night") instanceof Boolean)) problem("error", w, "fauna.mobs " + mid + ": night should be true or false");
+                    Object g = m.get("group");
+                    if (g != null && !(g instanceof List && ((List<?>) g).size() == 2 && ((List<?>) g).get(0) instanceof Number && ((List<?>) g).get(1) instanceof Number
+                        && num(((List<?>) g).get(0), 0) >= 1 && num(((List<?>) g).get(1), 0) >= num(((List<?>) g).get(0), 0)))
+                        problem("error", w, "fauna.mobs " + mid + ": group should be [least, most], both 1 or more");
+                }
+            }
+        }
     }
 
     private void checkBoss(Map<String, Object> b) {

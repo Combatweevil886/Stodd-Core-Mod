@@ -12,15 +12,47 @@
 
   // Only themes whose mod is installed are used (06_discover.js); 'wild' is always on.
   let THEMES = S.activeThemes || C.islandThemes
-  // namespace -> theme id: the theme's own namespaces plus the ids of the mods that matched it
+  // namespace -> the theme ids whose islands its mobs may spawn on: each theme's own namespaces plus the ids of the mods
+  // that matched it. 4.0.3: a LIST. One mod can belong to several types (Alex's Caves to all six of its isles, the
+  // Twilight Forest to the Twilight, Twilight Wilds and two mixed isles, Aether Redux to the Aether and Blighted isles);
+  // before, the last type read took the mod alone, and its mobs were turned away from the others (Alex's Caves' from
+  // every isle but the Candy Isle, the Twilight Forest's from the Twilight isles themselves).
   let NS_THEME = {}
+  function claim(n, id) {
+    let l = NS_THEME[n] || (NS_THEME[n] = [])
+    if (l.indexOf(id) < 0) l.push(id)
+  }
   THEMES.forEach(t => {
-    t.namespaces.forEach(n => { NS_THEME[n] = t.id })
-    ;(S.themeMods && S.themeMods[t.id] || []).forEach(n => { NS_THEME[n] = t.id })
+    t.namespaces.forEach(n => claim(n, t.id))
+    ;(S.themeMods && S.themeMods[t.id] || []).forEach(n => claim(n, t.id))
   })
   let THEME = {}
   THEMES.forEach(t => { THEME[t.id] = t })
-  S.themeOfNamespace = function (ns) { return NS_THEME[ns] || null }
+  S.themeOfNamespace = function (ns) { let l = NS_THEME[ns]; return l == null ? null : l[0] }
+  S.themesOfNamespace = function (ns) { return (NS_THEME[ns] || []).slice() }
+  // 4.0.3: the biomes of the types with a biome list (the dimension isles): a mod's mobs are at home in its own biomes
+  // wherever they are (Alex's Caves' own caves under an ordinary island)
+  let TYPE_BIOMES = {}
+  THEMES.forEach(t => {
+    let d = C.islandTypes && C.islandTypes[t.id]
+    let l = d && d.biomes
+    if (l == null || typeof l.forEach !== 'function') return
+    let set = {}
+    l.forEach(b => { let id = typeof b === 'string' ? b : (b && b.id); if (id) set[String(id)] = 1 })
+    TYPE_BIOMES[t.id] = set
+  })
+  let BlockPosJ = null
+  try { BlockPosJ = Java.loadClass('net.minecraft.core.BlockPos') } catch (e) { }
+  function inOwnBiome(level, x, y, z, needs) {
+    if (BlockPosJ == null) return false
+    let any = false
+    for (let i = 0; i < needs.length; i++) if (TYPE_BIOMES[needs[i]]) { any = true; break }
+    if (!any) return false
+    let id = null
+    try { id = String(level.getBiome(new BlockPosJ(Math.floor(x), Math.floor(y == null ? 64 : y), Math.floor(z))).unwrapKey().get().location()) } catch (e) { return false }
+    for (let i = 0; i < needs.length; i++) { let s = TYPE_BIOMES[needs[i]]; if (s && s[id]) return true }
+    return false
+  }
 
   // 3.14.2: the type of the dimension isle at (x, z) - an island type with a "biomes" list (the Nether, Ender, Twilight,
   // Twilight Wilds, Aether, Blighted and Distortion isles) - exactly as the world generator gave it its biomes
@@ -519,25 +551,29 @@
     return { list: out, complete: todo.length <= n }
   }
 
+  // true when an island of type `t` takes the mobs of one of the types in `needs`: its own, or one it hosts (the city
+  // hosts Night City's)
+  function takes(t, needs) {
+    if (t == null) return false
+    for (let i = 0; i < needs.length; i++) {
+      if (t.id === needs[i]) return true
+      if (t.hosts && t.hosts.indexOf(needs[i]) >= 0) return true
+    }
+    return false
+  }
   S.allowedAt = function (level, x, z, ns, y) {
-    let need = NS_THEME[ns]
-    if (need == null) return true
+    let needs = NS_THEME[ns]
+    if (needs == null || needs.length === 0) return true
     // 3.14.2: on a dimension isle its own creatures are at home, floating or not (the Aether's and Aether Redux's on the
     // Aether and Blighted isles, which always float: before, 'nothing themed on a sky island' turned every one of them
     // away); anything else themed stays off it, as on any island
     let dim = S.dimIsleAt(level, x, z)
-    if (dim != null) {
-      if (dim === need) return true
-      let dt = THEME[dim]
-      return !!(dt && dt.hosts && dt.hosts.indexOf(need) >= 0)
-    }
+    if (dim != null) return takes(THEME[dim] || { id: dim }, needs) || inOwnBiome(level, x, y, z, needs)
     // nothing themed spawns on a sky island
     if (y != null && y >= SKY_MIN_Y && S.skyIslandHere(level, Math.floor(x), y, Math.floor(z)) != null) return false
     let isl = S.islandAt(level, Math.floor(x), Math.floor(z))
     if (isl == null) return true
-    if (isl.theme.id === need) return true
-    // a theme may host another theme's mobs (the city hosts Night City's)
-    return !!(isl.theme.hosts && isl.theme.hosts.indexOf(need) >= 0)
+    return takes(isl.theme, needs) || inOwnBiome(level, x, y, z, needs)
   }
 
   // 4.0: "Now entering <name>" as a JSON text; a mixed isle (its type has "colors": [first, second]) has its name's first
