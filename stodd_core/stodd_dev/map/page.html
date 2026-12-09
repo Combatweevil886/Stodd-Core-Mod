@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Line Chart</title>
+<meta name="claude:search" content="An interactive sea chart of a STODD Core Minecraft world's Grand Line route, generated from a world seed. Type a seed and the chart draws every island of the six chains to Raftel and Laugh Tale, marking floating sky islands, sunken domed islands, dimensional isles and cities, with bosses, island levels, Poneglyphs and Road Poneglyphs. Pan and zoom the chart, click an island for its details, or search the island list. Like a seed map viewer for a modded world.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday tool for players: a working chart first, plain words
+   IDEA a navigator's sea chart of the Grand Line, the Log Pose's own map
+   PICTURE the live chart: every island of the route, its elevation ring, realm colour and fight markers
+   COLOUR sea teal ground for the chart, white paper / night ink around it, coral for fights, gold for the One Piece
+   TYPE Barlow Condensed for names and figures + Barlow for text
+   LAYOUT laptop: seed bar, figure row, chart with the island card beside it, list below; phone: bar, chart, card, list */
+:root{color-scheme:light dark;--bg:light-dark(#f6fafb,#06161c);--ink:light-dark(#0b2730,#e3f1f4);--mute:light-dark(#4b6770,#93b1b9);--line:light-dark(#d3e3e7,#173842);--panel:light-dark(#ffffff,#0b2129);--sea:light-dark(#b9dde3,#0b3a47);--sea2:light-dark(#a7d2da,#0a3340);--coral:#ff5a3c;--gold:#e9a81c;--sky:#38a8f0;--deep:#2047a8;--dim:#8a4fd8;--city:#6c7787;--land:#4c9a46;--stone:light-dark(#1d2b30,#e2ecee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:1400px;margin:0 auto;padding:0 max(2.5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;padding-block:18px 12px}
+.top h1{margin:0;font-size:clamp(32px,4vw,44px);line-height:1.05;font-weight:700}
+.top p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.seed{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center}
+.seed input{width:min(320px,100%);height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px}
+.seed select{height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
+.btn{height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);font-weight:600}
+.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.used{color:var(--mute);font-size:14px;padding-bottom:6px;width:100%}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;padding-bottom:12px}
+.fig1{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.fig1 b{display:block;font:600 28px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.fig1 span{font-size:14px;color:var(--mute)}
+.fig1 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+</style>
+<header class="wrap top">
+  <div><h1>Grand Line chart</h1><p>Every island of a STODD Core 4.x world, from its seed.</p></div>
+  <form class="seed" id="sf" autocomplete="off">
+    <input id="seedIn" aria-label="World seed" placeholder="World seed (number or text)" value="123456789">
+    <select id="styleIn" aria-label="Route style"><option value="weave">Woven route (4.0.3+)</option><option value="straight">Straight lanes (older worlds)</option></select>
+    <button class="btn go" type="submit">Chart it</button>
+    <button class="btn" type="button" id="rnd">Random</button>
+    <div class="used" id="used">Charting...</div>
+  </form>
+</header>
+<section class="wrap figs" id="figs" aria-label="Totals"></section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative;height:min(70vh,740px);min-height:420px;border-radius:12px;overflow:hidden;background:var(--sea);border:1px solid var(--line);touch-action:none;user-select:none}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.chart canvas.drag{cursor:grabbing}
+.chart canvas.ov{top:auto;height:64px;cursor:pointer;border-top:1px solid var(--line);background:color-mix(in srgb,var(--panel) 82%,transparent)}
+.chart.vert canvas.ov{top:0;left:auto;right:auto;width:56px;height:100%;border-top:0;border-right:1px solid var(--line)}
+.chart.vert .zoom{right:10px}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:22px;font-weight:600;line-height:1}
+.zoom button.fit{font-size:13px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;box-shadow:0 2px 8px #0003;display:none;max-width:260px}
+.tip b{font-family:"Barlow Condensed",sans-serif;font-size:17px}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--sea) 70%,transparent);font:600 22px "Barlow Condensed",sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);font-size:15px}
+.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.chip svg{flex:none}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 0}
+</style>
+<main class="wrap main">
+  <div>
+    <div class="chart" id="chart">
+      <canvas id="cv" aria-label="Chart of the route's islands. Drag to move, scroll or pinch to zoom, click an island for details."></canvas>
+      <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" aria-label="Fit the route's width">Fit</button><button id="zall" class="fit" aria-label="Show the whole route">All</button></div>
+      <canvas id="ov" class="ov" aria-label="Overview of the whole route: click or drag to move the chart there"></canvas>
+      <div class="tip" id="tip"></div>
+      <div class="busy" id="busy">Charting the route...</div>
+    </div>
+    <div class="legend" id="legend" aria-label="Show or hide"></div>
+    <p class="hint">Rings show elevation, colours the realm. Coral discs are fights (the number is the tier), dark squares Poneglyphs, red squares the four Road Poneglyphs. Drag to move, scroll or pinch to zoom.</p>
+  </div>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:sticky;top:12px}
+@media(max-width:980px){.card{position:static}}
+.card h2{margin:0;font-size:30px;line-height:1.05}
+.card .sub{color:var(--mute);margin:2px 0 10px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.bd{font-size:14px;font-weight:600;padding:3px 10px;border-radius:14px;color:#fff;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:15px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.fight{border-left:4px solid var(--coral);padding:8px 12px;background:color-mix(in srgb,var(--coral) 8%,var(--panel));border-radius:0 8px 8px 0;margin-bottom:12px}
+.fight b{font-family:"Barlow Condensed",sans-serif;font-size:21px;display:block;line-height:1.15}
+.fight span{font-size:14px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.tp{display:flex;gap:6px;margin-top:12px}
+.tp code{flex:1;padding:9px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.tp .btn{height:auto}
+.card h3{font-size:18px;margin:12px 0 6px}
+</style>
+  <aside class="card" id="card" aria-live="polite"></aside>
+</main>
+
+<style>
+.list{padding-block:28px 12px}
+.list h2{font-size:32px;margin:0 0 4px;line-height:1.05}
+.list .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.list input{height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px;width:min(360px,100%)}
+.list label{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+.list label input{width:20px;height:20px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);background:var(--panel);cursor:pointer;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:color-mix(in srgb,var(--sky) 10%,transparent)}
+tbody tr.on{background:color-mix(in srgb,var(--sky) 20%,transparent)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.more{margin:10px 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.hide-s{display:none}.top{padding-block:12px 8px}.seed input{width:100%}.chart{height:min(64vh,560px)}.figs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.fig1{padding:6px 8px}.fig1 b{font-size:22px}.fig1 span{font-size:13px}}
+</style>
+<section class="wrap list" aria-labelledby="lh">
+  <h2 id="lh">Island list</h2>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search a name, type or boss" aria-label="Search islands">
+    <label><input type="checkbox" id="onlyFight"> Fights only</label>
+    <label><input type="checkbox" id="onlyStone"> Poneglyphs only</label>
+  </div>
+  <div class="scroll"><table id="tbl"><thead><tr>
+    <th data-k="id" class="n">#</th><th data-k="name">Island</th><th data-k="type">Type</th><th data-k="elev">Elevation</th><th data-k="level" class="n">Lv</th><th data-k="fight">Fight</th><th data-k="x" class="n hide-s">X</th><th data-k="z" class="n">Z</th>
+  </tr></thead><tbody id="tb"></tbody></table></div>
+  <button class="btn more" id="more" type="button">Show all</button>
+</section>
+
+<style>
+.opts{padding-block:8px 40px}
+.opts details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+.opts summary{font-weight:600;cursor:pointer;min-height:28px}
+.opts .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 16px;margin-top:8px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
+.opts label input{width:20px;height:20px;flex:none}
+.opts p{color:var(--mute);font-size:15px;margin:6px 0;max-width:75ch}
+</style>
+<section class="wrap opts">
+  <details id="modsBox"><summary>Your pack's mods (bosses and island types)</summary>
+    <p>A boss whose mod is missing never appears, and the island draws the next one, as in the game. An island type whose mod is missing is never rolled. Ticked by default: the mods in your pack's file list.</p>
+    <div class="grid" id="modGrid"></div>
+  </details>
+  <details><summary>How this chart is made</summary>
+    <p>The chart runs STODD Core's own island generator, ported line for line to JavaScript and checked against the mod over 60 seeds and 30,000 islands: route, island shapes, types, floating and sunken, and names match exactly. Bosses come from the same rules as /stodd bosses (64_route_bosses.js), checked the same way.</p>
+    <p>It assumes the default settings (route, sky and sunken islands, island types and boss lists). Worlds started with STODD Core 4.0.3 or later use the woven route; older worlds keep straight lanes. A boss island's fight is picked when someone first reaches it, so a mod added later can change it.</p>
+  </details>
+</section>
+
+<script>/*GEN*/</script>
+<script>window.STODD_DATA=/*DATA*/;</script>
+<script>{
+const G=window.StoddGen,DATA=window.STODD_DATA
+const $=id=>document.getElementById(id)
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const ROMAN=['I','II','III','IV']
+const DIM=new Set(['nether','end','twilight','twilight_wilds','aether','blight','distortion','mixed_nether_end','mixed_twilight_aether','mixed_nether_twilight'])
+const CITY=new Set(['city','city_future','city_primitive','cyberpunk'])
+const MC={gold:'#e9a81c',aqua:'#2ec4d6',green:'#4c9a46',gray:'#7b8592',dark_green:'#2f7a3a',dark_purple:'#7a3fb8',light_purple:'#c46be0',white:'#c9d3d6',yellow:'#e6c935',red:'#d8402c',dark_aqua:'#1f8f9b',dark_blue:'#2a3f9e',dark_gray:'#55606a'}
+const REALM={dim:['Dimensional','--dim'],cave:["Alex's Caves",'--dim'],city:['City','--city'],other:['Other','--land'],special:['One Piece','--gold']}
+const BOSSMODS=[['block_factorys_bosses',"Block Factory's Bosses",1],['bosses_of_mass_destruction','Bosses of Mass Destruction',1],['cataclysm',"L_Ender's Cataclysm",1],['edgerunner_nightcity_mobs','Night City mobs',1],['eeeabsmobs',"EEEAB's Mobs",1],['legendary_monsters','Legendary Monsters',0],['malice_and_mischief_forge_','Malice and Mischief',1],['meetyourfight','Meet Your Fight',1],['mowziesmobs',"Mowzie's Mobs",0],['mutantmonsters','Mutant Monsters',1],['terramity','Terramity',1],['threateningly_mobs','Threateningly Mobs',0],['twilightforest','Twilight Forest',1]]
+const TYPEMODS=[['tm_nightcity','Night City (Night City isles)',['cyberpunk'],1],['tm_twilight','Twilight Forest (Twilight isles)',['twilight','twilight_wilds','mixed_twilight_aether','mixed_nether_twilight'],1],['tm_aether','The Aether (Aether isles)',['aether'],1],['tm_redux','Aether Redux (Blighted isles)',['blight'],1],['tm_ac',"Alex's Caves (six cave isles)",['ac_primordial','ac_toxic','ac_magnetic','ac_abyssal','ac_forlorn','ac_candy'],1],['tm_threat','Threateningly Mobs (Distortion isles)',['distortion'],0]]
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe)
+const cssMemo=new Map()
+function css(v){if(cssMemo.has(v))return cssMemo.get(v);probe.style.color='var('+v+')';const c=getComputedStyle(probe).color;cssMemo.set(v,c);return c}
+const themeWatch=new MutationObserver(()=>{cssMemo.clear();draw()});themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{cssMemo.clear();draw()})
+let store={};try{store=JSON.parse(localStorage.getItem('grandLineChart')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('grandLineChart',JSON.stringify(store))}catch(e){}}
+const modOn=k=>store.mods&&k in store.mods?store.mods[k]:(BOSSMODS.concat(TYPEMODS).find(m=>m[0]===k)||[])[TYPEMODS.some(m=>m[0]===k)?3:2]===1
+$('modGrid').innerHTML=BOSSMODS.map(m=>`<label><input type="checkbox" data-m="${m[0]}"${modOn(m[0])?' checked':''}> ${esc(m[1])}</label>`).join('')+TYPEMODS.map(m=>`<label><input type="checkbox" data-m="${m[0]}"${modOn(m[0])?' checked':''}> ${esc(m[1])}</label>`).join('')
+$('modGrid').addEventListener('change',e=>{const k=e.target.dataset.m;if(!k)return;store.mods=store.mods||{};store.mods[k]=e.target.checked;save();chart()})
+
+let W=null,ISL=[],byNode=new Map(),sel=null,showAll=false,sortK='id',sortD=1
+const hidden=new Set(store.hidden||[])
+function realmOf(t){if(!t)return'other';if(t==='one_piece')return'special';if(t.indexOf('ac_')===0)return'cave';if(DIM.has(t))return'dim';if(CITY.has(t))return'city';return'other'}
+
+function build(seed,weave){
+  const off=new Set();TYPEMODS.forEach(m=>{if(!modOn(m[0]))m[2].forEach(t=>off.add(t))})
+  const w=new G.World(seed,DATA,weave,off),r=w.route
+  const mods=new Set(BOSSMODS.filter(m=>modOn(m[0])).map(m=>m[0]))
+  const plan=w.bossPlan(mods),seen=new Map(),out=[]
+  for(const n of r.nodes){
+    const isl=w.islandOfNode(n)
+    const key=isl?isl.key:'n'+n.id
+    const lifted=!!isl&&w.isLifted(isl),sunk=!!isl&&!lifted&&w.isSunk(isl)
+    const t=isl?w.typeOf(isl):(n.theme?w.rules.byId[n.theme]:null)
+    const special=n.kind!==1
+    let name
+    if(special&&n.name)name=n.name
+    else if(!isl)name='Island at '+n.bx()+', '+n.bz()
+    else if(lifted)name=w.skyName(isl.cx,isl.cz)
+    else if(sunk)name=w.deepName(isl.cx,isl.cz)
+    else name=w.groundName(t,isl.cx,isl.cz)
+    const it={id:n.id,n,isl,key,lifted,sunk,elev:lifted?'Floating':sunk?'Sunken':'Ground',type:t?t.name:'Open sea',tid:t?t.id:null,tcol:t?MC[t.color]||'#888':'#888',
+      realm:realmOf(t&&t.id),name,level:w.levelOf(n),fight:plan.get(n.id)||null,x:n.bx(),z:n.bz(),r:isl?isl.radius:n.r,dup:seen.has(key)}
+    it.fightText=it.fight?(it.fight.kind==='guardian'?it.fight.name:it.fight.names.join(' + ')):''
+    seen.set(key,it);byNode.set(n.id,it);out.push(it)
+  }
+  return {w,items:out}
+}
+
+// ---------------------------------------------------------------- the chart
+const cv=$('cv'),ctx=cv.getContext('2d'),box=$('chart')
+let V={k:1,cx:0,cz:48000,horiz:true},DPR=1
+const ov=$('ov'),octx=ov.getContext('2d');let OVH=64
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);const b=box.getBoundingClientRect();cv.width=Math.round(b.width*DPR);cv.height=Math.round(b.height*DPR);V.horiz=b.width>=b.height*0.9;OVH=V.horiz?64:56;box.classList.toggle('vert',!V.horiz);const o=ov.getBoundingClientRect();ov.width=Math.round(o.width*DPR);ov.height=Math.round(o.height*DPR)}
+// the overview: the whole route squeezed into a strip (along the route to scale, across it stretched to fit)
+function ovMap(x,z){const r=W.w.route,w=ov.width/DPR,h=ov.height/DPR,P=W.w.data.route,half=P.width/2,a=(z-r.zMin)/(r.zMax-r.zMin),b=(x+half)/(2*half);return V.horiz?[6+a*(w-12),h-4-b*(h-8)]:[4+b*(w-8),6+a*(h-12)]}
+function drawOv(){
+  const c=octx,w=ov.width/DPR,h=ov.height/DPR,r=W.w.route
+  c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h)
+  for(const it of ISL){if(it.dup||!visible(it))continue;const p=ovMap(it.n.x,it.n.z);c.fillStyle=it.fight?css('--coral'):it.lifted?css('--sky'):it.sunk?css('--deep'):css(REALM[it.realm][1]);c.fillRect(p[0]-1.5,p[1]-1.5,3,3)}
+  if(sel){const p=ovMap(sel.n.x,sel.n.z);c.strokeStyle=css('--coral');c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],5,0,7);c.stroke()}
+  const a=toW(0,0),b=toW(cv.width/DPR,cv.height/DPR),p=ovMap(Math.max(a[0],b[0]),Math.min(a[1],b[1])),q=ovMap(Math.min(a[0],b[0]),Math.max(a[1],b[1]))
+  c.strokeStyle=css('--ink');c.lineWidth=1.5;c.strokeRect(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(3,Math.abs(q[0]-p[0])),Math.max(3,Math.abs(q[1]-p[1])))
+}
+function ovGo(e){const r=W.w.route,w=ov.width/DPR,h=ov.height/DPR,t=V.horiz?(e.offsetX-6)/(w-12):(e.offsetY-6)/(h-12);V.cz=r.zMin+Math.max(0,Math.min(1,t))*(r.zMax-r.zMin);draw()}
+ov.addEventListener('pointerdown',e=>{e.stopPropagation();ov.setPointerCapture(e.pointerId);ov.dataset.d='1';ovGo(e)})
+ov.addEventListener('pointermove',e=>{if(ov.dataset.d)ovGo(e)})
+ov.addEventListener('pointerup',()=>{delete ov.dataset.d})
+function toS(x,z){const w=cv.width/DPR,h=cv.height/DPR;return V.horiz?[(z-V.cz)*V.k+w/2,-(x-V.cx)*V.k+h/2]:[(x-V.cx)*V.k+w/2,(z-V.cz)*V.k+h/2]}
+function toW(u,v){const w=cv.width/DPR,h=cv.height/DPR;return V.horiz?[-(v-h/2)/V.k+V.cx,(u-w/2)/V.k+V.cz]:[(u-w/2)/V.k+V.cx,(v-h/2)/V.k+V.cz]}
+function span(){const r=W.w.route,w=cv.width/DPR,h=cv.height/DPR-(V.horiz?OVH:0),ww=cv.width/DPR-(V.horiz?0:OVH);return{r,w:V.horiz?w:ww,h,zs:r.zMax-r.zMin+800,xs:r.xMax-r.xMin+600}}
+function fit(){if(!W)return;const s=span();V.k=V.horiz?s.h/s.xs:s.w/s.xs;V.cx=0;const vis=(V.horiz?s.w:s.h)/V.k;V.cz=Math.max(s.r.zMin-400+vis/2,Math.min(s.r.zMax+400-vis/2,sel?sel.n.z:s.r.zMin+vis/2));if(V.horiz)V.cx-=OVH/2/V.k;else V.cx+=OVH/2/V.k;draw()}
+function whole(){if(!W)return;const s=span();V.k=V.horiz?Math.min(s.w/s.zs,s.h/s.xs):Math.min(s.w/s.xs,s.h/s.zs);V.cx=0;V.cz=(s.r.zMin+s.r.zMax)/2;if(V.horiz)V.cx-=OVH/2/V.k;else V.cx+=OVH/2/V.k;draw()}
+function zoomAt(f,u,v){const a=toW(u,v);V.k=Math.max(0.004,Math.min(1.5,V.k*f));const b=toW(u,v);V.cx+=a[0]-b[0];V.cz+=a[1]-b[1];draw()}
+function visible(it){return !hidden.has(it.realm)&&!hidden.has(it.elev)}
+function draw(){
+  if(!W)return
+  const c=ctx,r=W.w.route,w=cv.width/DPR,h=cv.height/DPR
+  c.setTransform(DPR,0,0,DPR,0,0)
+  c.fillStyle=css('--sea');c.fillRect(0,0,w,h)
+  const P=W.w.data.route,half=P.width/2,belt=half-P.calmBelt
+  const rect=(x0,x1,z0,z1)=>{const a=toS(x0,z0),b=toS(x1,z1);return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])]}
+  // the world's edge and the Calm Belts
+  c.fillStyle=css('--sea2');let q=rect(-half,half,r.zMin,r.zMax);c.fillRect(...q)
+  c.save();c.beginPath();c.rect(...rect(belt,half,r.zMin,r.zMax));c.rect(...rect(-half,-belt,r.zMin,r.zMax));c.clip()
+  c.strokeStyle=css('--mute');c.globalAlpha=.35;c.lineWidth=1;c.beginPath();for(let i=-h;i<w+h;i+=9){c.moveTo(i,0);c.lineTo(i+h,h)}c.stroke();c.restore()
+  c.strokeStyle=css('--ink');c.globalAlpha=.5;c.lineWidth=1.5;c.strokeRect(...q);c.globalAlpha=1
+  // distance marks every 10,000 blocks
+  c.font='600 13px "Barlow Condensed",sans-serif';c.fillStyle=css('--mute');c.strokeStyle=css('--mute');c.globalAlpha=.6
+  for(let z=0;z<=r.zMax;z+=10000){const a=toS(-half,z),b=toS(half,z);c.beginPath();c.setLineDash([3,5]);c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);const t=toS(half,z);c.fillText('z '+(z/1000)+'k',t[0]+4,t[1]+(V.horiz?14:-4))}
+  c.globalAlpha=1
+  // Laugh Tale's fog
+  const L=r.laugh,lf=toS(L.x,L.z);c.fillStyle='rgba(200,215,225,.35)';c.beginPath();c.arc(lf[0],lf[1],Math.max(6,r.fogRadius*V.k),0,7);c.fill()
+  // the route
+  c.lineWidth=1.2;c.strokeStyle=css('--ink');c.globalAlpha=.28;c.beginPath()
+  for(const it of ISL){for(const k of it.n.next){const o=byNode.get(k);if(!o)continue;c.moveTo(...toS(it.n.x,it.n.z));c.lineTo(...toS(o.n.x,o.n.z))}}
+  c.stroke();c.globalAlpha=1
+  if(sel){c.lineWidth=3;c.strokeStyle=css('--coral');c.beginPath();for(const k of sel.n.next.concat(sel.n.prev>=0?[sel.n.prev]:[])){const o=byNode.get(k);if(!o)continue;c.moveTo(...toS(sel.n.x,sel.n.z));c.lineTo(...toS(o.n.x,o.n.z))}c.stroke()}
+  // islands
+  const drawn=new Set()
+  for(const it of ISL){
+    if(it.dup||drawn.has(it.key))continue;drawn.add(it.key)
+    const vis=visible(it),[u,v]=toS(it.isl?it.isl.cx:it.n.x,it.isl?it.isl.cz:it.n.z),R=Math.max(3.2,it.r*V.k)
+    if(u<-60||v<-60||u>w+60||v>h+60)continue
+    c.globalAlpha=vis?1:.15
+    const fill=css(REALM[it.realm][1])
+    c.beginPath()
+    if(R>9){const n=it.n;for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,rr=W.w.route.coastAt(n,a)*(it.r/n.r||1)*V.k;const p=toS((it.isl?it.isl.cx:n.x)+Math.cos(a)*rr/V.k,(it.isl?it.isl.cz:n.z)+Math.sin(a)*rr/V.k);i?c.lineTo(...p):c.moveTo(...p)}}
+    else c.arc(u,v,R,0,7)
+    c.fillStyle=fill;c.fill()
+    if(it.lifted){c.lineWidth=Math.max(2,R*.28);c.strokeStyle='#ffffff';c.stroke();c.lineWidth=1.5;c.strokeStyle=css('--sky');c.beginPath();c.arc(u,v,R+Math.max(3,R*.3),0,7);c.stroke()}
+    else if(it.sunk){c.setLineDash([3,3]);c.lineWidth=2;c.strokeStyle=css('--deep');c.beginPath();c.arc(u,v,R+Math.max(3,R*.35),0,7);c.stroke();c.setLineDash([]);c.fillStyle='rgba(32,71,168,.35)';c.beginPath();c.arc(u,v,R,0,7);c.fill()}
+    else{c.lineWidth=1;c.strokeStyle='rgba(0,0,0,.35)';c.stroke()}
+    if(it===sel||(sel&&sel.key===it.key)){c.lineWidth=3;c.strokeStyle=css('--coral');c.beginPath();c.arc(u,v,R+8,0,7);c.stroke()}
+    // markers
+    const m=Math.max(7,Math.min(11,R*.6))
+    if(it.n.road>=0){c.fillStyle='#c8231b';c.fillRect(u-m,v-m,2*m,2*m);c.fillStyle='#fff';c.font=`700 ${m+3}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.fillText(ROMAN[it.n.road],u,v+m*.45);c.textAlign='left'}
+    else if(it.n.poneglyph){c.fillStyle=css('--stone');c.fillRect(u-m*.6,v-m*.6,m*1.2,m*1.2)}
+    if(it.n.vihitor){star(u,v,m*1.1)}
+    if(it.fight){const fx=u+R*.75+4,fy=v-R*.75-4,fr=Math.max(7,m*.85);c.fillStyle=css('--coral');c.beginPath();c.arc(fx,fy,fr,0,7);c.fill();c.fillStyle='#fff';c.font=`700 ${fr+3}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.fillText(it.fight.kind==='roam'?it.fight.level:it.fight.tier,fx,fy+fr*.42);c.textAlign='left'}
+    if(V.k>0.18&&vis||it.n.kind!==1&&vis){c.font='600 14px "Barlow Condensed",sans-serif';c.lineWidth=4;c.strokeStyle=css('--sea');c.fillStyle=css('--ink');c.strokeText(it.name,u+R+6,v+4);c.fillText(it.name,u+R+6,v+4)}
+  }
+  c.globalAlpha=1
+  drawOv()
+}
+function star(u,v,s){const c=ctx;c.fillStyle=css('--gold');c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?s*.45:s;c.lineTo(u+Math.cos(a)*rr,v+Math.sin(a)*rr)}c.closePath();c.fill();c.strokeStyle='#5a3d00';c.lineWidth=1;c.stroke()}
+function pickAt(u,v){let best=null,bd=1e9;for(const it of ISL){if(it.dup||!visible(it))continue;const p=toS(it.isl?it.isl.cx:it.n.x,it.isl?it.isl.cz:it.n.z),R=Math.max(3.2,it.r*V.k),d=Math.hypot(p[0]-u,p[1]-v)-R;if(d<bd){bd=d;best=it}}return bd<14?best:null}
+
+// pan, zoom, pinch, click
+const pts=new Map();let moved=0,pinch0=0
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);moved=0;cv.classList.add('drag');if(pts.size===2){const a=[...pts.values()];pinch0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}})
+cv.addEventListener('pointermove',e=>{
+  const p=pts.get(e.pointerId)
+  if(!p){hover(e.offsetX,e.offsetY);return}
+  if(pts.size===2){pts.set(e.pointerId,[e.offsetX,e.offsetY]);const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch0>0){zoomAt(d/pinch0,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2)}pinch0=d;moved=99;return}
+  const dx=e.offsetX-p[0],dy=e.offsetY-p[1];moved+=Math.abs(dx)+Math.abs(dy);pts.set(e.pointerId,[e.offsetX,e.offsetY])
+  if(V.horiz){V.cz-=dx/V.k;V.cx+=dy/V.k}else{V.cx-=dx/V.k;V.cz-=dy/V.k}
+  $('tip').style.display='none';draw()
+})
+const up=e=>{if(pts.has(e.pointerId)&&moved<6&&pts.size===1){const it=pickAt(e.offsetX,e.offsetY);if(it)select(it,false)}pts.delete(e.pointerId);if(pts.size<2)pinch0=0;if(!pts.size)cv.classList.remove('drag')}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);cv.classList.remove('drag')})
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.0012),e.offsetX,e.offsetY)},{passive:false})
+cv.addEventListener('pointerleave',()=>{$('tip').style.display='none'})
+$('zin').onclick=()=>zoomAt(1.6,cv.width/DPR/2,cv.height/DPR/2)
+$('zout').onclick=()=>zoomAt(1/1.6,cv.width/DPR/2,cv.height/DPR/2)
+$('zfit').onclick=fit;$('zall').onclick=whole
+function hover(u,v){const it=pickAt(u,v),t=$('tip');if(!it){t.style.display='none';return}t.innerHTML=`<b>${esc(it.name)}</b><br>${esc(it.type)} · ${esc(it.elev)} · Lv ${it.level}${it.fight?'<br>'+esc(it.fightText):''}`;t.style.display='block';const bw=box.clientWidth;t.style.left=Math.min(u+14,bw-270)+'px';t.style.top=(v+14)+'px'}
+const ro=new ResizeObserver(()=>{const was=V.horiz;size();if(was!==V.horiz)fit();else draw()});ro.observe(box)
+
+// ---------------------------------------------------------------- the island card
+function select(it,center){
+  sel=it
+  if(center){const p=it.isl?[it.isl.cx,it.isl.cz]:[it.n.x,it.n.z];V.cx=p[0];V.cz=p[1];V.k=Math.max(V.k,0.35)}
+  draw();card();table()
+}
+function nodeBtn(id){const o=byNode.get(id);return o?`<button data-go="${o.id}">${esc(o.name)}</button>`:''}
+function card(){
+  const it=sel,el=$('card')
+  if(!it){el.innerHTML='<h2>Pick an island</h2><p class="sub">Click one on the chart or in the list for its type, elevation, level, fight and where it leads.</p>';return}
+  const n=it.n,f=it.fight,R=REALM[it.realm]
+  const kind=n.kind===0?'Start island':n.kind===2?'Final island?':n.kind===3?'Laugh Tale':n.road>=0?'Road Poneglyph '+ROMAN[n.road]:n.poneglyph?'Poneglyph island':'Route island'
+  const elevC=it.lifted?'var(--sky)':it.sunk?'var(--deep)':'#5c6b70'
+  let fight=''
+  if(f&&f.kind==='guardian')fight=`<div class="fight"><b>${esc(f.name)}</b><span>Road guardian in the ${esc(f.site)} · wake with ${esc(f.unlock)} · Lv ${f.level}</span></div>`
+  else if(f)fight=`<div class="fight"><b>${esc(f.names.join(' + '))}</b><span>${f.kind==='boss'?'Boss island, tier '+f.tier:'Roaming boss'} · Lv ${f.level}${f.title?' · title "'+esc(f.title)+'"':''}</span></div>`
+  if(n.vihitor)fight+=`<div class="fight" style="border-color:var(--gold)"><b>Vihitor's island</b><span>Always a sky island. With the default road guardians, Vihitor the Strongest himself waits at Road Poneglyph IV.</span></div>`
+  if(n.kind===3)fight+=`<div class="fight" style="border-color:var(--gold)"><b>The One Piece</b><span>Behind the fog wall (from z ${W.w.route.barrierZ}); all four Road Poneglyphs open it.</span></div>`
+  const nx=n.next.map(nodeBtn).join(''),pv=n.prev>=0?nodeBtn(n.prev):''
+  const others=W.w.route.woven?W.w.route.before(n).filter(b=>b!==n.prev).map(nodeBtn).join(''):''
+  el.innerHTML=`<h2>${esc(it.name)}</h2><p class="sub">${esc(kind)}${n.chain>=0?' · chain '+(n.chain+1):''}</p>
+  <div class="badges"><span class="bd" style="background:${elevC}">${esc(it.elev)}</span><span class="bd" style="background:var(${R[1]})">${esc(R[0])}</span><span class="bd" style="background:${it.tcol}">${esc(it.type)}</span></div>
+  ${fight}
+  <dl class="kv"><dt>Waystone</dt><dd>${it.x}, ${it.z}</dd>${it.isl?`<dt>Centre</dt><dd>${it.isl.cx}, ${it.isl.cz}</dd><dt>Radius</dt><dd>about ${it.r} blocks</dd>`:''}
+  <dt>Island level</dt><dd>${it.level} of 20</dd><dt>Climate</dt><dd>${esc(G.CLIMATE_NAMES[n.climate]||'-')}</dd><dt>Along the route</dt><dd>${Math.round(n.depth*100)}%</dd></dl>
+  ${nx?`<h3>Leads on to</h3><div class="links">${nx}</div>`:''}${pv||others?`<h3>Reached from</h3><div class="links">${pv}${others}</div>`:''}
+  <div class="tp"><code id="tpc">/tp @s ${it.x} ${it.lifted?240:100} ${it.z}</code><button class="btn" id="cp" type="button">Copy</button></div>`
+}
+$('card').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){select(byNode.get(+g.dataset.go),true);return}if(e.target.id==='cp'){navigator.clipboard.writeText($('tpc').textContent).then(()=>{e.target.textContent='Copied'},()=>{e.target.textContent='Select it'})}})
+
+// ---------------------------------------------------------------- totals, legend, list
+function figs(){
+  const u=ISL.filter(i=>!i.dup),cnt=p=>u.filter(p).length
+  const F=[['Islands',u.length,''],['Floating',cnt(i=>i.lifted),'var(--sky)'],['Sunken',cnt(i=>i.sunk),'var(--deep)'],['Dimensional',cnt(i=>i.realm==='dim'||i.realm==='cave'),'var(--dim)'],['Cities',cnt(i=>i.realm==='city'),'var(--city)'],['Fights',cnt(i=>i.fight),'var(--coral)'],['Poneglyphs, +4 road',cnt(i=>i.n.poneglyph),'var(--stone)']]
+  $('figs').innerHTML=F.map(f=>`<div class="fig1"><b>${f[1]}</b><span>${f[2]?`<i style="background:${f[2]}"></i>`:''}${f[0]}</span></div>`).join('')
+}
+const CHIPS=[['Floating','Floating','sky'],['Sunken','Sunken','deep'],['Ground','Ground','ground'],['dim','Dimensional','dim'],['cave',"Alex's Caves",'dim'],['city','City','city'],['other','Other isles','land'],['special','One Piece','gold']]
+function legend(){$('legend').innerHTML=CHIPS.map(c=>`<button class="chip" type="button" data-h="${c[0]}" aria-pressed="${!hidden.has(c[0])}">${swatch(c[2])}${c[1]}</button>`).join('')}
+function swatch(k){
+  if(k==='sky')return'<svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="#4c9a46" stroke="#fff" stroke-width="2"/><circle cx="11" cy="11" r="9.5" fill="none" stroke="#38a8f0" stroke-width="1.5"/></svg>'
+  if(k==='deep')return'<svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="#3b5f8f"/><circle cx="11" cy="11" r="9.5" fill="none" stroke="#2047a8" stroke-width="2" stroke-dasharray="3 3"/></svg>'
+  if(k==='ground')return'<svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="#4c9a46" stroke="#0005"/></svg>'
+  return`<svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="var(--${k})"/></svg>`
+}
+$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h;hidden.has(k)?hidden.delete(k):hidden.add(k);store.hidden=[...hidden];save();legend();draw();table()})
+function table(){
+  const q=$('q').value.trim().toLowerCase(),of=$('onlyFight').checked,os=$('onlyStone').checked
+  let rows=ISL.filter(i=>!i.dup&&visible(i)&&(!of||i.fight)&&(!os||i.n.poneglyph||i.n.road>=0)&&(!q||(i.name+' '+i.type+' '+i.fightText+' '+i.elev).toLowerCase().includes(q)))
+  const k=sortK;rows.sort((a,b)=>{const x=k==='fight'?a.fightText:a[k],y=k==='fight'?b.fightText:b[k];return(x<y?-1:x>y?1:0)*sortD||a.id-b.id})
+  const all=rows.length;if(!showAll)rows=rows.slice(0,150)
+  $('tb').innerHTML=rows.map(i=>`<tr data-go="${i.id}"${sel&&sel.key===i.key?' class="on"':''}><td class="n">${i.id}</td><td>${esc(i.name)}</td><td><span class="sw" style="background:${i.tcol}"></span>${esc(i.type)}</td><td>${esc(i.elev)}</td><td class="n">${i.level}</td><td>${i.fight?esc(i.fightText):''}</td><td class="n hide-s">${i.x}</td><td class="n">${i.z}</td></tr>`).join('')||'<tr><td colspan="8">No island matches.</td></tr>'
+  $('more').style.display=all>150&&!showAll?'':'none';$('more').textContent='Show all '+all
+}
+$('tb').addEventListener('click',e=>{const r=e.target.closest('[data-go]');if(r){select(byNode.get(+r.dataset.go),true);box.scrollIntoView({behavior:'smooth',block:'nearest'})}})
+$('q').oninput=table;$('onlyFight').onchange=table;$('onlyStone').onchange=table
+$('more').onclick=()=>{showAll=true;table()}
+document.querySelector('#tbl thead').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;table()})
+
+// ---------------------------------------------------------------- seed
+function chart(){
+  const text=$('seedIn').value,weave=$('styleIn').value==='weave'
+  const seed=text.trim()===''?BigInt.asIntN(64,BigInt(Math.floor(Math.random()*2**52))-(1n<<51n)):G.parseSeed(text)
+  if(text.trim()==='')$('seedIn').value=String(seed)
+  $('busy').style.display='grid';$('used').textContent='Charting...'
+  setTimeout(()=>{
+    const t0=performance.now()
+    W=build(seed,weave);ISL=W.items;byNode=new Map(ISL.map(i=>[i.id,i]))
+    const asNum=/^[+-]?\d+$/.test(text.trim())
+    $('used').textContent=(asNum?'Seed '+seed:'Seed '+seed+' (Minecraft turns "'+text.trim()+'" into this number)')+' · '+W.w.route.summary+' · charted in '+Math.round(performance.now()-t0)+' ms'
+    $('busy').style.display='none'
+    store.seed=text;store.style=$('styleIn').value;save()
+    try{history.replaceState(null,'','#s'+seed+(weave?'':'-straight'))}catch(e){}
+    sel=byNode.get(W.w.route.start.id);figs();legend();size();fit();card();table()
+  },30)
+}
+$('sf').addEventListener('submit',e=>{e.preventDefault();chart()})
+$('rnd').onclick=()=>{$('seedIn').value='';chart()}
+const hm=/^#s(-?\d+)(-straight)?$/.exec(location.hash)
+if(hm){$('seedIn').value=hm[1];$('styleIn').value=hm[2]?'straight':'weave'}else{if(store.seed!=null)$('seedIn').value=store.seed;if(store.style)$('styleIn').value=store.style}
+chart()
+}</script>
+</body>
+</html>

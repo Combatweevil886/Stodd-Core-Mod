@@ -28,6 +28,7 @@ sh stodd_dev/build.sh . ../stodd_core-NEW.jar              # rebuilds, runs ever
 | damage types | `data/stodd/damage_type/*.json` (3.13: `limitless`, Ryujin's true damage) and the vanilla tags that make one bypass armour, Resistance and so on: `data/minecraft/tags/damage_type/*.json` (`"replace": false`); its death message in `assets/stodd/lang/en_us.json` (`death.attack.<message_id>`) |
 | the guide book | `assets/stodd_core/patchouli_books/grand_line_almanac/` |
 | version | `META-INF/mods.toml`, `META-INF/MANIFEST.MF`, `embedded/version.txt` |
+| the Grand Line chart (seed map page) | `stodd_dev/map/` - `gen.js` (the generator in JavaScript), `data.json`, `page.html`; `python3 stodd_dev/map/build_page.py` writes `grand-line-chart.html` (see `stodd_dev/map/README.md`) |
 
 ### How a setting reaches the code
 
@@ -397,6 +398,10 @@ the old value in `StoddConfig.RETIRED` (numbers only).
 * `stodd_dev/chrome/tools/test_chrome.js` (4.0): STODD Chrome - every implant registered with the Ripperdoc in a real body
   slot, tagged, its recipe from components that exist, the config written and read back, every special effect (dodge, Second
   Heart, mark, camo, Chronos, arc, feast) and nothing without the implant;
+* `test/map_check.js`, `test/map_boss_check.js` (with `test/MapDump.java`): the Grand Line chart's generator matches the mod
+  node for node (route, islands, types, floating / sunken, woven and straight), its baked settings (`map/data.json`) match
+  the mod's, and its boss plan matches the boss scripts run on the same route. A change to the generator, the island types
+  or the boss rules must be made in `stodd_dev/map/gen.js` too (then rebuild the page);
 * `tools/RefCheck.java`: every field / method reference into a STODD class resolves (catches a patch or a new class
   calling something that is not there).
 Nothing here runs Minecraft: anything that needs the game (placing structures, a fight) must be tried in game.
