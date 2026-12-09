@@ -181,6 +181,23 @@ if out=$(node "$DEV/test/fauna_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then e
 if out=$(node "$DEV/test/voyage_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   voyage loot (4.0.3): $out"; else echo "$out"; FAIL=1; fi
 # 4.0.4: Dawn Island's village streets back on the ground (/place structure laid them on the island's plants)
 if out=$(node "$DEV/test/village_mock.js" "$SCRIPTS" 2>&1); then echo "   village streets (4.0.4): $out"; else echo "$out"; FAIL=1; fi
+echo "== the Grand Line chart (stodd_dev/map): its generator, settings and bosses against the mod's own"
+mkdir -p "$TMP/root-map"
+$J java -cp "$CP" MapDump "$TMP/root-map" - weave meta > "$TMP/map-meta.json" 2>/dev/null
+$J java -cp "$CP" MapDump "$TMP/root-map" - weave content > "$TMP/map-content.json" 2>/dev/null
+python3 - "$TMP/map-meta.json" "$DEV/map/data.json" <<'EOF2' || { echo "   map/data.json is out of date: rebuild it from MapDump meta (see map/README.md)"; FAIL=1; }
+import json, sys
+m, d = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
+bad = [k for k in ('route', 'sky', 'types', 'rules') if m[k] != d[k]]
+print('   map/data.json: ' + ('differs in ' + ', '.join(bad) if bad else 'the same settings as the mod'))
+sys.exit(1 if bad else 0)
+EOF2
+$J java -cp "$CP" MapDump "$TMP/root-map" - weave 123456789 -4172144997902289642 42 9223372036854775807 > "$TMP/map-w.jsonl" 2>/dev/null
+$J java -cp "$CP" MapDump "$TMP/root-map" - straight 7 2026 > "$TMP/map-s.jsonl" 2>/dev/null
+for st in w s; do
+  if out=$(node "$DEV/test/map_check.js" "$TMP/map-$st.jsonl" $([ $st = w ] && echo weave || echo straight) 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
+done
+if out=$(node "$DEV/test/map_boss_check.js" "$SCRIPTS" "$TMP/map-content.json" 123456789 42 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 
 if [ "$FAIL" != 0 ]; then echo "BUILD FAILED (see above): no jar written"; exit 1; fi
 echo "== jar"
