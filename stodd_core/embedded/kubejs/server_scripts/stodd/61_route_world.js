@@ -227,6 +227,7 @@
     let lvl = S.islandLevelOfNode ? S.islandLevelOfNode(near) : null
     src.sendSystemMessage(Text.gray(n != null ? 'You are on: ' : 'Nearest island: ').append(Text.white(label)).append(Text.gray('  (' + Math.round((S.nodeProgress ? S.nodeProgress(near) : Number(near.depth)) * 100) + '% of the way to ' + String(r.fake.name) + (lvl != null ? ', island level ' + lvl : '') + ')')))
     src.sendSystemMessage(Text.gray('Islands recorded: ').append(Text.white(String(recorded(p).length))).append(Text.gray('   Road Poneglyphs read: ')).append(Text.white(roads + '/' + Number(r.roads.length))))
+    if (S.routeShowMine) { try { S.routeShowMine(src, p) } catch (e) { S.log('route show ' + e) } }   // 4.0: your route (77_routes.js)
     return 1
   }
   ServerEvents.commandRegistry(event => {
@@ -247,6 +248,11 @@
         let r = S.routeNow(), src = ctx.source
         if (r == null) { src.sendSystemMessage(Text.red('This world has no route.')); return 0 }
         src.sendSystemMessage(Text.white(String(r.summary())))
+        // 4.0.3: woven or straight chains (route.style; a new world weaves, an older one keeps its straight lanes)
+        try {
+          let RW = Java.loadClass('stodd.core.gen.RouteWeave')
+          src.sendSystemMessage(Text.gray('Chains: ' + String(RW.summary(r)) + ' - ' + String(RW.status())))
+        } catch (e) { }
         src.sendSystemMessage(Text.gray(String(r.fake.name) + ': ' + Number(r.fake.bx()) + ', ' + Number(r.fake.bz()) + '   ' + String(r.laugh.name) + ': ' + Number(r.laugh.bx()) + ', ' + Number(r.laugh.bz()) +
           (r.vihitor != null ? '   Vihitor: ' + Number(r.vihitor.bx()) + ', ' + Number(r.vihitor.bz()) : '')))
         let st = store(src.getServer())

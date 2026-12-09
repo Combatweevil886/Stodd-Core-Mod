@@ -240,6 +240,49 @@ sched.shift()(); sched.shift()()
 check(Object.keys(RT.refused()).length === before && /Peaceful/.test(RT.whyNot.get(nn.id)), 'Peaceful: said, nothing set aside')
 delete level2.getDifficulty
 
+// ---------------------------------------------------------------- 4.0.3: varied boss islands
+// six chains of 42 islands, a boss island every seventh (tier 1 - 5 along the chain), levels 1 - 20 along it
+const NODES = {}, LISTS = []
+for (let c = 0; c < 6; c++) {
+  const l = []
+  for (let i = 0; i < 42; i++) {
+    const id = 20000 + c * 100 + i
+    const boss = i % 7 === 6 ? Math.min(5, 1 + Math.floor(i / 9)) : 0
+    NODES[id] = Object.assign(onode(id, 1 + Math.floor(i * 19 / 41)), { chain: c, boss })
+    if (NODES[id].th === 'SKY') NODES[id].th = 'wild'
+    l.push(id)
+  }
+  LISTS.push(l)
+}
+S.routeNow = () => ({ chainNodes: LISTS, node: id => NODES[id] })
+S.islandAt = (lv, x, z) => ({ ocean: false, theme: { id: (NODES[x - 5000] || {}).th || 'wild' } })
+S.API = { skyIsland: () => null }
+let keys = {}, repeats = [], misfit = [], fromRoam = 0, islands = 0
+LISTS.forEach((l, c) => {
+  const seenOnChain = []
+  l.forEach(id => {
+    const n = NODES[id]
+    if (!n.boss) return
+    islands++
+    const g = RT.groupFor(n, level).join('+')
+    keys[g] = (keys[g] || 0) + 1
+    if (seenOnChain.slice(-3).indexOf(g) >= 0) repeats.push('chain ' + c + ' island ' + id + ': ' + g)
+    seenOnChain.push(g)
+    const ch = S.routeBossChoice(n, level, 0)
+    if (ch && ch.d) {
+      fromRoam++
+      const lv = n.lvl + S.islandBossBonus()
+      if (lv < ch.d.lo || lv > ch.d.hi) misfit.push(ch.d.id + ' at level ' + lv)
+      if (ch.d.id.indexOf('legendary_monsters:') === 0) misfit.push(ch.d.id + ' is not in the pack')
+    }
+    if (JSON.stringify(RT.groupFor(n, level)) !== JSON.stringify(g.split('+'))) repeats.push('island ' + id + ' changed its boss')
+  })
+})
+check(repeats.length === 0, 'no boss island has the boss of one of the three before it on its chain: ' + repeats.slice(0, 3).join(' | '))
+check(Object.keys(keys).length >= islands * 0.6, 'the boss islands have many different bosses: ' + Object.keys(keys).length + ' for ' + islands + ' islands')
+check(fromRoam >= islands * 0.4 && misfit.length === 0, 'the pack\'s other bosses fight on boss islands too, at levels that fit them: ' + fromRoam + ' of ' + islands + ' ' + misfit.slice(0, 3).join('; '))
+console.log('   boss islands: ' + Object.keys(keys).length + ' different bosses on ' + islands + ' boss islands')
+
 console.log('   roaming share ' + share.toFixed(3) + ' of ' + total + ' mock islands, ' + Object.keys(byId).length + ' bosses met')
 console.log(checks + ' checks, ' + fails + ' failed')
 process.exit(fails ? 1 : 0)

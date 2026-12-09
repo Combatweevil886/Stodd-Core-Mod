@@ -18,6 +18,7 @@
   "toughness": 2,
   "speed": 0.28,
   "arenaRadius": 32,
+  "music": "minecraft:music.nether.soul_sand_valley",
   "xp": 600,
   "title": "Kept the Sorcerer's Promise",
   "bounty": 150000000,
@@ -36,6 +37,7 @@
     { "item": "minecraft:golden_apple", "min": 1, "max": 3, "chance": 1 }
   ],
   "tuning": {
+    "intro": true,
     "_": "damage is the boss's own blows times damageMultiplier; at venomDemonAt (a share of his health) phase two begins and the Bride comes",
     "healthPerExtraPlayer": 0.35,
     "damageMultiplier": 1.0,
@@ -59,6 +61,24 @@
     "wardResetTicks": 600,
     "ringItem": "stodd:promise_ring",
     "cooldownTicks": 6000,
-    "leaveAfterTicks": 1800
+    "leaveAfterTicks": 1800,
+    // 4.0: with Jujutsu Craft he casts Yuta Okkotsu's own technique (504 strike, 507 Thin Ice Breaker, 510 Rika, 515
+    // Pure Love); false keeps his own drawing. jjkFallback: his own Thin Ice Breaker when Jujutsu Craft is missing
+    "jjk": true,
+    "jjkFallback": true,
+    // 4.0: with True Prime Piece his venom wears the Doku Doku no Mi's own look (Photon effects, sounds, its Doku
+    // poison mark); the damage stays his
+    "tppVenom": true,
+    // 4.0: his domain, Authentic Mutual Love (Jujutsu Craft's own, 520, or his drawing): domainTicks long,
+    // domainRadius wide; every domainEvery ticks a copied technique of domainDamage on everyone inside. Conqueror's
+    // Haki judges it at domainLevel; shattered, it is shut for domainBreakTicks. pureLoveDamage: his Pure Love beam
+    "domain": true,
+    "domainLevel": 12,
+    "domainRadius": 26,
+    "domainTicks": 400,
+    "domainEvery": 70,
+    "domainDamage": 7,
+    "domainBreakTicks": 600,
+    "pureLoveDamage": 26
   }
 }

@@ -1,0 +1,65 @@
+// Magnetic Isle (STODD Core 4.0): Alex's Caves' Magnetic Caves: galena, scarlet and azure neodymium, magnetic floating rocks and the machines and
+// creatures of the Magnetic Caves.
+// The ground is the cave's own, swapped in as the island is made ("ground"); blocks missing from the pack are left
+// as they are. Its creatures are topped up round players on it ("fauna", 4.0.3: 78_isle_fauna.js).
+// Needs Alex's Caves (requiresMod); without it there are none.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "ac_magnetic",
+  "order": 390,
+  "kind": "plain",
+  "name": "Magnetic Isle",
+  "color": "light_purple",
+  "share": 0.012,
+  "minDistance": 3000,
+  "requiresMod": "/^alexscaves$/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "fauna": {
+    "cap": 7,
+    "mobs": [
+      { "id": "alexscaves:notor", "weight": 4, "group": [1, 2] },
+      { "id": "alexscaves:teletor", "weight": 3, "group": [1, 2] },
+      { "id": "alexscaves:ferrouslime", "weight": 2, "group": [1, 2] },
+      { "id": "alexscaves:magnetron", "weight": 2, "group": [1, 1] },
+      { "id": "alexscaves:boundroid", "weight": 2, "group": [1, 1] }
+    ]
+  },
+  "elevation": "ground",
+  "names": [
+    "Lodestone",
+    "Ferrous",
+    "Galena",
+    "Polarity",
+    "Neodym",
+    "Tesla"
+  ],
+  "waystone": "waystones:deepslate_waystone",
+  "locate": [
+    "magnetic",
+    "magnet",
+    "galena"
+  ],
+  "climate": {
+    "temperature": "temperate",
+    "humidity": "dry"
+  },
+  "biomes": [
+    "alexscaves:magnetic_caves"
+  ],
+  "ground": {
+    "depth": 72,
+    "minecraft:grass_block": "alexscaves:packed_galena",
+    "minecraft:podzol": "alexscaves:packed_galena",
+    "minecraft:dirt": "alexscaves:galena",
+    "minecraft:coarse_dirt": "alexscaves:galena",
+    "minecraft:stone": "alexscaves:galena",
+    "minecraft:deepslate": "alexscaves:galena",
+    "minecraft:gravel": "alexscaves:galena",
+    "minecraft:sand": "alexscaves:galena",
+    "minecraft:sandstone": "alexscaves:galena"
+  }
+}

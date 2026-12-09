@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:end_city",
+  "biomes": "#stodd:isle/end",
+  "terrain_adaptation": "none",
+  "step": "surface_structures",
+  "spawn_overrides": {}
+}

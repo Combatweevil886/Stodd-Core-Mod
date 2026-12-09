@@ -36,7 +36,8 @@ const players = []
 let laughBlocked = 0
 // 3.12: as in the game, the spawned event fires while a body is added, with a NEW wrapper of it (e === body is false)
 function wrap(e) { return new Proxy(e, { get: (t, k) => (typeof t[k] === 'function' ? t[k].bind(t) : t[k]) }) }
-const level = { registryAccess: () => ({ registryOrThrow: () => ({ getHolderOrThrow: k => ({ key: k }) }) }), getEntitiesWithin: () => [], getPlayers: () => players, addFreshEntity: e => { if (!e.getPersistentData().getBoolean('stodd_allow')) { laughBlocked++; return false } spawned.push(e);
+const rules = { mobGriefing: false }
+const level = { getGameRules: () => ({ getBoolean: k => !!rules[k] }), registryAccess: () => ({ registryOrThrow: () => ({ getHolderOrThrow: k => ({ key: k }) }) }), getEntitiesWithin: () => [], getPlayers: () => players, addFreshEntity: e => { if (!e.getPersistentData().getBoolean('stodd_allow')) { laughBlocked++; return false } spawned.push(e);
   (handlers.spawned || []).forEach(h => h({ entity: wrap(e), server })); return true }, damageSources: () => ({ mobAttack: () => ({ m: 1 }) }), getServer: () => server }
 const spawned = []
 let made = 0
@@ -53,7 +54,12 @@ function Body(id) {
     getYRot() { return this.yaw }, setYRot(y) { this.yaw = y }, setDeltaMovement(v) { this.x += v.x; this.y += v.y; this.z += v.z },
     teleportTo(x, y, z) { this.x = x; this.y = y; this.z = z }, damageSources: () => ({ mobAttack: () => ({ m: 1 }) }),
     getNavigation: () => ({ stop() { }, moveTo() { } }), setTarget() { }, fx: {}, addEffect(i) { this.fx[i.id] = i }, hasEffect(e) { return !!this.fx[e] }, removeEffect(e) { delete this.fx[e] },
-    get boundingBox() { return { inflate: () => ({}) } } }
+    get boundingBox() { return { inflate: () => ({}) } }, getTarget: () => null, looks: 0, getLookControl() { const b = this; return { setLookAt() { b.looks++ } } } }
+}
+// 4.0: True Prime Piece's projectiles (an arrow with an owner)
+function Shot(id) {
+  return { id, pd: new Tag(), tags: [], owner: null, isPlayer: () => false, getPersistentData() { return this.pd }, addTag(t) { this.tags.push(t) }, setOwner(o) { this.owner = o },
+    setBaseDamage() { }, setPos(x, y, z) { this.x = x; this.y = y; this.z = z }, setDeltaMovement(v) { this.v = v }, setNoGravity() { } }
 }
 const ctx = {
   console: { info() { }, warn: m => console.log('WARN ' + m), error: m => { errors.push(m); console.log('ERR ' + m) }, log() { } },
@@ -70,21 +76,27 @@ const ctx = {
     if (n.endsWith('.ResourceKey')) return { create: (reg, rl) => ({ reg, id: rl.s }) }
     if (n.endsWith('.DamageSource')) return function (holder, ent) { this.limitless = holder && holder.key && holder.key.id === 'stodd:limitless'; this.entity = ent }
     if (n.endsWith('.BuiltInRegistries')) return {
-      ENTITY_TYPE: { containsKey: rl => /^stodd:ryujin/.test(rl.s), get: rl => ({ create: () => Body(rl.s) }) },
-      MOB_EFFECT: { containsKey: () => true, get: rl => rl.s } }
+      ENTITY_TYPE: { containsKey: rl => /^stodd:ryujin|^trueprimepiecetwo:(bolonormal|bolofury|tatsumakiprojectile|windbladedragon)$/.test(rl.s), get: rl => ({ create: () => (/^trueprimepiecetwo:/.test(rl.s) ? Shot(rl.s) : Body(rl.s)) }) },
+      MOB_EFFECT: { containsKey: () => true, get: rl => rl.s },
+      SOUND_EVENT: { containsKey: rl => /^trueprimepiecetwo:/.test(rl.s) } }
+    if (n.endsWith('.GameRules')) return { RULE_MOBGRIEFING: 'mobGriefing' }
     throw new Error('no ' + n)
   } }
 }
 ctx.global = ctx
+// 4.0: the script shares this file's Math, seeded, so every run is the same run (Ryujin picks his moves at random)
+ctx.Math = Math
+{ let seed = 42; Math.random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 } }
 const S = {
   ready: true, cfg: cfg, J: { CompoundTag: Tag },
-  run: (s, c) => cmds.push(c), uuidOf: e => e.username || 'boss' + e.n, log: m => console.log('LOG ' + m),
+  run: (s, c) => { cmds.push(c); let g = /^gamerule mobGriefing (true|false)$/.exec(c); if (g) rules.mobGriefing = g[1] === 'true' }, uuidOf: e => e.username || 'boss' + e.n, log: m => console.log('LOG ' + m),
   responsiblePlayer: src => src && src.player ? src.player : null,
-  routeBuild: { surfaceY: () => 70 },
+  routeBuild: { surfaceY: () => 70, blockIdAt: (lv, x, y, z) => (x === 0 && y === 70 && z === 0 ? podiumBlock : 'minecraft:grass_block'), blockExists: () => true },
   laughTaleUnlock: (lv, pos) => { unlocked = pos },
   typeId: e => e.id
 }
 let unlocked = null
+let podiumBlock = 'stodd:laugh_tale_altar'
 S.domainSources = []                 // 25_domain_clash.js's list (3.13.1: his domain registers there)
 ctx.global.stodd = S
 vm.createContext(ctx)
@@ -109,7 +121,7 @@ check(S.ryujinStart(p2, { x: 0, y: 70, z: 0 }) === false, 'only once')
 for (let i = 0; i < 62; i++) tick()
 let f = RT.get()
 check(f && f.boss && f.boss.id === 'stodd:ryujin', 'the giant appears after the entrance')
-check(f.max === 120000, 'two fighters: 50,000 x 1.6 (might) x 1.5 health: ' + f.max)
+check(f.max === 9600, 'two fighters: 4,000 x 1.6 (might) x 1.5 health (4.0): ' + f.max)
 check(f.boss.getMaxHealth() === f.max && f.boss.hp === f.max, 'his body carries the whole pool')
 check(cmds.some(c => /^bossbar add stodd:ryujin /.test(c)), 'a boss bar')
 // Infinity: a blow is turned aside, unless Armament Haki
@@ -143,12 +155,12 @@ f.heal = {}
 RT.healClamp(f); f.t++
 p2.hp = 300                                         // a huge heal: only the store (25% of 400 = 100) gets through
 RT.healClamp(f); f.t++
-check(Math.abs(p2.hp - 200) < 0.01, 'a big heal is cut to the store: ' + p2.hp.toFixed(2))
+check(Math.abs(p2.hp - 245) < 0.01, 'a big heal is cut to the store, and 45% of the rest gets through (4.0): ' + p2.hp.toFixed(2))
 for (let i = 0; i < 20; i++) { p2.hp += 5; RT.healClamp(f); f.t++ }   // 100 more over a second: only 8 (2%) gets through
-check(Math.abs(p2.hp - 208) < 0.05, 'steady healing is held to 2% a second: ' + p2.hp.toFixed(2))
+check(Math.abs(p2.hp - 294.4) < 0.05, 'steady healing: 2% a second, and 45% of what is over (4.0): ' + p2.hp.toFixed(2))
 p2.ab = 40
 RT.healClamp(f); f.t++
-check(p2.ab < 1, 'absorption counts as healing too: ' + p2.ab)
+check(Math.abs(p2.ab - 18.22) < 0.05, 'absorption counts as healing too: ' + p2.ab)
 p2.hp = 400; p2.ab = 0
 // his moves run without errors over a long stretch
 const used = new Set(), ever = new Set()
@@ -156,6 +168,24 @@ for (let i = 0; i < 1500; i++) { tick(); if (f.move) { used.add(f.move.k); ever.
 check(errors.length === 0, 'no errors in phase one: ' + errors.slice(0, 3).join(' | '))
 check(['mantis', 'slam', 'sandevistan', 'missiles', 'blue', 'red'].filter(k => used.has(k)).length >= 4, 'phase one uses its moves: ' + [...used].join(', '))
 check(p1.dmg + p2.dmg > 0, 'and they land')
+// 4.0: he turns to whoever he fights between moves (3.10 to 3.14 kept the heading he was summoned with)
+f.move = null; f.gap = f.t + 1000
+f.boss.x = -16; f.boss.z = 0; f.boss.yaw = 90
+for (let i = 0; i < 8; i++) tick()
+check(Math.abs(f.boss.yaw - (-90)) < 1 && f.boss.yBodyRot === f.boss.yaw && f.boss.looks > 0, 'between moves he turns to the nearest fighter, body and head, at most 30 degrees a tick: ' + f.boss.yaw)
+f.boss.yaw = 90; tick()
+check(Math.abs(f.boss.yaw - 60) < 1, 'he swings round, he does not snap: ' + f.boss.yaw)
+f.gap = 0; f.boss.x = 0; f.boss.z = -16
+// 4.0: Blue, Red and Hollow Purple come more often, Purple in every form; drawn without Jujutsu Craft, they carve the ground
+check(RT.MOVES.purple.phases.join() === '1,2,3' && RT.MOVES.blue.cd <= 100 && RT.MOVES.red.cd <= 90, 'Gojo\'s techniques more often, Hollow Purple in every form')
+check(cmds.some(c => /^execute in minecraft:overworld run fill .* minecraft:air destroy$/.test(c)), 'his own Blue / Red / Purple break the ground')
+check(cmds.indexOf('gamerule mobGriefing true') >= 0, 'with mobGriefing off, it is turned on while his techniques live')
+const fills = cmds.map(c => /fill (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) minecraft:air/.exec(c)).filter(x => x).map(x => x.slice(1).map(Number))
+check(fills.length > 0 && fills.every(b => Math.hypot((b[0] + b[3]) / 2 - 0.5, b[1] - 70, (b[2] + b[5]) / 2 - 0.5) >= 4), 'never at the podium: ' + fills.length + ' layers carved, nearest ' + Math.min(...fills.map(b => Math.hypot((b[0] + b[3]) / 2 - 0.5, b[1] - 70, (b[2] + b[5]) / 2 - 0.5))).toFixed(1))
+podiumBlock = 'minecraft:air'
+for (let i = 0; i < 41; i++) tick()
+check(cmds.some(c => /setblock 0 70 0 stodd:laugh_tale_altar$/.test(c)), 'the podium is put back if the fight breaks it')
+podiumBlock = 'stodd:laugh_tale_altar'
 // to half health: one huge blow stops at the threshold, and he becomes the half-dragon
 f.boss.hp = f.max * 0.55
 hurt(f.boss, f.max, p1)
@@ -204,19 +234,45 @@ check(f.phase === 3 && f.boss.id === 'stodd:ryujin_dragon' && f.boss.ng, 'the fl
 for (let i = 0; i < 80; i++) tick()
 const fx1 = effects.length, st1 = statuses.length
 used.clear()
-let high = 0
-for (let i = 0; i < 2500; i++) { tick(); if (f.move) { used.add(f.move.k); ever.add(f.move.k) } if (f.boss && f.boss.y > 75) high++ }
+let high = 0, perched = 0, flips = 0, lastForm = f.form, infFly = null, infPerch = null, landAt = []
+const shots0 = spawned.filter(e => /^trueprimepiecetwo:/.test(e.id)).length
+for (let i = 0; i < 3000; i++) {
+  let wasLanding = f.landing != null
+  tick()
+  if (f.move) { used.add(f.move.k); ever.add(f.move.k) }
+  if (f.form === 3 && f.boss.y > 75) high++
+  if (f.form === 2) perched++
+  if (f.form !== lastForm) { flips++; lastForm = f.form }
+  if (!wasLanding && f.landing != null) landAt.push(f.flyT)
+  if (infFly == null && f.form === 3 && f.landing == null && f.lock === 0) { infFly = hurt(f.boss, 1000, null); f.boss.hp = f.max * 0.24 }
+  if (infPerch == null && f.form === 2 && f.lock === 0) { infPerch = hurt(f.boss, 1000, null); f.boss.hp = f.max * 0.24 }
+}
+check(f.phase === 3, 'still the last stretch')
+check(flips >= 4 && perched > 200, '4.0: below a quarter he flips between the dragon and the Half-Wyrm: ' + flips + ' changes, ' + perched + ' ticks perched')
+check(landAt.length >= 2 && landAt.every(t => t >= 240), 'his wings give out after flightTicks (240) in the air: ' + landAt.join(','))
+check(cmds.some(c => /HE IS DOWN/.test(c)), 'he crashes down and everyone is told to strike')
+check(Math.abs(infFly - 150) < 1e-6 && infPerch === 1000, 'Infinity while he flies, none while he is perched: ' + infFly + ' / ' + infPerch)
+check(['meteor', 'kamaitachi'].every(k => ever.has(k)), 'Meteor Shower and Kamaitachi (4.0): ' + [...ever].join(', '))
+const shots = spawned.filter(e => /^trueprimepiecetwo:/.test(e.id))
+check(['bolonormal', 'bolofury', 'tatsumakiprojectile', 'windbladedragon'].every(k => shots.some(e => e.id === 'trueprimepiecetwo:' + k)) && shots.length > shots0, 'his dragon moves fire True Prime Piece\'s own projectiles: ' + [...new Set(shots.map(e => e.id))].join(', '))
+check(shots.every(e => e.owner != null && e.owner.getPersistentData().getBoolean('stodd_ryujin') && e.pd.getBoolean('stodd_allow')), 'owned by him, and let onto Laugh Tale')
+check(laughBlocked === 0, 'nothing of his is turned away')
+// below flipFastBelow (12%) his wings give out twice as soon
+f.boss.hp = f.max * 0.1
+let fast = null
+for (let i = 0; i < 1500 && fast == null; i++) { let was = f.landing != null; tick(); if (!was && f.landing != null && f.form === 3) fast = f.flyT }
+check(fast != null && fast >= 120 && fast < 240, 'below 12% he crashes twice as soon: after ' + fast + ' ticks in the air')
 check(errors.length === 0, 'no errors in phase three: ' + errors.slice(0, 3).join(' | '))
 check(!statuses.slice(st1).some(t => /Infinite information/.test(t)), 'no domain in the last form')
 check(['purple', 'storm', 'tatsumaki', 'dive', 'breath'].filter(k => used.has(k)).length >= 4, 'phase three uses its moves: ' + [...used].join(', '))
 check(['will', 'splitter', 'hellfire', 'chains', 'rend', 'legion', 'eclipse'].filter(k => ever.has(k)).length >= 5, 'the demon\'s moves (Conqueror\'s Haki, hellfire, chains, the damned, the Black Sun): ' + ['will', 'splitter', 'hellfire', 'chains', 'rend', 'legion', 'eclipse'].filter(k => ever.has(k)).join(', '))
-check(Math.abs(hurt(f.boss, 1000, null) - 150) < 1e-6, 'Infinity again')
-check(high > 2500 * 0.5, 'he flies (high up most of the time, down only for his dives): ' + (100 * high / 2500).toFixed(0) + '% of ticks')
+check(high > 3000 * 0.3, 'he flies (high up most of the time he is the dragon): ' + (100 * high / 3000).toFixed(0) + '% of ticks')
 // the fall
 f.boss.hp = 10
 hurt(f.boss, 1e6, p1)
 tick(); tick(); tick()
 check(RT.get() == null && S.ryujinState(server) === 'slain', 'slain')
+check(cmds.lastIndexOf('gamerule mobGriefing false') > cmds.lastIndexOf('gamerule mobGriefing true') && rules.mobGriefing === false, 'mobGriefing is put back as it was')
 check(unlocked && unlocked.x === 0 && unlocked.z === 0, 'the podium becomes the chest of the One Piece')
 check(cmds.some(c => c === 'bossbar remove stodd:ryujin'), 'the bar goes')
 check(S.ryujinStart(p1, { x: 0, y: 70, z: 0 }) === false, 'he does not come back')

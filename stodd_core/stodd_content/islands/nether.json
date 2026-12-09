@@ -1,6 +1,14 @@
 // Nether Isle (STODD Core 3.12): a whole island of Nether biomes - the vanilla five and the pack's modded ones
 // (Better Nether, Biomes O' Plenty, Jaden's Nether Expansion) - with their plants, mobs and structures (fortresses,
 // bastions, nether fossils), on netherrack, nylium, soul sand and basalt. On the ground, in the sea like any island.
+// 4.0: every fluid on the island is lava ("ground" swaps water for lava as the island is made), and where that lava
+// would touch the sea it becomes a magma block instead ("barrier"): a rim of bubbling magma keeps the lava rivers
+// from the water.
+// 4.0.2: the "ground" is also a safety net for the land. The netherrack, nylium, soul soil and basalt come from the
+// overworld's surface rule (since 4.0.2 also with TerraBlender, which put the vanilla overworld's grass and dirt on the
+// Nether's own biomes); grass, dirt or snow still left as the island is made becomes the Nether's - nylium in the crimson
+// and warped forests, soul soil in the soul sand valley, basalt in the deltas, netherrack elsewhere - before plants and
+// structures. The ground goes with the biome, so the mixed isles' Nether biomes get it too.
 // "biomes": any biome ids (missing ones are left out); "climate" is what the island has if the biome layer is off.
 //
 // Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
@@ -57,5 +65,33 @@
     "netherexp:black_ice_glaciers",
     "netherexp:exhaust_mire",
     "netherexp:sorrowsquash_pastures"
-  ]
+  ],
+  "ground": {
+    "depth": 96,
+    "minecraft:water": "minecraft:lava",
+    "minecraft:seagrass": "minecraft:lava",
+    "minecraft:tall_seagrass": "minecraft:lava",
+    "minecraft:kelp": "minecraft:lava",
+    "minecraft:kelp_plant": "minecraft:lava",
+    "minecraft:ice": "minecraft:lava",
+    "minecraft:packed_ice": "minecraft:netherrack",
+    "barrier": "minecraft:magma_block",
+    "minecraft:grass_block": "minecraft:netherrack",
+    "minecraft:dirt": "minecraft:netherrack",
+    "minecraft:coarse_dirt": "minecraft:netherrack",
+    "minecraft:podzol": "minecraft:netherrack",
+    "minecraft:rooted_dirt": "minecraft:netherrack",
+    "minecraft:mud": "minecraft:netherrack",
+    "minecraft:mycelium": "minecraft:netherrack",
+    "minecraft:moss_block": "minecraft:netherrack",
+    "minecraft:snow_block": "minecraft:netherrack",
+    "minecraft:powder_snow": "minecraft:netherrack",
+    "minecraft:sand": "minecraft:netherrack",
+    "biomes": {
+      "minecraft:crimson_forest": {"minecraft:grass_block": "minecraft:crimson_nylium"},
+      "minecraft:warped_forest": {"minecraft:grass_block": "minecraft:warped_nylium"},
+      "minecraft:soul_sand_valley": {"minecraft:grass_block": "minecraft:soul_soil", "minecraft:dirt": "minecraft:soul_soil", "minecraft:coarse_dirt": "minecraft:soul_soil", "minecraft:sand": "minecraft:soul_sand"},
+      "minecraft:basalt_deltas": {"minecraft:grass_block": "minecraft:basalt", "minecraft:dirt": "minecraft:basalt", "minecraft:coarse_dirt": "minecraft:blackstone", "minecraft:sand": "minecraft:blackstone"}
+    }
+  }
 }

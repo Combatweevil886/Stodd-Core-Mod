@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "stodd_chrome:synaptic_accelerator",
+    "stodd_chrome:subdermal_plating",
+    "stodd_chrome:grip_servos",
+    "stodd_chrome:adrenal_pump",
+    "stodd_chrome:lynx_tendons",
+    "stodd_chrome:kerenzikov_reflex_core",
+    "stodd_chrome:titan_dermal_weave",
+    "stodd_chrome:monowire_grips",
+    "stodd_chrome:second_heart",
+    "stodd_chrome:overclocked_neocortex",
+    "stodd_chrome:apex_sprint_actuators",
+    "stodd_chrome:bone_lace_frame",
+    "stodd_chrome:ocular_targeting_suite",
+    "stodd_chrome:hydraulic_forearms",
+    "stodd_chrome:optical_camo_weave",
+    "stodd_chrome:gorilla_arms",
+    "stodd_chrome:adamant_skeleton",
+    "stodd_chrome:chronos_os",
+    "stodd_chrome:blackwall_fragment",
+    "stodd_chrome:leviathan_spine",
+    "stodd_chrome:sea_king_heart"
+  ]
+}

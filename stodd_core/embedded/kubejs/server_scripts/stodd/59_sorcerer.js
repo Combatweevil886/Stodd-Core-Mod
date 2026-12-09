@@ -20,6 +20,19 @@
 //                  between bursts a logia user's body lets his blows pass.
 //   His title and bounty: config/stodd/content/bosses/ruined_sorcerer.json (32_bounty.js); settings in its "tuning".
 //   /stodd sorcerer [summon|reset]
+//   3.14.4: his entrance (introTick, like Vihitor's and Ryomen-Gyo's): soul fire runs from the wards into the coffin as a
+//   heartbeat quickens, the coffin bursts under lightning and he rises out of it with the Bride's hands on his shoulders,
+//   his title card with the bounty, and he floats down before the coffin. "intro": false in his tuning skips it; "music"
+//   sets what plays.
+//   4.0: THE MODS' OWN POWERS. With Jujutsu Craft he casts Yuta Okkotsu's technique as that mod's own mobs do
+//   (55_boss_powers.js): a cursed-energy strike (504), Thin Ice Breaker (507), Rika herself (510), Pure Love (515, with
+//   Rika out; with the Bride out his own beam) - and his DOMAIN, Authentic Mutual Love (520): Jujutsu Craft's barrier and
+//   swords; inside it every domainEvery ticks a copied technique lands on everyone (a Dismantle cut, Cursed Speech's
+//   "STOP", a crush of Blue). A domain of your own holds it off, Simple Domain / Falling Blossom Emotion blunt it, and
+//   Conqueror's Haki judges it at domainLevel (25_domain_clash.js). Without Jujutsu Craft he draws his own versions.
+//   With True Prime Piece his venom is the Doku Doku no Mi's own look: its Hydra splash, Chloro cloud, Venom Demon and
+//   VENOM DEMON: HELL'S JUDGEMENT (a new move: a wave of venom down the hall) Photon effects, its sounds and its Doku
+//   poison mark (55_boss_powers.js). jjk / domain / tppVenom false in his tuning turn each off.
 ;(function () {
   let S = global.stodd
   if (!S || !S.ready || !S.fightKit) { console.error('[STODD] 05_util.js / 55_fight_kit.js failed to load - 59_sorcerer.js disabled'); return }
@@ -31,14 +44,19 @@
     brideTicks: 600, brideCooldown: 700, brideDamageTaken: 1.25, copyCap: 24, copyPartial: 0.6,
     armamentEvery: 360, armamentTicks: 140, armamentGuard: 0.35, armamentDamage: 1.25,
     rct: 0.06, rctAt: [0.7, 0.25], speechCost: 0.01, minions: 6,
-    wards: true, wardWave: 2, wardResetTicks: 600, ringItem: 'stodd:promise_ring', cooldownTicks: 6000, leaveAfterTicks: 1800
+    wards: true, wardWave: 2, wardResetTicks: 600, ringItem: 'stodd:promise_ring', cooldownTicks: 6000, leaveAfterTicks: 1800,
+    intro: true, music: 'minecraft:music.nether.soul_sand_valley',
+    jjk: true, jjkFallback: true, tppVenom: true, domain: true, domainLevel: 12, domainRadius: 26, domainTicks: 400, domainEvery: 70,
+    domainDamage: 7, domainBreakTicks: 600, pureLoveDamage: 26
   }, S.cfg.ruined_sorcerer || {})
   if (C.enabled === false) { console.info('[STODD] The Ruined Sorcerer is switched off (bosses/ruined_sorcerer.json)'); return }
   let BOSS = 'ruined_sorcerer', BOSS_ID = 'stodd:ruined_sorcerer', COFFIN = 'stodd:bride_coffin', CAMPFIRE = 'minecraft:soul_campfire'
   let TAG = 'stodd_ruined_sorcerer', BRIDE_TAG = 'stodd_ruined_bride', DEAD = 'stodd_castle_dead'
   let NAME = String(C.name || 'The Ruined Sorcerer')
-  let K = S.fightKit({ name: 'The Ruined Sorcerer', radius: () => num(C.arenaRadius, 32), dmg: () => num(C.damageMultiplier, 1), bar: 'stodd:ruined_sorcerer', vRange: 22 })
+  let K = S.fightKit({ name: 'The Ruined Sorcerer', radius: () => num(C.arenaRadius, 32), dmg: () => num(C.damageMultiplier, 1), bar: 'stodd:ruined_sorcerer', vRange: 22, darken: true })
   let P = K.P, hd = K.hd, d3 = K.d3
+  let BOUNTY = K.bounty(BOSS_ID)
+  let BAR_SUB = BOUNTY > 0 ? '\u0E3F' + K.berries(BOUNTY) : ''
   let RB = S.routeBuild
   let ENTITY = (C.entity && C.entity !== 'auto') ? String(C.entity) : BOSS_ID
   // the wards round the coffin in the castle (tools/gen_guard_sites.py): coffin [23 4 13], wards [16|30, 4, 12|20]
@@ -63,10 +81,15 @@
     try { let b = level.getBlock(x, y, z); let v = b.properties.get('lit'); if (v != null) return String(v) === 'true' } catch (e) { }
     try { return /lit=true/.test(String(level.getBlockState(new (Java.loadClass('net.minecraft.core.BlockPos'))(x, y, z)))) } catch (e) { return false }
   }
-  let wardCache = {}
+  let wardCache = {}, wardMiss = {}
   function wardsOf(level, coffin) {
     let k = key(coffin)
     if (wardCache[k]) return wardCache[k]
+    // 3.14.4: "no wards here" is remembered for 10 s only (3.11 remembered it for ever: a castle first looked at before
+    // its chunks were in never had its rite)
+    let now = 0
+    try { now = Number(level.getGameTime()) } catch (e) { }
+    if (wardMiss[k] != null && now - wardMiss[k] < 200) return []
     let out = []
     WARD_AT.forEach(o => { let x = coffin.x + o[0], y = coffin.y + o[1], z = coffin.z + o[2]; if (idAt(level, x, y, z) === CAMPFIRE) out.push({ x: x, y: y, z: z }) })
     if (out.length === 0) {
@@ -74,7 +97,7 @@
         if (idAt(level, coffin.x + dx, coffin.y + dy, coffin.z + dz) === CAMPFIRE) out.push({ x: coffin.x + dx, y: coffin.y + dy, z: coffin.z + dz })
       }
     }
-    wardCache[k] = out
+    if (out.length > 0) { wardCache[k] = out; delete wardMiss[k] } else wardMiss[k] = now
     return out
   }
   function litCount(level, coffin) { return wardsOf(level, coffin).filter(w => litAt(level, w.x, w.y, w.z)).length }
@@ -101,7 +124,7 @@
     for (let i = 1; i < nearPlayers; i++) list.push(i % 2 ? 'minecraft:skeleton' : 'minecraft:zombie')
     list = list.slice(0, Math.max(1, num(C.wardWave, 2) + n + nearPlayers - 1))
     list.forEach((id, i) => {
-      let a = i * 2 * Math.PI / list.length, at = { x: ward.x + 0.5 + Math.cos(a) * 2.5, y: ward.y, z: ward.z + 0.5 + Math.sin(a) * 2.5 }
+      let a = i * 2 * 3.141592653589793 / list.length, at = { x: ward.x + 0.5 + Math.cos(a) * 2.5, y: ward.y, z: ward.z + 0.5 + Math.sin(a) * 2.5 }
       K.part(f0, 'minecraft:soul', at, 0.4, 0.6, 0.4, 0.02, 12)
       summonDead(f0, id, at)
     })
@@ -155,6 +178,12 @@
   function bossName(f) { return f.phase === 2 ? '✦ ' + NAME + ' ✦' : NAME }
   function armed(f) { return (f.hakiUntil || 0) > f.t }
   function brideOut(f) { return f.bride != null && f.bride.e != null && f.bride.state === 'out' }
+  // what makes his body (start, and again if something takes it away mid-fight)
+  function bodyStats(f, health) {
+    return { max: f.max, health: health == null ? f.max : health, attack: num(C.attack, 12), armor: num(C.armor, 6), toughness: num(C.toughness, 2),
+      speed: num(C.speed, 0.28), name: f.phase === 2 ? Text.green(bossName(f)).bold() : Text.darkPurple(bossName(f)).bold(), yaw: 0, scale: 1.4,
+      data: { stodd_ruined_sorcerer: true, stodd_boss_id: BOSS_ID, stodd_boss_name: NAME, stodd_bname: NAME, stodd_blvl: 1, stodd_fixedlvl: true } }
+  }
   function start(player, coffin) {
     let server = player.server, level = player.level
     if (fight != null) { K.status(player, 'The coffin is empty.', 'gray'); return false }
@@ -163,26 +192,133 @@
     let n = 1
     try { level.getPlayers().forEach(p => { if (!K.same(p, player) && K.alive(p) && hd(P(p), c) <= num(C.arenaRadius, 32)) n++ }) } catch (e) { }
     let f = { server: server, level: level, c: c, coffin: coffin, key: key(coffin), rec: rec, phase: 1, t: 0, boss: null, cd: {}, move: null,
-      max: Math.round(num(C.health, 1000) * (1 + num(C.healthPerExtraPlayer, 0.35) * (n - 1))), lonely: 0, lock: 50, mult: 1, bolts: [],
-      recent: [], rctDone: {}, bride: null, brideNext: 0, hakiNext: 200, hakiUntil: 0, starter: player.username }
+      max: Math.round(num(C.health, 1000) * (1 + num(C.healthPerExtraPlayer, 0.35) * (n - 1))), lonely: 0, lock: 0, mult: 1, bolts: [],
+      recent: [], rctDone: {}, bride: null, brideNext: 0, hakiNext: 200, hakiUntil: 0, starter: player.username, intro: 0, reforms: 0 }
     fight = f
-    let at = { x: coffin.x + 0.5, y: coffin.y, z: coffin.z + 2.0 }
+    // where he fights from (in front of the coffin), and where he rises (out of it)
+    f.stand = { x: coffin.x + 0.5, y: coffin.y, z: coffin.z + 2.0 }
+    f.top = { x: coffin.x + 0.5, y: coffin.y + 1, z: coffin.z + 0.5 }
+    let introOn = C.intro !== false
+    // 3.14.4: for his entrance he waits under the floor, out of sight (no gravity, no name showing), until the coffin bursts
+    let st = bodyStats(f)
+    if (introOn) { st.noGravity = true; st.nameVisible = false }
     let e = null
-    try { e = K.makeBody(f, [ENTITY, C.fallbackEntity], at, { max: f.max, health: f.max, attack: num(C.attack, 12), armor: num(C.armor, 6), toughness: num(C.toughness, 2),
-      speed: num(C.speed, 0.28), name: Text.darkPurple(NAME).bold(), yaw: 0, scale: 1.4,
-      data: { stodd_ruined_sorcerer: true, stodd_boss_id: BOSS_ID, stodd_boss_name: NAME, stodd_bname: NAME, stodd_blvl: 1, stodd_fixedlvl: true } }) } catch (x) { console.error('[STODD] ' + NAME + ' body: ' + x) }
-    if (e == null) { fight = null; K.status(player, NAME + ' could not rise (see the log).', 'red'); return false }
+    try { e = K.makeBody(f, [ENTITY, C.fallbackEntity], introOn ? { x: f.top.x, y: coffin.y - 4, z: f.top.z } : f.stand, st) } catch (x) { K.why = String(x); console.error('[STODD] ' + NAME + ' body: ' + x) }
+    if (e == null) { fight = null; K.status(player, NAME + ' could not rise: ' + (K.why || 'see the log') + '.', 'red'); return false }
     f.boss = e
-    K.pose(f, 'EMERGING')
-    K.barShow(f, bossName(f), 'dark_purple', 'purple')
-    K.title(f, NAME.toUpperCase(), 'Guardian of Road Poneglyph I', 'dark_purple')
-    K.say(f, '[' + NAME + '] "...You brought it back. The ring. Then you know what was promised - and what it costs."', 'light_purple')
-    K.part(f, 'minecraft:soul', { x: coffin.x + 0.5, y: coffin.y + 1, z: coffin.z + 0.5 }, 0.6, 1, 0.6, 0.05, 60)
-    K.part(f, 'minecraft:explosion', { x: coffin.x + 0.5, y: coffin.y + 1, z: coffin.z + 0.5 }, 0.3, 0.3, 0.3, 0, 2)
-    K.sound(f, 'minecraft:entity.wither.spawn', coffin, 2, 1.4)
-    K.sound(f, 'minecraft:block.end_portal.spawn', coffin, 1.5, 1.6)
+    f.lastPos = f.stand; f.lastHp = f.max
     console.info('[STODD] The Ruined Sorcerer: woken by ' + player.username + ' at ' + Math.floor(coffin.x) + ' ' + Math.floor(coffin.y) + ' ' + Math.floor(coffin.z) + ' (' + n + ' fighter' + (n > 1 ? 's' : '') + ', ' + f.max + ' health)')
+    if (!introOn) { fightOn(f); return true }
+    try { e.setInvulnerable(true) } catch (x) { }
+    try { e.setNoAi(true) } catch (x) { }
+    K.barShow(f, bossName(f), 'dark_purple', 'purple', BAR_SUB)
+    K.barTick(f, 0)
+    K.title(f, 'The ring is accepted...', 'something in the coffin draws breath', 'dark_purple', 'gray', '5 50 15')
+    K.say(f, '[The Bride\'s Coffin] ' + player.username + ' lays the Promise Ring on the lid. The four wards flare.', 'light_purple')
+    K.sound(f, 'minecraft:block.bell.use', coffin, 2.5, 0.5)
+    K.sound(f, 'minecraft:block.respawn_anchor.set_spawn', coffin, 2, 0.6)
+    K.players(f).forEach(p => { if (d3(P(p), coffin) < 40) K.effect(p, 'minecraft:darkness', 50, 0) })     // the castle goes dark till the coffin bursts
     return true
+  }
+
+  // ------------------------------------------------------------------ his entrance (3.14.4), as Vihitor and Ryomen-Gyo have
+  // theirs. INTRO ticks, untouchable and with his AI off, the bar filling: soul fire runs from the four wards into the
+  // coffin while a heartbeat quickens and the Bride whispers (0-40), the coffin bursts under a bolt of lightning and he
+  // rises out of it (40-88), the Bride's pale hands on his shoulders; then his title card and the music, a wave of cursed
+  // energy, and he floats down before his coffin, channelling (88-120). Then the fight.
+  let INTRO = 120
+  function lerp(a, b, k) { return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k } }
+  function wardPoints(f) {
+    let w = C.wards === false ? [] : wardsOf(f.level, f.coffin)
+    if (w.length > 0) return w.map(q => ({ x: q.x + 0.5, y: q.y + 0.7, z: q.z + 0.5 }))
+    return WARD_AT.map(o => ({ x: f.coffin.x + o[0] + 0.5, y: f.coffin.y + 0.7, z: f.coffin.z + o[2] + 0.5 }))
+  }
+  function reveal(f) {
+    K.pose(f, 'ROARING')
+    try { f.boss.setCustomNameVisible(true) } catch (e) { }
+    K.barShow(f, bossName(f), 'dark_purple', 'purple', BAR_SUB)
+    K.title(f, NAME.toUpperCase(), 'Guardian of Road Poneglyph I' + (BOUNTY > 0 ? '  ·  Bounty ฿' + K.berries(BOUNTY) : ''), 'dark_purple', 'light_purple', '8 70 20')
+    K.music(f, C.music)
+  }
+  function introTick(f) {
+    let it = ++f.intro, cf = { x: f.coffin.x + 0.5, y: f.coffin.y + 0.6, z: f.coffin.z + 0.5 }
+    K.barTick(f, Math.min(1, it / 110))
+    if (it < 40) {
+      // the rite answers: a bead of soul fire runs from each ward into the coffin, the wards spit flame, the lid rattles
+      let k = (it % 20) / 20
+      wardPoints(f).forEach(w => {
+        K.part(f, 'minecraft:soul_fire_flame', lerp(w, cf, k), 0.03, 0.03, 0.03, 0, 2)
+        if (it % 5 === 0) K.part(f, 'minecraft:soul_fire_flame', w, 0.1, 0.4, 0.1, 0.04, 4)
+      })
+      if (it % 4 === 0) K.part(f, 'minecraft:block minecraft:dark_oak_planks', cf, 0.4, 0.3, 0.4, 0.1, 4)
+      if ([2, 14, 24, 31, 36, 39].indexOf(it) >= 0) K.sound(f, 'minecraft:entity.warden.heartbeat', cf, 2.5, 0.8)
+      if (it % 9 === 3) K.sound(f, 'minecraft:block.chain.break', cf, 1.5, 0.6)
+      if (it === 14) K.say(f, '[The Bride] "...my love...? Is it you...?"', 'gray')
+    }
+    if (it === 40) {
+      // the coffin bursts
+      K.lightning(f, cf)
+      K.place(f.boss, f.top.x, f.top.y, f.top.z, 0, true)
+      try { f.boss.setCustomNameVisible(true) } catch (e) { }
+      K.pose(f, 'EMERGING')
+      K.sound(f, 'minecraft:entity.zombie.break_wooden_door', cf, 2.5, 0.6)
+      K.sound(f, 'minecraft:entity.wither.spawn', cf, 2, 1.4)
+      K.sound(f, 'minecraft:block.end_portal.spawn', cf, 1.5, 1.6)
+      K.part(f, 'minecraft:explosion', cf, 0.5, 0.4, 0.5, 0, 3)
+      K.part(f, 'minecraft:soul', cf, 0.8, 1.2, 0.8, 0.08, 80)
+      K.part(f, 'minecraft:sculk_soul', cf, 0.6, 1, 0.6, 0.12, 30)
+      K.within(f, cf, 6, p => { K.away(cf, p, 0.8, 0.4); K.shake(p, 14) })
+    }
+    if (it > 40 && it < 88) {
+      // he rises out of it in a spiral of soul fire
+      let b = P(f.boss)
+      for (let s = 0; s < 3; s++) {
+        let a = it * 0.45 + s * 2.0943951023931953
+        K.part(f, 'minecraft:soul_fire_flame', { x: b.x + Math.cos(a) * 1.4, y: b.y + (it - 40) * 0.06, z: b.z + Math.sin(a) * 1.4 }, 0.02, 0.02, 0.02, 0, 1)
+      }
+      if (it % 6 === 0) K.part(f, 'minecraft:soul', { x: b.x, y: b.y + 1, z: b.z }, 0.5, 0.8, 0.5, 0.02, 3)
+      if (it >= 62) {
+        // the Bride's pale hands on his shoulders
+        let l = K.lookVec(f.boss)
+        K.part(f, 'minecraft:dust 0.95 0.95 0.98 1.6', { x: b.x - l.z * 0.6 - l.x * 0.5, y: b.y + 2.5, z: b.z + l.x * 0.6 - l.z * 0.5 }, 0.12, 0.12, 0.12, 0, 3)
+        K.part(f, 'minecraft:dust 0.95 0.95 0.98 1.6', { x: b.x + l.z * 0.6 - l.x * 0.5, y: b.y + 2.5, z: b.z - l.x * 0.6 - l.z * 0.5 }, 0.12, 0.12, 0.12, 0, 3)
+      }
+      if (it === 70) K.say(f, '[The Bride] "...don\'t go... not without me..."', 'gray')
+    }
+    if (it === 88) {
+      reveal(f)
+      K.say(f, '[' + NAME + '] "...You brought it back. The ring. Then you know what was promised - and what it costs."', 'light_purple')
+      K.sound(f, 'minecraft:entity.evoker.prepare_summon', cf, 2.5, 0.6)
+      K.sound(f, 'minecraft:entity.warden.roar', cf, 2, 1.6)
+      K.within(f, cf, 10, p => { K.away(cf, p, 0.6, 0.3); K.status(p, 'Cursed energy pours out of the coffin', 'dark_purple') })
+    }
+    if (it > 88 && it <= 100) {
+      // a wave of cursed energy rolls out over the floor, and he floats down before his coffin
+      K.ring(f, 'minecraft:sculk_soul', { x: cf.x, y: f.coffin.y, z: cf.z }, (it - 88) * 1.1, 10 + (it - 88) * 2, 0.2)
+      if (it <= 98) { let p = lerp(f.top, f.stand, (it - 88) / 10); K.place(f.boss, p.x, p.y, p.z, 0, true) }
+    }
+    if (it > 100 && it < INTRO && it % 3 === 0) {
+      let b = P(f.boss), a = it * 0.6
+      K.part(f, 'minecraft:dust_color_transition 0.55 0.2 0.9 1.6 0.3 0.85 0.25', { x: b.x + Math.cos(a) * 1.2, y: b.y + 1 + Math.sin(it * 0.3) * 0.8, z: b.z + Math.sin(a) * 1.2 }, 0.1, 0.1, 0.1, 0, 4)
+    }
+    if (it >= INTRO) fightOn(f)
+  }
+  // the fight begins: on his feet before the coffin, his AI back on (by command if need be, as Vihitor's), touchable
+  function fightOn(f) {
+    let wasIntro = f.intro != null && C.intro !== false
+    f.intro = null
+    if (!wasIntro) reveal(f)
+    K.place(f.boss, f.stand.x, f.stand.y, f.stand.z, null, true)
+    try { f.boss.setNoGravity(false) } catch (e) { }
+    try { f.boss.setNoAi(false) } catch (e) { }
+    let still = false
+    try { still = !!f.boss.isNoAi() } catch (e) { }
+    if (still) K.run(f, 'data merge entity ' + S.uuidOf(f.boss) + ' {NoAI:0b}')
+    try { f.boss.setInvulnerable(false) } catch (e) { }
+    try { f.boss.setCustomNameVisible(true) } catch (e) { }
+    K.pose(f, 'STANDING')
+    f.gap = f.t + 10
+    K.barTick(f)
   }
   // his blows: in phase two (the Venom Demon) they wither
   function hit(f, p, amount, o) {
@@ -231,8 +367,8 @@
     let dx = goal.x - me.x, dz = goal.z - me.z, d = Math.sqrt(dx * dx + dz * dz) || 1
     let step = br.move != null ? 0 : Math.min(0.32, Math.max(0, d - 4) * 0.1)
     let gy = K.ground(f.level, me.x, me.z, f.c.y) + 0.8
-    try { br.e.teleportTo(me.x + dx / d * step, me.y + (gy - me.y) * 0.15, me.z + dz / d * step) } catch (e) { }
-    K.faceYaw(br.e, Math.atan2(-dx, dz) * 180 / Math.PI)
+    K.place(br.e, me.x + dx / d * step, me.y + (gy - me.y) * 0.15, me.z + dz / d * step, null, true)
+    K.faceYaw(br.e, Math.atan2(-dx, dz) * 180 / 3.141592653589793)
     if (br.t % 10 === 0) K.part(f, 'minecraft:soul', { x: me.x, y: me.y + 2, z: me.z }, 1.2, 2, 1.2, 0.01, 4)
     // her moves
     if (br.move != null) {
@@ -246,7 +382,7 @@
       }
       if (m.k === 'grab') {
         if (m.t === 14 && K.alive(m.p) && d3(P(m.p), P(br.e)) < 9) { m.held = true; K.status(m.p, 'The Bride has you.', 'white') }
-        if (m.held && m.t > 14 && m.t < 34 && K.alive(m.p)) { let b2 = P(br.e); try { m.p.teleportTo(b2.x, b2.y + 3.5, b2.z - 1.5) } catch (e) { } }
+        if (m.held && m.t > 14 && m.t < 34 && K.alive(m.p)) { let b2 = P(br.e); K.place(m.p, b2.x, b2.y + 3.5, b2.z - 1.5, null, true) }
         if (m.held && m.t === 34 && K.alive(m.p)) { hit(f, m.p, 14); K.push(m.p, 0, -1.4, 0); K.sound(f, 'minecraft:entity.generic.big_fall', P(m.p), 2, 0.6) }
       }
       if (m.k === 'wail' && m.t === 12) {
@@ -273,6 +409,248 @@
     if (mv === 'slam') { try { br.e.setPose(K.Pose.LONG_JUMPING) } catch (e) { } K.part(f, 'minecraft:dust 0.9 0.9 0.95 2', br.move.at, 1.5, 0.1, 1.5, 0, 30) }
   }
 
+  // ------------------------------------------------------------------ 4.0: the mods' own powers
+  // Jujutsu Craft: Yuta Okkotsu's technique, cast the way that mod's own mobs cast it (55_boss_powers.js): 504 a cursed-
+  // energy strike, 507 Thin Ice Breaker, 510 Rika, 515 Pure Love (only with Rika out), 520 Authentic Mutual Love - his
+  // domain. True Prime Piece: the Doku Doku no Mi's own sounds, particles, poison effect and venom projectiles, found by
+  // name. Without either mod (or jjk / tppVenom false in his tuning) he draws his own versions, as before.
+  let BP = S.bossPowers
+  let JJ = BP ? BP.jjk : null, TPP = BP ? BP.tpp : null
+  function jjkOn() { return C.jjk !== false && JJ != null && JJ.on() }
+  function tppOn() { return C.tppVenom !== false && TPP != null && TPP.on() }
+  // the Doku Doku no Mi's own look (True Prime Piece's Photon effects on whoever it lands on), or nothing more than STODD's drawing
+  function venomFx(f, e, g, oy) { if (tppOn() && e != null) TPP.fx(f.server, e, g || 'venom', oy == null ? 1 : oy) }
+  function venomSound(f, g, alt, at, vol, pitch) { K.sound(f, tppOn() ? TPP.sound(g, TPP.sound('venom', alt)) : alt, at, vol, pitch) }
+  // the fruit's poison mark (its Doku-poisoned effect, which only shows) on top of the vanilla poison that does the harm
+  function venomOn(p, ticks) { if (tppOn()) TPP.effect(p, 'dokupoisoned', ticks, 0) }
+  // what his Jujutsu Craft techniques bring out (their entities, OWNER_UUID = him), and STODD's hit on whoever they catch
+  let JJK_KINDS = {
+    'jujutsucraft:entity_crack': { kind: 'ice', r: 3.2, once: true, raw: 9 },
+    'jujutsucraft:rika': { kind: 'rika' }, 'jujutsucraft:rika_2': { kind: 'rika' }
+  }
+  function jjkTick(f) {
+    if (!jjkOn() || f.boss == null) return
+    JJ.track(f, f.boss, JJK_KINDS, players(f), (kind, p) => {
+      let T = null
+      Object.keys(JJK_KINDS).forEach(k => { if (JJK_KINDS[k].kind === kind) T = JJK_KINDS[k] })
+      if (T && T.raw) hit(f, p, T.raw)
+    }, num(C.arenaRadius, 32) + 24)
+  }
+  function rikaOut(f) { return jjkOn() && JJ.seen(f, 'rika', f.t - 40) }
+  // a move that casts a technique: did it run? (its entity came out, or Jujutsu Craft's own cooldown is on him)
+  function ranJJK(f, m, kind) {
+    if (kind != null && JJ.seen(f, kind, m.t0)) return true
+    return ['jujutsucraft:cooldown_time_combat', 'jujutsucraft:cooldown_time'].some(id => { let e = K.effectOf(id); try { return e != null && f.boss.hasEffect(e) } catch (x) { return false } })
+  }
+  function okkotsu(f, m, n, target) {
+    if (!jjkOn()) return false
+    if (!JJ.cast(f, f.boss, n, target)) return false
+    m.jjk = true
+    m.t0 = f.t
+    return true
+  }
+
+  // ---------------------------------------------------------------- Authentic Mutual Love (his domain), 4.0
+  // Jujutsu Craft's own domain when it is there (520: its barrier, its swords in the earth); his own drawing otherwise.
+  // While it stands, every domainEvery ticks its sure hit lands on everyone inside: a copied technique - a Dismantle cut, a
+  // Cursed Speech "STOP", a crush of Blue - picked at random. A domain of your own holds it off; Simple Domain or Falling
+  // Blossom Emotion blunt it. Conqueror's Haki judges it at domainLevel (25_domain_clash.js).
+  function domainUp(f) {
+    if (f.dom == null || f.boss == null || f.dom.held) return false
+    if (f.dom.broken > f.t || f.dom.until <= f.t) return false
+    return f.dom.jjk ? JJ.domainUp(f.boss) || f.t - f.dom.t < 60 : true
+  }
+  function domainCentre(f) { return f.dom && f.dom.jjk && JJ.domainUp(f.boss) ? JJ.domainCentre(f.boss) : (f.dom ? f.dom.c : P(f.boss)) }
+  function domainClose(f) {
+    if (f.dom == null) return
+    if (f.dom.jjk && f.boss != null) JJ.closeDomain(f, f.boss)
+    f.dom.until = 0
+  }
+  function domainTick(f) {
+    let d = f.dom
+    if (d == null || f.boss == null) return
+    if (d.held) return
+    if (d.until <= f.t) { if (!d.closed) { d.closed = true; domainClose(f); K.say(f, '[' + NAME + '] The swords sink back into the earth.', 'gray') } return }
+    if (d.broken > f.t) return
+    let c = domainCentre(f), r = num(C.domainRadius, 26)
+    if (!d.jjk && f.t % 10 === 0) {
+      // his own drawing: a field of swords and crosses, pale light falling
+      for (let i = 0; i < 18; i++) {
+        let a = Math.random() * 6.283185307179586, q = Math.sqrt(Math.random()) * r
+        K.part(f, 'minecraft:end_rod', { x: c.x + Math.cos(a) * q, y: c.y + 0.3, z: c.z + Math.sin(a) * q }, 0.02, 0.6, 0.02, 0, 2)
+      }
+      K.ring(f, 'minecraft:dust 0.95 0.95 1 2', c, r, 40, 0.5)
+    }
+    let every = Math.max(30, num(C.domainEvery, 70))
+    if ((f.t - d.t) % every !== every - 1) return
+    let kinds = ['dismantle', 'speech', 'blue']
+    K.within(f, c, r, p => {
+      if (K.alive(p) && hasFx(p, 'jujutsucraft:domain_expansion')) { K.status(p, 'Your domain holds his sure hit back', 'gold'); return }
+      let blunt = hasFx(p, 'jujutsucraft:simple_domain') || hasFx(p, 'jujutsucraft:falling_blossom_emotion')
+      let k = K.pick(kinds), q = P(p), dmg = num(C.domainDamage, 7) * (blunt ? 0.35 : 1)
+      if (k === 'dismantle') { K.part(f, 'minecraft:sweep_attack', { x: q.x, y: q.y + 1, z: q.z }, 0.5, 0.6, 0.5, 0, 4); K.sound(f, 'minecraft:entity.player.attack.sweep', q, 1.2, 1.4); hit(f, p, dmg, { armorless: true }) }
+      if (k === 'speech') { K.effect(p, 'minecraft:slowness', 30, 9); K.effect(p, 'minecraft:jump_boost', 30, 250); S.run(f.server, 'title ' + p.username + ' actionbar ' + JSON.stringify({ text: '"STOP."', color: 'dark_purple', bold: true })); hit(f, p, dmg * 0.6, { armorless: true }) }
+      if (k === 'blue') { K.toward(c, p, 0.8, 0.2); K.part(f, 'minecraft:dust 0.2 0.4 1 2', { x: q.x, y: q.y + 1, z: q.z }, 0.4, 0.6, 0.4, 0, 12); hit(f, p, dmg * 0.8, { armorless: true }) }
+      if (blunt) K.status(p, 'Your Simple Domain blunts the sure hit', 'aqua')
+    })
+  }
+  function hasFx(p, id) { let e = K.effectOf(id); try { return e != null && p.hasEffect(e) } catch (x) { return false } }
+  function domainShatter(f) {
+    if (f.dom == null) return
+    domainClose(f)
+    f.dom.held = false
+    f.dom.broken = f.t + Math.max(100, num(C.domainBreakTicks, 600))
+    f.cd.domain = Math.max(f.cd.domain || 0, f.dom.broken)
+    let b = P(f.boss)
+    K.sound(f, 'minecraft:block.glass.break', b, 3, 0.6)
+    K.part(f, 'minecraft:end_rod', { x: b.x, y: b.y + 3, z: b.z }, 4, 3, 4, 0.2, 80)
+    K.effect(f.boss, 'minecraft:slowness', 60, 3)
+    K.say(f, '[' + NAME + '] "No... not again. Don\'t take her from me again!"', 'light_purple')
+  }
+  function domainHold(f, on, outcome) {
+    if (f.dom == null) return
+    if (on) {
+      f.dom.left = Math.max(40, f.dom.until - f.t)
+      domainClose(f)
+      f.dom.held = true
+      K.say(f, '[' + NAME + '] "You would test your will against our love? Then come."', 'light_purple')
+      return
+    }
+    f.dom.held = false
+    if (outcome === 'won' && f.boss != null && fight === f) {
+      f.dom.t = f.t
+      f.dom.until = f.t + f.dom.left
+      f.dom.closed = false
+      if (f.dom.jjk && !JJ.cast(f, f.boss, 520, K.nearest(players(f), P(f.boss)))) f.dom.jjk = false
+    }
+  }
+  if (S.registerDomain) {
+    S.registerDomain(function (user, range) {
+      let f = fight
+      if (f == null || f.boss == null || f.dom == null) return []
+      if (!domainUp(f) && f.dom.held !== true) return []
+      let u = P(user)
+      if (d3(u, P(f.boss)) > range && d3(u, domainCentre(f)) > num(C.domainRadius, 26) + 4) return []
+      let body = f.boss, dom = f.dom
+      return [{
+        e: body, level: Math.round(num(C.domainLevel, 12)), name: 'Authentic Mutual Love',
+        active: () => fight === f && f.boss === body && f.dom === dom && (domainUp(f) || dom.held === true),
+        cancel: () => { if (fight === f) domainShatter(f) },
+        hold: (on, outcome) => { if (fight === f) domainHold(f, on, outcome) }
+      }]
+    })
+  }
+  function jjkMoves() {
+    return {
+      // Thin Ice Breaker: a cursed-energy blow that splits the floor towards you
+      ice: { phases: [1, 2], cd: 140, weight: 3, when: f => jjkOn() || C.jjkFallback !== false,
+        start: (f, m) => {
+          m.p = K.nearest(players(f).filter(p => d3(P(p), P(f.boss)) < 14), P(f.boss)); if (m.p == null) return false
+          K.pose(f, 'CROUCHING'); K.face(f.boss, P(m.p))
+          K.say(f, '[' + NAME + '] "Thin Ice Breaker."', 'light_purple')
+          okkotsu(f, m, 507, m.p)
+        },
+        tick: (f, m) => {
+          if (m.jjk) {
+            if (m.t >= 40 && !ranJJK(f, m, 'ice')) { JJ.stop(f, f.boss); m.jjk = false; m.t = 0; return false }
+            return m.t >= 50 || (m.t >= 20 && !JJ.casting(f.boss))
+          }
+          // his own: the floor cracks in a line towards you
+          if (m.t === 8 && K.alive(m.p)) {
+            let b = P(f.boss), q = P(m.p)
+            K.line(b, q, 1, a => { K.part(f, 'minecraft:block minecraft:packed_ice', { x: a.x, y: a.y + 0.2, z: a.z }, 0.3, 0.1, 0.3, 0.1, 4) })
+            K.sound(f, 'minecraft:block.glass.break', q, 2, 0.6)
+            players(f).forEach(p => { if (K.segDist(b, q, P(p)).d < 1.8) { hit(f, p, 10); K.push(p, 0, 0.6, 0) } })
+          }
+          return m.t >= 16
+        } },
+      // a strike wrapped in cursed energy (Jujutsu Craft's own when it runs)
+      strike: { phases: [1, 2], cd: 90, weight: 3, when: f => players(f).some(p => d3(P(p), P(f.boss)) < 5),
+        start: (f, m) => { m.p = K.nearest(players(f), P(f.boss)); if (m.p == null) return false; K.face(f.boss, P(m.p)); okkotsu(f, m, 504, m.p) },
+        tick: (f, m) => {
+          if (m.t < 10 && K.alive(m.p)) K.face(f.boss, P(m.p))
+          if (m.t === 12 && !(m.jjk && ranJJK(f, m, null)) && K.alive(m.p) && d3(P(m.p), P(f.boss)) < 5) {
+            if (m.jjk) JJ.stop(f, f.boss)
+            K.swing(f); hit(f, m.p, 11)
+            K.part(f, 'minecraft:dust 0.2 0.5 1 1.6', P(m.p), 0.4, 0.8, 0.4, 0, 16)
+            K.sound(f, 'minecraft:entity.player.attack.strong', P(f.boss), 2, 0.8)
+          }
+          return m.t >= 18
+        } },
+      // Rika (Jujutsu Craft): the curse herself, as that mod makes her; between the Bride's appearances
+      rika: { phases: [2], cd: 900, weight: 3, when: f => jjkOn() && !brideOut(f) && !rikaOut(f),
+        start: (f, m) => {
+          if (!okkotsu(f, m, 510, K.nearest(players(f), P(f.boss)))) return false
+          K.pose(f, 'ROARING')
+          K.say(f, '[' + NAME + '] "Rika... come out. Just for a little while."', 'white')
+          K.sound(f, 'minecraft:entity.warden.emerge', P(f.boss), 2, 1.2)
+        },
+        tick: (f, m) => m.t >= 60 || (m.t >= 20 && JJ.seen(f, 'rika', m.t0)) },
+      // Pure Love: with Rika (Jujutsu Craft's beam) or the Bride beside him, a beam of cursed energy that no armour stops
+      purelove: { phases: [2], cd: 600, weight: 3, when: f => brideOut(f) || rikaOut(f),
+        start: (f, m) => {
+          m.p = K.farthest(players(f), P(f.boss)); if (m.p == null) return false
+          K.pose(f, 'ROARING')
+          K.title(f, 'PURE LOVE', 'He and his curse, together', 'light_purple', 'white', '4 30 10')
+          K.say(f, '[' + NAME + '] "I love you, Rika."', 'light_purple')
+          m.mod = rikaOut(f) && okkotsu(f, m, 515, m.p)
+        },
+        tick: (f, m) => {
+          let b = P(f.boss)
+          if (m.t < 30) { if (K.alive(m.p)) K.face(f.boss, P(m.p)); if (m.t % 3 === 0) K.part(f, 'minecraft:dust 0.95 0.9 1 2.4', { x: b.x, y: b.y + 2, z: b.z }, 0.6, 0.6, 0.6, 0, 10) }
+          if (m.t === 30 && K.alive(m.p)) {
+            let q = P(m.p), dx = q.x - b.x, dz = q.z - b.z, L = Math.sqrt(dx * dx + dz * dz) || 1
+            let to = { x: b.x + dx / L * 30, y: q.y, z: b.z + dz / L * 30 }
+            K.line({ x: b.x, y: b.y + 1.6, z: b.z }, { x: to.x, y: to.y + 1, z: to.z }, 0.5, a => { K.part(f, 'minecraft:end_rod', a, 0.15, 0.15, 0.15, 0.01, 2); K.part(f, 'minecraft:dust 1 0.85 1 2.5', a, 0.3, 0.3, 0.3, 0, 2) })
+            K.sound(f, 'minecraft:entity.warden.sonic_boom', b, 3, 0.7)
+            // with Jujutsu Craft's own beam out, his drawing only lights it (half the blow)
+            players(f).forEach(p => { if (K.segDist({ x: b.x, y: b.y, z: b.z }, to, P(p)).d < 2.2) { hit(f, p, (m.mod ? 0.5 : 1) * num(C.pureLoveDamage, 26), { armorless: true }); K.away(b, p, 1.2, 0.5) } })
+          }
+          return m.t >= 40
+        } },
+      // DOMAIN EXPANSION: Authentic Mutual Love
+      domain: { phases: [2], cd: 1100, weight: 4, when: f => C.domain !== false && (f.dom == null || (f.dom.until <= f.t && f.dom.broken <= f.t && !f.dom.held)),
+        start: (f, m) => {
+          if (players(f).length === 0) return false
+          K.pose(f, 'CROAKING')
+          K.say(f, '[' + NAME + '] *his hands meet*', 'gray')
+          m.jj = jjkOn() && JJ.cast(f, f.boss, 520, K.nearest(players(f), P(f.boss)))
+        },
+        tick: (f, m) => {
+          if (m.t === 10) K.title(f, 'DOMAIN EXPANSION', 'Authentic Mutual Love', 'light_purple', 'white', '5 50 15')
+          if (m.t === 20) {
+            f.dom = { t: f.t, until: f.t + num(C.domainTicks, 400), c: P(f.boss), jjk: !!m.jj, broken: 0, held: false, closed: false }
+            K.sound(f, 'minecraft:block.bell.resonate', P(f.boss), 3, 0.6)
+            K.within(f, P(f.boss), num(C.domainRadius, 26), p => K.status(p, 'His domain: a field of swords. Every one a technique he copied.', 'light_purple'))
+          }
+          // Jujutsu Craft's barrier did not go up: his own drawing of it instead
+          if (m.t === 120 && f.dom && f.dom.jjk && !JJ.domainUp(f.boss)) { f.dom.jjk = false; console.warn('[STODD] The Ruined Sorcerer: Jujutsu Craft\'s Authentic Mutual Love did not open; drawing his own') }
+          return m.t >= (m.jj ? 120 : 24)
+        } },
+      // VENOM DEMON: HELL'S JUDGEMENT (Doku Doku no Mi) - a wave of venom the shape of a demon's hand rolls over the floor
+      judgement: { phases: [2], cd: 420, weight: 2, when: f => players(f).length > 0,
+        start: (f, m) => {
+          m.p = K.nearest(players(f), P(f.boss)); if (m.p == null) return false
+          K.pose(f, 'ROARING'); K.face(f.boss, P(m.p))
+          K.title(f, 'VENOM DEMON', 'Hell\'s Judgement', 'dark_green', 'green', '4 30 10')
+          venomSound(f, 'demon', 'minecraft:entity.ravager.roar', P(f.boss), 2.5, 0.6)
+        },
+        tick: (f, m) => {
+          let b = P(f.boss)
+          if (m.t < 20 && m.t % 2 === 0) K.part(f, 'minecraft:dust 0.35 0.75 0.2 3', { x: b.x, y: b.y + 2.5, z: b.z }, 1.2, 1.5, 1.2, 0, 16)
+          if (m.t === 2) { venomFx(f, f.boss, 'demon', 1); venomFx(f, f.boss, 'redcloud', 0) }
+          if (m.t >= 20 && m.t <= 36 && m.t % 2 === 0) {
+            let l = K.lookVec(f.boss), d = (m.t - 18) * 1.4
+            let at = { x: b.x + l.x * d, y: b.y, z: b.z + l.z * d }
+            for (let s = -3; s <= 3; s++) K.part(f, 'minecraft:dust 0.3 0.85 0.25 2.8', { x: at.x + l.z * s, y: at.y + 0.8, z: at.z - l.x * s }, 0.3, 0.6, 0.3, 0, 3)
+            K.within(f, at, 3.6, p => { if (!m.hit) m.hit = {}; if (m.hit[p.username]) return; m.hit[p.username] = true; hit(f, p, 14); K.effect(p, 'minecraft:poison', 120, 2); venomOn(p, 120); venomFx(f, p, 'bigsplash', 0); K.away(b, p, 0.9, 0.4) })
+            if (m.t % 6 === 0) venomSound(f, 'venom', 'minecraft:entity.slime.squish', at, 2, 0.5)
+          }
+          return m.t >= 40
+        } }
+    }
+  }
+
   // ------------------------------------------------------------------ his moves
   function shadowBolt(f, p, dmg) {
     let b = P(f.boss), q = P(p)
@@ -284,7 +662,7 @@
     let b = P(f.boss)
     K.bolt(f, { at: { x: b.x + (Math.random() - 0.5) * 2, y: b.y + 3, z: b.z + (Math.random() - 0.5) * 2 }, target: p, speed: 0.55, life: 70, r: 1.5, trail: 'minecraft:dust 0.3 0.85 0.25 2.6', trailN: 7, spread: 0.3,
       tick: bb => { if (bb.t % 4 === 0) K.part(f, 'minecraft:item_slime', bb.at, 0.3, 0.3, 0.3, 0.05, 3) },
-      onHit: pl => { hit(f, pl, 9); K.effect(pl, 'minecraft:poison', 100, 1); K.part(f, 'minecraft:dust 0.3 0.85 0.25 3', P(pl), 0.6, 1, 0.6, 0, 30); K.sound(f, 'minecraft:entity.slime.squish', P(pl), 2, 0.6) } })
+      onHit: pl => { hit(f, pl, 9); K.effect(pl, 'minecraft:poison', 100, 1); venomOn(pl, 100); K.part(f, 'minecraft:dust 0.3 0.85 0.25 3', P(pl), 0.6, 1, 0.6, 0, 30); venomFx(f, pl, 'venom', 1); venomSound(f, 'hydra', 'minecraft:entity.slime.squish', P(pl), 2, 0.6) } })
   }
   function cloudAt(f, at, r, dur) {
     K.run(f, 'summon minecraft:area_effect_cloud ' + K.f1(at.x) + ' ' + K.f1(at.y + 0.2) + ' ' + K.f1(at.z) + ' {Radius:' + r + 'f,Duration:' + dur + ',RadiusPerTick:0f,WaitTime:5,Potion:"minecraft:strong_poison",Particle:"minecraft:item_slime",Tags:["' + DEAD + '"]}')
@@ -293,7 +671,7 @@
     let b = P(f.boss), q = P(p)
     K.bolt(f, { at: { x: b.x, y: b.y + 2.5, z: b.z }, to: { x: q.x, y: q.y, z: q.z }, speed: 0.65, life: Math.max(8, Math.round(d3(b, q) / 0.65)) + 2, r: 1, arc: 0.4,
       trail: 'minecraft:dust 0.4 0.9 0.3 2.5', trailN: 6, spread: 0.2,
-      onEnd: at => { let g = { x: at.x, y: q.y, z: at.z }; cloudAt(f, g, 3.2, 140); K.sound(f, 'minecraft:entity.slime.jump', g, 2, 0.5); K.within(f, g, 2.5, pl => hit(f, pl, 4)) } })
+      onEnd: at => { let g = { x: at.x, y: q.y, z: at.z }; cloudAt(f, g, 3.2, 140); venomSound(f, 'chloro', 'minecraft:entity.slime.jump', g, 2, 0.5); K.within(f, g, 2.5, pl => { hit(f, pl, 4); venomOn(pl, 80); venomFx(f, pl, 'cloud', 0) }) } })
   }
   function fangsAt(f, from, to, n) {
     let own = K.uuidInts(S.uuidOf(f.boss))
@@ -304,10 +682,10 @@
     }
   }
   function blinkBehind(f, p) {
-    let q = P(p), y = Number(p.getYRot()) * Math.PI / 180
+    let q = P(p), y = Number(p.getYRot()) * 3.141592653589793 / 180
     let to = { x: q.x + Math.sin(y) * 2.5, y: q.y, z: q.z - Math.cos(y) * 2.5 }
     K.part(f, 'minecraft:large_smoke', P(f.boss), 0.4, 1, 0.4, 0.02, 20)
-    try { f.boss.teleportTo(to.x, to.y, to.z) } catch (e) { }
+    K.place(f.boss, to.x, to.y, to.z, null, true)
     K.part(f, 'minecraft:large_smoke', to, 0.4, 1, 0.4, 0.02, 20)
     K.face(f.boss, q)
     K.sound(f, 'minecraft:entity.enderman.teleport', to, 2, 0.6)
@@ -368,7 +746,7 @@
       tick: (f, m) => {
         if (m.t === 6 && K.alive(m.p)) {
           let b = P(f.boss), q = P(m.p), dx = q.x - b.x, dz = q.z - b.z, d = Math.sqrt(dx * dx + dz * dz) || 1
-          try { f.boss.teleportTo(q.x - dx / d * 1.5, q.y, q.z - dz / d * 1.5) } catch (e) { }
+          K.place(f.boss, q.x - dx / d * 1.5, q.y, q.z - dz / d * 1.5, null, true)
           K.line(b, q, 1, a => K.part(f, 'minecraft:dust 0.6 0.4 0.9 1.4', { x: a.x, y: a.y + 1.2, z: a.z }, 0.1, 0.1, 0.1, 0, 2))
           K.swing(f); hit(f, m.p, 10); K.sound(f, 'minecraft:entity.player.attack.strong', q, 2, 1.1)
         }
@@ -457,33 +835,93 @@
         return m.t >= 40
       } }
   }
+  // 4.0: Yuta's technique and the Doku Doku no Mi, the mods' own (jjk / domain false in his tuning: without them)
+  if (C.jjk !== false || C.domain !== false) { let jm = jjkMoves(); Object.keys(jm).forEach(k => { if ((k === 'domain' && C.domain === false) || (k !== 'domain' && k !== 'judgement' && C.jjk === false)) return; MOVES[k] = jm[k] }) }
   function deadNear(f) {
     let n = 0
     try { f.level.getEntities().forEach(e => { try { if (!e.isPlayer() && e.isAlive() && e.getTags().contains(DEAD) && d3(P(e), f.c) < 48) n++ } catch (x) { } }) } catch (e) { }
     return n
   }
 
+  // ------------------------------------------------------------------ his body gone (3.14.4)
+  // Dead: the death event ends the fight (should it never come, this does a moment later). Taken away by something else (a
+  // despawn, another mod, his chunk unloading) while the fight is on: made again where he stood with the health he had -
+  // three times at most - and with nobody left the fight just ends. 3.11 to 3.14.3 waited for ever instead.
+  function bodyGone(f) {
+    let dead = false, removed = false
+    try { dead = f.boss != null && Number(f.boss.getHealth()) <= 0 } catch (e) { }
+    try { removed = f.boss == null || !!f.boss.isRemoved() } catch (e) { removed = true }
+    if (dead) {
+      if (f.deadSince == null) f.deadSince = f.t
+      else if (f.t - f.deadSince >= 6) victory(f)
+      return
+    }
+    if (!removed) return
+    if (f.reforms >= 3 || players(f).length === 0) {
+      console.warn('[STODD] The Ruined Sorcerer: his body was taken out of the fight (' + (f.reforms >= 3 ? 'three times' : 'nobody left') + '); the fight ends')
+      end(f, false)
+      return
+    }
+    f.reforms++
+    let intro = f.intro != null
+    let st = bodyStats(f, Math.max(1, num(f.lastHp, f.max)))
+    if (intro) st.noGravity = true
+    let at = intro ? (f.intro >= 40 ? f.top : { x: f.top.x, y: f.coffin.y - 4, z: f.top.z }) : (f.lastPos || f.stand)
+    let e = null
+    try { e = K.makeBody(f, [ENTITY, C.fallbackEntity], at, st) } catch (x) { K.why = String(x) }
+    if (e == null) { console.warn('[STODD] The Ruined Sorcerer could not come back: ' + K.why); end(f, false); return }
+    f.boss = e
+    if (intro) { try { e.setInvulnerable(true) } catch (x) { } try { e.setNoAi(true) } catch (x) { } }
+    console.warn('[STODD] The Ruined Sorcerer was taken out of his fight - brought back (' + f.reforms + ')')
+    K.say(f, '[' + NAME + ' was pulled out of the fight, and rises again]', 'gray')
+  }
+  // 3.14.4: bodies nobody keeps track of (the Sorcerers the coffin raised into no fight in 3.11 to 3.14.3, a Bride left
+  // behind) are thrown out when a player comes near; a restart throws them out as well
+  function sweepStrays(level, coffin) {
+    let keep = []
+    if (fight != null) { if (fight.boss != null) keep.push(fight.boss); if (fight.bride && fight.bride.e) keep.push(fight.bride.e) }
+    let n = K.sweep(level, coffin, 40, e => isSorc(e) || isBride(e), keep)
+    if (n > 0) console.info('[STODD] The Ruined Sorcerer: ' + n + ' stray bod' + (n === 1 ? 'y' : 'ies') + ' cleared at ' + key(coffin))
+    return n
+  }
+  function sweepTick(server, level) {
+    if (level == null) return
+    sites(server).forEach(coffin => {
+      let near = false
+      try { level.getPlayers().forEach(p => { if (d3(P(p), coffin) < 48) near = true }) } catch (e) { }
+      if (!near) return
+      try { if (!level.hasChunk(Math.floor(coffin.x) >> 4, Math.floor(coffin.z) >> 4)) return } catch (e) { }
+      sweepStrays(level, coffin)
+    })
+  }
+
   // ------------------------------------------------------------------ the tick
   let riteT = 0
   ServerEvents.tick(event => {
     if (++riteT % 20 === 11) { try { riteTick(event.server, RB && RB.overworld ? RB.overworld(event.server) : null) } catch (e) { S.log('sorcerer rite ' + e) } }
+    if (riteT % 200 === 13) { try { sweepTick(event.server, RB && RB.overworld ? RB.overworld(event.server) : null) } catch (e) { S.log('sorcerer sweep ' + e) } }
     let f = fight
     if (f == null) return
     try {
       f.t++
-      if (f.boss == null || !f.boss.isAlive()) return
-      if (f.t % 10 === 0) K.barTick(f)
-      try { f.boss.clearFire() } catch (e) { }
-      K.boltTick(f)
-      brideTick(f)
+      if (f.boss == null || !f.boss.isAlive()) { bodyGone(f); return }
+      f.deadSince = null
+      try { if (f.intro == null) { f.lastPos = P(f.boss); f.lastHp = Number(f.boss.getHealth()) } } catch (e) { }
       let ps = players(f)
       if (ps.length === 0) {
         if (++f.lonely >= num(C.leaveAfterTicks, 1800)) { K.say(f, '[' + NAME + '] "...Then I will wait. I am good at waiting." He sinks back into the coffin.', 'gray'); end(f, false); return }
       } else f.lonely = 0
+      if (f.intro != null) { introTick(f); return }
+      if (f.t % 10 === 0) K.barTick(f)
+      try { f.boss.clearFire() } catch (e) { }
+      K.boltTick(f)
+      brideTick(f)
+      try { jjkTick(f) } catch (e) { console.error('[STODD] The Ruined Sorcerer techniques: ' + e) }
+      domainTick(f)
       if (f.lock > 0) { if (--f.lock === 0) K.pose(f, 'STANDING'); return }
       let b = P(f.boss), wet = false
       if (f.t % 20 === 0) { try { wet = !!f.boss.isInWater() } catch (e) { } }
-      if (wet || hd(b, f.c) > num(C.arenaRadius, 32) + 8 || b.y < f.c.y - 20) { try { f.boss.teleportTo(f.coffin.x + 0.5, f.coffin.y, f.coffin.z + 2) } catch (e) { } }
+      if (wet || hd(b, f.c) > num(C.arenaRadius, 32) + 8 || b.y < f.c.y - 20) K.place(f.boss, f.stand.x, f.stand.y, f.stand.z, null, true)
       // Armament Haki, in bursts
       if (f.t >= f.hakiNext) {
         f.hakiUntil = f.t + num(C.armamentTicks, 140); f.hakiNext = f.t + num(C.armamentEvery, 360)
@@ -548,7 +986,7 @@
       return
     }
     if (!isSorc(v) || !K.same(v, f.boss)) return
-    if (f.lock > 0) { event.setAmount(0); return }
+    if (f.lock > 0 || f.intro != null) { event.setAmount(0); return }     // rising: untouchable
     let a = Number(event.getAmount())
     let src = event.getSource(), pl = S.responsiblePlayer(src)
     if (pl != null && a > 0) {
@@ -578,10 +1016,12 @@
   function venomDemon(f) {
     f.phase = 2
     try { f.boss.setCustomName(Text.green(bossName(f)).bold()) } catch (e) { }
-    K.barShow(f, bossName(f), 'green', 'green')
+    K.barShow(f, bossName(f), 'green', 'green', BAR_SUB)
     K.title(f, 'VENOM DEMON', 'His body turns to poison. The ring answers.', 'dark_green')
     K.say(f, '[' + NAME + '] "Enough holding back. Come out, my love. Let\'s show them together."', 'green')
     K.sound(f, 'minecraft:entity.wither.ambient', P(f.boss), 2, 0.6)
+    venomSound(f, 'demon', 'minecraft:entity.ravager.roar', P(f.boss), 2.5, 0.7)
+    venomFx(f, f.boss, 'demon', 1)                         // 4.0: True Prime Piece's own Venom Demon
     f.move = null
     f.lock = 30
     try { f.boss.setPose(K.Pose.ROARING) } catch (e) { }
@@ -610,8 +1050,11 @@
   }
   function end(f, won) {
     K.barDrop(f)
+    K.stopMusic(f)
     f.bolts = []
     if (f.bride != null) brideGone(f, true)
+    if (f.boss != null && JJ != null) { try { domainClose(f); if (JJ.casting(f.boss)) JJ.stop(f, f.boss); JJ.clearOwned(f.level, f.boss, 80) } catch (e) { } }
+    f.dom = null
     if (!won && f.boss != null) { try { f.boss.discard() } catch (e) { } }
     douse(f, f.coffin)
     clearDead(f, f.c, 56)
@@ -659,11 +1102,16 @@
       }))
       .then(Cm.literal('reset').requires(s => s.hasPermission(2)).executes(ctx => {
         if (fight != null) end(fight, false)
-        let lv = ctx.source.player ? ctx.source.player.level : null
-        if (lv != null) sites(ctx.source.server).forEach(c => K.setCooldown(lv, BOSS, c, 0))
-        ctx.source.sendSystemMessage(Text.darkPurple('[' + NAME + '] ').append(Text.white('back in his coffin; every coffin can wake him again.')))
+        let lv = RB && RB.overworld ? RB.overworld(ctx.source.server) : (ctx.source.player ? ctx.source.player.level : null)
+        let swept = 0
+        if (lv != null) sites(ctx.source.server).forEach(c => {
+          K.setCooldown(lv, BOSS, c, 0)
+          try { if (lv.hasChunk(Math.floor(c.x) >> 4, Math.floor(c.z) >> 4)) swept += sweepStrays(lv, c) } catch (e) { }
+        })
+        ctx.source.sendSystemMessage(Text.darkPurple('[' + NAME + '] ').append(Text.white('back in his coffin; every coffin can wake him again' + (swept ? ' (' + swept + ' stray bod' + (swept === 1 ? 'y' : 'ies') + ' cleared)' : '') + '.')))
         return 1
       }))))
   })
-  S.sorcererTest = { get: () => fight, MOVES: MOVES, start: start, victory: victory, end: end, riteTick: riteTick, rites: () => rites, wardsOf: wardsOf, brideTick: brideTick, venomDemon: venomDemon }
+  S.sorcererTest = { get: () => fight, MOVES: MOVES, start: start, victory: victory, end: end, riteTick: riteTick, rites: () => rites, wardsOf: wardsOf, brideTick: brideTick, venomDemon: venomDemon,
+    INTRO: INTRO, sweepStrays: sweepStrays, cfg: C, domainUp: domainUp, domainShatter: domainShatter }
 })()

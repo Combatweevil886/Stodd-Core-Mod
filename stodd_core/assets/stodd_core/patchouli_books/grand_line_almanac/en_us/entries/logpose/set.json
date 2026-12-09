@@ -11,7 +11,7 @@
   },
   {
    "type": "patchouli:text",
-   "text": "$(#1565c0)/stodd logpose next$() drops the setting at once.$(br2)Reading a $(l:poneglyphs/poneglyphs)Poneglyph$() sets your pose the same way - on the island of a Road Poneglyph - even though you have never been there.$(br2)The pose remembers your last 96 islands. $(#1565c0)/stodd logpose reset$() forgets them all."
+   "text": "$(#1565c0)/stodd logpose next$() drops the setting at once.$(br2)Reading a $(l:poneglyphs/poneglyphs)Poneglyph$() or a $(l:poneglyphs/road)Road Poneglyph$() sets your pose the same way - onto the chain of the next Road Poneglyph - even though you have never been there.$(br2)The pose remembers your last 96 islands. $(#1565c0)/stodd logpose reset$() forgets them all."
   }
  ]
 }

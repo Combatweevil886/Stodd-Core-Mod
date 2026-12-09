@@ -1,5 +1,6 @@
 // priority: 600
-// COMBAT: origin damage traits, level mastery, the 500-damage power cap, and boss level scaling.
+// COMBAT: origin damage traits, level mastery, the 500-damage power cap (off since 3.10), the 800 max hit (4.0), and boss
+// level scaling.
 // The Forge events are subscribed in startup_scripts/stodd_startup.js and forwarded here, so this
 // file can be changed with /reload.
 (function () {
@@ -133,7 +134,7 @@
     let melee = direct != null && direct === player
     let mult = 1
     if (tr.nonMelee && !melee) mult *= tr.nonMelee
-    mult *= 1 + (tr.allPerLevel || 0) * L1 + (tr.allQuad || 0) * L1 * L1
+    mult *= (tr.allStart || 1) * (1 + (tr.allPerLevel || 0) * L1 + (tr.allQuad || 0) * L1 * L1)   // 4.0: allStart (the Weakling starts weaker)
     if (tr.sword && S.isSword(player.getMainHandItem())) mult *= tr.sword
     if (tr.swordPerLevel && S.isSword(player.getMainHandItem())) mult *= 1 + tr.swordPerLevel * L1
     if ((tr.projectile || tr.projectilePerLevel) && S.isProjectileHit(src, direct, player)) mult *= (tr.projectile || 1) + (tr.projectilePerLevel || 0) * L1
@@ -166,9 +167,26 @@
   global.stoddDamage = function (event) {
     if (C.playerDamageCap === true) powerCap(event)   // 3.10: off by default
     try { if (S.kitDamage) S.kitDamage(event) } catch (e) { S.log('kit damage ' + e) }  // 3.10 origin kits: last-stand saves
+    maxHit(event)   // 4.0: before the bosses' own rules, so a boss's thresholds see the blow that really lands
     // after the cap: bosses with rules of their own (56_vihitor.js: the Second Heart, no fall damage)
     try { if (S.bossDamageHook) S.bossDamageHook(event) } catch (e) { S.log('boss damage hook ' + e) }
+    try { if (S.bountyNoteHit && event.getAmount() > 0) S.bountyNoteHit(event.getEntity(), event.getSource()) } catch (e) { S.log('bounty note ' + e) }
   }
+  // 4.0: no single hit above maxHit (800), whoever deals it and whoever takes it. /kill and the void are not hits.
+  let NO_CAP = /^(genericKill|outOfWorld|outsideBorder)$/
+  S.maxHitOf = function () { let m = Number(C.maxHit); return isFinite(m) && m > 0 ? m : 0 }
+  function maxHit(event) {
+    let m = S.maxHitOf()
+    if (m <= 0) return
+    let a = Number(event.getAmount())
+    if (!(a > m)) return
+    let id = ''
+    let src = event.getSource()
+    try { id = String(src.getMsgId()) } catch (e) { try { id = String(src.type().msgId()) } catch (e2) { } }
+    if (NO_CAP.test(id)) return
+    event.setAmount(m)
+  }
+  S.capHit = maxHit
   function powerCap(event) {
     let player = S.responsiblePlayer(event.getSource())
     if (player == null) return

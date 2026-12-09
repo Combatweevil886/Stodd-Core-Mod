@@ -50,20 +50,40 @@
 //   /stodd ryujin reset      operators: end a fight (he leaves) and wake the podium again
 //   Laugh Tale lets nothing spawn on it (63_laugh_tale.js); his bodies and the Legion of the Damned are let through
 //   (3.11: in 3.10 the rule took his body too, so the podium woke nothing)
+//   4.0 - A FIGHT A CREW CAN FINISH, AND A DRAGON THAT BREATHES WHAT HE SHOUTS:
+//     HEALTH  at most healthCap (10,000) whatever the crew, health and might (health 4,000 x might 1.6: 6,400 alone, 9,600
+//       for two); an older world.toml's health = 50000 (3.10 to 3.14's default) is read as the new 4,000
+//     THE LAST STRETCH  below dragonAt he no longer stays the dragon: he flies for flightTicks, then his wings give out - he
+//       crashes down, the ground shakes, and he fights on as the Half-Wyrm for perchTicks (no domain, no Infinity: the window
+//       to hit him) before he takes wing again. Below flipFastBelow of his health the swings come twice as fast
+//     THE DRAGON'S BODY  his hitbox is 9 blocks wide and 6 high (5 x 4 before): blows, arrows and techniques find him
+//     GOJO'S TECHNIQUES, MORE OFTEN  Blue and Red come round faster, and Hollow Purple is in every form. With Jujutsu Craft
+//       they tear up the ground as that mod's own do (it breaks blocks only while the mobGriefing rule is on: with
+//       techniqueGriefing he turns it on while his techniques live and back off after; Laugh Tale's podium is put back if
+//       they take it)
+//     HIS DRAGON MOVES ARE TRUE PRIME PIECE'S  Boro Breath, Meteor Shower, Kamaitachi, Thunder Bagua and Tatsumaki use that
+//       mod's own projectiles and sounds when it has them (found by name when the game starts, see the log: tppMoves); the
+//       drawn version stands in for any it lacks. Meteor Shower and Kamaitachi are new
+//     HEALING  the Limitless takes back healRelief (45%) less of the healing it smothers than 3.13 did
+//     He turns to whoever he fights the whole time (3.10 to 3.14 turned him only as a move began)
 // Settings: ryujin in 00_config.js (and laughTale.finalBoss).
 ;(function () {
   let S = global.stodd
   if (!S || !S.ready) { console.error('[STODD] 05_util.js failed to load - 58_ryujin.js disabled'); return }
   let R = Object.assign({
     enabled: true,
-    health: 50000, healthPerExtraPlayer: 0.5, armor: 24, toughness: 14, attack: 28, speed: 0.3,
+    health: 4000, healthPerExtraPlayer: 0.5, armor: 24, toughness: 14, attack: 28, speed: 0.3,
     infinity: 0.4, hybridAt: 0.5, dragonAt: 0.25, damage: 1.0,
     arenaRadius: 60, leaveAfterTicks: 2400,
     domainRadius: 34, domainEvery: 140, domainTicks: 30,
     name: 'Ryujin', titleName: 'Ryujin, Sovereign of the Last Sea',
     might: 1.6, trueDamage: 1.0, healPerSecond: 0.02, healStore: 0.25, infinityWall: 0.85, jjk: true,
-    domainLevel: 20, domainBreakTicks: 600
+    domainLevel: 20, domainBreakTicks: 600,
+    healthCap: 10000, healRelief: 0.45, flightTicks: 240, perchTicks: 160, flipFastBelow: 0.12,
+    techniqueGriefing: true, tppMoves: true
   }, S.cfg.ryujin || {})
+  // 4.0: 3.10 to 3.14 shipped health = 50000; a world.toml that still holds that number gets the new default
+  if (R.health === 50000) { R.health = 4000; console.info('[STODD] Ryujin: health = 50000 (the old default) is read as 4000 (4.0); his health is at most healthCap (' + R.healthCap + ')') }
   if (R.enabled === false) { console.info('[STODD] Ryujin is switched off (ryujin.enabled = false)'); return }
   let num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d)
   let Vec3 = Java.loadClass('net.minecraft.world.phys.Vec3')
@@ -114,10 +134,21 @@
   function alive(p) { try { return p != null && p.isAlive() && !p.isSpectator() && !p.isCreative() } catch (x) { return false } }
   function faceYaw(e, yaw) {
     try { e.setYRot(yaw) } catch (x) { }
-    try { e.yBodyRot = yaw; e.yHeadRot = yaw } catch (x) { }
+    try { e.setYHeadRot(yaw) } catch (x) { try { e.yHeadRot = yaw } catch (x2) { } }
+    try { e.setYBodyRot(yaw) } catch (x) { try { e.yBodyRot = yaw } catch (x2) { } }
   }
-  function face(e, to) { let b = P(e); faceYaw(e, Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / Math.PI) }
-  function lookVec(e) { let y = Number(e.getYRot()) * Math.PI / 180; return { x: -Math.sin(y), z: Math.cos(y) } }
+  function face(e, to) { let b = P(e); faceYaw(e, Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / 3.141592653589793) }
+  // 4.0: turn towards a point at most step degrees (he swings round, he does not snap)
+  function turn(e, to, step) {
+    let b = P(e), want = Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / 3.141592653589793, cur = want
+    try { cur = Number(e.getYRot()) } catch (x) { }
+    if (!isFinite(cur)) cur = want
+    let d = (want - cur) % 360
+    if (d > 180) d -= 360
+    if (d < -180) d += 360
+    faceYaw(e, Math.abs(d) <= step ? want : cur + (d > 0 ? step : -step))
+  }
+  function lookVec(e) { let y = Number(e.getYRot()) * 3.141592653589793 / 180; return { x: -Math.sin(y), z: Math.cos(y) } }
   function hasHaki(p) { try { let eff = effectOf('trueprimepiecetwo:busohaki'); return eff != null && p.hasEffect(eff) } catch (x) { return false } }
 
   // ------------------------------------------------------------------ the fight
@@ -317,7 +348,8 @@
       if (gain > 0.001) {
         let ok = Math.min(gain, s.store)
         s.store -= ok
-        let cut = gain - ok
+        // 4.0: of what is over, healRelief (45%) is let through - the Limitless smothers 45% less than 3.13 to 3.14 did
+        let cut = (gain - ok) * (1 - Math.max(0, Math.min(1, num(R.healRelief, 0.45))))
         if (cut > 0.001) {
           let fromAb = Math.min(cut, Math.max(0, a - s.ab))
           if (fromAb > 0) { try { p.setAbsorptionAmount(a - fromAb) } catch (e) { } cut -= fromAb }
@@ -385,7 +417,7 @@
     try { e.setBaby(false) } catch (x) { }
     try { e.setCanPickUpLoot(false) } catch (x) { }
     if (phase === 3) { try { e.setNoGravity(true) } catch (x) { } }
-    if (!bt.custom) S.run(f.server, 'scale set pehkui:base ' + (phase === 3 ? 3 : 4) + ' ' + S.uuidOf(e))
+    if (!bt.custom) S.run(f.server, 'scale set pehkui:base ' + (phase === 3 ? 5 : 4) + ' ' + S.uuidOf(e))
     let ok = null
     spawning++
     try { ok = f.level.addFreshEntity(e) } catch (x) { console.error('[STODD] Ryujin spawn: ' + x) } finally { spawning-- }
@@ -403,8 +435,9 @@
   // the boss bar (vanilla /bossbar, so it survives anything a script might trip on)
   function bar(f, cmd) { S.run(f.server, 'bossbar ' + cmd) }
   function barShow(f) {
-    bar(f, 'add ' + BAR + ' ' + JSON.stringify({ text: NAMES[f.phase], color: f.phase === 2 ? 'dark_purple' : 'gold', bold: true }))
-    bar(f, 'set ' + BAR + ' name ' + JSON.stringify({ text: NAMES[f.phase], color: f.phase === 2 ? 'dark_purple' : 'gold', bold: true }))
+    let fm = f.form || f.phase
+    bar(f, 'add ' + BAR + ' ' + JSON.stringify({ text: NAMES[fm], color: fm === 2 ? 'dark_purple' : 'gold', bold: true }))
+    bar(f, 'set ' + BAR + ' name ' + JSON.stringify({ text: NAMES[fm], color: fm === 2 ? 'dark_purple' : 'gold', bold: true }))
     bar(f, 'set ' + BAR + ' color ' + (f.phase === 1 ? 'yellow' : (f.phase === 2 ? 'purple' : 'red')))
     bar(f, 'set ' + BAR + ' style notched_10')
     bar(f, 'set ' + BAR + ' max 1000')
@@ -447,7 +480,8 @@
     let n = 1
     try { level.getPlayers().forEach(p => { if (p.username !== starter && alive(p) && hd(P(p), pos) <= R.arenaRadius) n++ }) } catch (e) { }
     fight = { server: server, level: level, c: { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, podium: { x: pos.x, y: pos.y, z: pos.z },
-      phase: 1, t: 0, boss: null, cd: {}, move: null, max: Math.round(num(R.health, 50000) * MIGHT * (1 + num(R.healthPerExtraPlayer, 0.5) * (n - 1))),
+      phase: 1, t: 0, boss: null, cd: {}, move: null, max: Math.round(Math.min(Math.max(100, num(R.healthCap, 10000)), num(R.health, 4000) * MIGHT * (1 + num(R.healthPerExtraPlayer, 0.5) * (n - 1)))),
+      form: 1, flyT: 0, perchT: 0,
       lonely: 0, lock: 0, starter: starter, test: !!o.test, testPhase: Math.max(1, Math.min(3, Math.round(num(o.phase, 1)))) }
     let f = fight
     title(f, R.name.toUpperCase(), f.test ? 'Sovereign of the Last Sea (a test fight)' : 'Sovereign of the Last Sea', 'gold')
@@ -479,6 +513,8 @@
   function transform(f, phase) {
     let old = f.boss, at = P(old), hp = Number(old.getHealth())
     f.phase = phase
+    f.form = phase
+    f.flyT = 0; f.perchT = 0; f.landing = null
     f.move = null
     f.lock = 70
     let target = phase === 2 ? f.max * num(R.hybridAt, 0.5) : f.max * num(R.dragonAt, 0.25)
@@ -516,7 +552,7 @@
       let q = P(p), dx = q.x - b.x, dz = q.z - b.z, d = Math.sqrt(dx * dx + dz * dz)
       if (d > range || Math.abs(q.y - b.y) > 12) return
       let dot = d < 0.01 ? 1 : (dx * l.x + dz * l.z) / d
-      if (Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI <= deg / 2) fn(p, d)
+      if (Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / 3.141592653589793 <= deg / 2) fn(p, d)
     })
   }
   function within(f, at, r, fn) { players(f).forEach(p => { let d = d3(P(p), at); if (d <= r) fn(p, d) }) }
@@ -529,7 +565,144 @@
     let dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
     for (let t = 0; t <= L; t += step) fn({ x: from.x + dx * t / L, y: from.y + dy * t / L, z: from.z + dz * t / L })
   }
-  function headOf(f) { let b = P(f.boss), l = lookVec(f.boss); return f.phase === 3 ? { x: b.x + l.x * 3.5, y: b.y + 2.5, z: b.z + l.z * 3.5 } : { x: b.x, y: b.y + 8.5, z: b.z } }
+  function headOf(f) { let b = P(f.boss), l = lookVec(f.boss); return f.form === 3 ? { x: b.x + l.x * 5.5, y: b.y + 3.5, z: b.z + l.z * 5.5 } : { x: b.x, y: b.y + 8.5, z: b.z } }
+
+  // ------------------------------------------------------------------ 4.0: True Prime Piece's dragon (Uo Uo no Mi: Seiryu)
+  // His dragon moves fire that mod's own projectiles when it is installed: Bolo Breath's fireballs (bolonormal, bolofury),
+  // Tatsumaki's (tatsumakiprojectile), the dragon's wind blades (windbladedragon). They are made the way an arrow is (owner =
+  // him, so its own hit and explosion work), carry stodd_allow (Laugh Tale lets them in) and only add to the fight: every
+  // blow of his move is STODD's own (hit, on his timeline), so the fight is the same with or without the mod, and a missing
+  // one is drawn instead. The ids were read from trueprimepiecetwo's jar; a renamed one is looked up by name (S.discover).
+  let TPP_IDS = {
+    bolo: ['trueprimepiecetwo:bolonormal', /^bolo_?normal$|^bolo/],
+    boloBig: ['trueprimepiecetwo:bolofury', /^bolo_?fury$|^bolo_?final$/],
+    tatsumaki: ['trueprimepiecetwo:tatsumakiprojectile', /tatsumaki/],
+    blade: ['trueprimepiecetwo:windbladedragon', /wind_?blade|kamaitachi/]
+  }
+  let tppMemo = {}
+  function tppType(key) {
+    if (R.tppMoves === false) return null
+    if (tppMemo[key] !== undefined) return tppMemo[key]
+    let want = TPP_IDS[key], t = null
+    try {
+      let k = rl(want[0])
+      if (BuiltInRegistries.ENTITY_TYPE.containsKey(k)) t = BuiltInRegistries.ENTITY_TYPE.get(k)
+      else if (S.discover) {
+        let ids = S.discover('entity', /^trueprimepiecetwo$/, want[1], /spawn_egg/, 'misc')
+        if (ids.length) { t = BuiltInRegistries.ENTITY_TYPE.get(rl(ids[0])); console.info('[STODD] Ryujin: True Prime Piece\'s ' + key + ' is ' + ids[0]) }
+      }
+    } catch (e) { t = null }
+    tppMemo[key] = t
+    if (key === 'bolo') console.info('[STODD] Ryujin: ' + (t != null ? 'his dragon moves use True Prime Piece\'s own projectiles' : 'True Prime Piece\'s dragon projectiles not found (or ryujin.tppMoves = false): he draws his own'))
+    return t
+  }
+  // one of them, from a point towards a point at speed blocks a tick; true when it is out
+  function tppShot(f, key, from, to, speed) {
+    let t = tppType(key)
+    if (t == null || f.boss == null) return false
+    try {
+      let e = t.create(f.level)
+      if (e == null) return false
+      try { e.setOwner(f.boss) } catch (x) { }
+      try { e.setBaseDamage(2) } catch (x) { }
+      try { e.getPersistentData().putBoolean('stodd_allow', true); e.addTag('stodd_allow') } catch (x) { }
+      let dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
+      try { e.setPos(from.x, from.y, from.z) } catch (x) { try { e.moveTo(from.x, from.y, from.z) } catch (x2) { } }
+      try { e.setDeltaMovement(new Vec3(dx / d * speed, dy / d * speed, dz / d * speed)) } catch (x) { }
+      try { e.setNoGravity(true) } catch (x) { }
+      let ok = f.level.addFreshEntity(e)
+      return !(ok === false || String(ok) === 'false')
+    } catch (e) { return false }
+  }
+  // a sound of True Prime Piece's when it has it, else the vanilla one
+  let soundMemo = {}
+  function sound2(f, id, fallback, at, vol, pitch) {
+    if (soundMemo[id] == null) { try { soundMemo[id] = BuiltInRegistries.SOUND_EVENT.containsKey(rl(id)) ? 1 : 0 } catch (e) { soundMemo[id] = 0 } }
+    sound(f, soundMemo[id] === 1 ? id : fallback, at, vol, pitch)
+  }
+
+  // ------------------------------------------------------------------ 4.0: the ground breaks
+  // With Jujutsu Craft his Blue, Red and Hollow Purple break blocks as that mod's own do - and that mod breaks blocks only
+  // while the mobGriefing rule is on, as do True Prime Piece's fireball blasts. With techniqueGriefing (default) he turns
+  // the rule on while such a move of his lives and puts it back as it was after (also after a restart). His own drawn
+  // techniques (without Jujutsu Craft) and his meteors carve the ground themselves. Never within 5 blocks of the podium,
+  // and the podium (Laugh Tale's altar) is put back if anything takes it.
+  let GameRules = null
+  try { GameRules = Java.loadClass('net.minecraft.world.level.GameRules') } catch (e) { }
+  function griefRule(f) {
+    try { return !!f.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) } catch (e) { return null }
+  }
+  function griefFor(f, ticks) {
+    if (R.techniqueGriefing === false) return
+    f.griefUntil = Math.max(f.griefUntil || 0, f.t + ticks)
+  }
+  function griefTick(f) {
+    if (R.techniqueGriefing === false) return
+    let want = (f.griefUntil || 0) > f.t
+    if (want && !f.griefSet) {
+      if (griefRule(f) === false) {
+        S.run(f.server, 'gamerule mobGriefing true')
+        f.griefSet = true
+        store(f.server).putBoolean('griefRestore', true)
+      }
+    } else if (!want && f.griefSet) griefRestore(f.server, f)
+  }
+  function griefRestore(server, f) {
+    if (f) f.griefSet = false
+    if (!store(server).getBoolean('griefRestore')) return
+    S.run(server, 'gamerule mobGriefing false')
+    store(server).putBoolean('griefRestore', false)
+  }
+  function nearPodium(f, at, r) { return f.podium != null && !f.test && d3(at, { x: f.podium.x + 0.5, y: f.podium.y, z: f.podium.z + 0.5 }) < r + 5 }
+  // a rough ball of air, layer by layer (fill ... destroy: what breaks drops as the mod's blasts do)
+  function carve(f, at, r) {
+    if (R.techniqueGriefing === false || nearPodium(f, at, r)) return
+    let cx = Math.floor(at.x), cy = Math.floor(at.y), cz = Math.floor(at.z)
+    for (let dy = -Math.floor(r); dy <= Math.floor(r); dy++) {
+      let rr = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)))
+      if (rr < 1 || cy + dy < f.c.y - 20) continue
+      run(f, 'fill ' + (cx - rr) + ' ' + (cy + dy) + ' ' + (cz - rr) + ' ' + (cx + rr) + ' ' + (cy + dy) + ' ' + (cz + rr) + ' minecraft:air destroy')
+    }
+  }
+  let ALTAR = 'stodd:laugh_tale_altar'
+  function podiumTick(f) {
+    if (f.test || f.podium == null || f.t % 40 !== 13) return
+    let RB = S.routeBuild
+    if (RB == null || !RB.blockIdAt) return
+    try {
+      let id = String(RB.blockIdAt(f.level, f.podium.x, f.podium.y, f.podium.z))
+      if (id === ALTAR || id === '') return
+      if (RB.blockExists && !RB.blockExists(ALTAR)) return
+      let below = String(RB.blockIdAt(f.level, f.podium.x, f.podium.y - 1, f.podium.z))
+      if (/air$/.test(below)) run(f, 'setblock ' + f.podium.x + ' ' + (f.podium.y - 1) + ' ' + f.podium.z + ' minecraft:obsidian')
+      run(f, 'setblock ' + f.podium.x + ' ' + f.podium.y + ' ' + f.podium.z + ' ' + ALTAR)
+      console.info('[STODD] Ryujin: the podium was broken in the fight; put back')
+    } catch (e) { }
+  }
+
+  // ------------------------------------------------------------------ 4.0: he turns to whoever he fights
+  // Every tick (3.10 to 3.14 turned him only as a move began, and the dragon faced where it flew): towards where a dash is
+  // going (m.to), else the move's target (m.p), else his target, else the nearest fighter. At most 30 degrees a tick between
+  // moves (40 in a move): he swings round, he does not snap. A move that keeps its own heading sets m.noFace.
+  function foeOf(f) {
+    let m = f.move
+    if (m != null && m.p != null && alive(m.p)) return m.p
+    let t = null
+    try { t = f.boss.getTarget() } catch (x) { }
+    if (t != null) { try { if (t.isAlive() && (!t.isPlayer() || alive(t))) return t } catch (x) { } }
+    return nearest(f, players(f), P(f.boss))
+  }
+  function faceTick(f) {
+    if (f.boss == null || f.landing != null) return
+    let m = f.move
+    if (m != null && m.noFace) return
+    let to = null, foe = null
+    if (m != null && m.to != null && typeof m.to.x === 'number') to = m.to
+    if (to == null) { foe = foeOf(f); if (foe != null) to = P(foe) }
+    if (to == null || hd(to, P(f.boss)) < 0.5) return
+    turn(f.boss, to, m != null ? 40 : 30)
+    if (foe != null) { try { f.boss.getLookControl().setLookAt(foe, 30, 30) } catch (x) { } }
+  }
   let MOVES = {
     mantis: { phases: [1, 2], cd: 60, weight: 4, start: (f, m) => { m.p = nearest(f, players(f), P(f.boss)); if (m.p == null || d3(P(m.p), P(f.boss)) > 9) return false; face(f.boss, P(m.p)); f.boss.swing(InteractionHand.MAIN_HAND) },
       tick: (f, m) => {
@@ -547,7 +720,7 @@
         if (m.t === 18) {
           let b = P(f.boss), r = f.phase === 2 ? 11 : 9
           within(f, b, r, p => { hit(f, p, f.phase === 2 ? 30 : 22, { ryuo: true }); away(b, p, 1.3, 0.9) })
-          for (let a = 0; a < 360; a += 30) part(f, 'minecraft:explosion', { x: b.x + Math.cos(a * Math.PI / 180) * r * 0.6, y: b.y + 0.5, z: b.z + Math.sin(a * Math.PI / 180) * r * 0.6 }, 0.5, 0.2, 0.5, 0, 1)
+          for (let a = 0; a < 360; a += 30) part(f, 'minecraft:explosion', { x: b.x + Math.cos(a * 3.141592653589793 / 180) * r * 0.6, y: b.y + 0.5, z: b.z + Math.sin(a * 3.141592653589793 / 180) * r * 0.6 }, 0.5, 0.2, 0.5, 0, 1)
           if (f.phase === 2) { part(f, 'minecraft:electric_spark', b, r / 2, 2, r / 2, 0.4, 200); sound(f, 'minecraft:entity.lightning_bolt.thunder', b, 4, 1.2) }
           sound(f, 'minecraft:entity.generic.explode', b, 4, 0.6)
         }
@@ -558,7 +731,7 @@
         if (m.t % 12 === 0 && m.t <= 24) {
           let p = pick(players(f))
           if (p != null) {
-            let q = P(p), y = Number(p.getYRot()) * Math.PI / 180
+            let q = P(p), y = Number(p.getYRot()) * 3.141592653589793 / 180
             let to = { x: q.x + Math.sin(y) * 3, y: q.y, z: q.z - Math.cos(y) * 3 }
             line(f, P(f.boss), to, 2, a => part(f, 'minecraft:electric_spark', { x: a.x, y: a.y + 4, z: a.z }, 0.6, 2, 0.6, 0, 6))
             try { f.boss.teleportTo(to.x, to.y, to.z) } catch (e) { }
@@ -585,11 +758,12 @@
         })
         return m.t >= 34
       } },
-    blue: { phases: [1, 2, 3], cd: 140, weight: 3, start: (f, m) => {
+    blue: { phases: [1, 2, 3], cd: 100, weight: 4, start: (f, m) => {     // 4.0: more often (cd 140, weight 3 before)
         let ps = players(f); if (ps.length === 0) return false
         m.p = pick(ps); pose(f, 'USING_TONGUE'); face(f.boss, P(m.p))
         say(f, '[' + R.name + '] "Cursed Technique Lapse: Blue."', 'aqua')
         jjkMove(f, m, 6, 'blue', m.p)           // 3.13: Jujutsu Craft's own Blue when it is there
+        griefFor(f, 200)                        // 4.0: and it tears up the ground as that mod's own does
       },
       tick: (f, m) => {
         if (m.jjk) return jjkWait(f, m, 'blue')
@@ -604,13 +778,15 @@
             if (m.t % 10 === 0 && d < 3.5) hit(f, p, f.phase === 3 ? 7.5 : 6, { pct: 0.05 })
           })
         }
+        if (m.at && m.t === 54) carve(f, m.at, 3)        // 4.0: what it pulled in is crushed to nothing
         return m.t >= 56
       } },
-    red: { phases: [1, 2, 3], cd: 120, weight: 3, start: (f, m) => {
+    red: { phases: [1, 2, 3], cd: 90, weight: 4, start: (f, m) => {       // 4.0: more often (cd 120, weight 3 before)
         let ps = players(f); if (ps.length === 0) return false
         m.p = nearest(f, ps, P(f.boss)); pose(f, 'USING_TONGUE'); face(f.boss, P(m.p))
         say(f, '[' + R.name + '] "Cursed Technique Reversal: Red."', 'red')
         jjkMove(f, m, 7, 'red', m.p)
+        griefFor(f, 200)
       },
       tick: (f, m) => {
         if (m.jjk) return jjkWait(f, m, 'red')
@@ -619,6 +795,7 @@
         if (m.t === 16) {
           let r = f.phase === 2 ? 40 : 15
           within(f, h, r, p => { hit(f, p, f.phase === 3 ? 30 : 24, { pct: 0.18 }); away(h, p, 2.4, 0.7) })
+          if (m.p != null) { let q = P(m.p); carve(f, { x: q.x, y: q.y - 0.5, z: q.z }, 2.5) }      // 4.0: the ground where it lands
           part(f, 'minecraft:explosion_emitter', h, 0, 0, 0, 0, 1)
           part(f, 'minecraft:dust 1 0.1 0.1 4', h, 4, 2, 4, 0, 120)
           sound(f, 'minecraft:entity.generic.explode', h, 4, 0.8)
@@ -640,11 +817,19 @@
     breath: { phases: [2, 3], cd: 150, weight: 3, start: (f, m) => {
         m.p = pick(players(f)); if (m.p == null) return false
         pose(f, 'DIGGING'); face(f.boss, P(m.p)); say(f, '[' + R.name + '] "Boro Breath!"', 'gold')
-        sound(f, 'minecraft:entity.blaze.shoot', P(f.boss), 4, 0.5)
+        sound2(f, 'trueprimepiecetwo:dragonbolocharge', 'minecraft:entity.blaze.shoot', P(f.boss), 4, 0.6)
+        griefFor(f, 120)
+        m.fly = false                       // he hangs in the air while he breathes
       },
       tick: (f, m) => {
         if (m.p != null && alive(m.p)) face(f.boss, P(m.p))
         let h = headOf(f), to = m.p != null ? P(m.p) : P(f.boss)
+        // 4.0: True Prime Piece's Bolo Breath - its fireballs pour out along the breath, and a last great one
+        if (m.t >= 4 && m.t <= 34 && m.t % 3 === 1) {
+          let j = { x: to.x + (Math.random() - 0.5) * 3, y: to.y + 0.5 + Math.random(), z: to.z + (Math.random() - 0.5) * 3 }
+          if (tppShot(f, 'bolo', h, j, 2.2) && m.t === 4) sound2(f, 'trueprimepiecetwo:dragonflyboom', 'minecraft:entity.blaze.shoot', h, 4, 0.8)
+        }
+        if (m.t === 38 && tppShot(f, 'boloBig', h, { x: to.x, y: to.y + 1, z: to.z }, 1.8)) sound2(f, 'trueprimepiecetwo:dragonboloboom', 'minecraft:entity.generic.explode', h, 4, 0.8)
         if (f.phase === 3 && m.p != null) {
           // a beam: everything along it burns
           line(f, h, { x: to.x, y: to.y + 1, z: to.z }, 1.5, a => { if (m.t % 2 === 0) part(f, 'minecraft:flame', a, 0.4, 0.4, 0.4, 0.02, 4) })
@@ -667,21 +852,28 @@
         let ps = players(f); if (ps.length === 0) return false
         pose(f, 'EMERGING'); m.at = ps.map(p => P(p)).concat(ps.map(p => { let q = P(p); return { x: q.x + (Math.random() - 0.5) * 10, y: q.y, z: q.z + (Math.random() - 0.5) * 10 } }))
         say(f, '[' + R.name + '] "Thunder Bagua!"', 'yellow')
+        sound2(f, 'trueprimepiecetwo:longlightning', 'minecraft:entity.lightning_bolt.thunder', P(f.boss), 4, 0.8)
       },
       tick: (f, m) => {
         if (m.t < 20 && m.t % 4 === 0) m.at.forEach(a => part(f, 'minecraft:electric_spark', { x: a.x, y: a.y + 6, z: a.z }, 0.3, 6, 0.3, 0, 16))
         if (m.t === 20) m.at.forEach(a => {
           part(f, 'minecraft:flash', { x: a.x, y: a.y + 1, z: a.z }, 0, 0, 0, 0, 1)
           part(f, 'minecraft:electric_spark', { x: a.x, y: a.y + 4, z: a.z }, 0.4, 5, 0.4, 0.5, 80)
-          sound(f, 'minecraft:entity.lightning_bolt.thunder', a, 3, 1)
+          sound2(f, 'trueprimepiecetwo:lightningboom', 'minecraft:entity.lightning_bolt.thunder', a, 3, 1)
           within(f, a, 3.2, p => hit(f, p, 20))
         })
         return m.t >= 26
       } },
-    tatsumaki: { phases: [3], cd: 220, weight: 2, start: (f, m) => { pose(f, 'SITTING'); say(f, '[' + R.name + '] "Tatsumaki!"', 'white'); sound(f, 'minecraft:item.elytra.flying', P(f.boss), 4, 0.5) },
+    tatsumaki: { phases: [3], cd: 220, weight: 2, start: (f, m) => {
+        pose(f, 'SITTING'); say(f, '[' + R.name + '] "Tatsumaki!"', 'white'); sound(f, 'minecraft:item.elytra.flying', P(f.boss), 4, 0.5)
+        sound2(f, 'trueprimepiecetwo:dragonwhoosh', 'minecraft:entity.ender_dragon.flap', P(f.boss), 4, 0.6)
+        // 4.0: True Prime Piece's own whirlwinds, one at each fighter
+        let b = P(f.boss)
+        players(f).forEach(p => { let q = P(p); tppShot(f, 'tatsumaki', { x: b.x, y: b.y + 2, z: b.z }, { x: q.x, y: q.y + 1, z: q.z }, 1.2) })
+      },
       tick: (f, m) => {
         let b = P(f.boss)
-        if (m.t % 2 === 0) for (let k = 0; k < 3; k++) { let a = (m.t * 18 + k * 120) * Math.PI / 180, r = 4 + (m.t % 20) / 2; part(f, 'minecraft:cloud', { x: b.x + Math.cos(a) * r, y: b.y - 4 + (m.t % 20), z: b.z + Math.sin(a) * r }, 0.3, 0.3, 0.3, 0.02, 4) }
+        if (m.t % 2 === 0) for (let k = 0; k < 3; k++) { let a = (m.t * 18 + k * 120) * 3.141592653589793 / 180, r = 4 + (m.t % 20) / 2; part(f, 'minecraft:cloud', { x: b.x + Math.cos(a) * r, y: b.y - 4 + (m.t % 20), z: b.z + Math.sin(a) * r }, 0.3, 0.3, 0.3, 0.02, 4) }
         within(f, b, 18, p => {
           let q = P(p), dx = b.x - q.x, dz = b.z - q.z, d = Math.sqrt(dx * dx + dz * dz) || 1
           push(p, dx / d * 0.25 - dz / d * 0.35, 0.18, dz / d * 0.25 + dx / d * 0.35)
@@ -689,11 +881,12 @@
         })
         return m.t >= 60
       } },
-    purple: { phases: [3], cd: 300, weight: 3, start: (f, m) => {
+    purple: { phases: [1, 2, 3], cd: 260, weight: 3, start: (f, m) => {   // 4.0: in every form (the dragon's only before)
         m.p = pick(players(f)); if (m.p == null) return false
         pose(f, 'ROARING'); title(f, 'HOLLOW PURPLE', 'Run.', 'dark_purple')
         sound(f, 'minecraft:block.beacon.power_select', P(f.boss), 4, 0.5)
         jjkMove(f, m, 15, 'purple', m.p)
+        griefFor(f, 260)
       },
       tick: (f, m) => {
         if (m.jjk) return jjkWait(f, m, 'purple')
@@ -711,6 +904,7 @@
           let end = { x: h.x + dx / L * 56, y: h.y + dy / L * 56, z: h.z + dz / L * 56 }
           line(f, h, end, 2, a => part(f, 'minecraft:dust 0.6 0.1 0.9 4', a, 1.2, 1.2, 1.2, 0, 14))
           line(f, h, end, 8, a => part(f, 'minecraft:explosion', a, 0.5, 0.5, 0.5, 0, 1))
+          line(f, h, end, 6, a => carve(f, a, 2.5))        // 4.0: a tunnel through whatever stood in its way
           players(f).forEach(p => {
             let q = P(p), t = ((q.x - h.x) * dx + (q.y + 1 - h.y) * dy + (q.z - h.z) * dz) / (L * L)
             if (t < 0) return
@@ -731,6 +925,81 @@
         within(f, b, 4.5, p => { if (!m.hitOnce) { hit(f, p, 26, { ryuo: true }); away(b, p, 1.6, 0.8); m.hitOnce = true } })
         return d < 2.5 || m.t >= 40
       } },
+
+    // ---- 4.0: the dragon fruit's own (True Prime Piece's Uo Uo no Mi: Seiryu), as he names them
+    // Meteor Shower: the sky over the island burns, then falls - fireballs on each fighter and round them. With True Prime
+    // Piece they are its Bolo fireballs (blasting the ground where they land); STODD's blast lands with each all the same
+    meteor: { phases: [2, 3], cd: 260, weight: 3, start: (f, m) => {
+        let ps = players(f); if (ps.length === 0) return false
+        pose(f, 'ROARING'); say(f, '[' + R.name + '] "Meteor Shower!"', 'gold')
+        title(f, 'METEOR SHOWER', 'The sky over Laugh Tale burns', 'gold')
+        sound2(f, 'trueprimepiecetwo:dragonbolocharge', 'minecraft:entity.blaze.ambient', P(f.boss), 4, 0.5)
+        griefFor(f, 200)
+        m.met = []
+        let spots = []
+        ps.forEach(p => { let q = P(p); spots.push(q); for (let i = 0; i < 2; i++) spots.push({ x: q.x + (Math.random() - 0.5) * 14, y: q.y, z: q.z + (Math.random() - 0.5) * 14 }) })
+        spots = spots.slice(0, 12)
+        spots.forEach((a, i) => {
+          let g = { x: a.x, y: ground(f.level, a.x, a.z, a.y), z: a.z }
+          let from = { x: g.x + (Math.random() - 0.5) * 16, y: g.y + 38, z: g.z + (Math.random() - 0.5) * 16 }
+          let L = d3(from, g), launch = 24 + i * 3
+          m.met.push({ a: g, from: from, launch: launch, hitAt: launch + Math.max(6, Math.round(L / 2.2)), tpp: false })
+        })
+      },
+      tick: (f, m) => {
+        let last = 0
+        m.met.forEach(o => {
+          last = Math.max(last, o.hitAt)
+          if (m.t < o.launch && m.t % 4 === 0) part(f, 'minecraft:dust 1 0.35 0 2.5', { x: o.a.x, y: o.a.y + 0.2, z: o.a.z }, 1.4, 0, 1.4, 0, 10)
+          if (m.t === o.launch) o.tpp = tppShot(f, m.t % 2 ? 'bolo' : 'boloBig', o.from, o.a, 2.2)
+          if (m.t > o.launch && m.t < o.hitAt && !o.tpp) {
+            let k = (m.t - o.launch) / (o.hitAt - o.launch)
+            let at = { x: o.from.x + (o.a.x - o.from.x) * k, y: o.from.y + (o.a.y - o.from.y) * k, z: o.from.z + (o.a.z - o.from.z) * k }
+            part(f, 'minecraft:flame', at, 0.6, 0.6, 0.6, 0.02, 12); part(f, 'minecraft:lava', at, 0.4, 0.4, 0.4, 0, 2)
+          }
+          if (m.t === o.hitAt) {
+            part(f, 'minecraft:explosion', { x: o.a.x, y: o.a.y + 1, z: o.a.z }, 1, 0.5, 1, 0, 3)
+            part(f, 'minecraft:flame', o.a, 1.5, 0.4, 1.5, 0.05, 30)
+            sound(f, 'minecraft:entity.generic.explode', o.a, 3, 0.8)
+            within(f, o.a, 3.8, p => { hit(f, p, 18, { ryuo: true }); try { p.setSecondsOnFire(4) } catch (x) { } away(o.a, p, 0.8, 0.5) })
+            if (!o.tpp) carve(f, o.a, 2)
+          }
+        })
+        return m.t >= last + 4
+      } },
+    // Kamaitachi: blades of wind cut from his jaws in a fan (True Prime Piece's dragon wind blades when it is there)
+    kamaitachi: { phases: [2, 3], cd: 140, weight: 3, start: (f, m) => {
+        m.p = nearest(f, players(f), P(f.boss)); if (m.p == null || d3(P(m.p), P(f.boss)) > 34) return false
+        face(f.boss, P(m.p)); pose(f, 'CROUCHING')
+        say(f, '[' + R.name + '] "Kamaitachi!"', 'white')
+        sound2(f, 'trueprimepiecetwo:dragonwhoosh', 'minecraft:entity.player.attack.sweep', P(f.boss), 4, 0.6)
+      },
+      tick: (f, m) => {
+        if (m.t === 8) {
+          let h = headOf(f), q = m.p != null ? P(m.p) : P(f.boss)
+          let base = Math.atan2(q.z - h.z, q.x - h.x), dist = Math.max(8, Math.min(32, hd(q, h) + 6))
+          m.blades = []
+          for (let i = -2; i <= 2; i++) {
+            let a = base + i * 0.2
+            let to = { x: h.x + Math.cos(a) * dist, y: q.y + 1, z: h.z + Math.sin(a) * dist }
+            m.blades.push(to)
+            tppShot(f, 'blade', h, to, 2.4)
+            line(f, h, to, 1.5, c => part(f, 'minecraft:sweep_attack', c, 0.1, 0.1, 0.1, 0, 1))
+          }
+          let hitOnce = {}
+          players(f).forEach(p => {
+            let pq = P(p)
+            m.blades.forEach(to => {
+              let dx = to.x - h.x, dy = to.y - h.y, dz = to.z - h.z, L2 = dx * dx + dy * dy + dz * dz || 1
+              let t = Math.max(0, Math.min(1, ((pq.x - h.x) * dx + (pq.y + 1 - h.y) * dy + (pq.z - h.z) * dz) / L2))
+              let ex = h.x + dx * t - pq.x, ey = h.y + dy * t - pq.y - 1, ez = h.z + dz * t - pq.z
+              if (Math.sqrt(ex * ex + ey * ey + ez * ez) <= 2 && !hitOnce[S.uuidOf(p)]) { hitOnce[S.uuidOf(p)] = true; hit(f, p, 16, { ryuo: true }); effect(p, 'minecraft:slowness', 30, 1) }
+            })
+          })
+          sound(f, 'minecraft:entity.player.attack.sweep', h, 4, 0.5)
+        }
+        return m.t >= 16
+      } },
     // ---- 3.11: Conqueror's Haki
     will: { phases: [1, 2, 3], cd: 520, weight: 2, start: (f, m) => {
         if (players(f).length === 0) return false
@@ -742,7 +1011,7 @@
         let b = P(f.boss)
         if (m.t < 30 && m.t % 3 === 0) {
           part(f, 'minecraft:dust 0.1 0 0 3', { x: b.x, y: b.y + 5, z: b.z }, 4, 4, 4, 0, 30)
-          let a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 20
+          let a = Math.random() * 3.141592653589793 * 2, r = 6 + Math.random() * 20
           line(f, { x: b.x, y: b.y + 8, z: b.z }, { x: b.x + Math.cos(a) * r, y: b.y, z: b.z + Math.sin(a) * r }, 1.2, q => part(f, 'minecraft:dust 0.05 0 0 1.6', q, 0.1, 0.1, 0.1, 0, 1))
         }
         if (m.t === 30) {
@@ -753,7 +1022,7 @@
             run(f, 'photon fx photon:conqhakiimpactt entity ' + S.uuidOf(p) + ' 0 1 0 0 0 0 0 false true')
           })
           faint(f, b, 40)
-          for (let k = 0; k < 8; k++) { let a = k * Math.PI / 4; part(f, 'minecraft:electric_spark', { x: b.x + Math.cos(a) * 10, y: b.y + 2, z: b.z + Math.sin(a) * 10 }, 1, 3, 1, 0.5, 30) }
+          for (let k = 0; k < 8; k++) { let a = k * 3.141592653589793 / 4; part(f, 'minecraft:electric_spark', { x: b.x + Math.cos(a) * 10, y: b.y + 2, z: b.z + Math.sin(a) * 10 }, 1, 3, 1, 0.5, 30) }
           part(f, 'minecraft:explosion_emitter', { x: b.x, y: b.y + 3, z: b.z }, 0, 0, 0, 0, 1)
           sound(f, 'minecraft:entity.lightning_bolt.thunder', b, 5, 0.6)
           run(f, 'photon fx photon:conqred entity ' + S.uuidOf(f.boss) + ' 0 4 0 0 0 0 0 false true')
@@ -782,7 +1051,7 @@
           within(f, at, 12, p => { if (d3(P(p), at) > 4) { hit(f, p, 12, { ryuo: true }); away(at, p, 1.4, 0.6) } })
           line(f, at, { x: at.x, y: at.y + 60, z: at.z }, 1.5, q => part(f, 'minecraft:dust 0.1 0 0 3', q, 0.4, 0.4, 0.4, 0, 3))
           line(f, at, { x: at.x, y: at.y + 60, z: at.z }, 4, q => part(f, 'minecraft:electric_spark', q, 1, 1, 1, 0.5, 8))
-          for (let a = 0; a < 360; a += 24) part(f, 'minecraft:explosion', { x: at.x + Math.cos(a * Math.PI / 180) * 6, y: at.y + 0.5, z: at.z + Math.sin(a * Math.PI / 180) * 6 }, 0.4, 0.2, 0.4, 0, 1)
+          for (let a = 0; a < 360; a += 24) part(f, 'minecraft:explosion', { x: at.x + Math.cos(a * 3.141592653589793 / 180) * 6, y: at.y + 0.5, z: at.z + Math.sin(a * 3.141592653589793 / 180) * 6 }, 0.4, 0.2, 0.4, 0, 1)
           sound(f, 'minecraft:entity.lightning_bolt.thunder', at, 5, 0.5)
           sound(f, 'minecraft:entity.generic.explode', at, 4, 0.5)
         }
@@ -796,7 +1065,7 @@
         say(f, '[' + R.name + '] "Burn in the fire under the sea."', 'dark_red')
       },
       tick: (f, m) => {
-        if (m.t < 24 && m.t % 3 === 0) m.at.forEach(a => { for (let k = 0; k < 12; k++) { let t = k * Math.PI / 6; part(f, 'minecraft:soul_fire_flame', { x: a.x + Math.cos(t) * 2.2, y: a.y + 0.1, z: a.z + Math.sin(t) * 2.2 }, 0, 0, 0, 0, 1) } })
+        if (m.t < 24 && m.t % 3 === 0) m.at.forEach(a => { for (let k = 0; k < 12; k++) { let t = k * 3.141592653589793 / 6; part(f, 'minecraft:soul_fire_flame', { x: a.x + Math.cos(t) * 2.2, y: a.y + 0.1, z: a.z + Math.sin(t) * 2.2 }, 0, 0, 0, 0, 1) } })
         if (m.t === 24) m.at.forEach(a => {
           for (let y = 0; y < 8; y++) part(f, 'minecraft:soul_fire_flame', { x: a.x, y: a.y + y, z: a.z }, 0.8, 0.4, 0.8, 0.05, 14)
           part(f, 'minecraft:lava', a, 1, 0.2, 1, 0, 6)
@@ -816,7 +1085,7 @@
           if (!alive(p)) return
           let q = P(p)
           if (m.t <= 40) {
-            if (m.t % 4 === 0) for (let k = 0; k < 4; k++) { let a = k * Math.PI / 2 + m.t * 0.1; line(f, { x: q.x + Math.cos(a) * 3, y: q.y, z: q.z + Math.sin(a) * 3 }, { x: q.x, y: q.y + 1.2, z: q.z }, 0.5, c => part(f, 'minecraft:dust 0.35 0.35 0.4 1', c, 0, 0, 0, 0, 1)) }
+            if (m.t % 4 === 0) for (let k = 0; k < 4; k++) { let a = k * 3.141592653589793 / 2 + m.t * 0.1; line(f, { x: q.x + Math.cos(a) * 3, y: q.y, z: q.z + Math.sin(a) * 3 }, { x: q.x, y: q.y + 1.2, z: q.z }, 0.5, c => part(f, 'minecraft:dust 0.35 0.35 0.4 1', c, 0, 0, 0, 0, 1)) }
             if (m.t % 10 === 0) { effect(p, 'minecraft:slowness', 14, 10); effect(p, 'minecraft:jump_boost', 14, 250) }
             if (m.t === 2) p.setStatusMessage(Text.darkGray('Chains of the abyss hold you fast'))
           }
@@ -858,7 +1127,7 @@
         if (m.t === 20) {
           let b = P(f.boss), n = Math.min(8 - damnedNear(f), 3 + players(f).length)
           for (let i = 0; i < n; i++) {
-            let a = i * 2 * Math.PI / n, at = { x: b.x + Math.cos(a) * 7, y: b.y + 0.5, z: b.z + Math.sin(a) * 7 }
+            let a = i * 2 * 3.141592653589793 / n, at = { x: b.x + Math.cos(a) * 7, y: b.y + 0.5, z: b.z + Math.sin(a) * 7 }
             let id = i % 2 ? 'minecraft:vex' : 'minecraft:wither_skeleton'
             run(f, 'summon ' + id + ' ' + f1(at.x) + ' ' + f1(at.y) + ' ' + f1(at.z) + ' {Tags:["stodd_ryujin_damned","stodd_allow"],ForgeData:{stodd_allow:1b},PersistenceRequired:1b,CustomName:\'{"text":"Damned Soul","color":"dark_red"}\'' + (id === 'minecraft:wither_skeleton' ? ',HandItems:[{id:"minecraft:netherite_sword",Count:1b},{}]' : '') + '}')
             part(f, 'minecraft:soul_fire_flame', at, 0.4, 1, 0.4, 0.05, 20)
@@ -874,7 +1143,7 @@
       },
       tick: (f, m) => {
         if (m.t < 60 && m.t % 4 === 0) {
-          for (let i = 0; i < 24; i++) { let u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s2 = Math.sqrt(1 - u * u), r = 2 + m.t / 15
+          for (let i = 0; i < 24; i++) { let u = Math.random() * 2 - 1, th = Math.random() * 3.141592653589793 * 2, s2 = Math.sqrt(1 - u * u), r = 2 + m.t / 15
             part(f, i % 3 ? 'minecraft:dust 0.05 0 0 3' : 'minecraft:flame', { x: m.sun.x + r * s2 * Math.cos(th), y: m.sun.y + r * u, z: m.sun.z + r * s2 * Math.sin(th) }, 0, 0, 0, 0, 1) }
         }
         if (m.t === 60) { m.at = []; players(f).forEach(p => { let q = P(p); m.at.push(q); for (let i = 0; i < 2; i++) m.at.push({ x: q.x + (Math.random() - 0.5) * 12, y: q.y, z: q.z + (Math.random() - 0.5) * 12 }) }) }
@@ -922,7 +1191,7 @@
     let list = []
     Object.keys(MOVES).forEach(k => {
       let mv = MOVES[k]
-      if (mv.phases.indexOf(f.phase) < 0) return
+      if (mv.phases.indexOf(f.form || f.phase) < 0) return
       if ((f.cd[k] || 0) > f.t) return
       list.push(k)
     })
@@ -954,8 +1223,8 @@
 
   // the dragon flies: round the island's centre high up, closing on the players between his moves
   function fly(f) {
-    if (f.phase !== 3 || f.boss == null) return
-    if (f.move != null && f.move.k === 'dive') return
+    if (f.form !== 3 || f.boss == null || f.landing != null) return
+    if (f.move != null && (f.move.k === 'dive' || f.move.fly === false)) return
     let b = P(f.boss), ps = players(f)
     let a = f.t * 0.02
     let target = { x: f.c.x + Math.cos(a) * 20, y: f.c.y + 14 + Math.sin(f.t * 0.05) * 3, z: f.c.z + Math.sin(a) * 20 }
@@ -963,9 +1232,86 @@
     let dx = target.x - b.x, dy = target.y - b.y, dz = target.z - b.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
     let sp = Math.min(0.7, d * 0.08)
     try { f.boss.setDeltaMovement(new Vec3(dx / d * sp, dy / d * sp, dz / d * sp)) } catch (e) { }
-    if (f.move == null) faceYaw(f.boss, Math.atan2(-dx, dz) * 180 / Math.PI)
     try { f.boss.setNoGravity(true) } catch (e) { }
     try { f.boss.getNavigation().stop() } catch (e) { }
+  }
+
+
+  // ------------------------------------------------------------------ 4.0: the last stretch - wings that give out
+  // Below dragonAt he is the dragon, but not for good: after flightTicks in the air his wings give out - he pitches down,
+  // crashes (a blast where he lands) and fights on as the Half-Wyrm for perchTicks (no domain, no Infinity: the window to
+  // hit him), then takes wing again. Below flipFastBelow of his health both come twice as fast. The same health throughout.
+  function swapBody(f, form, at) {
+    let old = f.boss, hp = 1
+    try { hp = Number(old.getHealth()) } catch (e) { }
+    try { old.getPersistentData().putBoolean('stodd_ryujin_swap', true) } catch (e) { }
+    try { old.discard() } catch (e) { try { old.remove('discarded') } catch (x) { } }
+    stopCast(f)
+    let e = makeBody(f, form, at, Math.max(1, hp))
+    if (e == null) { say(f, '[Laugh Tale] ' + R.name + ' could not change his body (see the log).', 'red'); end(f, false); return false }
+    f.boss = e
+    f.form = form
+    f.move = null
+    f.gap = f.t + 10
+    barShow(f)
+    return true
+  }
+  function wings(f) {
+    if (f.phase !== 3 || f.boss == null) return
+    let low = false
+    try { low = Number(f.boss.getHealth()) <= f.max * num(R.flipFastBelow, 0.12) } catch (e) { }
+    let k = low ? 0.5 : 1
+    if (f.form === 3) {
+      if (f.landing != null) { landingTick(f); return }
+      f.flyT = (f.flyT || 0) + 1
+      if (f.flyT >= Math.max(40, num(R.flightTicks, 240) * k) && f.move == null) {
+        let q = nearest(f, players(f), P(f.boss)), b = P(f.boss)
+        let to = q != null ? P(q) : { x: f.c.x, y: f.c.y, z: f.c.z }
+        // a few blocks short of whoever he crashes at, never onto the podium
+        let dx = b.x - to.x, dz = b.z - to.z, d = Math.sqrt(dx * dx + dz * dz) || 1
+        to = { x: to.x + dx / d * 4, z: to.z + dz / d * 4 }
+        to.y = ground(f.level, to.x, to.z, f.c.y)
+        if (nearPodium(f, to, 3)) { to.x += 8; to.z += 8 }
+        f.landing = { t: 0, to: to }
+        say(f, '[' + R.name + '] His wings seize - the dragon pitches down out of the sky!', 'gold')
+        sound2(f, 'trueprimepiecetwo:dragonflydown', 'minecraft:entity.ender_dragon.flap', b, 4, 0.5)
+        pose(f, 'EMERGING')
+      }
+    } else if (f.form === 2) {
+      f.perchT = (f.perchT || 0) + 1
+      if (f.perchT >= Math.max(30, num(R.perchTicks, 160) * k) && f.move == null) {
+        let b = P(f.boss)
+        if (!swapBody(f, 3, { x: b.x, y: b.y + 6, z: b.z })) return
+        f.flyT = 0
+        f.lock = Math.max(f.lock, 20)
+        say(f, '[' + R.name + '] "Did you think I would stay down?" He takes wing again.', 'red')
+        sound2(f, 'trueprimepiecetwo:seabeastroar', 'minecraft:entity.ender_dragon.growl', b, 5, 0.5)
+        part(f, 'minecraft:cloud', b, 4, 2, 4, 0.2, 80)
+      }
+    }
+  }
+  function landingTick(f) {
+    let L = f.landing, b = P(f.boss), to = L.to
+    L.t++
+    let dx = to.x - b.x, dy = to.y + 0.5 - b.y, dz = to.z - b.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
+    let sp = Math.min(1.6, 0.5 + L.t * 0.06)
+    try { f.boss.setDeltaMovement(new Vec3(dx / d * sp, dy / d * sp, dz / d * sp)) } catch (e) { }
+    faceYaw(f.boss, Math.atan2(-dx, dz) * 180 / 3.141592653589793)
+    if (L.t % 2 === 0) part(f, 'minecraft:flame', { x: b.x, y: b.y + 2, z: b.z }, 2, 1, 2, 0.05, 20)
+    if (d > 3 && L.t < 60) return
+    // the crash
+    let at = { x: to.x, y: to.y, z: to.z }
+    f.landing = null
+    part(f, 'minecraft:explosion_emitter', at, 2, 1, 2, 0, 3)
+    part(f, 'minecraft:campfire_cosy_smoke', at, 5, 1, 5, 0.05, 60)
+    sound(f, 'minecraft:entity.generic.explode', at, 5, 0.5)
+    sound2(f, 'trueprimepiecetwo:dragonnuke', 'minecraft:entity.wither.break_block', at, 4, 0.7)
+    within(f, at, 9, p => { hit(f, p, 24, { ryuo: true }); away(at, p, 1.6, 0.9); effect(p, 'minecraft:slowness', 40, 2) })
+    carve(f, { x: at.x, y: at.y - 1, z: at.z }, 3)
+    if (!swapBody(f, 2, { x: at.x, y: at.y + 0.1, z: at.z })) return
+    f.perchT = 0
+    f.lock = Math.max(f.lock, 20)
+    title(f, 'HE IS DOWN', 'His wings are spent - strike now!', 'gold')
   }
 
   // the Boundless Void: open for the whole of phase two and only then. 3.13: with Jujutsu Craft it is that mod's own
@@ -1077,7 +1423,7 @@
       if (useJJK && f.voidTry !== false) return       // his own domain is still opening: no sure hit before it stands
       if (f.t % 10 === 0) {
         for (let i = 0; i < 40; i++) {
-          let u = Math.random() * 2 - 1, th = Math.random() * 2 * Math.PI, sq = Math.sqrt(1 - u * u)
+          let u = Math.random() * 2 - 1, th = Math.random() * 2 * 3.141592653589793, sq = Math.sqrt(1 - u * u)
           part(f, i % 3 === 0 ? 'minecraft:end_rod' : 'minecraft:squid_ink', { x: c.x + r * sq * Math.cos(th), y: c.y + Math.abs(r * u) * 0.6, z: c.z + r * sq * Math.sin(th) }, 0.2, 0.2, 0.2, 0, 1)
         }
       }
@@ -1106,9 +1452,13 @@
   }
 
   // ------------------------------------------------------------------ the tick
+  let griefChecked = false
   ServerEvents.tick(event => {
     let f = fight
-    if (f == null) return
+    if (f == null) {
+      if (!griefChecked) { griefChecked = true; try { griefRestore(event.server, null) } catch (e) { } }    // a restart mid-fight
+      return
+    }
     try {
       f.t++
       if (f.boss == null) {
@@ -1125,16 +1475,19 @@
       } else f.lonely = 0
       // never leave the island
       let b = P(f.boss)
-      if (hd(b, f.c) > R.arenaRadius + 12 || b.y < f.c.y - 30) { try { f.boss.teleportTo(f.c.x, f.c.y + (f.phase === 3 ? 14 : 1), f.c.z - 10) } catch (e) { } }
+      if (hd(b, f.c) > R.arenaRadius + 12 || b.y < f.c.y - 30) { try { f.boss.teleportTo(f.c.x, f.c.y + (f.form === 3 ? 14 : 1), f.c.z - 10) } catch (e) { } }
       if (f.lock > 0) { f.lock--; return }
-      fly(f)
-      domain(f)
+      wings(f)                          // 4.0: the dragon's wings give out, and he takes wing again
+      if (fight !== f || f.boss == null) return
+      if (f.landing == null) { fly(f); domain(f); moveTick(f) }
       presence(f)
-      moveTick(f)
+      faceTick(f)                       // 4.0: he turns to whoever he fights
+      griefTick(f)
+      podiumTick(f)
       try { jjkTrack(f) } catch (e) { console.error('[STODD] Ryujin techniques: ' + e) }
       try { healClamp(f) } catch (e) { console.error('[STODD] Ryujin healing: ' + e) }
       // the giant forms walk at the nearest fighter between moves (Zombie AI), kept honest
-      if (f.phase !== 3 && f.move == null && ps.length && f.t % 20 === 0) {
+      if (f.form !== 3 && f.landing == null && f.move == null && ps.length && f.t % 20 === 0) {
         let q = nearest(f, ps, b)
         try { f.boss.setTarget(q) } catch (e) { }
         try { f.boss.getNavigation().moveTo(q, 1.0) } catch (e) { }
@@ -1151,6 +1504,7 @@
     if (!isRyujin(v) || fight == null) return
     if (fight.lock > 0) { event.setAmount(0); return }
     if (fight.phase === 2) return       // inside his own domain the Limitless is turned inward
+    if (fight.form === 2) return        // 4.0: perched, his wings spent - the window to hit him
     let p = S.responsiblePlayer(event.getSource())
     if (p != null && hasHaki(p)) return  // Armament Haki touches what Infinity keeps away
     if (p != null && hasFx(p, 'jujutsucraft:domain_amplification')) return   // 3.13: so does Domain Amplification
@@ -1207,6 +1561,7 @@
   }
   function end(f, won) {
     barDrop(f)
+    try { griefRestore(f.server, f) } catch (e) { }
     run(f, 'kill @e[tag=stodd_ryujin_damned,x=' + Math.floor(f.c.x) + ',y=' + Math.floor(f.c.y) + ',z=' + Math.floor(f.c.z) + ',distance=..' + Math.round(R.arenaRadius + 40) + ']')
     if (!won && f.boss != null) { try { f.boss.discard() } catch (e) { } }
     try { f.level.getPlayers().forEach(p => { if (hd(P(p), f.c) < R.arenaRadius + 40) { ['minecraft:darkness', 'minecraft:jump_boost'].forEach(id => { let eff = effectOf(id); if (eff != null) { try { p.removeEffect(eff) } catch (x) { } } }) } }) } catch (e) { }

@@ -17,6 +17,7 @@
 //   /stodd test onepiece <give|reset>   a One Piece in your hand / the chest and the crown are free again
 //   /stodd test king, /stodd test unking   crown yourself now / give the crown back (level, cap and title)
 //   /stodd test record                  record this island in your Log Pose now;  /stodd test logpose: its raw data
+//   /stodd test isles [type], /stodd test tp isle <type> [n], /stodd test isle   the dimension isles (76_isle_test.js, 3.14.2)
 // Nothing here is needed to play: the same places are reached by sailing. See also /stodd locate, /stodd poneglyph,
 // /stodd bosses, /stodd onepiece, /stodd vihitor locate and /stodd ryomengyo locate.
 ;(function () {
@@ -255,7 +256,7 @@
       if (text.indexOf(w) >= 0) hits.push({ n: near[k].n, i: i })
     }
     head(src, 'Nearest islands matching "' + w + '"')
-    if (hits.length === 0) { say(src, Text.gray('None among the 160 nearest islands. Kinds look like: Wild, Frostbound, Boreal, Old Growth, Gloomwood, Woodland, Meadow, Highland, Jungle, Savanna, Desert, Nether, Ender, Night City, City, Neo City, Tribal Town, Sky, Sunken.')); return 0 }
+    if (hits.length === 0) { say(src, Text.gray('None among the 160 nearest islands. Kinds look like: Wild, Frostbound, Boreal, Old Growth, Gloomwood, Woodland, Meadow, Highland, Jungle, Savanna, Desert, Nether, Ender, Night City, City, Neo City, Tribal Town, Sky, Sunken. The dimension isles (floating ones too): /stodd test isles.')); return 0 }
     hits.forEach(h => {
       let line = Text.yellow(h.i.name).append(Text.white('  ' + h.i.kind)).append(Text.gray('  ' + label(h.n) + '  ' + h.i.x + ', ' + h.i.z + '  ' + whereLine(a, h.i.x, h.i.z)))
       say(src, click(line, '/stodd test tp island ' + Number(h.n.id), 'Click to go there'))
@@ -500,7 +501,9 @@
     ['read <1-4|all|none>', 'your Road Poneglyphs'], ['fog', 'what the fog makes of you'], ['fogpass on|off', 'never turned back'],
     ['build', 'build this island\'s stone / find the chest now'], ['boss [reset]', 'this island\'s fight now'], ['onepiece give|reset', 'the treasure'],
     ['king | unking', 'the crown'], ['record', 'record this island'], ['logpose', 'raw Log Pose data'],
-    ['sky', 'the lifted island, cloud sea, Knock-Up Streams and bubble dome round you (3.12.1)']
+    ['sky', 'the lifted island, cloud sea, Knock-Up Streams and bubble dome round you (3.12.1)'],
+    ['isles [type]', 'the dimension isles (Nether, Ender, Twilight, Aether, Blighted, Distortion...): how many, the nearest (3.14.2)'],
+    ['tp isle <type> [n]', 'to the nearest (n-th) island of a type, e.g. tp isle aether'], ['isle', 'the island, biome and ground under you']
   ]
 
   ServerEvents.commandRegistry(event => {
