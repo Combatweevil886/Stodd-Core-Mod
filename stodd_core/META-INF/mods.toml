@@ -5,7 +5,7 @@ issueTrackerURL=""
 
 [[mods]]
 modId="stodd_core"
-version="3.14.0"
+version="4.0.4"
 displayName="STODD Core"
 logoFile="logo.png"
 authors="STODD team"
@@ -96,5 +96,89 @@ True Prime Piece (Devil Fruits), Jujutsu Craft (Cursed Energy), Malum (dark magi
     modId="waystones"
     mandatory=false
     versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# 4.0: two mods that used to be separate jars are built in. They keep their mod ids (worlds, configs and recipes keep
+# working), so DELETE stodd_chrome-*.jar and smoothsailing-*.jar from mods/: two copies of one mod id stop Forge at load.
+# Their versions follow this jar's (Implementation-Version), so they are always newer than the old separate jars.
+
+[[mods]]
+modId="stodd_chrome"
+version="${file.jarVersion}"
+displayName="STODD Chrome (built into STODD Core)"
+logoFile="stodd_chrome_logo.png"
+authors="STODD"
+description='''Project: Edgerunner implants for the Ripperdoc, so a Cyberware User keeps up with the strongest origins: midgame
+(tier 3) and endgame (tier 5) implants assembled at the tailoring bench with the soldering iron from Edgerunner's own components,
+Palladium circuits and the rarest vanilla materials, and rare implants that are only ever found in chests.
+Built into STODD Core since 4.0. Settings: config/stodd/chrome.json.'''
+
+# 4.0.1: one jar is ONE mod file to Forge, so every entry's ordering counts for the whole file. Only
+# stodd_core orders itself (BEFORE kubejs / survivalisland, AFTER curios); the built-in mods use NONE, or
+# Forge finds a cycle (4.0.0: stodd_chrome AFTER kubejs against stodd_core BEFORE kubejs) and stops at load.
+[[dependencies.stodd_chrome]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+# Without these the implants simply do not load (everything is data they read): not mandatory, so STODD Core loads anyway.
+[[dependencies.stodd_chrome]]
+    modId="project_edgerunner"
+    mandatory=false
+    versionRange="[1.1.2,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.stodd_chrome]]
+    modId="palladium"
+    mandatory=false
+    versionRange="[4.4.0,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.stodd_chrome]]
+    modId="kubejs"
+    mandatory=false
+    versionRange="[2001.6,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[mods]]
+modId="smoothsailing"
+version="${file.jarVersion}"
+displayName="Eureka: Smooth Sailing (built into STODD Core)"
+authors="Combatweevil886"
+description='''Stability, crash-prevention and performance addon for Eureka! Ships (Valkyrien Skies 2). Built into STODD Core
+since 4.0; it switches itself off when Eureka! Ships is not installed.
+
+ - Physics guard: blocks NaN/infinite forces, clamps runaway thrust, shields the physics thread from Eureka exceptions.
+ - Config sanitizer: clamps Eureka (and Eureka Tweaks) values that would divide by zero.
+ - Assembly guard: helms no longer load chunks, flood through modded fluids/terrain, or run unbounded.
+ - Fixes the floater redstone double-count, drifting part counts, missing block entities, the VS 2.4.11 helm dismount teleport, and a client model leak.
+ - Lighter engine block-state updates. /smoothsailing status and recount commands. Settings: config/smoothsailing-common.toml.'''
+
+[[dependencies.smoothsailing]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.smoothsailing]]
+    modId="valkyrienskies"
+    mandatory=false
+    versionRange="[2.4.0,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.smoothsailing]]
+    modId="vs_eureka"
+    mandatory=false
+    versionRange="[1.6.0,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.smoothsailing]]
+    modId="eurekatweaks"
+    mandatory=false
+    versionRange="[1.0,)"
     ordering="NONE"
     side="BOTH"

@@ -1,0 +1,22 @@
+{
+ "name": "Your route",
+ "icon": "minecraft:map",
+ "category": "stodd_core:logpose",
+ "sortnum": 2,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "title": "Six ways down",
+   "text": "The Grand Line is six chains of islands. The first time you join you are given $(thing)one of them$() - at random, among the ones fewest pirates sail - so a crowd sets out in different directions. On Dawn Island your Log Pose points at its first island.$(br2)A pirate who was already at sea keeps the chain they were sailing."
+  },
+  {
+   "type": "patchouli:text",
+   "text": "Your route changes as you go: a $(l:poneglyphs/poneglyphs)Poneglyph$() or a read $(l:poneglyphs/road)Road Poneglyph$() moves you onto the chain of the next Road Poneglyph.$(br2)$(#1565c0)/stodd route$(): where you are, your route and the next Road Poneglyph$(br)$(#1565c0)/stodd route lead$(): set the course again"
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Sailing together",
+   "text": "$(#1565c0)/stodd route choose <1-6>$(): pick another route - only while you are still on Dawn Island.$(br2)$(#1565c0)/stodd route follow <player>$(): sail their route. A crewmate's at once; anyone else must agree with $(#1565c0)/stodd route accept <you>$()."
+  }
+ ]
+}

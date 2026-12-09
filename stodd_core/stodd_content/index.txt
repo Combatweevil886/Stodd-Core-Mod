@@ -21,6 +21,15 @@ islands/twilight_wilds.json
 islands/aether.json
 islands/blight.json
 islands/distortion.json
+islands/ac_primordial.json
+islands/ac_toxic.json
+islands/ac_magnetic.json
+islands/ac_abyssal.json
+islands/ac_forlorn.json
+islands/ac_candy.json
+islands/mixed_nether_end.json
+islands/mixed_twilight_aether.json
+islands/mixed_nether_twilight.json
 islands/sky.json
 islands/deep.json
 bosses/other_mods.json

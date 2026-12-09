@@ -1,0 +1,47 @@
+{
+  "type": "palladium:item_tailoring",
+  "title": {
+    "translate": "tailoring.stodd_chrome.ocular_targeting_suite"
+  },
+  "tool": {
+    "item": "project_edgerunner:soldering_iron"
+  },
+  "tool_icon": "project_edgerunner:item/soldering_iron_tool_icon_bw",
+  "category": "project_edgerunner:cyberware_tailoring",
+  "requires_unlocking": false,
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "project_edgerunner:zoom_lens_t2"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "project_edgerunner:ocular_socket_t2"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "project_edgerunner:hostile_scan_kernel_t3"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "palladium:quartz_circuit"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:spider_eye"
+      },
+      "count": 2
+    }
+  ],
+  "results": {
+    "chest": "stodd_chrome:ocular_targeting_suite"
+  }
+}

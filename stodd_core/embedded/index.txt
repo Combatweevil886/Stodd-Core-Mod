@@ -29,6 +29,7 @@ S	kubejs/assets/stodd/textures/item/downgrade_smithing_template.png
 S	kubejs/assets/stodd/textures/item/drowned_finger.png
 S	kubejs/assets/stodd/textures/item/sacred_charm.png
 S	kubejs/client_scripts/stodd_client.js
+S	kubejs/client_scripts/stodd_keybinds.js
 S	kubejs/data/minecraft/worldgen/noise_settings/overworld.json
 S	kubejs/data/minecraft/worldgen/world_preset/normal.json
 S	kubejs/data/stodd/worldgen/density_function/climate/humidity.json
@@ -95,8 +96,15 @@ S	kubejs/server_scripts/stodd/23_haki_sorcery.js
 S	kubejs/server_scripts/stodd/24_links.js
 S	kubejs/server_scripts/stodd/25_domain_clash.js
 S	kubejs/server_scripts/stodd/26_origin_kits.js
+S	kubejs/server_scripts/stodd/27_cyber_origin.js
+S	kubejs/server_scripts/stodd/28_origin_luck.js
+S	kubejs/server_scripts/stodd/29_spawn_kits.js
+S	kubejs/server_scripts/stodd/29_water_gear.js
 S	kubejs/server_scripts/stodd/30_combat.js
 S	kubejs/server_scripts/stodd/32_bounty.js
+S	kubejs/server_scripts/stodd/80_crews.js
+S	kubejs/server_scripts/stodd/81_voyage_loot.js
+S	kubejs/server_scripts/stodd/82_village_paths.js
 S	kubejs/server_scripts/stodd/35_skyborn.js
 S	kubejs/server_scripts/stodd/40_islands.js
 S	kubejs/server_scripts/stodd/45_waystones.js
@@ -111,6 +119,7 @@ S	kubejs/server_scripts/stodd/56_vihitor.js
 S	kubejs/server_scripts/stodd/57_ryomengyo.js
 S	kubejs/server_scripts/stodd/58_ryujin.js
 S	kubejs/server_scripts/stodd/55_fight_kit.js
+S	kubejs/server_scripts/stodd/55_boss_powers.js
 S	kubejs/server_scripts/stodd/59_captain.js
 S	kubejs/server_scripts/stodd/59_sorcerer.js
 S	kubejs/server_scripts/stodd/60_downgrade.js
@@ -164,6 +173,10 @@ S	kubejs/server_scripts/stodd/72_content.js
 S	kubejs/server_scripts/stodd/73_summon_loot.js
 S	kubejs/server_scripts/stodd/74_sky_streams.js
 S	kubejs/server_scripts/stodd/75_dimension_lock.js
+S	kubejs/server_scripts/stodd/76_isle_test.js
+S	kubejs/server_scripts/stodd/79_bundled.js
+S	kubejs/server_scripts/stodd/77_routes.js
+S	kubejs/server_scripts/stodd/78_isle_fauna.js
 S	kubejs/assets/stodd/blockstates/bride_coffin.json
 S	kubejs/assets/stodd/blockstates/captains_keg.json
 S	kubejs/assets/stodd/models/block/bride_coffin.json

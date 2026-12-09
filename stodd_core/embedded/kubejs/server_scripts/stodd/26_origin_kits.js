@@ -89,7 +89,7 @@
     return dx * dx + dy * dy + dz * dz
   }
   function look(p) {
-    let yaw = Number(p.getYRot()) * Math.PI / 180, pitch = Number(p.getXRot()) * Math.PI / 180
+    let yaw = Number(p.getYRot()) * 3.141592653589793 / 180, pitch = Number(p.getXRot()) * 3.141592653589793 / 180
     return { x: -Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) }
   }
   function eye(p) { return { x: Number(p.getX()), y: Number(p.getY()) + Number(p.getEyeHeight()), z: Number(p.getZ()) } }

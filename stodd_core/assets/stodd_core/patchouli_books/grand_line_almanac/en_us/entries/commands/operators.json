@@ -6,7 +6,7 @@
  "pages": [
   {
    "type": "patchouli:text",
-   "text": "$(li)$(#1565c0)/stodd config$(): every setting (also in config/stodd/*.toml)$(li)$(#1565c0)/stodd world$(): world check$(li)$(#1565c0)/stodd route info$(): the layout and key coordinates$(li)$(#1565c0)/stodd poneglyph grant|reset|locate|build$()$(li)$(#1565c0)/stodd test$(): test commands (teleports, Road Poneglyphs, the fog, the One Piece)$(li)$(#1565c0)/stodd plaza$(): a waystone's plaza now",
+   "text": "$(li)$(#1565c0)/stodd config$(): every setting (also in config/stodd/*.toml)$(li)$(#1565c0)/stodd world$(): world check$(li)$(#1565c0)/stodd route info$(): the layout and key coordinates$(li)$(#1565c0)/stodd route set <player> <1-6>$(), $(#1565c0)/stodd route list$(): players' routes$(li)$(#1565c0)/stodd poneglyph grant|reset|locate|build$()$(li)$(#1565c0)/stodd test$(): test commands (teleports, Road Poneglyphs, the fog, the One Piece)$(li)$(#1565c0)/stodd plaza$(): a waystone's plaza now",
    "title": "Running the server"
   },
   {

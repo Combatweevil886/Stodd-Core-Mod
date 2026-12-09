@@ -12,7 +12,8 @@
 //   Vihitor's: folding Mantis Blades (Project: Edgerunner's sounds), Kiroshi optics and light subdermal plating. Haki, weaker
 //   than Vihitor's: Armament only in bursts (logia users can be hit while his hands are black) and a little Observation; no
 //   Conqueror's. At half health he falls to one knee, his second pair of eyes opens and he rises unbound (Reverse Cursed
-//   Technique mends a little). His bounty is fixed at 450,000,000 Berries and his title is in bounty.bossTitles.
+//   Technique mends a little). 4.0: with Jujutsu Craft his Dismantle, Cleave, Fuga and Malevolent Shrine are that mod's own
+//   techniques, cast the way its Sukuna casts them (55_boss_powers.js; jjk false in his tuning keeps his own drawing). His bounty is fixed at 450,000,000 Berries and his title is in bounty.bossTitles.
 //   /stodd ryomengyo (operators): status | reset | summon | finger | locate | build
 // Settings: config/stodd/content/bosses/ryomengyo.json and ryomengyo_lesser.json (STODD Core 3.9; read here as cfg.ryomengyo / cfg.ryomengyoLesser).
 ;(function () {
@@ -641,7 +642,7 @@
   // Each one: { phase, cd: [phase one, phase two] ticks, ready(f) -> target or true, start(f, c), tick(f, c) -> true when done }
   function face(boss, to) {
     let b = P(boss)
-    let yaw = Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / Math.PI
+    let yaw = Math.atan2(-(to.x - b.x), to.z - b.z) * 180 / 3.141592653589793
     faceYaw(boss, yaw)
   }
   function root(f) {
@@ -866,7 +867,7 @@
   }
   function body(p) { let q = P(p); q.y += 1.0; return q }
   function ahead(f, k) {
-    let yaw = (yawOf(f.boss) + 90) * Math.PI / 180, b = P(f.boss)
+    let yaw = (yawOf(f.boss) + 90) * 3.141592653589793 / 180, b = P(f.boss)
     return { x: b.x + Math.cos(yaw) * k, y: b.y, z: b.z + Math.sin(yaw) * k, dx: Math.cos(yaw), dz: Math.sin(yaw) }
   }
   function clampArena(f, q) {
@@ -1071,7 +1072,7 @@
       if (c.t >= 6 && c.t <= 14 && c.to != null) {
         let k = (c.t - 5) / 9
         let n = { x: c.from.x + (c.to.x - c.from.x) * k, y: b.y, z: c.from.z + (c.to.z - c.from.z) * k }
-        let yaw = Math.atan2(-(c.to.x - c.from.x), c.to.z - c.from.z) * 180 / Math.PI
+        let yaw = Math.atan2(-(c.to.x - c.from.x), c.to.z - c.from.z) * 180 / 3.141592653589793
         let bad = place(f.boss, n.x, n.y, n.z, yaw, 0, true)
         if (bad != null) oops(f, 'mantis dash', bad)
         particle(f, 'minecraft:crit', n.x, n.y + 1, n.z, 0.4, 0.4, 0.4, 0.2, 4)
@@ -1186,7 +1187,7 @@
         sound(f, 'minecraft:entity.warden.emerge', b.x, b.y, b.z, 3, 0.5)
         for (let r = 3; r <= RA; r += 4) {
           for (let i = 0; i < 12; i++) {
-            let a = i / 12 * Math.PI * 2 + r
+            let a = i / 12 * 3.141592653589793 * 2 + r
             particle(f, 'minecraft:dust 0.55 0 0.05 2', f.c.x + Math.cos(a) * r, f.floorY + 0.2, f.c.z + Math.sin(a) * r, 0.4, 0.05, 0.4, 0, 3)
           }
         }
@@ -1200,7 +1201,7 @@
             let q = body(p)
             let braced = false
             try { braced = !!p.isCrouching() } catch (e) { try { braced = !!p.isShiftKeyDown() } catch (e2) { } }
-            hit(f, p, DOMAIN_DMG * (braced ? 0.5 : 1))
+            hit(f, p, DOMAIN_DMG * (braced ? 0.5 : 1) * (c.jj && JJ() != null && JJ().domainUp(f.boss) ? num(V.jjkDomainShare, 0.5) : 1))
             cursed(f, 'particle_slash', 'minecraft:sweep_attack', q.x, q.y, q.z, 0.7, 0.7, 0.7, 0, 2)
             if (c.t % 12 === 0) cursed(f, 'particle_blood_red', 'minecraft:damage_indicator', q.x, q.y, q.z, 0.3, 0.4, 0.3, 0.05, 4)
             cursedSound(f, 'sword_sweep', 'minecraft:entity.player.attack.sweep', q.x, q.y, q.z, 0.9, 1.2 + Math.random() * 0.4)
@@ -1216,11 +1217,77 @@
     }
   }
 
+
+  // ------------------------------------------------------------------ 4.0: Jujutsu Craft's own Sukuna technique
+  // With Jujutsu Craft (jjk true in his tuning) Dismantle, Cleave, Fuga and Malevolent Shrine are that mod's own, cast the
+  // way its Sukuna casts them (55_boss_powers.js: 105 Dismantle, 106 Cleave, 107 Open / Fuga, 120 Malevolent Shrine). A
+  // cast whose technique does not come out within 40 ticks falls back to his own drawing of it, from the start. What his
+  // slashes and his arrow of fire catch also takes STODD's hit (the numbers his own versions use), so the fight keeps its
+  // weight whatever Jujutsu Craft's own damage comes to. The shrine is Jujutsu Craft's barrier; the sure-hit cuts inside it
+  // are still his (jjkDomainShare of them while its own domain stands, since it cuts too), crouching still braces.
+  function JJ() { return S.bossPowers ? S.bossPowers.jjk : null }
+  function useJJK() { return V.jjk !== false && JJ() != null && JJ().on() }
+  let JJK_KINDS = {
+    'jujutsucraft:projectile_slash': { kind: 'slash', r: 1.6, every: 10, raw: 9 },
+    'jujutsucraft:flame_arrow': { kind: 'fuga', r: 3.5, once: true, raw: 24 },
+    'jujutsucraft:rock_fragment': { kind: 'cleave' },
+    'jujutsucraft:entity_malevolent_shrine': { kind: 'shrine' }, 'jujutsucraft:entity_malevolent_shrine_2': { kind: 'shrine' }
+  }
+  function jjkTick(f) {
+    if (f.boss == null || !useJJK()) return
+    JJ().track(f, f.boss, JJK_KINDS, fighters(f), (kind, p) => {
+      Object.keys(JJK_KINDS).forEach(k => { let T = JJK_KINDS[k]; if (T.kind === kind && T.raw) hit(f, p, T.raw) })
+      if (kind === 'fuga') { try { p.setSecondsOnFire(5) } catch (e) { } }
+    }, RA + 24)
+  }
+  let JJK_MOVES = { dismantle: { n: 105, kind: 'slash', pose: 'dismantle' }, cleave: { n: 106, kind: null, pose: 'cleave' }, fuga: { n: 107, kind: 'fuga', pose: 'fuga_charge' } }
+  Object.keys(JJK_MOVES).forEach(name => {
+    let a = A[name], J0 = JJK_MOVES[name], start0 = a.start, tick0 = a.tick
+    a.start = (f, c) => {
+      let tgt = c.target != null ? c.target : nearest(f, fighters(f))
+      if (useJJK() && tgt != null && JJ().cast(f, f.boss, J0.n, tgt)) {
+        c.jjk = true
+        c.t0 = f.t
+        pose(f, J0.pose)
+        if (name === 'fuga') say(f, pick(['Open.', 'Burn.', 'Fuga.']))
+        return
+      }
+      start0(f, c)
+    }
+    a.tick = (f, c) => {
+      if (c.jjk === true) {
+        root(f)
+        let tgt = c.target != null && c.target.isAlive() ? c.target : nearest(f, fighters(f))
+        if (tgt != null) face(f.boss, P(tgt))
+        if (JJ().wait(f, f.boss, c, J0.kind, NAME)) return true
+        if (c.jjk === false) { start0(f, c); return false }        // nothing came out: his own version, from the start
+        return false
+      }
+      return tick0(f, c)
+    }
+  })
+  // the shrine: Jujutsu Craft's own barrier over his own sure hit
+  ;(function () {
+    let a = A.domain, start0 = a.start, tick0 = a.tick
+    a.start = (f, c) => {
+      start0(f, c)
+      c.jj = V.jjkDomain !== false && useJJK() && JJ().cast(f, f.boss, 120, nearest(f, fighters(f)))
+    }
+    a.tick = (f, c) => {
+      // Jujutsu Craft's barrier did not go up: his own drawing (its darkness and floor of blood) carries the domain
+      if (c.jj && c.t === 40 && !JJ().domainUp(f.boss)) { c.jj = false; JJ().stop(f, f.boss); console.warn('[STODD] ' + NAME + ': Jujutsu Craft\'s Malevolent Shrine did not open; drawing his own') }
+      return tick0(f, c)
+    }
+    a.end = f => { if (JJ() != null && f.boss != null) { try { JJ().closeDomain(f, f.boss) } catch (e) { } } }
+  })()
+  function jjkDomainOpen(f) { return useJJK() && f.boss != null && f.cast != null && f.cast.name === 'domain' && f.cast.jj && JJ().domainUp(f.boss) }
+
   // Malevolent Shrine is a Domain Expansion to Conqueror's Haki (25_domain_clash.js), at ryomengyo.domainLevel. A player of a
   // higher level shatters it. One of the same level clashes with him: the domain is suspended (no cuts, he fights on) for the
   // clash; if he wins it reopens for the time it had left, if he loses it is shattered and he staggers.
   function domainShatter(f) {
     if (f.cast != null && f.cast.name === 'domain') endCast(f)
+    if (JJ() != null && f.boss != null) { try { JJ().closeDomain(f, f.boss) } catch (e) { } }
     f.domainHeld = null
     fighters(f).forEach(p => unEffect(p, 'minecraft:darkness'))
     root(f)
@@ -1256,12 +1323,12 @@
       let out = []
       fights.forEach(f => {
         if (f.boss == null || f.state !== 'fight') return
-        let open = f.cast != null && f.cast.name === 'domain' && f.cast.t >= 30
+        let open = (f.cast != null && f.cast.name === 'domain' && f.cast.t >= 30) || jjkDomainOpen(f)
         if (!open && f.domainHeld == null) return
         if (dist3(P(user), P(f.boss)) > range && !inArena(f, user)) return
         out.push({
           e: f.boss, level: Math.round(num(V.domainLevel, 20)), name: 'Malevolent Shrine',
-          active: () => f.boss != null && f.boss.isAlive() && ((f.cast != null && f.cast.name === 'domain' && f.cast.t >= 30) || f.domainHeld != null),
+          active: () => f.boss != null && f.boss.isAlive() && ((f.cast != null && f.cast.name === 'domain' && f.cast.t >= 30) || jjkDomainOpen(f) || f.domainHeld != null),
           cancel: () => domainShatter(f),
           hold: (on, outcome) => domainHold(f, on, outcome)
         })
@@ -1427,6 +1494,7 @@
 
   function endFight(f, why) {
     dropBar(f)
+    if (JJ() != null && f.boss != null) { try { JJ().closeDomain(f, f.boss); if (JJ().casting(f.boss)) JJ().stop(f, f.boss); JJ().clearOwned(f.level, f.boss, RA + 40) } catch (e) { } }
     clearEchoes(f)
     if (MUSIC !== '') inDim(f, 'stopsound @a[x=' + Math.round(f.c.x) + ',y=' + f.floorY + ',z=' + Math.round(f.c.z) + ',distance=..' + (RA + 60) + '] music ' + MUSIC)
     if (why === 'reset' || why === 'broken') {
@@ -1564,7 +1632,7 @@
     stacks.forEach((st, i) => {
       try {
         let ie = new ItemEntity(f.level, q.x, q.y + 1.5, q.z, st)
-        let a = Math.random() * Math.PI * 2, s = 0.15 + Math.random() * 0.25
+        let a = Math.random() * 3.141592653589793 * 2, s = 0.15 + Math.random() * 0.25
         ie.setDeltaMovement(new Vec3(Math.cos(a) * s, 0.55 + Math.random() * 0.3, Math.sin(a) * s))
         try { ie.setUnlimitedLifetime() } catch (e) { try { ie.setExtendedLifetime() } catch (e2) { } }
         try { ie.setGlowingTag(true) } catch (e) { }
@@ -1772,6 +1840,7 @@
       f.empty++
       if (f.empty >= RESET) { endFight(f, 'reset'); return }
     } else f.empty = 0
+    try { jjkTick(f) } catch (e) { oops(f, 'jujutsu', e) }
     // abilities
     if (f.heartAt >= 0) return
     if (f.cast == null) engage(f, live)
@@ -2094,7 +2163,7 @@
       }
       let dx = g.found[0] - q.x, dz = g.found[1] - q.z, d = Math.sqrt(dx * dx + dz * dz)
       if (d < 40) { p.setStatusMessage(Text.darkAqua('Drowned Finger: ').append(Text.red('the shrine is here. Find the altar on the dais.'))); return }
-      let bearing = Math.atan2(-dx, dz) * 180 / Math.PI
+      let bearing = Math.atan2(-dx, dz) * 180 / 3.141592653589793
       let rel = ((bearing - Number(p.getYRot())) % 360 + 360 + 22.5) % 360
       let arrow = ARROWS[Math.floor(rel / 45) % 8]
       p.setStatusMessage(Text.darkAqua('Drowned Finger: ').append(Text.red(arrow + ' ' + Math.round(d) + ' blocks')).append(Text.gray((roadShrines() ? ' to a Drowned Shrine (a Road Poneglyph island)' : ' to a Drowned Shrine (a sunken island)'))))

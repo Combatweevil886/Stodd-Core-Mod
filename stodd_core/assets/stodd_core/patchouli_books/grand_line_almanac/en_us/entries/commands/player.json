@@ -11,7 +11,7 @@
   },
   {
    "type": "patchouli:text",
-   "text": "$(li)$(#1565c0)/stodd route$(): where you are$(li)$(#1565c0)/stodd logpose$(): a new Log Pose$(li)$(#1565c0)/stodd logpose list$()$(li)$(#1565c0)/stodd logpose set <number>$()$(li)$(#1565c0)/stodd logpose next$()$(li)$(#1565c0)/stodd logpose reset$()",
+   "text": "$(li)$(#1565c0)/stodd route$(): where you are, your route$(li)$(#1565c0)/stodd route lead | choose | follow | accept$()$(li)$(#1565c0)/stodd logpose$(): a new Log Pose$(li)$(#1565c0)/stodd logpose list$()$(li)$(#1565c0)/stodd logpose set <number>$()$(li)$(#1565c0)/stodd logpose next$()$(li)$(#1565c0)/stodd logpose reset$()",
    "title": "The route"
   },
   {

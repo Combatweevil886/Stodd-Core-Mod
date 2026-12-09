@@ -67,6 +67,15 @@
     "introTicks": 70,
     "castGap": 34,
     "castGapTwo": 20,
+    // 4.0: in his second phase, from desperateFrom of his health down to desperateTo, his blows grow to x
+    // desperateDamage, his cooldowns and rests shrink to x desperateCooldown and his Gura Gura moves come up to
+    // desperateFruitWeight times as often
+    "desperation": true,
+    "desperateFrom": 0.5,
+    "desperateTo": 0.05,
+    "desperateDamage": 1.5,
+    "desperateCooldown": 0.45,
+    "desperateFruitWeight": 3,
     "resetTicks": 6000,
     "cooldownTicks": 6000,
     "slowFallTicks": 120,

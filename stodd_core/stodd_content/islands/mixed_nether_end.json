@@ -1,0 +1,72 @@
+// Riftwar Isle (STODD Core 4.0): a mixed isle, only in the last quarter of the Grand Line (minDistance). The Nether and the End fight over one island: crimson and warped forests, soul sand and basalt against the End's
+// midlands, poise forest and chorus highlands - Bastions, Better Nether's ruins and End cities side by side. Its name is
+// in both their colours.
+// "colors": the name's first word in the first colour, the rest in the second. "bossShare": 70% of them have a
+// roaming boss (bosses.roamShare for other islands). Each biome keeps its own ground (the Nether's lava, the Aether's grass).
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "mixed_nether_end",
+  "order": 430,
+  "kind": "plain",
+  "name": "Riftwar Isle",
+  "color": "red",
+  "colors": [
+    "red",
+    "dark_purple"
+  ],
+  "share": 0.06,
+  "minDistance": 75000,
+  "bossShare": 0.7,
+  "requiresMod": null,
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "ground",
+  "names": [
+    "Brimstone Void",
+    "Cinder Chorus",
+    "Inferno Starfall",
+    "Ashen Purpur",
+    "Magma Endhold",
+    "Hellfire Shulk"
+  ],
+  "waystone": "waystones:blackstone_waystone",
+  "locate": [
+    "riftwar",
+    "nether_end"
+  ],
+  "climate": {
+    "temperature": "hot",
+    "humidity": "arid"
+  },
+  "biomes": [
+    {
+      "id": "minecraft:crimson_forest",
+      "weight": 2
+    },
+    {
+      "id": "minecraft:warped_forest",
+      "weight": 2
+    },
+    "minecraft:soul_sand_valley",
+    "minecraft:nether_wastes",
+    "minecraft:basalt_deltas",
+    "betternether:nether_jungle",
+    "betternether:gloomwood",
+    {
+      "id": "endergetic:poise_forest",
+      "weight": 2
+    },
+    {
+      "id": "minecraft:end_midlands",
+      "weight": 2
+    },
+    "minecraft:end_barrens",
+    {
+      "id": "stodd:chorus_highlands",
+      "weight": 2
+    }
+  ]
+}

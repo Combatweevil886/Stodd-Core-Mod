@@ -22,7 +22,10 @@ config/stodd/content/
 * **A new `id` = a new island type or boss.**
 * Objects merge, everything else replaces: `"names": [...]` replaces the whole list. Put `+` after a name to add to a list
   instead: `"names+": ["Inferno"]`, `"biomes+": ["biomesoplenty:volcanic_plains"]`.
-* `"enabled": false` switches a type or boss off.
+* `"enabled": false` switches a type or boss off. (4.0.2) Every island type also has a switch in `config/stodd/world.toml`,
+  `[islandToggles]` (`nether = false`; or `/stodd config set islandToggles.nether false`, or the Config screen): false is the
+  same as `"enabled": false` here, true leaves it to this file. Restart the server after a change; only land generated
+  afterwards changes. If every ordinary type is switched off, Wild stays on.
 * Comments (`//`, `/* */`, `#`) and trailing commas are allowed. Fields starting with `_` are ignored (use them for notes).
 * Mistakes are listed in the log (`[STODD Core] content error/warning`), by `/stodd content check`, and to operators when
   they join. A misspelt field is ignored and named ("did you mean ...").
@@ -63,7 +66,7 @@ is left out (with a warning), and a `"kind"` makes it a type of your own again.
 | `id` | the type's id (lower-case, `_`) | `"jungle"` |
 | `order` | the order of the types (built-in: 30 ... 310). **Keep it for a type that is in use**: a new type is added after the others, so existing islands keep theirs | `140` |
 | `kind` | `plain` (natural terrain: a climate or a biome list, below), `dressed` (biome, ground paint, landmarks), `city` (a city of 48 x 48 blocks), `sky`, `deep` | `"plain"` |
-| `enabled` | `false` = never used | `true` |
+| `enabled` | `false` = never used (or `[islandToggles]` in world.toml, 4.0.2) | `true` |
 | `name`, `color` | its name ("Now entering ... (Jungle Isle)") and the colour of the name (a chat colour) | `"Jungle Isle"`, `"dark_green"` |
 | `share` | special type: this share of ALL islands, 0-1 (0.04 = one in 25). The special shares together are capped at 95%. City kinds are also scaled by `city.rarity`, dressed ones by `makeover.rarity` (world.toml) | `0.04` |
 | `weight` | ordinary type: its weight among the ordinary types | `8` |
@@ -71,6 +74,7 @@ is left out (with a warning), and a `"kind"` makes it a type of your own again.
 | `requiresMod` | only when a mod whose name or id matches this is installed (`null` = always) | `"/^malum/i"` |
 | `mobs.namespaces` | mobs of these mods only spawn on islands of this type | `["malum"]` |
 | `mobs.alsoFrom` | mobs of these other types may spawn here too | `["cyberpunk"]` |
+| `fauna` | (4.0.3) creatures kept round a player on one of its islands, for creatures that would not come on their own (the six Alex's Caves isles have one: the caves' creatures mostly spawn only as a cave is made or in the dark). Every `dimensions.isleFaunaEvery` ticks (world.toml, default 200), with fewer than `cap` of them within `dimensions.isleFaunaRadius` blocks (48), one group is brought in a little way off, on the island's own ground or in its water, never on another island. Per creature: `weight`, `group` (how many at once), `"in": "water"` (in the island's water or the sea round it; default `"land"`), `max` (most of it in the area), `night` (only at night or in the dark). A creature whose mod is not installed is left out; hostile ones never come on Peaceful. `dimensions.isleFauna = false` switches it off | `{ "cap": 8, "mobs": [ { "id": "alexscaves:raycat", "weight": 4, "group": [1, 2] }, { "id": "alexscaves:radgill", "weight": 3, "group": [2, 4], "in": "water" } ] }` |
 | `elevation` | **raising / lowering**: `"any"` = lifted or sunk like any island (the usual shares in `sky.json` / `deep.json`); `"ground"` = never; or `{ "sky": 0-1, "sunken": 0-1 }` = this share of its islands (a lifted or sunk island becomes a sky / sunken island, with their dressing) | `"ground"` |
 | `names` | the second word of its island names (the first is made up from `islandSyllables`) | `["Canopy", "Vine"]` |
 | `waystone` | the waystone block at its centre (a `waystones:*` feature) | `"waystones:blackstone_waystone"` |
@@ -82,7 +86,7 @@ is left out (with a warning), and a `"kind"` makes it a type of your own again.
 | field | what it does |
 |---|---|
 | `climate` | the island's **temperature** and **humidity** everywhere on it, so the overworld fills it with the biomes of that climate (vanilla's and every TerraBlender biome mod's: Biomes O' Plenty, Biomes We've Gone, Nature's Spirit ...). A band - temperature `frozen`, `cold`, `temperate`, `warm`, `hot`; humidity `arid`, `dry`, `neutral`, `humid`, `wet` - or two as a range (`["arid", "wet"]`), or numbers `[-0.2, 0.1]` (-1 to 1). Left out: the climate the route gives that sea |
-| `ground` | (3.14) the blocks the island is made of, for biomes of another dimension: vanilla block -> that dimension's block, `{ "minecraft:grass_block": "aether:aether_grass_block[double_drops=true]", "minecraft:stone": "aether:holystone" }`, plus `"depth"` (how far down from the top, default 72) and `"biomes"`: a biome id -> its own map over the type's. The overworld's surface rule can only name vanilla blocks, so the island is made of grass, dirt and stone and these are swapped in as it is made, before its ores, plants and trees (`stodd_core:island_ground`). A block of a mod that is not installed is left as the vanilla one |
+| `ground` | (3.14) the blocks the island is made of, for biomes of another dimension: vanilla block -> that dimension's block, `{ "minecraft:grass_block": "aether:aether_grass_block[double_drops=true]", "minecraft:stone": "aether:holystone" }`, plus `"depth"` (how far down from the top, default 72) and `"biomes"`: a biome id -> its own map over the type's. The overworld's surface rule can only name vanilla blocks, so the island is made of grass, dirt and stone and these are swapped in as it is made, before its ores, plants and trees (`stodd_core:island_ground`). A block of a mod that is not installed is left as the vanilla one. (4.0.2) The Nether and Ender isles have one too, as a safety net: their netherrack, nylium and end stone come from the surface rule (with TerraBlender as well since 4.0.2), and any grass, dirt or snow still left on them becomes the Nether's or the End's. A ground goes with the biome, even with its own type switched off: a mixed isle's Nether and End biomes get the Nether's and the End's |
 | `biomes` | OR a list of biome ids - any biome, the Nether's and the End's too - that the island is made of, in patches of about 144 blocks: `["minecraft:crimson_forest", { "id": "betternether:nether_jungle", "weight": 3 }]`. A biome that is not installed is left out. The sea round the island (and under a floating one) keeps its own biomes. With a list, `climate` is only what the island has in a world made before 3.12 |
 
 | id | name | climate / biomes | weight / share | elevation |
@@ -242,11 +246,16 @@ Their `tuning` (every knob, with its default, in the built-in files):
 * `drunken_captain`: `lastCallAt` (Last Call: his Conqueror's Haki and the red eye), `observation` / `observationLastCall`
   (the chance he sways out of a blow), `drunkDodge` / `drunkDamage` / `maxDrunk` (what each drink you give him in the fight
   does), `riposte`, `swigAt` / `swigHeal` / `swigBreak` (his flask), `boozeItems` (item ids) and `boozeWords` (a word in an
-  item id that makes it booze), `sleeper` (he snores in his chair until woken), `cooldownTicks`, `leaveAfterTicks`.
+  item id that makes it booze), `sleeper` (he snores in his chair until woken), `cooldownTicks`, `leaveAfterTicks`,
+  `intro` (3.14.4: his entrance - the rum, the hiccup, the roar and title card, the leap onto the deck; `false` wakes him
+  straight into the fight).
 * `ruined_sorcerer`: `venomDemonAt`, `brideTicks` / `brideCooldown` / `brideDamageTaken` (the Bride), `copyCap` /
   `copyPartial` (Copy), `armamentEvery` / `armamentTicks` / `armamentGuard` / `armamentDamage` (his Haki in bursts),
   `rct` / `rctAt` (reverse cursed technique), `speechCost`, `minions`, `wards` (false: the ring alone opens the coffin),
-  `wardWave`, `wardResetTicks`, `ringItem`, `cooldownTicks`, `leaveAfterTicks`.
+  `wardWave`, `wardResetTicks`, `ringItem`, `cooldownTicks`, `leaveAfterTicks`, `intro` (3.14.4: his entrance - soul fire
+  from the wards, the coffin bursting under lightning, his rise and title card; `false` skips it).
+* Both also take `music` (top level, as Vihitor's): the sound played on the music channel for the fight
+  (`minecraft:music.dragon` for the captain, `minecraft:music.nether.soul_sand_valley` for the sorcerer; `""` for none).
 
 ### `kind: "custom"`
 
@@ -327,7 +336,8 @@ changed was moved into this folder on the first start (files that say "Moved her
 * **A boss of another mod roaming the route**: `bosses/my_boss.json` = `{ "kind": "mod", "entity": "somemod:big_bad", "title": "Big Bad's Bane",
   "spawn": { "levels": [8, 14], "prefers": ["nether"] } }`, `/reload`.
 * **Meet a roaming boss later (or earlier)**: `bosses/naga.json` = `{ "id": "twilightforest:naga", "spawn": { "levels": [5, 10] } }`.
-* **Fewer (or none) of an island type**: `islands/desert.json` = `{ "weight": 1 }` (or `{ "enabled": false }`). Best in a new world.
+* **Fewer (or none) of an island type**: `islands/desert.json` = `{ "weight": 1 }` (or `{ "enabled": false }`, or `desert = false` in
+  `[islandToggles]` of world.toml). Best in a new world.
 * **More Nether islands, nearer the start**: `islands/nether.json` = `{ "share": 0.1, "minDistance": 1500 }`.
 * **A floating Nether Isle now and then**: `islands/nether.json` = `{ "elevation": { "sky": 0.3 } }`.
 * **Ryujin's title or bounty**: `bosses/ryujin.json` = `{ "id": "stodd:ryujin", "title": "...", "bounty": 5000000000 }`; his fight itself is set in

@@ -12,15 +12,64 @@
 
   // Only themes whose mod is installed are used (06_discover.js); 'wild' is always on.
   let THEMES = S.activeThemes || C.islandThemes
-  // namespace -> theme id: the theme's own namespaces plus the ids of the mods that matched it
+  // namespace -> the theme ids whose islands its mobs may spawn on: each theme's own namespaces plus the ids of the mods
+  // that matched it. 4.0.3: a LIST. One mod can belong to several types (Alex's Caves to all six of its isles, the
+  // Twilight Forest to the Twilight, Twilight Wilds and two mixed isles, Aether Redux to the Aether and Blighted isles);
+  // before, the last type read took the mod alone, and its mobs were turned away from the others (Alex's Caves' from
+  // every isle but the Candy Isle, the Twilight Forest's from the Twilight isles themselves).
   let NS_THEME = {}
+  function claim(n, id) {
+    let l = NS_THEME[n] || (NS_THEME[n] = [])
+    if (l.indexOf(id) < 0) l.push(id)
+  }
   THEMES.forEach(t => {
-    t.namespaces.forEach(n => { NS_THEME[n] = t.id })
-    ;(S.themeMods && S.themeMods[t.id] || []).forEach(n => { NS_THEME[n] = t.id })
+    t.namespaces.forEach(n => claim(n, t.id))
+    ;(S.themeMods && S.themeMods[t.id] || []).forEach(n => claim(n, t.id))
   })
   let THEME = {}
   THEMES.forEach(t => { THEME[t.id] = t })
-  S.themeOfNamespace = function (ns) { return NS_THEME[ns] || null }
+  S.themeOfNamespace = function (ns) { let l = NS_THEME[ns]; return l == null ? null : l[0] }
+  S.themesOfNamespace = function (ns) { return (NS_THEME[ns] || []).slice() }
+  // 4.0.3: the biomes of the types with a biome list (the dimension isles): a mod's mobs are at home in its own biomes
+  // wherever they are (Alex's Caves' own caves under an ordinary island)
+  let TYPE_BIOMES = {}
+  THEMES.forEach(t => {
+    let d = C.islandTypes && C.islandTypes[t.id]
+    let l = d && d.biomes
+    if (l == null || typeof l.forEach !== 'function') return
+    let set = {}
+    l.forEach(b => { let id = typeof b === 'string' ? b : (b && b.id); if (id) set[String(id)] = 1 })
+    TYPE_BIOMES[t.id] = set
+  })
+  let BlockPosJ = null
+  try { BlockPosJ = Java.loadClass('net.minecraft.core.BlockPos') } catch (e) { }
+  function inOwnBiome(level, x, y, z, needs) {
+    if (BlockPosJ == null) return false
+    let any = false
+    for (let i = 0; i < needs.length; i++) if (TYPE_BIOMES[needs[i]]) { any = true; break }
+    if (!any) return false
+    let id = null
+    try { id = String(level.getBiome(new BlockPosJ(Math.floor(x), Math.floor(y == null ? 64 : y), Math.floor(z))).unwrapKey().get().location()) } catch (e) { return false }
+    for (let i = 0; i < needs.length; i++) { let s = TYPE_BIOMES[needs[i]]; if (s && s[id]) return true }
+    return false
+  }
+
+  // 3.14.2: the type of the dimension isle at (x, z) - an island type with a "biomes" list (the Nether, Ender, Twilight,
+  // Twilight Wilds, Aether, Blighted and Distortion isles) - exactly as the world generator gave it its biomes
+  // (IslandBiomes.typeAt, what the island biome layer asks), floating or not; null anywhere else, or without the Java side.
+  // Floating islands are otherwise only 'Sky' to the scripts, so the Aether and Blighted isles (always floating) were
+  // never treated as what they are.
+  let IslandBiomesJ = null, WorldsJ = null
+  try { IslandBiomesJ = Java.loadClass('stodd.core.gen.IslandBiomes'); WorldsJ = Java.loadClass('stodd.core.mc.Worlds') } catch (e) { }
+  S.dimIsleAt = function (level, x, z) {
+    if (IslandBiomesJ == null || WorldsJ == null || level == null) return null
+    try {
+      if (String(level.dimension).indexOf('minecraft:overworld') < 0 || IslandBiomesJ.lists().isEmpty()) return null
+      let T = WorldsJ.of(level)
+      let t = T == null || T.skyField == null ? null : IslandBiomesJ.typeAt(T.skyField, Math.floor(x), Math.floor(z))
+      return t == null ? null : String(t)
+    } catch (e) { return null }
+  }
 
   let ListTag = Java.loadClass('net.minecraft.nbt.ListTag')
   let StringTag = Java.loadClass('net.minecraft.nbt.StringTag')
@@ -311,7 +360,7 @@
       let found = false
       for (let d = 16; d <= 48 && !found; d += 16) {
         for (let a = 0; a < 8 && !found; a++) {
-          let px = Math.round(x + d * Math.cos(a * Math.PI / 4)), pz = Math.round(z + d * Math.sin(a * Math.PI / 4))
+          let px = Math.round(x + d * Math.cos(a * 3.141592653589793 / 4)), pz = Math.round(z + d * Math.sin(a * 3.141592653589793 / 4))
           if (probe(px, pz) > 0) { cx = px; cz = pz; found = true }
         }
       }
@@ -405,7 +454,12 @@
     if (e.info != null) return e.info
     let r = regFor(level)
     let hn = hash3(e.x + 5, e.z - 9, r.seed ^ 0x1f3d5b79)
-    e.info = { theme: SKY_THEME, ocean: false, label: islandName(SKY_THEME, hn) + ' (' + SKY_THEME.name + ')', peakX: e.x, peakZ: e.z, key: e.key, sky: true, rad: e.rad }
+    // 3.14.2: a floating dimension isle (the Aether, Blighted and Ender isles always float) says what it is; its name stays
+    // the one the Log Pose gives it. `isle` is its type (theme stays Sky, so nothing else about sky islands changes).
+    let dim = S.dimIsleAt(level, e.x, e.z)
+    let isle = dim != null ? (THEME[dim] || null) : null
+    e.info = { theme: SKY_THEME, isle: isle, ocean: false, label: islandName(SKY_THEME, hn) + ' (' + (isle != null ? isle.name + ', floating' : SKY_THEME.name) + ')',
+      peakX: e.x, peakZ: e.z, key: e.key, sky: true, rad: e.rad }
     return e.info
   }
   // The sky island over (x, z) for a player / mob at height y, or null. Scans the 512-block cell the first time.
@@ -497,16 +551,69 @@
     return { list: out, complete: todo.length <= n }
   }
 
+  // true when an island of type `t` takes the mobs of one of the types in `needs`: its own, or one it hosts (the city
+  // hosts Night City's)
+  function takes(t, needs) {
+    if (t == null) return false
+    for (let i = 0; i < needs.length; i++) {
+      if (t.id === needs[i]) return true
+      if (t.hosts && t.hosts.indexOf(needs[i]) >= 0) return true
+    }
+    return false
+  }
   S.allowedAt = function (level, x, z, ns, y) {
-    let need = NS_THEME[ns]
-    if (need == null) return true
+    let needs = NS_THEME[ns]
+    if (needs == null || needs.length === 0) return true
+    // 3.14.2: on a dimension isle its own creatures are at home, floating or not (the Aether's and Aether Redux's on the
+    // Aether and Blighted isles, which always float: before, 'nothing themed on a sky island' turned every one of them
+    // away); anything else themed stays off it, as on any island
+    let dim = S.dimIsleAt(level, x, z)
+    if (dim != null) return takes(THEME[dim] || { id: dim }, needs) || inOwnBiome(level, x, y, z, needs)
     // nothing themed spawns on a sky island
     if (y != null && y >= SKY_MIN_Y && S.skyIslandHere(level, Math.floor(x), y, Math.floor(z)) != null) return false
     let isl = S.islandAt(level, Math.floor(x), Math.floor(z))
     if (isl == null) return true
-    if (isl.theme.id === need) return true
-    // a theme may host another theme's mobs (the city hosts Night City's)
-    return !!(isl.theme.hosts && isl.theme.hosts.indexOf(need) >= 0)
+    return takes(isl.theme, needs) || inOwnBiome(level, x, y, z, needs)
+  }
+
+  // 4.0: "Now entering <name>" as a JSON text; a mixed isle (its type has "colors": [first, second]) has its name's first
+  // word in the first dimension's colour and the rest in the second's
+  S.enteringJson = function (isl) {
+    let th = isl.isle || isl.theme || {}
+    let label = String(isl.label || '').replace(/["\\]/g, '')
+    let cs = th.colors
+    if (cs != null && cs.length >= 2) {
+      let sp = label.indexOf(' ')
+      if (sp > 0) return '[{"text":"Now entering ","color":"gray"},{"text":"' + label.substring(0, sp) + '","color":"' + cs[0] + '"},{"text":"' + label.substring(sp) + '","color":"' + cs[1] + '"}]'
+    }
+    return '{"text":"Now entering ' + label + '","color":"' + (th.color || 'white') + '"}'
+  }
+
+  // 4.0: fewer natural spawns on the dimension isles (dimensions.isleSpawnShare, by type: the End's packs of endermen
+  // were a crowd on a small island), and no more than dimensions.isleMonsterCap monsters near a new one. True = cancel.
+  let MonsterJ = null, AABBJ = null
+  try { MonsterJ = Java.loadClass('net.minecraft.world.entity.monster.Monster'); AABBJ = Java.loadClass('net.minecraft.world.phys.AABB') } catch (e) { }
+  S.thinIsleSpawn = function (event, entity) {
+    let D = (S.cfg && S.cfg.dimensions) || {}
+    let share = D.isleSpawnShare || {}, cap = D.isleMonsterCap || 0
+    let level = null
+    try { level = event.getLevel().getLevel() } catch (e) { return false }
+    let x = event.getX(), y = event.getY(), z = event.getZ()
+    let dim = S.dimIsleAt(level, x, z)
+    if (dim == null) return false
+    let keep = share[dim]
+    if (typeof keep === 'number' && keep < 1 && Math.random() >= keep) return true
+    if (cap > 0 && MonsterJ != null && AABBJ != null) {
+      let mon = false
+      try { mon = entity instanceof MonsterJ } catch (e) { }
+      if (mon) {
+        try {
+          let n = level.getEntitiesOfClass(MonsterJ, new AABBJ(x - 24, y - 16, z - 24, x + 24, y + 16, z + 24)).size()
+          if (n >= cap) return true
+        } catch (e) { }
+      }
+    }
+    return false
   }
 
   // Natural / structure / spawner spawns (forwarded MobSpawnEvent.FinalizeSpawn)
@@ -516,6 +623,7 @@
     let entity = event.getEntity()
     if (type === 'SPAWNER') entity.getPersistentData().putBoolean('stodd_spawner', true)
     if (!GATED[type]) { entity.getPersistentData().putBoolean('stodd_ok', true); return }
+    if ((type === 'NATURAL' || type === 'CHUNK_GENERATION') && S.thinIsleSpawn(event, entity)) { event.setSpawnCancelled(true); return }
     let ns = S.ns(S.typeId(entity))
     if (NS_THEME[ns] == null) return
     let level = event.getLevel().getLevel()
@@ -560,7 +668,7 @@
     if (lastIsland.get(id) === key) return
     lastIsland.set(id, key)
     if (isl == null || isl.ocean) return
-    S.run(p.server, 'title ' + p.username + ' actionbar {"text":"Now entering ' + isl.label.replace(/"/g, '') + '","color":"' + isl.theme.color + '"}')
+    S.run(p.server, 'title ' + p.username + ' actionbar ' + S.enteringJson(isl))
   })
 
   // ---------------------------------------------------------------- the Java side

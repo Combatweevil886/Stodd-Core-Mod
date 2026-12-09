@@ -75,6 +75,14 @@ public final class IslandBiomeSource extends BiomeSource {
         .<BiomeSource>xmap(b -> b, s -> s instanceof IslandBiomeSource ? ((IslandBiomeSource) s).base : s).codec();
     static volatile boolean registered;
     private static volatile boolean warned;
+    /** 3.14.2: what install() did, in words, for /stodd test isle (the same as the log lines) */
+    private static volatile String status = "not installed: no world has been started since the game loaded";
+
+    /** 3.14.2: what the island biome layer did when this world started (on, with which types; or why it is off) */
+    public static String status() { return registered ? status : "off: the biome source was never registered (see the log for [STODD Core] island biomes)"; }
+
+    /** 3.14.2: whether a biome source is this one (the overworld's, when the layer is on) */
+    public static boolean isIslandSource(Object source) { return source instanceof IslandBiomeSource; }
 
     final BiomeSource base;
     final long seed;
@@ -175,9 +183,16 @@ public final class IslandBiomeSource extends BiomeSource {
     }
 
     static void onServerAboutToStart(ServerAboutToStartEvent event) {
+        // 4.0.3: this world's route style (woven in a new world, straight in an older one), before any route is made
+        try {
+            RouteStyle.decide(event.getServer());
+        } catch (Throwable t) {
+            System.err.println("[STODD Core] routes: style not decided (" + t + ")");
+        }
         try {
             install(event.getServer());
         } catch (Throwable t) {
+            status = "off: not installed (" + t + ")";
             System.err.println("[STODD Core] island biomes: not installed (" + t + "); the Nether and End islands keep their climates");
         }
         // whatever happened above: STODD's cell structures stay in this overworld (OverworldOnly, Patch396)
@@ -198,7 +213,8 @@ public final class IslandBiomeSource extends BiomeSource {
     @SuppressWarnings({"unchecked", "rawtypes"})
     static void install(MinecraftServer server) throws Exception {
         Map<String, List<String>> wanted = IslandBiomes.lists();
-        if (!registered || wanted.isEmpty()) return;
+        if (!registered) { status = "off: the biome source was never registered"; return; }
+        if (wanted.isEmpty()) { status = "off: no island type has a biomes list"; return; }
         RegistryAccess ra = server.m_206579_();
         long seed = server.m_129910_().m_246337_().m_245499_();
         Registry<LevelStem> stems = ra.m_175515_(Registries.f_256862_);
@@ -206,10 +222,10 @@ public final class IslandBiomeSource extends BiomeSource {
         ResourceKey stemKey = null;
         for (Map.Entry<ResourceKey<LevelStem>, LevelStem> e : stems.m_6579_())
             if (String.valueOf(e.getKey().m_135782_()).equals("minecraft:overworld")) { stem = e.getValue(); stemKey = e.getKey(); }
-        if (stem == null) return;
+        if (stem == null) { status = "off: this world has no overworld"; return; }
         ChunkGenerator gen = stem.f_63976_();
         BiomeSource base = gen.m_62218_();
-        if (base instanceof IslandBiomeSource) return;
+        if (base instanceof IslandBiomeSource) { status = "on (already in place)"; return; }
         // 1. TerraBlender first (it only knows multi-noise sources; once is enough - it ignores a second call)
         try {
             Class<?> lu = Class.forName("terrablender.util.LevelUtils");
@@ -300,7 +316,7 @@ public final class IslandBiomeSource extends BiomeSource {
             }
             if (!ok.isEmpty()) lists.put(e.getKey(), ok.toArray(new Holder[0]));
         }
-        if (lists.isEmpty()) { System.err.println("[STODD Core] island biomes: none of their biomes are left; nothing changes"); return; }
+        if (lists.isEmpty()) { status = "off: none of the listed biomes are in this pack" + (missing.isEmpty() ? "" : " (missing: " + missing + ")"); System.err.println("[STODD Core] island biomes: none of their biomes are left; nothing changes"); return; }
         IslandBiomeSource ours = new IslandBiomeSource(base, seed, Collections.unmodifiableMap(lists), Collections.unmodifiableList(extra));
         final List<?> done = steps;
         Object oldSteps = fSteps.get(gen);
@@ -318,6 +334,23 @@ public final class IslandBiomeSource extends BiomeSource {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Holder<Biome>[]> e : lists.entrySet()) sb.append(sb.length() == 0 ? "" : ", ").append(e.getKey()).append(" ").append(e.getValue().length);
         System.out.println("[STODD Core] island biomes: on (" + sb + " biomes; " + extra.size() + " brought into the overworld)");
+        StringBuilder st = new StringBuilder("on: ").append(sb).append(" biomes; ").append(extra.size()).append(" brought into the overworld");
+        if (newGetter) st.append("; ").append(sortedSettings.size()).append(" had their features put in the overworld's order");
+        List<String> off = new ArrayList<>();
+        for (String type : wanted.keySet()) if (!lists.containsKey(type)) off.add(type);
+        if (!off.isEmpty()) st.append("; types with none of their biomes: ").append(off);
+        if (!dropped.isEmpty()) st.append("; left out over feature order: ").append(dropped);
+        if (!missing.isEmpty()) st.append("; not in this pack: ").append(missing);
+        // 4.0.2: TerraBlender would put the vanilla overworld's grass and dirt on these biomes (IslandBiomeSurface)
+        List<ResourceKey<Biome>> keys = new ArrayList<>();
+        for (Holder<Biome>[] hs : lists.values()) for (Holder<Biome> h : hs) {
+            try {
+                Optional<ResourceKey<Biome>> k = h.m_203543_();
+                if (k.isPresent() && !keys.contains(k.get())) keys.add(k.get());
+            } catch (Throwable t) { }
+        }
+        st.append("; ground rules: ").append(IslandBiomeSurface.install(gen, keys));
+        status = st.toString();
     }
 
     static String ns(String id) { int i = id.indexOf(':'); return i < 0 ? id : id.substring(0, i); }

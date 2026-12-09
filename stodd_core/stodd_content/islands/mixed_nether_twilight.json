@@ -1,0 +1,59 @@
+// Emberdusk Isle (STODD Core 4.0): a mixed isle, only in the last quarter of the Grand Line (minDistance). The Nether and the Twilight Forest fight over one island: crimson and warped forests and soul sand against the
+// Twilight's dark forest and its burning swamp. Its name is in both their colours.
+// "colors": the name's first word in the first colour, the rest in the second. "bossShare": 70% of them have a
+// roaming boss (bosses.roamShare for other islands). Each biome keeps its own ground (the Nether's lava, the Aether's grass).
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
+{
+  "id": "mixed_nether_twilight",
+  "order": 450,
+  "kind": "plain",
+  "name": "Emberdusk Isle",
+  "color": "red",
+  "colors": [
+    "red",
+    "dark_green"
+  ],
+  "share": 0.06,
+  "minDistance": 75000,
+  "bossShare": 0.7,
+  "requiresMod": "/^twilightforest$/i",
+  "mobs": {
+    "namespaces": []
+  },
+  "elevation": "ground",
+  "names": [
+    "Ember Thornwild",
+    "Cinder Darkwood",
+    "Crimson Fenmire",
+    "Ash Highmoor",
+    "Soul Glade",
+    "Blaze Rimeglade"
+  ],
+  "waystone": "waystones:blackstone_waystone",
+  "locate": [
+    "emberdusk",
+    "nether_twilight"
+  ],
+  "climate": {
+    "temperature": "warm",
+    "humidity": "wet"
+  },
+  "biomes": [
+    {
+      "id": "minecraft:crimson_forest",
+      "weight": 2
+    },
+    "minecraft:soul_sand_valley",
+    "minecraft:warped_forest",
+    "betternether:old_fungiwoods",
+    {
+      "id": "twilightforest:dark_forest",
+      "weight": 2
+    },
+    "twilightforest:swamp",
+    "twilightforest:fire_swamp",
+    "twilightforest:dense_forest"
+  ]
+}

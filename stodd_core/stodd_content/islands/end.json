@@ -2,6 +2,10 @@
 // the End midlands and barrens - on end stone, with endermen, chorus and End cities. Always lifted into the sky
 // (when the island is big and far enough out); the sea under it is never frozen.
 // "biomes": any biome ids (missing ones are left out); "climate" is what the island has if the biome layer is off.
+// "ground" (4.0.2): a safety net. Its end stone comes from the overworld's surface rule (since 4.0.2 also with
+// TerraBlender, which put the vanilla overworld's grass and dirt on the End's own biomes); anything of the overworld's
+// that is still left on the island as it is made becomes end stone, before plants and structures. The ground goes with
+// the biome, so the Riftwar Isle's End biomes get it too.
 //
 // Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
 // change) in config/stodd/content/islands/. Field reference: config/stodd/content/README.md
@@ -25,5 +29,28 @@
     "minecraft:end_midlands",
     "minecraft:end_barrens",
     {"id": "stodd:chorus_highlands", "weight": 2}
-  ]
+  ],
+  "ground": {
+    "depth": 72,
+    "minecraft:grass_block": "minecraft:end_stone",
+    "minecraft:dirt": "minecraft:end_stone",
+    "minecraft:coarse_dirt": "minecraft:end_stone",
+    "minecraft:podzol": "minecraft:end_stone",
+    "minecraft:rooted_dirt": "minecraft:end_stone",
+    "minecraft:mud": "minecraft:end_stone",
+    "minecraft:mycelium": "minecraft:end_stone",
+    "minecraft:moss_block": "minecraft:end_stone",
+    "minecraft:snow_block": "minecraft:end_stone",
+    "minecraft:powder_snow": "minecraft:end_stone",
+    "minecraft:sand": "minecraft:end_stone",
+    "minecraft:red_sand": "minecraft:end_stone",
+    "minecraft:gravel": "minecraft:end_stone",
+    "minecraft:clay": "minecraft:end_stone",
+    "minecraft:stone": "minecraft:end_stone",
+    "minecraft:deepslate": "minecraft:end_stone",
+    "minecraft:tuff": "minecraft:end_stone",
+    "minecraft:calcite": "minecraft:end_stone",
+    "minecraft:sandstone": "minecraft:end_stone",
+    "minecraft:terracotta": "minecraft:end_stone"
+  }
 }

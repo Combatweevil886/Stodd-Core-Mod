@@ -26,3 +26,7 @@ net/minecraft/core/HolderSet.m_203614_()Ljava/util/stream/Stream;   # bclib.jar 
 net/minecraft/core/HolderSet.m_205800_(Ljava/util/List;)Lnet/minecraft/core/HolderSet$Direct;   # bclib.jar org/betterx/bclib/api/v2/levelgen/biomes/BiomeAPI.class
 net/minecraft/resources/ResourceLocation.<init>(Ljava/lang/String;)V   # twilightforest-1.20.1-4.3.2508-universal.jar twilightforest/TFTickHandler.class
 net/minecraft/world/level/levelgen/feature/configurations/NoneFeatureConfiguration.f_67815_Lcom/mojang/serialization/Codec;   # redux.jar net/zepalesque/redux/world/feature/ReduxFeatures.class
+# 4.0.2 (IslandBiomeSurface): the SurfaceRules builders, as TerraBlender 3.0.1.10 calls them
+net/minecraft/world/level/levelgen/SurfaceRules.m_189394_(Lnet/minecraft/world/level/levelgen/SurfaceRules$ConditionSource;Lnet/minecraft/world/level/levelgen/SurfaceRules$RuleSource;)Lnet/minecraft/world/level/levelgen/SurfaceRules$RuleSource;   # tb.jar terrablender/worldgen/TBSurfaceRuleData.class
+net/minecraft/world/level/levelgen/SurfaceRules.m_198272_([Lnet/minecraft/world/level/levelgen/SurfaceRules$RuleSource;)Lnet/minecraft/world/level/levelgen/SurfaceRules$RuleSource;   # tb.jar terrablender/worldgen/TBSurfaceRuleData.class
+net/minecraft/world/level/levelgen/SurfaceRules.m_189416_([Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/world/level/levelgen/SurfaceRules$ConditionSource;   # tb.jar terrablender/worldgen/TBSurfaceRuleData.class

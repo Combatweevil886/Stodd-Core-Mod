@@ -20,7 +20,8 @@
     calmBeltDamage: 0,          // damage per second inside the Calm Belt (0 = warnings only)
     village: true,              // place a village on the start island
     villageDistance: 100,       // how far from the island's centre
-    villageType: 'auto'         // auto = by biome; or plains / desert / savanna / snowy / taiga
+    villageType: 'auto',        // auto = by biome; or plains / desert / savanna / snowy / taiga
+    villagePaths: true          // 4.0.4: put the village's streets back on the ground once it is placed (82_village_paths.js)
   }, S.cfg.routeWorld || {})
   let CompoundTag = S.J.CompoundTag
   let BlockPos = Java.loadClass('net.minecraft.core.BlockPos')
@@ -119,24 +120,37 @@
     if (/taiga|grove|pine/.test(id)) return 'taiga'
     return 'plains'
   }
+  // 4.0.4: /place structure fails unless every chunk the village reaches is loaded (its pieces lie within 80 blocks of its
+  // centre); before, only 40 blocks round the spot were checked, and a failed command still counted as placed. A spot
+  // whose chunks are not loaded yet is waited for, not counted as a try. Once placed, its streets are put back on the
+  // ground (82_village_paths.js: /place lays them on the island's grass and flowers).
+  let VILLAGE_REACH = 96
   function placeVillage(server, level, r) {
     let st = store(server)
     if (st.getBoolean('village') || st.getInt('villageTries') >= 6) return
     let c = RB.centreOf(level, r.start)
     let d = Math.max(60, Math.min(Number(r.start.r) * 0.55, RW.villageDistance))
     let spots = RB.ringSpots(c.x, c.z, Math.round(d), Math.round(d) + 8, st.getInt('villageTries') * 3 + 1)
-    for (let i = 0; i < spots.length; i++) {
+    let looked = false, failed = 0
+    for (let i = 0; i < spots.length && failed < 3; i++) {
       let s = spots[i]
-      if (!RB.chunksLoaded(level, s.x - 40, s.z - 40, s.x + 40, s.z + 40)) continue
+      if (!RB.chunksLoaded(level, s.x - VILLAGE_REACH, s.z - VILLAGE_REACH, s.x + VILLAGE_REACH, s.z + VILLAGE_REACH)) continue
+      looked = true
       let g = RB.groundOf(level, s.x - 12, s.z - 12, s.x + 12, s.z + 12, 6, null)
       if (!g.ok || g.slope > 8) continue
       let type = villageType(level, s.x, g.base, s.z)
-      S.run(server, 'execute in minecraft:overworld run place structure minecraft:village_' + type + ' ' + s.x + ' ' + (g.base + 1) + ' ' + s.z)
+      let cmd = 'execute in minecraft:overworld run place structure minecraft:village_' + type + ' ' + s.x + ' ' + (g.base + 1) + ' ' + s.z
+      let res = 1
+      try { res = server.runCommandSilent(cmd) } catch (e) { S.log('command failed: ' + cmd + ' ' + e); res = 0 }
+      if (typeof res === 'number' && res <= 0) { S.log('village: ' + cmd + ' placed nothing'); failed++; continue }
       st.putBoolean('village', true); st.putInt('vx', s.x); st.putInt('vz', s.z)
       console.info('[STODD] ' + String(r.start.name) + ': village (' + type + ') placed at ' + s.x + ', ' + s.z)
+      if (RW.villagePaths !== false && S.villagePathsRepair) {
+        server.scheduleInTicks(5, () => { try { S.villagePathsRepair(level, s.x, s.z, null, true) } catch (e) { S.log('village streets ' + e) } })
+      }
       return
     }
-    st.putInt('villageTries', st.getInt('villageTries') + 1)
+    if (looked) st.putInt('villageTries', st.getInt('villageTries') + 1)
   }
 
   let tick = 0
@@ -227,6 +241,7 @@
     let lvl = S.islandLevelOfNode ? S.islandLevelOfNode(near) : null
     src.sendSystemMessage(Text.gray(n != null ? 'You are on: ' : 'Nearest island: ').append(Text.white(label)).append(Text.gray('  (' + Math.round((S.nodeProgress ? S.nodeProgress(near) : Number(near.depth)) * 100) + '% of the way to ' + String(r.fake.name) + (lvl != null ? ', island level ' + lvl : '') + ')')))
     src.sendSystemMessage(Text.gray('Islands recorded: ').append(Text.white(String(recorded(p).length))).append(Text.gray('   Road Poneglyphs read: ')).append(Text.white(roads + '/' + Number(r.roads.length))))
+    if (S.routeShowMine) { try { S.routeShowMine(src, p) } catch (e) { S.log('route show ' + e) } }   // 4.0: your route (77_routes.js)
     return 1
   }
   ServerEvents.commandRegistry(event => {
@@ -247,6 +262,11 @@
         let r = S.routeNow(), src = ctx.source
         if (r == null) { src.sendSystemMessage(Text.red('This world has no route.')); return 0 }
         src.sendSystemMessage(Text.white(String(r.summary())))
+        // 4.0.3: woven or straight chains (route.style; a new world weaves, an older one keeps its straight lanes)
+        try {
+          let RW = Java.loadClass('stodd.core.gen.RouteWeave')
+          src.sendSystemMessage(Text.gray('Chains: ' + String(RW.summary(r)) + ' - ' + String(RW.status())))
+        } catch (e) { }
         src.sendSystemMessage(Text.gray(String(r.fake.name) + ': ' + Number(r.fake.bx()) + ', ' + Number(r.fake.bz()) + '   ' + String(r.laugh.name) + ': ' + Number(r.laugh.bx()) + ', ' + Number(r.laugh.bz()) +
           (r.vihitor != null ? '   Vihitor: ' + Number(r.vihitor.bx()) + ', ' + Number(r.vihitor.bz()) : '')))
         let st = store(src.getServer())
