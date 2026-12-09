@@ -1566,6 +1566,15 @@
      "pre": []
     },
     {
+     "t": "key",
+     "path": "routeWorld.villagePaths",
+     "key": "villagePaths",
+     "def": true,
+     "re": false,
+     "note": "4.0.4: put the village's streets back on the ground once it is placed (/place lays them on the island's grass and flowers); /stodd village repair does it for a village already placed",
+     "pre": []
+    },
+    {
      "t": "table",
      "path": "poneglyphs",
      "pre": [

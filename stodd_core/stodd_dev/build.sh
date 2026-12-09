@@ -75,8 +75,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-4.0.3.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.3.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-4.0.4.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.4.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 echo "== the dimension isles' structures (4.0: tags and tight spreads from the island types)"
 python3 -I "$DEV/tools/gen_isle_structures.py" "$TREE" --check || FAIL=1
@@ -179,6 +179,8 @@ if out=$(node "$DEV/test/isle_mock.js" "$SCRIPTS" "$TMP/cfg.json" "$TMP/islands.
 if out=$(node "$DEV/test/fauna_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   island creatures (4.0.3): $out"; else echo "$out"; FAIL=1; fi
 # 4.0.3: voyage loot - better charms, weapons, armour, spears and fruits the further along the Grand Line
 if out=$(node "$DEV/test/voyage_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   voyage loot (4.0.3): $out"; else echo "$out"; FAIL=1; fi
+# 4.0.4: Dawn Island's village streets back on the ground (/place structure laid them on the island's plants)
+if out=$(node "$DEV/test/village_mock.js" "$SCRIPTS" 2>&1); then echo "   village streets (4.0.4): $out"; else echo "$out"; FAIL=1; fi
 
 if [ "$FAIL" != 0 ]; then echo "BUILD FAILED (see above): no jar written"; exit 1; fi
 echo "== jar"

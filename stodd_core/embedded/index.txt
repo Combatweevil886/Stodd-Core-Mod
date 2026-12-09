@@ -104,6 +104,7 @@ S	kubejs/server_scripts/stodd/30_combat.js
 S	kubejs/server_scripts/stodd/32_bounty.js
 S	kubejs/server_scripts/stodd/80_crews.js
 S	kubejs/server_scripts/stodd/81_voyage_loot.js
+S	kubejs/server_scripts/stodd/82_village_paths.js
 S	kubejs/server_scripts/stodd/35_skyborn.js
 S	kubejs/server_scripts/stodd/40_islands.js
 S	kubejs/server_scripts/stodd/45_waystones.js

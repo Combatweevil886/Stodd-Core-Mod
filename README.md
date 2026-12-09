@@ -1,6 +1,6 @@
-# STODD Core 4.0.3
+# STODD Core 4.0.4
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.3.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.4.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,13 +31,13 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.3.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.4.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-4.0.3.jar` in `mods/`.
+1. Put `stodd_core-4.0.4.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
@@ -45,7 +45,14 @@ Each run under Actions also has it, as the artifact `stodd_core`.
 **Since 4.0, one jar is everything:** STODD Chrome (21 Project: Edgerunner implants) and Eureka: Smooth Sailing are built
 in. Delete any `stodd_chrome-*.jar` and `smoothsailing-*.jar` from `mods/` (Forge stops at load on a mod id twice).
 
-## What's new in 4.0.3
+## What's new in 4.0.4
+
+See [changes/4.0.4.md](changes/4.0.4.md).
+- **Dawn Island's village streets are back on the ground.** The village is placed once the island has grown, and vanilla
+  laid its streets on top of the grass and flowers. Now the streets are moved down into the ground right after the
+  village is placed. For a village that is already placed, an operator runs `/stodd village repair`.
+
+## 4.0.3
 
 See [changes/4.0.3.md](changes/4.0.3.md).
 - **Woven routes:** in a new world the six chains no longer run side by side due south. Each sails long diagonal legs,
@@ -208,7 +215,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.3.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.4.jar
 ```
 
 The script does the following:
