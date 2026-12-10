@@ -30,7 +30,7 @@ $J java $ASMX -cp "$TMP/patch" Patch397 "$TREE"
 $J java $ASMX -cp "$TMP/patch" PatchSmoothGate "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch400W "$TREE"
 $J java $ASMX -cp "$TMP/patch" Patch403R "$TREE"
-MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.class stodd/core/mc/LogPoseText.class stodd/core/mc/IslandBiome*.class stodd/core/mc/IslandGround*.class stodd/core/mc/OverworldOnly.class)
+MINE=$(cd "$TREE" && ls stodd/core/mc/Tidy*.class stodd/core/mc/LogPoseHook.class stodd/core/mc/LogPoseText.class stodd/core/mc/IslandBiome*.class stodd/core/mc/IslandGround*.class stodd/core/mc/OverworldOnly.class stodd/core/mc/ChartMap*.class stodd/core/mc/ChartHighlighter.class)
 $J java $ASMX -cp "$TMP/patch" McRefCheck "$TREE" "$DEV/tools/mc_names_verified.txt" $MINE || { echo "BUILD FAILED: a Minecraft name in stodd_dev/stubs is not one the jar already uses"; exit 1; }
 $J javac -nowarn -cp "$TREE" -d "$TMP/t" "$DEV"/test/*.java
 
@@ -59,6 +59,12 @@ echo "== 4.0.5: the bosses' stand-ins turn the way they look (stodd.core.mc.Faci
 if out=$($J java -cp "$TMP/t:$TREE" FacingTest 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 if out=$($J java -cp "$TMP/t:$TREE" ModMovesTest 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 
+echo "== 4.0.6: the Grand Line chart on Xaero's World Map (stodd.core.mc.ChartMap / ChartHighlighter, against test/xaero stand-ins)"
+mkdir -p "$TMP/xa" "$TMP/xat"
+$J javac -nowarn -cp "$TMP/stubs" -d "$TMP/xa" $(find "$DEV/test/xaero" -name '*.java')
+$J javac -nowarn -cp "$TMP/xa:$TMP/stubs:$TREE" -d "$TMP/xat" "$DEV/test/chart/ChartMapTest.java"
+if out=$($J java -cp "$TMP/xat:$TMP/xa:$TMP/stubs:$TREE" ChartMapTest 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+
 echo "== 4.0.5: the bosses' poses have their animations (the moves from Jujutsu Craft and True Prime Piece included)"
 if out=$(node "$DEV/test/pose_anims_check.js" "$TREE" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
 
@@ -82,8 +88,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-4.0.5.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.5.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-4.0.6.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.6.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 echo "== the dimension isles' structures (4.0: tags and tight spreads from the island types)"
 python3 -I "$DEV/tools/gen_isle_structures.py" "$TREE" --check || FAIL=1
@@ -169,6 +175,8 @@ echo "== script mock: the sealed dimensions (3.14: every dimension but the overw
 if out=$(node "$DEV/test/dimension_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Conqueror's Haki against every domain (3.13.1: one rule for Jujutsu Craft's domains and the bosses' own)"
 if out=$(node "$DEV/test/domain_clash_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
+echo "== script mock: the chart on Xaero's World Map (4.0.6: 83_chart_map.js - your route, the next island, the fog ahead, no Laugh Tale)"
+if out=$(node "$DEV/test/chart_map_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 echo "== script mock: Ryujin with Jujutsu Craft (3.13: its Blue, Red, Hollow Purple and Unlimited Void; true damage; the fallback)"
 if out=$(node "$DEV/test/ryujin_jjk_mock.js" "$SCRIPTS" "$TMP/cfg.json" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out"; FAIL=1; fi
 echo "== script mock: the road guardians (the Drunken Captain at his wreck, the Ruined Sorcerer at his castle)"

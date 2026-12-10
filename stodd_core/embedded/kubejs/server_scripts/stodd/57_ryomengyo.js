@@ -1191,7 +1191,7 @@
             particle(f, 'minecraft:dust 0.55 0 0.05 2', f.c.x + Math.cos(a) * r, f.floorY + 0.2, f.c.z + Math.sin(a) * r, 0.4, 0.05, 0.4, 0, 3)
           }
         }
-        fighters(f).forEach(p => effect(p, 'minecraft:darkness', DOMAIN_TICKS + 40, 0))
+        fighters(f).forEach(p => effect(p, 'minecraft:darkness', Math.max(DOMAIN_TICKS, c.end - 30) + 40, 0))   // 4.0.6: as long as it stands
       }
       if (c.t > 30 && c.t <= c.end) {
         if (c.t % 10 === 0) cursed(f, 'particle_darkness', 'minecraft:smoke', f.c.x, f.floorY + 3, f.c.z, RA * 0.5, 2, RA * 0.5, 0, 12)
@@ -1272,10 +1272,31 @@
     a.start = (f, c) => {
       start0(f, c)
       c.jj = V.jjkDomain !== false && useJJK() && JJ().cast(f, f.boss, 120, nearest(f, fighters(f)))
+      if (c.jj) c.open = JJ().domainOpenTicks(f.level)
     }
     a.tick = (f, c) => {
-      // Jujutsu Craft's barrier did not go up: his own drawing (its darkness and floor of blood) carries the domain
-      if (c.jj && c.t === 40 && !JJ().domainUp(f.boss)) { c.jj = false; JJ().stop(f, f.boss); console.warn('[STODD] ' + NAME + ': Jujutsu Craft\'s Malevolent Shrine did not open; drawing his own') }
+      // 4.0.6: Jujutsu Craft's barrier takes about 65 ticks to go up (JJ().domainOpenTicks). Up to 4.0.5 he judged it failed
+      // at 40 and closed it while it was rising, and gave it only domainTicks (5 s) once it stood. Now he holds the hand
+      // sign while it rises; once it stands his domain lasts jjkDomainTicks; only if it has not stood by open + 40 does his
+      // own drawing (its darkness and floor of blood) carry the domain.
+      if (c.jj && !c.opened) {
+        if (JJ().domainUp(f.boss)) {
+          c.opened = true
+          c.end = c.resumed ? Math.max(c.end, c.t + 20) : Math.max(c.end, c.t + Math.max(DOMAIN_TICKS, num(V.jjkDomainTicks, 400)))
+        } else if (c.t >= 29) {
+          c.wait = (c.wait || 0) + 1
+          if (c.wait + 29 > (c.open || 65) + 40) {
+            c.jj = false; JJ().stop(f, f.boss)
+            console.warn('[STODD] ' + NAME + ': Jujutsu Craft\'s Malevolent Shrine did not open; drawing his own')
+          } else {
+            root(f)
+            let tg = nearest(f, fighters(f))
+            if (tg != null) face(f.boss, P(tg))
+            c.t = 28                       // the hand sign held while the barrier rises
+            return false
+          }
+        }
+      }
       return tick0(f, c)
     }
     a.end = f => { if (JJ() != null && f.boss != null) { try { JJ().closeDomain(f, f.boss) } catch (e) { } } }
@@ -1314,6 +1335,7 @@
       startCast(f, { name: 'domain', target: null })
       f.cast.t = 29                         // straight back to the opening of the domain, without the hand sign
       f.cast.end = 30 + left
+      f.cast.resumed = true                 // 4.0.6: Jujutsu Craft's barrier rises again, then he has the time he had left
       return
     }
     f.domainHeld = null

@@ -618,10 +618,16 @@ g.dom = null; g.cd.domain = 0; g.lock = 0
 const md = { k: 'domain', t: 0 }
 ST.MOVES.domain.start(g, md); g.move = md
 check(md.jj === true && g.boss.pd.getDouble('skill') === 520, 'Authentic Mutual Love as Jujutsu Craft\'s own domain (skill 520)')
-for (let i = 0; i < 25; i++) tick()
+check(g.boss.pd.getDouble('skill_domain') === 0 && g.boss.pd.getBoolean('Failed') === false, 'a clean domain: skill_domain cleared, so Jujutsu Craft sets it from select (5)')
+// 4.0.6: Jujutsu Craft's barrier takes about 65 ticks to rise - he must not give up on it, nor stop it, meanwhile
+for (let i = 0; i < 68; i++) tick()
+check(g.dom && g.dom.jjk && !g.dom.opened && g.boss.pd.getDouble('skill') === 520 && g.boss.fx['jujutsucraft:cursed_technique'] != null, 'while its barrier rises (~65 ticks) the cast runs on: ' + g.boss.pd.getDouble('skill'))
+g.boss.pd.putDouble('skill', 0)
 g.boss.fx['jujutsucraft:domain_expansion'] = { id: 'jujutsucraft:domain_expansion' }
 for (let i = 0; i < 110; i++) tick()
-check(g.dom && g.dom.jjk && ST.domainUp(g), 'its barrier stands: his domain is Jujutsu Craft\'s')
+check(g.dom && g.dom.jjk && g.dom.opened && ST.domainUp(g), 'its barrier stands: his domain is Jujutsu Craft\'s')
+for (let i = 0; i < 200; i++) tick()
+check(g.dom && g.dom.jjk && ST.domainUp(g), 'and it stays up (domainTicks from when it stood, not from the cast)')
 ST.domainShatter(g)
 check(g.boss.fx['jujutsucraft:domain_expansion'] == null && !ST.domainUp(g), 'shattered: Jujutsu Craft\'s domain is closed on him')
 jjkPresent = false

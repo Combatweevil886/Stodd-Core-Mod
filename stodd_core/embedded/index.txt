@@ -197,3 +197,5 @@ S	kubejs/assets/stodd/textures/item/captains_cutlass.png
 S	kubejs/assets/stodd/textures/item/oathbound_katana.png
 S	kubejs/assets/stodd/textures/item/promise_ring.png
 S	kubejs/assets/stodd/textures/item/rum.png
+S	kubejs/server_scripts/stodd/83_chart_map.js
+S	kubejs/client_scripts/stodd_chart.js

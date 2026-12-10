@@ -20,6 +20,7 @@
 //     .wait(st, body, m, kind, t)   for a move that cast: true when it is done; false and m.jjk = false when nothing came
 //                                   out within 40 ticks (the boss then draws its own version)
 //     .domainUp(body) / .domainCentre(body) / .closeDomain(st, body)
+//     .domainOpenTicks(level) / .domainOpening(body)   4.0.6: how long Jujutsu Craft's domain takes to go up (about 65 ticks)
 //     .clearOwned(level, body, r)   what the caster summoned (Rika, slashes ...) taken away at the end of a fight
 //   S.bossPowers.tpp  True Prime Piece (trueprimepiecetwo; ids read from its jar): the Ope Ope and Doku Doku fruits' own
 //                     Photon effects, sounds and harmless status effects, and (4.0.5) the moves themselves.
@@ -87,6 +88,11 @@
       pd.putBoolean('betrayal', false)
       pd.putBoolean('PRESS_Z', false)
       pd.putDouble('skill', n)
+      if (n % 100 === 20) {                                         // a domain: clear what a last one left, so JJC opens the right one
+        pd.putDouble('skill_domain', 0)
+        pd.putBoolean('Failed', false)
+        pd.putBoolean('Cover', false)
+      }
     } catch (e) { return false }
     if (target != null) { try { body.setTarget(target) } catch (e) { } }
     try { body.addEffect(new MobEffectInstance(ct, 2147483647, 0, false, false)) } catch (e) { return false }
@@ -135,6 +141,26 @@
       return false
     }
     return now(st) - m.t0 >= 120 || (seen && !J.casting(body) && now(st) - m.t0 >= 30)
+  }
+  // 4.0.6: HOW LONG A DOMAIN TAKES TO OPEN. Read from Jujutsu Craft (DomainExpansionCreateBarrierProcedure): a caster that
+  // is not a player charges for 20 ticks (cnt3, +1 a tick), then the barrier grows a tick at a time (cnt1) and only once it
+  // reaches max(34, radius x 2 + 1) does the caster get its domain_expansion effect - the radius is the world's
+  // DomainExpansionRadius (22 unless changed: 45 ticks), so about 65 ticks in all. Up to 4.0.5 Ryomen-Gyo judged his
+  // Malevolent Shrine failed at 40 ticks and closed it while it was still going up, and the domains were all shut after a
+  // few seconds: so a boss's domain never looked like Jujutsu Craft's. Scripts now wait openTicks + 40 before judging.
+  J.domainRadius = function (level) {
+    try {
+      let MV = Java.loadClass('net.mcreator.jujutsucraft.network.JujutsucraftModVariables$MapVariables')
+      let r = Number(MV.get(level).DomainExpansionRadius)
+      if (isFinite(r) && r > 0) return r
+    } catch (e) { }
+    return 22
+  }
+  J.domainOpenTicks = function (level) { return 20 + Math.max(34, Math.ceil(J.domainRadius(level) * 2 + 1)) }
+  // casting a domain (skill x20) and not yet up: its barrier is still going up
+  J.domainOpening = function (body) {
+    if (!J.casting(body) || J.domainUp(body)) return false
+    try { return Number(body.getPersistentData().getDouble('skill')) % 100 === 20 } catch (e) { return false }
   }
   J.domainUp = function (body) {
     let de = effectOf('jujutsucraft:domain_expansion')
