@@ -69,6 +69,12 @@
     // 4.0: with True Prime Piece, the fruit's own look (its Photon effects, sounds, screen effects) on his Ope Ope
     // moves; false for STODD's drawing only
     "tppOpe": true,
+    // 4.0.5: with True Prime Piece he uses the fruit's own moves, the very ones a player with the Ope Ope no Mi uses:
+    // its ROOM (the real dome), Shambles, Takt, Mes, Injection Shot (with its Kikoku in his hand), Counter Shock and
+    // Gamma Knife. His drunken misfires stay his own. false = 4.0's look-alikes
+    "tppRealMoves": true,
+    // 4.0.5: how far round him the real ROOM reaches for his moves (True Prime Piece's dome is 50 blocks across)
+    "realRoomRadius": 25,
     "roomRadius": 15,
     "roomRadiusTwo": 20,
     "roomTicks": 420,

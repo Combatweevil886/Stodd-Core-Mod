@@ -831,8 +831,12 @@
         }
         if (m.t === 38 && tppShot(f, 'boloBig', h, { x: to.x, y: to.y + 1, z: to.z }, 1.8)) sound2(f, 'trueprimepiecetwo:dragonboloboom', 'minecraft:entity.generic.explode', h, 4, 0.8)
         if (f.phase === 3 && m.p != null) {
-          // a beam: everything along it burns
-          line(f, h, { x: to.x, y: to.y + 1, z: to.z }, 1.5, a => { if (m.t % 2 === 0) part(f, 'minecraft:flame', a, 0.4, 0.4, 0.4, 0.02, 4) })
+          // a beam: everything along it burns. 4.0.5: True Prime Piece's own Bolo Breath beam rides on him, turned with
+          // him (as on a player in his dragon form) - its flames are the beam; STODD's line only without it
+          if (m.t === 2 && R.tppMoves !== false && S.bossPowers && S.bossPowers.tpp) {
+            try { m.beam = S.bossPowers.tpp.ride(f.server, f.boss, 'trueprimepiecetwo:bolobreathbeam', 38) } catch (x) { m.beam = false }
+          }
+          if (!m.beam) line(f, h, { x: to.x, y: to.y + 1, z: to.z }, 1.5, a => { if (m.t % 2 === 0) part(f, 'minecraft:flame', a, 0.4, 0.4, 0.4, 0.02, 4) })
           if (m.t % 5 === 0) players(f).forEach(p => {
             let q = P(p), dx = to.x - h.x, dy = to.y + 1 - h.y, dz = to.z - h.z, L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
             let t = ((q.x - h.x) * dx + (q.y + 1 - h.y) * dy + (q.z - h.z) * dz) / (L * L)

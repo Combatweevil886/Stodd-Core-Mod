@@ -75,6 +75,14 @@
     { "id": "terramity:trial_guardian", "spawn": { "levels": [14, 20], "prefers": ["gloomwood"] } },
     { "id": "terramity:ultra_sniffer", "spawn": { "levels": [15, 20], "prefers": ["wild"] } },
     { "id": "terramity:gundalf", "spawn": { "levels": [16, 20], "prefers": ["woodland"] } },
+    { "id": "terramity:virtue", "spawn": { "levels": [15, 20], "prefers": ["end", "meadow"] } },
+    // 4.0.5: its big wild monsters, early on and a little less often
+    { "id": "terramity:conjurling", "spawn": { "levels": [2, 6], "prefers": ["woodland", "gloomwood"], "weight": 0.7 } },
+    { "id": "terramity:gatmancer", "spawn": { "levels": [3, 8], "prefers": ["desert", "wild"], "weight": 0.7 } },
+    { "id": "terramity:megabite", "spawn": { "levels": [4, 9], "prefers": ["nether"], "weight": 0.7 } },
+    { "id": "terramity:duskrok", "spawn": { "levels": [5, 10], "prefers": ["desert"], "weight": 0.7 } },
+    { "id": "terramity:uvogre", "spawn": { "levels": [6, 12], "prefers": ["wild", "meadow"], "weight": 0.7 } },
+    { "id": "terramity:hellrok", "spawn": { "levels": [7, 13], "prefers": ["nether"], "weight": 0.7 } },
 
     // ---- Threateningly Mobs (big monsters more than bosses: met a little less often, and no boss bars of their own)
     { "id": "threateningly_mobs:basalt_wyvern", "entity": "threateningly_mobs:basalt_wyvern", "title": "Wyvernbane", "bossBar": "red", "spawn": { "levels": [4, 9], "prefers": ["nether"], "weight": 0.7, "prefers": ["nether"] } },

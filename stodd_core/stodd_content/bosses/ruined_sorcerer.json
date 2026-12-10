@@ -69,6 +69,9 @@
     // 4.0: with True Prime Piece his venom wears the Doku Doku no Mi's own look (Photon effects, sounds, its Doku
     // poison mark); the damage stays his
     "tppVenom": true,
+    // 4.0.5: with True Prime Piece he uses the Doku Doku no Mi's own moves, the very ones a player with it uses: the
+    // Venom Hydra on his back, Chloro Ball, Venom Discharge and Venom Demon: Hell's Judgement. false = 4.0's look-alikes
+    "tppRealMoves": true,
     // 4.0: his domain, Authentic Mutual Love (Jujutsu Craft's own, 520, or his drawing): domainTicks long,
     // domainRadius wide; every domainEvery ticks a copied technique of domainDamage on everyone inside. Conqueror's
     // Haki judges it at domainLevel; shattered, it is shut for domainBreakTicks. pureLoveDamage: his Pure Love beam

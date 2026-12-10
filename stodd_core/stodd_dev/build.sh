@@ -55,6 +55,13 @@ echo "== STODD Chrome (built in since 4.0): its data from stodd_dev/chrome/tools
 python3 -I "$DEV/chrome/tools/gen_chrome.py" "$TREE"
 if out=$(node "$DEV/chrome/tools/test_chrome.js" "$TREE" 2>&1); then echo "   $(echo "$out" | tail -1)"; else echo "$out" | grep -E "FAIL|passed"; FAIL=1; fi
 
+echo "== 4.0.5: the bosses' stand-ins turn the way they look (stodd.core.mc.Facing), and use other mods' own moves (ModMoves)"
+if out=$($J java -cp "$TMP/t:$TREE" FacingTest 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+if out=$($J java -cp "$TMP/t:$TREE" ModMovesTest 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+
+echo "== 4.0.5: the bosses' poses have their animations (the moves from Jujutsu Craft and True Prime Piece included)"
+if out=$(node "$DEV/test/pose_anims_check.js" "$TREE" 2>&1); then echo "   $out"; else echo "$out"; FAIL=1; fi
+
 echo "== scripts parse"
 for f in "$TREE"/embedded/kubejs/server_scripts/stodd/*.js "$TREE"/embedded/kubejs/startup_scripts/*.js "$TREE"/embedded/kubejs/client_scripts/*.js "$TREE"/data/stodd_chrome/kubejs_scripts/*.js; do
   node -e "require('vm').createScript(require('fs').readFileSync(process.argv[1],'utf8'),{filename:process.argv[1]})" "$f" || FAIL=1
@@ -75,8 +82,8 @@ python3 - "$TMP/cfg.json" "$TREE/stodd_world.json" <<'EOF'
 import json, sys
 json.dump(json.load(open(sys.argv[1]))['world'], open(sys.argv[2], 'w'), indent=2, ensure_ascii=False)
 EOF
-echo "-- against the last release (stodd_dev/baseline/cfg-4.0.4.json); every line is a setting this build changes:"
-python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.4.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
+echo "-- against the last release (stodd_dev/baseline/cfg-4.0.5.json); every line is a setting this build changes:"
+python3 "$DEV/tools/check_equivalence.py" "$DEV/baseline/cfg-4.0.5.json" "$TMP/cfg.json" || echo "   (expected only for what you meant to change; when it is right, copy the new config over the baseline: $TMP/cfg.json is deleted at the end - rerun with KEEP=1)"
 python3 "$DEV/tools/check_equivalence.py" "$TMP/cfg.json" "$TMP/cfg-fallback.json" > "$TMP/fb.txt" || { echo "FAIL the built-in copy in 01_content.js differs from the Java side:"; cat "$TMP/fb.txt"; FAIL=1; }
 echo "== the dimension isles' structures (4.0: tags and tight spreads from the island types)"
 python3 -I "$DEV/tools/gen_isle_structures.py" "$TREE" --check || FAIL=1
