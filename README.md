@@ -1,6 +1,6 @@
-# STODD Core 4.0.5
+# STODD Core 4.0.6
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.5.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.6.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,19 +31,34 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.5.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.6.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-4.0.5.jar` in `mods/`.
+1. Put `stodd_core-4.0.6.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
 
 **Since 4.0, one jar is everything:** STODD Chrome (21 Project: Edgerunner implants) and Eureka: Smooth Sailing are built
 in. Delete any `stodd_chrome-*.jar` and `smoothsailing-*.jar` from `mods/` (Forge stops at load on a mod id twice).
+
+## What's new in 4.0.6
+
+See [changes/4.0.6.md](changes/4.0.6.md).
+- **The bosses' Domain Expansions are Jujutsu Craft's own, for real.** Malevolent Shrine, Unlimited Void and Authentic
+  Mutual Love now open: the bosses hold the cast while the barrier rises (about 3 s) instead of calling it failed and
+  closing it. The domains stand for their full time, and Conqueror's Haki and domain clashes work on them.
+- **Your chart on Xaero's World Map:**
+  - your own route in gold, the islands you've sailed ringed;
+  - the island your Log Pose points at in coral;
+  - the next three under fog;
+  - nothing of Laugh Tale (painted over as sea);
+  - hover an island for its name.
+
+  `/stodd chart`, settings in `world.toml` `[chartMap]`.
 
 ## What's new in 4.0.5
 
@@ -229,7 +244,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.5.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.6.jar
 ```
 
 The script does the following:

@@ -81,10 +81,12 @@
     // 4.0: with Jujutsu Craft his Dismantle (105), Cleave (106), Fuga (107) and Malevolent Shrine (120) are that
     // mod's own techniques, cast as its Sukuna casts them; one that does not come out falls back to his own drawing.
     // jjkDomain false keeps his own shrine; jjkDomainShare: his own sure-hit cuts while Jujutsu Craft's domain
-    // (which cuts too) stands
+    // (which cuts too) stands. 4.0.6: jjkDomainTicks, how long Jujutsu Craft's Malevolent Shrine stands once its
+    // barrier is up (it takes about 65 ticks to rise; he holds the hand sign meanwhile)
     "jjk": true,
     "jjkDomain": true,
     "jjkDomainShare": 0.5,
+    "jjkDomainTicks": 400,
     "projectileFactor": 0.85,
     "introTicks": 70,
     "castGap": 38,

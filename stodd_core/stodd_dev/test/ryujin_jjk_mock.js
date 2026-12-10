@@ -102,7 +102,7 @@ function fakeJJK(f) {
   if (!b || !b.fx['jujutsucraft:cursed_technique']) return
   const pd = b.pd, sk = pd.getDouble('skill')
   if (!b.castAt) { b.castAt = tickN; casts.push(sk) }
-  if (tickN - b.castAt < 8) return
+  if (tickN - b.castAt < (sk % 100 === 20 ? 65 : 8)) return       // 4.0.6: a domain's barrier takes ~65 ticks to rise, as in JJC
   delete b.fx['jujutsucraft:cursed_technique']; pd.putDouble('skill', 0); b.castAt = 0
   if (broken) return
   const kind = { 206: 'blue', 207: 'red', 215: 'purple' }[sk]
@@ -159,7 +159,7 @@ p2.fx['jujutsucraft:simple_domain'] = true
 const fx0 = effects.length
 for (let i = 0; i < 400; i++) tick()
 check(casts.indexOf(220) >= 0, 'his domain is Jujutsu Craft\'s Unlimited Void (skill 220): ' + casts.join(','))
-check(f.boss.fx['jujutsucraft:domain_expansion'], 'and it opens')
+check(f.boss.fx['jujutsucraft:domain_expansion'] && f.voidTry !== false, 'and it opens, though its barrier takes ~65 ticks to rise (he does not give up on it)')
 check(p1.limitless > 0.08 * 400 * 1.5 && effects.slice(fx0).indexOf('minecraft:slowness') >= 0, 'the sure hit overwhelms and wounds whoever stands in it: ' + p1.limitless.toFixed(1))
 check(p2.limitless > 0 && p2.limitless < p1.limitless / 2, 'Simple Domain blunts it: ' + p2.limitless.toFixed(1) + ' against ' + p1.limitless.toFixed(1))
 delete p2.fx['jujutsucraft:simple_domain']
@@ -177,7 +177,7 @@ let c0 = casts.filter(c => c === 220).length
 p1.limitless = 0
 for (let i = 0; i < 560; i++) tick()
 check(casts.filter(c => c === 220).length === c0 && !f.boss.fx['jujutsucraft:domain_expansion'], 'no new Unlimited Void while it lies shattered: ' + (casts.filter(c => c === 220).length - c0))
-for (let i = 0; i < 120; i++) tick()
+for (let i = 0; i < 200; i++) tick()
 check(casts.filter(c => c === 220).length > c0 && f.boss.fx['jujutsucraft:domain_expansion'], 'then he opens it again')
 doms = S.domainSources[0](p1, 24)
 doms[0].hold(true)
@@ -187,13 +187,19 @@ for (let i = 0; i < 200; i++) tick()
 check(casts.filter(c => c === 220).length === c0, 'not cast again while the clash runs')
 doms[0].hold(false, 'won')
 for (let i = 0; i < 20; i++) tick()
-check(casts.filter(c => c === 220).length > c0 && f.boss.fx['jujutsucraft:domain_expansion'], 'he wins the clash: open again at once')
+check(casts.filter(c => c === 220).length > c0 && f.boss.pd.getDouble('skill') === 220 && f.boss.pd.getDouble('skill_domain') === 0, 'he wins the clash: cast again at once (a clean domain: skill_domain cleared)')
+for (let i = 0; i < 70; i++) tick()
+check(f.boss.fx['jujutsucraft:domain_expansion'] && f.voidTry !== false, 'and its barrier rises again without him giving up on it')
 check(errors.length === 0, 'no errors round Conqueror\'s Haki: ' + errors.slice(0, 3).join(' | '))
 // no healing comes back inside his domain
 p1.hp = 100; f.heal = {}
 tick()
 const store = f.heal[S.uuidOf(p1)].store
+p1.fx['jujutsucraft:domain_expansion'] = true    // 4.0.6: his sure hit held off, so only the healing is counted
+const dmg0 = p1.dmg
 for (let i = 0; i < 40; i++) { p1.hp += 10; tick() }
+delete p1.fx['jujutsucraft:domain_expansion']
+check(p1.dmg === dmg0, 'nothing else landed while the healing was counted: ' + (p1.dmg - dmg0))
 // 4.0: of what is over the store, healRelief (45%) still gets through - but the store itself does not refill
 check(Math.abs(p1.hp - (100 + store + 0.45 * (400 - store))) < 1, 'inside his domain the healing store does not refill (4.0: 45% of the rest gets through): ' + p1.hp.toFixed(1) + ' (store ' + store.toFixed(1) + ')')
 // phase three: Hollow Purple, skill 215, more than half your life

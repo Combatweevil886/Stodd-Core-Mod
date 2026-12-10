@@ -264,6 +264,7 @@
       pd.putBoolean('betrayal', false)
       pd.putBoolean('PRESS_Z', false)
       pd.putDouble('skill', 200 + n)
+      if (n === 20) { pd.putDouble('skill_domain', 0); pd.putBoolean('Failed', false); pd.putBoolean('Cover', false) }   // 4.0.6: a clean domain
     } catch (e) { return false }
     if (target != null) { try { f.boss.setTarget(target) } catch (e) { } }
     try { f.boss.addEffect(new MobEffectInstance(ct, 2147483647, 0, false, false)) } catch (e) { return false }
@@ -1392,6 +1393,11 @@
       }]
     })
   }
+  // 4.0.6: when to give up on Unlimited Void opening - JJC's barrier charges 20 ticks, then rises to max(34, radius*2+1)
+  function voidJudge(f) {
+    try { let J = S.bossPowers && S.bossPowers.jjk; if (J && J.domainOpenTicks) return Math.max(120, J.domainOpenTicks(f.level) + 40) } catch (e) { }
+    return 120
+  }
   function domain(f) {
     if (f.phase !== 2 || f.boss == null) { f.voidAt = null; return }
     if (f.voidHeld === true) { f.voidAt = null; return }            // a clash with Conqueror's Haki holds it
@@ -1414,7 +1420,7 @@
         }
       }
       if (up) { f.voidFails = 0; f.voidCast = null }
-      if (f.voidCast != null && f.t - f.voidCast === 120 && !voidUp(f)) {
+      if (f.voidCast != null && f.t - f.voidCast >= voidJudge(f) && !voidUp(f)) {      // 4.0.6: JJC's barrier takes ~65 ticks to rise
         f.voidCast = null
         f.voidFails = (f.voidFails || 0) + 1
         if (f.voidFails >= 2) { f.voidTry = false; console.warn('[STODD] Ryujin: Jujutsu Craft\'s Unlimited Void did not open twice; his own Boundless Void stands in') }

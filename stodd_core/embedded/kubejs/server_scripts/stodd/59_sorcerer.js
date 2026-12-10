@@ -465,7 +465,8 @@
   function domainUp(f) {
     if (f.dom == null || f.boss == null || f.dom.held) return false
     if (f.dom.broken > f.t || f.dom.until <= f.t) return false
-    return f.dom.jjk ? JJ.domainUp(f.boss) || f.t - f.dom.t < 60 : true
+    // 4.0.6: while Jujutsu Craft's barrier is still rising (about 65 ticks, JJ.domainOpenTicks) it counts as standing
+    return f.dom.jjk ? JJ.domainUp(f.boss) || (!f.dom.opened && f.t - f.dom.t < num(f.dom.grace, 60)) : true
   }
   function domainCentre(f) { return f.dom && f.dom.jjk && JJ.domainUp(f.boss) ? JJ.domainCentre(f.boss) : (f.dom ? f.dom.c : P(f.boss)) }
   function domainClose(f) {
@@ -479,6 +480,11 @@
     if (d.held) return
     if (d.until <= f.t) { if (!d.closed) { d.closed = true; domainClose(f); K.say(f, '[' + NAME + '] The swords sink back into the earth.', 'gray') } return }
     if (d.broken > f.t) return
+    // 4.0.6: Jujutsu Craft's own domain: his time runs from when its barrier stands, and no sure hit before it does
+    if (d.jjk) {
+      if (!JJ.domainUp(f.boss)) return
+      if (!d.opened) { d.opened = true; d.t = f.t; d.until = Math.max(d.until, f.t + num(d.span, num(C.domainTicks, 400))) }
+    }
     let c = domainCentre(f), r = num(C.domainRadius, 26)
     if (!d.jjk && f.t % 10 === 0) {
       // his own drawing: a field of swords and crosses, pale light falling
@@ -528,6 +534,9 @@
       f.dom.t = f.t
       f.dom.until = f.t + f.dom.left
       f.dom.closed = false
+      f.dom.opened = false          // 4.0.6: its barrier rises again (and then has its time left)
+      f.dom.span = f.dom.left
+      f.dom.grace = JJ.domainOpenTicks(f.level) + 40
       if (f.dom.jjk && !JJ.cast(f, f.boss, 520, K.nearest(players(f), P(f.boss)))) f.dom.jjk = false
     }
   }
@@ -622,17 +631,20 @@
           K.pose(f, 'CROAKING')
           K.say(f, '[' + NAME + '] *his hands meet*', 'gray')
           m.jj = jjkOn() && JJ.cast(f, f.boss, 520, K.nearest(players(f), P(f.boss)))
+          m.open = m.jj ? JJ.domainOpenTicks(f.level) : 0      // 4.0.6: how long its barrier takes to rise
         },
         tick: (f, m) => {
           if (m.t === 10) K.title(f, 'DOMAIN EXPANSION', 'Authentic Mutual Love', 'light_purple', 'white', '5 50 15')
           if (m.t === 20) {
-            f.dom = { t: f.t, until: f.t + num(C.domainTicks, 400), c: P(f.boss), jjk: !!m.jj, broken: 0, held: false, closed: false }
+            f.dom = { t: f.t, until: f.t + num(C.domainTicks, 400), c: P(f.boss), jjk: !!m.jj, broken: 0, held: false, closed: false,
+              grace: (m.open || 65) + 40 - 20 }
             K.sound(f, 'minecraft:block.bell.resonate', P(f.boss), 3, 0.6)
             K.within(f, P(f.boss), num(C.domainRadius, 26), p => K.status(p, 'His domain: a field of swords. Every one a technique he copied.', 'light_purple'))
           }
-          // Jujutsu Craft's barrier did not go up: his own drawing of it instead
-          if (m.t === 120 && f.dom && f.dom.jjk && !JJ.domainUp(f.boss)) { f.dom.jjk = false; console.warn('[STODD] The Ruined Sorcerer: Jujutsu Craft\'s Authentic Mutual Love did not open; drawing his own') }
-          return m.t >= (m.jj ? 120 : 24)
+          // Jujutsu Craft's barrier did not go up (4.0.6: judged once it has had time to rise): his own drawing of it instead
+          let judge = Math.max(120, (m.open || 65) + 40)
+          if (m.t === judge && f.dom && f.dom.jjk && !JJ.domainUp(f.boss)) { f.dom.jjk = false; f.dom.opened = true; JJ.stop(f, f.boss); console.warn('[STODD] The Ruined Sorcerer: Jujutsu Craft\'s Authentic Mutual Love did not open; drawing his own') }
+          return m.t >= (m.jj ? judge : 24)
         } },
       // VENOM DEMON: HELL'S JUDGEMENT (Doku Doku no Mi) - a wave of venom the shape of a demon's hand rolls over the floor
       judgement: { phases: [2], cd: 420, weight: 2, when: f => players(f).length > 0,
