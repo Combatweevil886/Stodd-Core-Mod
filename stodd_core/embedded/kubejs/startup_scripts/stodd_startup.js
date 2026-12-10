@@ -107,11 +107,29 @@ function stoddOrig(e) {
   try { let o = e.originalEntity; if (o != null) return o } catch (x) { }
   return e
 }
+// 4.0.5: THE TURN. Up to 4.0.4 the stand-in took the real entity's BODY yaw, which on the client is not the one the server
+// sets: the client works a mob's body out from how it moves, so a boss standing still kept his body up to 75 degrees off
+// where the fight scripts turned him (and Rhino did not always manage to write the fields either). Now the stand-in's body
+// and head both take the real entity's HEAD yaw (which the server sends as it changes), written by stodd.core.mc.Facing
+// in Java; the JavaScript copy below is only the fallback. Hooked twice per builder (stoddFacing): render (from the second
+// frame on) and scaleModelForRender (every frame, just before GeckoLib reads the yaw).
+let STODD_FACING = null
+try { STODD_FACING = Java.loadClass('stodd.core.mc.Facing') } catch (x) { console.warn('[STODD] stodd.core.mc.Facing not found: ' + x) }
+function stoddFacing(x, what) {
+  try { x.render(ctx => { try { stoddSyncStandIn(ctx.entity, ctx.partialTick) } catch (q) { } }) } catch (err) { console.warn('[STODD] ' + what + ' facing: ' + err) }
+  try { x.scaleModelForRender(ctx => { try { stoddSyncStandIn(ctx.entity, ctx.partialTick) } catch (q) { } }) } catch (err) { }
+}
 function stoddSyncStandIn(w, partial) {
+  let synced = false
+  if (STODD_FACING != null) { try { synced = !!STODD_FACING.sync(w) } catch (x) { } }
+  // the real entity may be what we were handed: find its stand-in
+  try { if (w != null && w.getOriginalEntity == null && w.entityJs$getAnimatableEntity != null) w = w.entityJs$getAnimatableEntity() } catch (x) { }
   let o = stoddOrig(w)
   if (o == null || o === w) return
-  try { w.yBodyRot = o.yBodyRot; w.yBodyRotO = o.yBodyRotO } catch (x) { }
-  try { w.yHeadRot = o.yHeadRot; w.yHeadRotO = o.yHeadRotO } catch (x) { }
+  if (!synced) {
+    try { w.yBodyRot = o.yHeadRot; w.yBodyRotO = o.yHeadRotO } catch (x) { }
+    try { w.yHeadRot = o.yHeadRot; w.yHeadRotO = o.yHeadRotO } catch (x) { }
+  }
   try { w.setYRot(o.getYRot()) } catch (x) { }
   try { w.yRotO = o.yRotO } catch (x) { }
   try { w.setXRot(o.getXRot()) } catch (x) { }
@@ -141,10 +159,13 @@ function stoddVihitorTexture(e) {
   return p2 ? 'stodd:textures/entity/vihitor_p2.png' : 'stodd:textures/entity/vihitor.png'
 }
 // pose -> [animation, loop | play]. The server sets the pose for each of his moves (56_vihitor.js, MOVE_POSE)
+// 4.0.5: his Gura Gura moves use True Prime Piece's own Whitebeard animations (tpp_*) and the Quake Fist's wind-up Jujutsu
+// Craft's energy charge (jjc_*), copied into his animation file by stodd_dev/tools/import_move_anims.py. They hold their
+// last pose until the move ends ('play': the file says hold_on_last_frame).
 let STODD_VIHITOR_POSES = {
-  ROARING: ['quake_charge', 'loop'], CROUCHING: ['quake_release', 'play'], LONG_JUMPING: ['slam', 'play'],
-  CROAKING: ['heaven', 'play'], EMERGING: ['roar', 'loop'], SITTING: ['kneel', 'play'], SPIN_ATTACK: ['dash', 'loop'],
-  USING_TONGUE: ['whip', 'play'], SNIFFING: ['aim', 'loop'], DIGGING: ['grab', 'play']
+  ROARING: ['jjc_quake_charge', 'play'], CROUCHING: ['tpp_quake_release', 'play'], LONG_JUMPING: ['tpp_slam', 'play'],
+  CROAKING: ['tpp_heaven', 'play'], EMERGING: ['roar', 'loop'], SITTING: ['kneel', 'play'], SPIN_ATTACK: ['dash', 'loop'],
+  USING_TONGUE: ['whip', 'play'], SNIFFING: ['aim', 'loop'], DIGGING: ['tpp_grab', 'play']
 }
 // Sandevistan afterimages: six hues (Edgerunner's +0.08 per image) and three fades by age, see-through
 function stoddEchoTexture(e) {
@@ -164,9 +185,10 @@ function stoddRyomengyoTexture(e) {
   try { let n = e.getCustomName(); p2 = n != null && String(n.getString()).indexOf('\u2726') >= 0 } catch (x) { }
   return p2 ? 'stodd:textures/entity/ryomengyo_p2.png' : 'stodd:textures/entity/ryomengyo.png'
 }
+// 4.0.5: Dismantle, Cleave, Fuga and the Malevolent Shrine with Jujutsu Craft's own animations (jjc_*, see Vihitor's)
 let STODD_RYOMENGYO_POSES = {
-  SNIFFING: ['dismantle', 'loop'], CROUCHING: ['cleave', 'play'], USING_TONGUE: ['uchimizu', 'play'], DIGGING: ['shotei', 'play'],
-  SPIN_ATTACK: ['mantis', 'loop'], ROARING: ['fuga_charge', 'loop'], LONG_JUMPING: ['fuga_release', 'play'], CROAKING: ['domain', 'play'],
+  SNIFFING: ['jjc_dismantle', 'play'], CROUCHING: ['jjc_cleave', 'play'], USING_TONGUE: ['uchimizu', 'play'], DIGGING: ['shotei', 'play'],
+  SPIN_ATTACK: ['mantis', 'loop'], ROARING: ['jjc_fuga_charge', 'play'], LONG_JUMPING: ['jjc_fuga_release', 'play'], CROAKING: ['jjc_domain', 'play'],
   EMERGING: ['roar', 'loop'], SITTING: ['kneel', 'play']
 }
 StartupEvents.registry('entity_type', event => {
@@ -189,7 +211,7 @@ StartupEvents.registry('entity_type', event => {
     // his cyberware, eye and (in phase two) Gura cracks glow in the dark: <texture>_glowmask.png
     try { b.newGlowingGeoLayer(l => { }) } catch (err) { console.warn('[STODD] Vihitor glow layer: ' + err) }
     // every frame, before GeckoLib draws him: turn the stand-in the way he faces (see stoddSyncStandIn)
-    try { b.render(ctx => { try { stoddSyncStandIn(ctx.entity, ctx.partialTick) } catch (x) { } }) } catch (err) { console.warn('[STODD] Vihitor facing: ' + err) }
+    stoddFacing(b, 'Vihitor')
     try {
       b.addAnimationController('main', 4, ev => {
         let e = stoddOrig(ev.entity)
@@ -232,7 +254,7 @@ StartupEvents.registry('entity_type', event => {
     try { r.animationResource(e => STODD_RYOMENGYO_ANIM) } catch (err) { }
     // his optic, his blades' housings and (in his second phase) his markings, eyes and belly mouth glow: <texture>_glowmask.png
     try { r.newGlowingGeoLayer(l => { }) } catch (err) { console.warn('[STODD] Ryomen-Gyo glow layer: ' + err) }
-    try { r.render(ctx => { try { stoddSyncStandIn(ctx.entity, ctx.partialTick) } catch (x) { } }) } catch (err) { console.warn('[STODD] Ryomen-Gyo facing: ' + err) }
+    stoddFacing(r, 'Ryomen-Gyo')
     try {
       r.addAnimationController('main', 4, ev => {
         let e = stoddOrig(ev.entity)
@@ -271,7 +293,7 @@ StartupEvents.registry('entity_type', event => {
     try { echo.animationResource(e => STODD_VIHITOR_ANIM) } catch (err) { }
     try { echo.textureResource(e => stoddEchoTexture(e)) } catch (err) { }
     try { echo.setRenderType('translucent') } catch (err) { }
-    try { echo.render(ctx => { try { stoddSyncStandIn(ctx.entity, ctx.partialTick) } catch (x) { } }) } catch (err) { }
+    stoddFacing(echo, 'Vihitor afterimage')
     try { echo.addAnimationController('main', 0, ev => { ev.thenLoop('echo'); return true }) } catch (err) { }
   }
 
@@ -293,7 +315,7 @@ StartupEvents.registry('entity_type', event => {
     try { x.textureResource(e => stoddLesserTexture(e, tex)) } catch (err) { }
     try { x.animationResource(e => anim) } catch (err) { }
     try { x.newGlowingGeoLayer(l => { }) } catch (err) { console.warn('[STODD] ' + id + ' glow layer: ' + err) }
-    try { x.render(ctx => { try { stoddSyncStandIn(ctx.entity, ctx.partialTick) } catch (q) { } }) } catch (err) { }
+    stoddFacing(x, id)
     try {
       x.addAnimationController('main', 4, ev => {
         let e = stoddOrig(ev.entity)
@@ -321,10 +343,17 @@ StartupEvents.registry('entity_type', event => {
 // domain) and the full Eastern dragon. Zombie copies like Vihitor (the server script moves and fights for them), each with
 // its own GeckoLib model; poses pick the move animations as for Vihitor.
 // 4.0: the dragon's hitbox is 9 x 6 blocks (5 x 4 before), so blows, arrows and techniques find his long body.
-let STODD_RYUJIN_POSES = {
+// the dragon (no arms or legs) keeps his own; the giant and the hybrid cast the Limitless with Jujutsu Craft's animations
+// and breathe Bolo Breath with True Prime Piece's (4.0.5, see Vihitor's)
+let STODD_RYUJIN_DRAGON_POSES = {
   SPIN_ATTACK: ['blink', 'loop'], LONG_JUMPING: ['slam', 'play'], USING_TONGUE: ['cast', 'play'], SNIFFING: ['aim', 'loop'],
   CROAKING: ['domain', 'loop'], EMERGING: ['roar', 'loop'], SITTING: ['kneel', 'play'], DIGGING: ['breath', 'loop'],
   ROARING: ['charge', 'loop'], CROUCHING: ['release', 'play']
+}
+let STODD_RYUJIN_POSES = {
+  SPIN_ATTACK: ['blink', 'loop'], LONG_JUMPING: ['slam', 'play'], USING_TONGUE: ['jjc_cast', 'play'], SNIFFING: ['jjc_aim', 'play'],
+  CROAKING: ['jjc_domain', 'play'], EMERGING: ['roar', 'loop'], SITTING: ['kneel', 'play'], DIGGING: ['tpp_breath', 'play'],
+  ROARING: ['jjc_charge', 'play'], CROUCHING: ['jjc_release', 'play']
 }
 StartupEvents.registry('entity_type', event => {
   if (typeof event.createCustom !== 'function') return
@@ -344,7 +373,7 @@ StartupEvents.registry('entity_type', event => {
     try { x.textureResource(e => tex) } catch (err) { }
     try { x.animationResource(e => anim) } catch (err) { }
     try { x.newGlowingGeoLayer(l => { }) } catch (err) { console.warn('[STODD] ' + id + ' glow layer: ' + err) }
-    try { x.render(ctx => { try { stoddSyncStandIn(ctx.entity, ctx.partialTick) } catch (q) { } }) } catch (err) { }
+    stoddFacing(x, id)
     try {
       x.addAnimationController('main', 5, ev => {
         let e = stoddOrig(ev.entity)
@@ -352,7 +381,7 @@ StartupEvents.registry('entity_type', event => {
         try { pose = String(e.getPose()) } catch (q) { }
         let swinging = false
         try { swinging = !!e.swinging } catch (q) { }
-        let move = STODD_RYUJIN_POSES[pose]
+        let move = (nm === 'ryujin_dragon' ? STODD_RYUJIN_DRAGON_POSES : STODD_RYUJIN_POSES)[pose]
         if (move != null && !(swinging && pose === 'SPIN_ATTACK')) {
           if (move[1] === 'loop') ev.thenLoop(move[0])
           else ev.thenPlay(move[0])
@@ -373,11 +402,13 @@ StartupEvents.registry('entity_type', event => {
 // Zombie copies like Vihitor, each with its own GeckoLib model; poses pick the move animations; the star marks round a
 // name (phase two) switch to the _p2 texture (the captain's red eye, the sorcerer's venom).
 let STODD_GUARD_POSES = {
-  drunken_captain: { SITTING: ['sleep', 'loop'], EMERGING: ['wake', 'play'], ROARING: ['conqueror', 'loop'], CROUCHING: ['iai', 'play'],
-    LONG_JUMPING: ['lunge', 'loop'], SPIN_ATTACK: ['whirl', 'loop'], SNIFFING: ['aim', 'loop'], USING_TONGUE: ['grapple', 'play'],
+  // 4.0.5: the Ope Ope no Mi with True Prime Piece's Law animations (ROOM, Takt, Counter Shock); the Sorcerer's venom and
+  // cursed techniques with True Prime Piece's and Jujutsu Craft's (see Vihitor's)
+  drunken_captain: { SITTING: ['sleep', 'loop'], EMERGING: ['wake', 'play'], ROARING: ['tpp_room', 'play'], CROUCHING: ['iai', 'play'],
+    LONG_JUMPING: ['lunge', 'loop'], SPIN_ATTACK: ['whirl', 'loop'], SNIFFING: ['tpp_counter_shock', 'play'], USING_TONGUE: ['tpp_takt', 'play'],
     DIGGING: ['drink', 'loop'], CROAKING: ['throw', 'play'] },
-  ruined_sorcerer: { USING_TONGUE: ['cast', 'play'], ROARING: ['channel', 'loop'], EMERGING: ['rise', 'play'], CROAKING: ['speech', 'play'],
-    SNIFFING: ['drain', 'loop'], DIGGING: ['summon', 'loop'], SPIN_ATTACK: ['blink', 'loop'], CROUCHING: ['mimic', 'play'],
+  ruined_sorcerer: { USING_TONGUE: ['tpp_cast', 'play'], ROARING: ['tpp_channel', 'play'], EMERGING: ['rise', 'play'], CROAKING: ['jjc_domain', 'play'],
+    SNIFFING: ['drain', 'loop'], DIGGING: ['summon', 'loop'], SPIN_ATTACK: ['blink', 'loop'], CROUCHING: ['jjc_strike', 'play'],
     SITTING: ['heal', 'loop'], LONG_JUMPING: ['lunge', 'play'] },
   ruined_bride: { USING_TONGUE: ['grab', 'play'], ROARING: ['wail', 'loop'], LONG_JUMPING: ['slam', 'play'], EMERGING: ['emerge', 'play'],
     CROUCHING: ['vanish', 'play'] }
@@ -400,7 +431,7 @@ StartupEvents.registry('entity_type', event => {
     try { x.textureResource(e => d[3] ? stoddLesserTexture(e, nm) : 'stodd:textures/entity/' + nm + '.png') } catch (err) { }
     try { x.animationResource(e => anim) } catch (err) { }
     try { x.newGlowingGeoLayer(l => { }) } catch (err) { console.warn('[STODD] ' + id + ' glow layer: ' + err) }
-    try { x.render(ctx => { try { stoddSyncStandIn(ctx.entity, ctx.partialTick) } catch (q) { } }) } catch (err) { }
+    stoddFacing(x, id)
     try {
       x.addAnimationController('main', 4, ev => {
         let e = stoddOrig(ev.entity)

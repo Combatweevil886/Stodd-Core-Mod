@@ -22,7 +22,7 @@
 //     .domainUp(body) / .domainCentre(body) / .closeDomain(st, body)
 //     .clearOwned(level, body, r)   what the caster summoned (Rika, slashes ...) taken away at the end of a fight
 //   S.bossPowers.tpp  True Prime Piece (trueprimepiecetwo; ids read from its jar): the Ope Ope and Doku Doku fruits' own
-//                     Photon effects, sounds and harmless status effects. Their creatures are never summoned (see below).
+//                     Photon effects, sounds and harmless status effects, and (4.0.5) the moves themselves.
 //     .on()                         the mod is there
 //     .sound(group, alt)            its sound for room, roomclose, shambles, takt, mes, counter, gamma, injection, radio,
 //                                   venom, hydra, chloro, demon ... (alt when missing)
@@ -30,6 +30,7 @@
 //                                   radio, injection, venom, cloud, cloudbig, puddle, redcloud, bigsplash, demon ...
 //     .effect(e, name, ticks, amp)  shamblesed, gammashocked, messcreen, gammaknifescreen, countershockimpacteffect,
 //                                   dokupoisoned, dokucowl, screen_shake_effect (only those: they only show or slow)
+//     .canMove / .move / .rooms / .closeRoom / .equip / .ride   4.0.5: the fruits' own moves (see below)
 //   S.bossPowers.ramp(share, from, to, lo, hi)  a value going from lo (health share `from`) to hi (share `to`), clamped:
 //                     the "stronger the closer he is to death" of 4.0's Vihitor and Drunken Captain.
 ;(function () {
@@ -167,9 +168,9 @@
   // ------------------------------------------------------------------ True Prime Piece (namespace trueprimepiecetwo)
   // Read from its jar (trueprimepiecetwo-infusedrocknroll): the Ope Ope and Doku Doku fruits have no projectiles and no
   // particle types of their own - their look is Photon effects (assets/photon/fx/*.fx, played with `photon fx ... entity`),
-  // their sounds, and a few status effects. Their creatures (Room, Takt rocks, venom hydras ...) are NOT summoned: several
-  // hurt whoever is near on their own or read the casting player's fruit data. So a boss shows the fruit's own effects and
-  // sounds and keeps its damage its own. Every id is checked in the registry at run time; a missing one falls back.
+  // their sounds, and a few status effects. 4.0 showed only those (fx, sound, effect below) and kept the damage the boss's
+  // own. 4.0.5: the moves themselves run too (T.move), and a boss keeps its damage on top: a hit landing in the same tick
+  // as the move's own only adds what it has over it (vanilla's hurt cooldown). Every id is checked at run time.
   let TPP_NS = 'trueprimepiecetwo'
   let SOUNDS = {          // group -> its sound in sounds.json
     room: 'roomopen', roomclose: 'roomclose', shambles: 'sorudash', takt: 'reverbrumble', mes: 'heartbeat',
@@ -220,6 +221,89 @@
   T.SOUNDS = SOUNDS
   T.FX = FX
   T.SAFE = SAFE
+
+  // ------------------------------------------------------------------ 4.0.5: the fruits' OWN moves
+  // True Prime Piece runs every fruit move as a static procedure (net.mcreator.trueprimepiecetwo.procedures.<Name>
+  // Procedure) called with whoever uses it. For anyone but a player its fruit data (a capability only players carry)
+  // reads as defaults: mastery 0, no cooldowns, not transformed. The Ope Ope and Doku Doku moves need nothing else (the
+  // Ope Ope ones only that the user stands in a ROOM, which its ROOM grants to everyone inside), find their targets along
+  // the user's look and spawn the mod's own entities - so a boss turned to look at you uses the very move a player uses.
+  // (The Uo Uo dragon moves also need its zoan transformation, which only a player can take: Ryujin keeps 4.0's use of
+  // its projectiles, plus its Bolo Breath beam, T.ride.) stodd.core.mc.ModMoves calls them; a missing move, or one that
+  // throws, returns false (logged once) and the boss draws its own.
+  //   .canMove(name)                  the procedure <name>Procedure is there
+  //   .move(body, name, at, opts)     turn body to look at `at` ({x, y, z}, its eyes to there), then run it. opts.n /
+  //                                   opts.text fill a number / text argument. Passengers it puts on him (the Venom Hydra)
+  //                                   get NoAI so they do not steer him. true when it ran
+  //   .rooms(body) / .closeRoom(body) the ROOM entities he opened (their Roomowner = his), taken away
+  //   .equip(body, item)              an item in his main hand that he never drops (its moves that need a sword)
+  //   .ride(server, body, type, ticks, tag) one of its entities summoned on him as a passenger (NoAI) for ticks
+  let MM = null
+  try { MM = Java.loadClass('stodd.core.mc.ModMoves') } catch (e) { console.warn('[STODD] Boss powers: stodd.core.mc.ModMoves not found: ' + e) }
+  let PROC = 'net.mcreator.trueprimepiecetwo.procedures.'
+  let moveTold = {}
+  T.canMove = function (name) {
+    if (MM == null || !T.on()) return false
+    try { return !!MM.has(PROC + name + 'Procedure') } catch (e) { return false }
+  }
+  function levelOf(body) { try { let l = body.level; if (l != null && typeof l !== 'function') return l } catch (e) { } try { return body.level() } catch (e) { } try { return body.getLevel() } catch (e) { } return null }
+  T.move = function (body, name, at, opts) {
+    if (body == null || !T.canMove(name)) return false
+    opts = opts || {}
+    if (at != null) { try { MM.aim(body, Number(at.x), Number(at.y), Number(at.z)) } catch (e) { } }
+    let r = null
+    try {
+      r = MM.run(PROC + name + 'Procedure', levelOf(body), body, Number(body.getX()), Number(body.getY()), Number(body.getZ()), num(opts.n, 0), opts.text == null ? null : String(opts.text))
+    } catch (e) { r = String(e) }
+    if (r != null) {
+      if (!moveTold[name]) { moveTold[name] = true; console.warn('[STODD] Boss powers: True Prime Piece\'s ' + name + ' failed for ' + typeOf(body) + ' (' + r + '); he draws his own') }
+      return false
+    }
+    try { body.getPassengers().forEach(p => { try { if (p.setNoAi) p.setNoAi(true) } catch (x) { } }) } catch (e) { }
+    return true
+  }
+  function roomOwner(e) { try { return Number(e.getPersistentData().getDouble('Roomowner')) } catch (x) { return 0 } }
+  T.rooms = function (body) {
+    let out = [], own = roomOwner(body), lv = levelOf(body)
+    if (own === 0 || lv == null) return out
+    try {
+      lv.getEntitiesWithin(body.boundingBox.inflate(80)).forEach(e => {
+        try { if (typeOf(e) === TPP_NS + ':room' && roomOwner(e) === own) out.push(e) } catch (x) { }
+      })
+    } catch (e) { }
+    return out
+  }
+  T.closeRoom = function (body) {
+    let n = 0
+    T.rooms(body).forEach(e => { try { e.discard(); n++ } catch (x) { } })
+    try { let eff = effectOf(TPP_NS + ':roomeffect'); if (eff != null) body.removeEffect(eff) } catch (e) { }
+    return n
+  }
+  T.equip = function (body, item) {
+    if (body == null || !T.on()) return false
+    try {
+      if (!BuiltInRegistries.ITEM.containsKey(rl(item))) return false
+      let EquipmentSlot = Java.loadClass('net.minecraft.world.entity.EquipmentSlot')
+      let cur = body.getItemBySlot(EquipmentSlot.MAINHAND)
+      if (cur != null && !cur.isEmpty() && String(BuiltInRegistries.ITEM.getKey(cur.getItem())) === item) return true
+      body.setItemSlot(EquipmentSlot.MAINHAND, Item.of(item))
+      try { body.setDropChance(EquipmentSlot.MAINHAND, 0) } catch (x) { }
+      return true
+    } catch (e) { return false }
+  }
+  T.ride = function (server, body, type, ticks, tag) {
+    if (server == null || body == null || !T.on()) return false
+    try { if (!BuiltInRegistries.ENTITY_TYPE.containsKey(rl(type))) return false } catch (e) { return false }
+    let id = uuid(body)
+    if (id == null) return false
+    let tg = tag || ('stodd_tppride_' + Math.floor(Math.random() * 1e9))
+    try {
+      S.run(server, 'execute as ' + id + ' at @s run summon ' + type + ' ~ ~ ~ {NoAI:1b,Silent:1b,PersistenceRequired:0b,Tags:["stodd_tppride","' + tg + '"]}')
+      S.run(server, 'ride @e[tag=' + tg + ',limit=1,sort=nearest] mount ' + id)
+      server.scheduleInTicks(Math.max(1, Math.round(num(ticks, 40))), () => { try { S.run(server, 'kill @e[tag=' + tg + ']') } catch (x) { } })
+      return true
+    } catch (e) { return false }
+  }
 
   S.bossPowers = {
     jjk: J, tpp: T, effectOf: effectOf,

@@ -345,6 +345,13 @@
   // True Prime Piece's own Ope Ope look: its Photon effect on someone, and its harmless status effects (55_boss_powers.js)
   function opeFx(f, e, g, oy) { if (opeOn() && e != null) TPP.fx(f.server, e, g, oy) }
   function opeMark(e, name, ticks) { if (opeOn() && e != null) TPP.effect(e, name, ticks, 0) }
+  // 4.0.5: True Prime Piece's own Ope Ope moves (tppRealMoves): run as a player with the fruit runs them, aimed at the
+  // chest of whoever he means (55_boss_powers.js, TPP.move). False when they cannot run: then his 4.0 look-alikes.
+  function opeReal() { return opeOn() && C.tppRealMoves !== false }
+  function realMove(f, name, at) {
+    if (!opeReal() || f.boss == null) return false
+    return TPP.move(f.boss, name, at == null ? null : { x: at.x, y: at.y + 1.2, z: at.z })
+  }
   function roomUp(f) { return f.room != null && f.room.until > f.t }
   function inRoom(f, q) { return roomUp(f) && d3(q, f.room.c) <= f.room.r }
   function roomPlayers(f) { return roomUp(f) ? players(f).filter(p => inRoom(f, P(p))) : [] }
@@ -353,9 +360,16 @@
   function roomTick(f) {
     if (f.room == null) return
     if (f.room.until <= f.t) {
-      if (!f.room.gone) { f.room.gone = true; opeSound(f, 'roomclose', 'minecraft:block.beacon.deactivate', f.room.c, 2, 1.2); K.ring(f, 'minecraft:end_rod', f.room.c, f.room.r, 24, 0.3) }
+      if (!f.room.gone) {
+        f.room.gone = true
+        opeSound(f, 'roomclose', 'minecraft:block.beacon.deactivate', f.room.c, 2, 1.2)
+        if (f.room.real) TPP.closeRoom(f.boss)
+        else K.ring(f, 'minecraft:end_rod', f.room.c, f.room.r, 24, 0.3)
+      }
       return
     }
+    // 4.0.5: the real ROOM follows nothing and draws itself; while it is up he stands in it (its ROOM effect)
+    if (f.room.real) return
     if (f.t % 8 !== 0) return
     let c = f.room.c, r = f.room.r
     // the dome: light blue specks over a half sphere round him (True Prime Piece's ROOM particle on top when it has one)
@@ -418,12 +432,17 @@
             let r = f.phase === 2 ? num(C.roomRadiusTwo, 20) : num(C.roomRadius, 15)
             let c = { x: b.x + (Math.random() - 0.5) * f.drunk * 3, y: b.y, z: b.z + (Math.random() - 0.5) * f.drunk * 3 }
             if (m.flop) r = 5
-            f.room = { c: c, r: r, until: f.t + (m.flop ? 60 : num(C.roomTicks, 420)) }
-            opePart(f, 'room', 'minecraft:end_rod', { x: c.x, y: c.y + 1, z: c.z }, r * 0.5, 1, r * 0.5, 0.01, 40)
-            K.ring(f, 'minecraft:dust 0.45 0.8 1 2', c, r, 48, 0.2)
+            // 4.0.5: the real ROOM (its own dome, 25 blocks round, centred on him)
+            let real = !m.flop && realMove(f, 'Opespecial', null)
+            if (real) { c = P(f.boss); r = num(C.realRoomRadius, 25) }
+            f.room = { c: c, r: r, until: f.t + (m.flop ? 60 : num(C.roomTicks, 420)), real: real }
+            if (!real) {
+              opePart(f, 'room', 'minecraft:end_rod', { x: c.x, y: c.y + 1, z: c.z }, r * 0.5, 1, r * 0.5, 0.01, 40)
+              K.ring(f, 'minecraft:dust 0.45 0.8 1 2', c, r, 48, 0.2)
+            }
             K.within(f, c, r, p => K.status(p, m.flop ? 'A wobbly little ROOM. It will not last.' : 'You are inside his ROOM: in here he moves anything he likes', 'aqua'))
             if (m.flop) hic(f, '')
-            else { opeFx(f, f.boss, 'roomopen', 0); opeFx(f, f.boss, 'room', 0) }      // True Prime Piece's own ROOM
+            else if (!real) { opeFx(f, f.boss, 'roomopen', 0); opeFx(f, f.boss, 'room', 0) }      // True Prime Piece's own ROOM's look
           }
           return m.t >= 16
         } },
@@ -445,10 +464,13 @@
               f.lock = 20
             } else if (roll < 0.45) {
               // with you: he is where you were, you are where he was, and he is already cutting
-              swapFx(f, b, q)
-              K.place(f.boss, q.x, q.y, q.z, null, true)
-              K.place(m.p, b.x, b.y, b.z, null, true)
-              opeMark(f.boss, 'shamblesed', 20); opeMark(m.p, 'shamblesed', 20)
+              // (4.0.5: True Prime Piece's own Shambles when it runs - it swaps him with whoever he looks at)
+              if (!realMove(f, 'Shamblesskill', q)) {
+                swapFx(f, b, q)
+                K.place(f.boss, q.x, q.y, q.z, null, true)
+                K.place(m.p, b.x, b.y, b.z, null, true)
+                opeMark(f.boss, 'shamblesed', 20); opeMark(m.p, 'shamblesed', 20)
+              }
               m.cut = true
             } else if (roll < 0.7 && ps.length > 0) {
               let o = K.pick(ps), r = P(o)
@@ -470,7 +492,7 @@
               K.status(m.p, 'Shambles: you swapped places with a barrel up in the air', 'aqua')
             }
           }
-          if (m.cut && m.t === 12 && K.alive(m.p)) { aimAt(f, P(m.p)); K.swing(f); opeFx(f, f.boss, 'radio', 1.3); opeSound(f, 'radio', 'minecraft:entity.player.attack.sweep', P(f.boss), 2, 1); if (d3(P(m.p), P(f.boss)) < 5) K.hit(f, m.p, 9); K.sound(f, 'minecraft:entity.player.attack.sweep', P(f.boss), 2, 1.1) }
+          if (m.cut && m.t === 12 && K.alive(m.p)) { aimAt(f, P(m.p)); K.swing(f); if (!opeReal()) opeFx(f, f.boss, 'radio', 1.3); opeSound(f, 'radio', 'minecraft:entity.player.attack.sweep', P(f.boss), 2, 1); if (d3(P(m.p), P(f.boss)) < 5) K.hit(f, m.p, 9); K.sound(f, 'minecraft:entity.player.attack.sweep', P(f.boss), 2, 1.1) }
           return m.t >= 16
         } },
       // TAKT: up you go - or up goes the wreck's junk, and down it comes on you. Drunk, sometimes it is him that goes up.
@@ -480,7 +502,11 @@
           if (m.t === 4 && hiccupBreak(f, m)) return true
           if (m.t === 8) {
             opeSound(f, 'takt', 'minecraft:entity.illusioner.cast_spell', P(f.boss), 2, 0.8)
-            if (m.self) {
+            if (!m.self && K.alive(m.ps[0]) && realMove(f, 'Taktskill', P(m.ps[0]))) {
+              // 4.0.5: True Prime Piece's own Takt (its rocks, the ground torn up); his blow lands where it falls
+              m.real = true; m.junk = true
+              m.drops = m.ps.filter(K.alive).map(p => P(p))
+            } else if (m.self) {
               K.push(f.boss, 0, 1.1, 0)
               K.say(f, '[' + NAME + '] "Whoa - whoa - not ME -"', 'gray')
             } else if (m.junk) {
@@ -493,10 +519,12 @@
           if (m.junk && !m.self && m.t === 20 && m.drops) {
             m.drops.forEach(q => {
               let at = { x: q.x + (Math.random() - 0.5) * f.drunk, y: q.y, z: q.z + (Math.random() - 0.5) * f.drunk }
-              K.part(f, 'minecraft:block minecraft:barrel', at, 1, 0.3, 1, 0.2, 30)
-              K.part(f, 'minecraft:explosion', at, 0.3, 0.1, 0.3, 0, 1)
-              K.within(f, at, 3, p => opeFx(f, p, 'takt', 0))
-              K.sound(f, 'minecraft:block.wood.break', at, 2, 0.6)
+              if (!m.real) {
+                K.part(f, 'minecraft:block minecraft:barrel', at, 1, 0.3, 1, 0.2, 30)
+                K.part(f, 'minecraft:explosion', at, 0.3, 0.1, 0.3, 0, 1)
+                K.within(f, at, 3, p => opeFx(f, p, 'takt', 0))
+                K.sound(f, 'minecraft:block.wood.break', at, 2, 0.6)
+              }
               K.within(f, at, 2.6, p => { K.hit(f, p, 10); K.effect(p, 'minecraft:slowness', 30, 1) })
             })
           }
@@ -518,13 +546,17 @@
               return true
             }
             let q = P(m.p), l = K.lookVec(f.boss)
-            K.place(f.boss, q.x - l.x * 1.5, q.y, q.z - l.z * 1.5, null, true)
-            K.swing(f)
-            opeSound(f, 'mes', 'minecraft:block.amethyst_block.break', q, 2, 0.7)
-            K.part(f, 'minecraft:dust 0.45 0.8 1 1.6', { x: q.x, y: q.y + 1.2, z: q.z }, 0.25, 0.25, 0.25, 0, 20)
-            K.part(f, 'minecraft:heart', { x: q.x, y: q.y + 1.4, z: q.z }, 0.2, 0.2, 0.2, 0, 3)
+            // 4.0.5: True Prime Piece's own Mes (its lunge, its heart in a cube, its screen) when it runs
+            let real = realMove(f, 'MESSkill', q)
+            if (!real) {
+              K.place(f.boss, q.x - l.x * 1.5, q.y, q.z - l.z * 1.5, null, true)
+              K.swing(f)
+              opeSound(f, 'mes', 'minecraft:block.amethyst_block.break', q, 2, 0.7)
+              K.part(f, 'minecraft:dust 0.45 0.8 1 1.6', { x: q.x, y: q.y + 1.2, z: q.z }, 0.25, 0.25, 0.25, 0, 20)
+              K.part(f, 'minecraft:heart', { x: q.x, y: q.y + 1.4, z: q.z }, 0.2, 0.2, 0.2, 0, 3)
+            }
             K.hit(f, m.p, 6, { armorless: true })
-            opeFx(f, m.p, 'mes', 1); opeMark(m.p, 'messcreen', 20)
+            if (!real) { opeFx(f, m.p, 'mes', 1); opeMark(m.p, 'messcreen', 20) }
             let t = num(C.mesTicks, 120)
             K.effect(m.p, 'minecraft:weakness', t, 1); K.effect(m.p, 'minecraft:slowness', t, 1); K.effect(m.p, 'minecraft:mining_fatigue', t, 1)
             K.status(m.p, 'Mes: he has your heart in a cube. Hit him to get it back.', 'red')
@@ -538,7 +570,9 @@
           m.p = K.farthest(roomPlayers(f), P(f.boss)); if (m.p == null) return false
           K.pose(f, 'CROUCHING'); aimAt(f, P(m.p))
           K.say(f, '[' + NAME + '] "Injection... *hic* ...Shot!"', 'aqua')
-          opeSound(f, 'injection', 'minecraft:item.trident.riptide_2', P(f.boss), 2, 1.2)
+          // 4.0.5: True Prime Piece's own Injection Shot needs a sword in his hand: its Kikoku (unseen on his model)
+          if (opeReal()) TPP.equip(f.boss, 'trueprimepiecetwo:kikoku')
+          if (!opeReal()) opeSound(f, 'injection', 'minecraft:item.trident.riptide_2', P(f.boss), 2, 1.2)
         },
         tick: (f, m) => {
           if (m.t === 6 && hiccupBreak(f, m)) return true
@@ -546,11 +580,15 @@
           if (m.t === 10) {
             let b = P(f.boss), l = K.lookVec(f.boss), to = { x: b.x + l.x * 16, y: b.y, z: b.z + l.z * 16 }
             if (roomUp(f) && d3(to, f.room.c) > f.room.r) { let k = Math.max(2, f.room.r - 1) / Math.max(1, d3(to, f.room.c)); to = { x: f.room.c.x + (to.x - f.room.c.x) * k, y: b.y, z: f.room.c.z + (to.z - f.room.c.z) * k } }
-            K.line(b, to, 0.8, a => K.part(f, 'minecraft:dust 0.45 0.8 1 1.2', { x: a.x, y: a.y + 1.2, z: a.z }, 0.05, 0.05, 0.05, 0, 1))
+            // 4.0.5: True Prime Piece's own Injection Shot (its charge and lunge) when it runs; his blow along the way stays
+            let real = K.alive(m.p) && realMove(f, 'Injectionshotskill', P(m.p))
+            if (!real) K.line(b, to, 0.8, a => K.part(f, 'minecraft:dust 0.45 0.8 1 1.2', { x: a.x, y: a.y + 1.2, z: a.z }, 0.05, 0.05, 0.05, 0, 1))
             players(f).forEach(p => { if (K.segDist(b, to, P(p)).d < 1.6) { K.hit(f, p, 12); K.away(b, p, 0.6, 0.3) } })
-            K.place(f.boss, to.x, to.y, to.z, null, true)
-            opeFx(f, f.boss, 'injection', 1)
-            K.sound(f, 'minecraft:entity.player.attack.strong', to, 2, 1.2)
+            if (!real) {
+              K.place(f.boss, to.x, to.y, to.z, null, true)
+              opeFx(f, f.boss, 'injection', 1)
+              K.sound(f, 'minecraft:entity.player.attack.strong', to, 2, 1.2)
+            }
           }
           return m.t >= 16
         } },
@@ -571,9 +609,11 @@
             } else if (K.alive(m.p) && d3(P(m.p), b) < 8) {
               let q = P(m.p), l = K.lookVec(f.boss)
               K.place(f.boss, q.x - l.x * 1.2, q.y, q.z - l.z * 1.2, null, true)
-              K.part(f, 'minecraft:electric_spark', q, 0.5, 1, 0.5, 0.4, 40)
+              // 4.0.5: True Prime Piece's own Counter Shock (its lightning, its impact screen) when it runs
+              let real = realMove(f, 'Countershockskill', q)
+              if (!real) K.part(f, 'minecraft:electric_spark', q, 0.5, 1, 0.5, 0.4, 40)
               K.hit(f, m.p, 16, { armorless: true })
-              opeFx(f, m.p, 'counter', 1); opeMark(m.p, 'countershockimpacteffect', 20)
+              if (!real) { opeFx(f, m.p, 'counter', 1); opeMark(m.p, 'countershockimpacteffect', 20) }
               K.effect(m.p, 'minecraft:slowness', 40, 4); K.effect(m.p, 'minecraft:mining_fatigue', 40, 2)
               K.shake(m.p, 20)
               K.status(m.p, 'Counter Shock: your heart skips', 'red')
@@ -597,8 +637,10 @@
           if (m.t < 22 && m.t % 2 === 0) K.ring(f, 'minecraft:dust 0.8 0.5 1 1.2', m.at, 1.8, 14, 0.1)
           if (m.t === 22) {
             let b = P(f.boss)
-            K.line({ x: b.x, y: b.y + 1.4, z: b.z }, { x: m.at.x, y: m.at.y + 1, z: m.at.z }, 0.6, a => K.part(f, 'minecraft:end_rod', a, 0, 0, 0, 0, 1))
-            K.within(f, m.at, 2, p => { K.hit(f, p, 18, { armorless: true }); opeFx(f, p, 'gamma', 1); opeMark(p, 'gammashocked', 60); opeMark(p, 'gammaknifescreen', 20); K.effect(p, 'minecraft:wither', 60, 1); K.status(p, 'Gamma Knife: it cuts you from the inside', 'light_purple') })
+            // 4.0.5: True Prime Piece's own Gamma Knife (its blade, its slow-motion cut, its screens) when it runs
+            let real = realMove(f, 'GammaSkill', m.at)
+            if (!real) K.line({ x: b.x, y: b.y + 1.4, z: b.z }, { x: m.at.x, y: m.at.y + 1, z: m.at.z }, 0.6, a => K.part(f, 'minecraft:end_rod', a, 0, 0, 0, 0, 1))
+            K.within(f, m.at, 2, p => { K.hit(f, p, 18, { armorless: true }); if (!real) { opeFx(f, p, 'gamma', 1); opeMark(p, 'gammashocked', 60); opeMark(p, 'gammaknifescreen', 20) } K.effect(p, 'minecraft:wither', 60, 1); K.status(p, 'Gamma Knife: it cuts you from the inside', 'light_purple') })
             K.sound(f, 'minecraft:entity.warden.sonic_boom', m.at, 1.4, 1.8)
           }
           return m.t >= 28
@@ -994,6 +1036,7 @@
     K.barDrop(f)
     K.stopMusic(f)
     f.bolts = []
+    if (f.room != null && f.room.real && f.boss != null) { try { TPP.closeRoom(f.boss) } catch (e) { } }      // 4.0.5
     f.room = null
     giveHeartBack(f)
     if (!won && f.boss != null) { try { f.boss.discard() } catch (e) { } }

@@ -45,6 +45,9 @@
     // pack's bosses from all its mods), never the same as one of the three boss islands before it on its chain.
     // false = 4.0.2's way (its tier's pool only, the first boss whose mod is there)
     islandVariety: true,
+    // 4.0.5: who comes with Raftel's (the fake final island's) finale, whatever it draws: each one that is installed joins
+    // the fight beside it. [] = the finale alone, as before 4.0.5
+    raftelExtras: ['terramity:ultra_sniffer', 'terramity:ultra_sniffer'],
     // candidates per tier, tried in a per-island order; the first whose entity exists is used. A list = spawned together.
     pools: {
       1: [['block_factorys_bosses:pirate_captain'], ['mutantmonsters:mutant_zombie'], ['mutantmonsters:mutant_skeleton'], ['minecraft:ravager', 'minecraft:vindicator', 'minecraft:vindicator', 'minecraft:pillager']],
@@ -336,7 +339,17 @@
     return res
   }
   S.routeBossChoice = bossIslandChoice
+  // 4.0.5: Raftel's finale brings routeBosses.raftelExtras with it (two of Terramity's Ultra Sniffers by default)
+  function isRaftel(n) { try { let r = S.routeNow(); return r != null && r.fake != null && Number(r.fake.id) === Number(n.id) } catch (e) { return false } }
   function groupFor(n, level) {
+    let g = groupBase(n, level)
+    if (Array.isArray(BC.raftelExtras) && BC.raftelExtras.length && isRaftel(n)) {
+      let more = BC.raftelExtras.map(String).filter(usable)
+      if (more.length) g = g.concat(more)
+    }
+    return g
+  }
+  function groupBase(n, level) {
     if (Number(n.boss) <= 0 && level != null) {
       let enc = encounterOf(level, n)
       if (enc != null && enc.kind === 'type') return ['@' + enc.d.id]

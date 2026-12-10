@@ -6476,6 +6476,21 @@
       "pack's bosses from all its mods), never the same as one of the three boss islands before it on its chain.",
       "false = 4.0.2's way (its tier's pool only, the first boss whose mod is there)"
      ]
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.raftelExtras",
+     "key": "raftelExtras",
+     "def": [
+      "terramity:ultra_sniffer",
+      "terramity:ultra_sniffer"
+     ],
+     "re": false,
+     "note": "",
+     "pre": [
+      "4.0.5: who comes with Raftel's (the fake final island's) finale, whatever it draws: each one that is installed joins",
+      "the fight beside it. [] = the finale alone, as before 4.0.5"
+     ]
     }
    ]
   },

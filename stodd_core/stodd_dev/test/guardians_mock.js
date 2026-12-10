@@ -86,7 +86,9 @@ function Body(id) {
     teleportTo(x, y, z) { this.x = x; this.y = y; this.z = z }, damageSources: () => ({ mobAttack: () => ({ m: 1 }), indirectMagic: () => ({ magic: 1 }) }),
     addEffect(i) { this.fx[i.id] = i }, removeEffect(id) { delete this.fx[id] }, hasEffect(e) { return !!this.fx[e] }, getTags() { return { contains: t => this.tags.has(t) } },
     get boundingBox() { const me = this; return { inflate: r => ({ x1: me.x - r, y1: me.y - r, z1: me.z - r, x2: me.x + r, y2: me.y + r, z2: me.z + r }) } },
-    getNavigation: () => ({ stop() { }, moveTo() { } }), setTarget(t) { this.target = t } }, 'net.minecraft.world.entity.monster.Zombie')
+    getNavigation: () => ({ stop() { }, moveTo() { } }), setTarget(t) { this.target = t },
+    passengers: [], getPassengers() { return this.passengers }, hand: null, getItemBySlot() { return this.hand || { isEmpty: () => true } }, setItemSlot(sl, it) { this.hand = it }, setDropChance() { },
+    get level() { return level } }, 'net.minecraft.world.entity.monster.Zombie')
 }
 const registered = /^(stodd:(drunken_captain|ruined_sorcerer|ruined_bride)|minecraft:(vindicator|evoker|vex))$/
 const ctx = {
@@ -98,6 +100,8 @@ const ctx = {
   EntityEvents: { death: on('death'), spawned: on('spawned'), hurt: on('hurt') },
   BlockEvents: { rightClicked: on('click') }, ItemEvents: { entityInteracted: on('interact') },
   Java: { loadClass(n) {
+    if (n === 'stodd.core.mc.ModMoves') return MM
+    if (n.endsWith('.EquipmentSlot')) return { MAINHAND: 'MAINHAND' }
     if (n.endsWith('.Vec3')) return function (x, y, z) { this.x = x; this.y = y; this.z = z }
     if (n.endsWith('.Pose')) return new Proxy({}, { get: (o, k) => k })
     if (n.endsWith('.InteractionHand')) return { MAIN_HAND: 'MAIN_HAND', OFF_HAND: 'OFF_HAND' }
@@ -119,6 +123,7 @@ const ctx = {
     if (n.endsWith('.AABB')) return function (x1, y1, z1, x2, y2, z2) { Object.assign(this, { x1, y1, z1, x2, y2, z2 }) }
     if (n.endsWith('.BuiltInRegistries')) return {
       ENTITY_TYPE: { containsKey: rl => registered.test(rl.s) || (jjkPresent && /^jujutsucraft:/.test(rl.s)), get: rl => ({ create: () => Body(rl.s) }) },
+      ITEM: { containsKey: rl => /^(minecraft|stodd|trueprimepiecetwo):/.test(rl.s), getKey: it => it && it.id },
       MOB_EFFECT: { containsKey: rl => jjkPresent || !/^jujutsucraft:/.test(rl.s), get: rl => rl.s },
       // True Prime Piece's real sounds (sounds.json of trueprimepiecetwo-infusedrocknroll)
       SOUND_EVENT: { containsKey: rl => /^trueprimepiecetwo:(roomopen|roomclose|sorudash|reverbrumble|heartbeat|countershocks|gammaknifepower|sterban1|sterban2|pteleport|sizzle|seabeastgrowl|venomdemonroar|smokesfx)$/.test(rl.s) } }
@@ -126,6 +131,23 @@ const ctx = {
   } }
 }
 let xpGiven = 0
+// 4.0.5: a stand-in for stodd.core.mc.ModMoves (True Prime Piece's own moves): off until realMoves, then every move it
+// is asked for is recorded with where he was looking; its ROOM leaves a room entity that carries his Roomowner
+let realMoves = false
+const mmCalls = []
+const MM = {
+  has: n => realMoves && /^net\.mcreator\.trueprimepiecetwo\.procedures\.(Opespecial|Shamblesskill|Taktskill|MESSkill|Injectionshotskill|Countershockskill|GammaSkill|Venomskill[245])Procedure$/.test(n),
+  looks: new Map(),
+  aim(body, x, y, z) { MM.looks.set(body, { x, y, z }); return true },
+  run(cls, lv, body, x, y, z, n, text) {
+    const name = cls.replace(/^.*\.|Procedure$/g, '')
+    mmCalls.push({ name, look: MM.looks.get(body), at: { x, y, z }, lv })
+    MM.looks.delete(body)
+    if (name === 'Opespecial') { const own = 12345 + mmCalls.length; body.pd.putDouble('Roomowner', own); const r = Body('trueprimepiecetwo:room'); r.x = body.x; r.y = body.y; r.z = body.z; r.pd.putDouble('Roomowner', own); entities.push(r) }
+    if (name === 'Venomskill4') body.passengers = [Body('trueprimepiecetwo:venomhydra')]
+    return null
+  }
+}
 let jjkPresent = false          // 4.0: a fake Jujutsu Craft, switched on for the Sorcerer's technique checks
 const domainFns = []
 const bars = []
@@ -331,6 +353,44 @@ f.room.until = f.t + 400; f.room.c = { x: f.boss.x, y: f.boss.y, z: f.boss.z }
 ccast('gamma')
 check(a1.fx['trueprimepiecetwo:gammashocked'] != null && a1.dmg + a2.dmg > d0, 'Gamma Knife cuts inside you (its own Gamma effect)')
 check(errors.length === 0, 'no errors in the Ope Ope moves: ' + errors.slice(0, 3).join(' | '))
+// 4.0.5: True Prime Piece's own Ope Ope moves, as a player with the fruit uses them
+realMoves = true
+mmCalls.length = 0
+f.room = null
+f.boss.x = f.c.x; f.boss.z = f.c.z
+a1.x = f.boss.x + 6; a1.z = f.boss.z; a1.y = f.boss.y; a2.x = f.boss.x - 7; a2.z = f.boss.z + 2; a2.y = f.boss.y
+c0 = cmds.length
+ccast('room')
+check(mmCalls.some(c => c.name === 'Opespecial') && f.room && f.room.real && f.room.r === 25, 'the real ROOM: True Prime Piece\'s own, 25 blocks round him')
+check(!cmds.slice(c0).some(c => /photon:proom50x50v1/.test(c)), 'and not his look-alike as well')
+const roomEnt = entities.find(e => e.id === 'trueprimepiecetwo:room' && !e.removed)
+check(roomEnt != null, '(its room entity is out)')
+a1.x = f.boss.x + 4; a1.z = f.boss.z; a1.y = f.boss.y; a2.x = f.boss.x - 12; a2.z = f.boss.z + 2; a2.y = f.boss.y
+Math.random = () => 0.2; f.drunk = 0
+let dA = a1.dmg + a2.dmg
+ccast('shambles')
+const sh = mmCalls.find(c => c.name === 'Shamblesskill')
+check(sh && sh.look && (Math.abs(sh.look.x - a1.x) < 0.01 || Math.abs(sh.look.x - a2.x) < 0.01) && Math.abs(sh.look.y - (f.boss.y + 1.2)) < 3, 'Shambles: its own, aimed at your chest')
+check(a1.dmg + a2.dmg > dA, 'and his cut still lands')
+Math.random = () => 0.99
+const moved = [['mes', 'MESSkill', 4], ['takt', 'Taktskill', 5], ['injection', 'Injectionshotskill', 9], ['counter', 'Countershockskill', 3], ['gamma', 'GammaSkill', 3]]
+moved.forEach(([k, proc, d]) => {
+  f.boss.x = f.c.x; f.boss.z = f.c.z
+  f.room.until = f.t + 400; f.room.c = { x: f.boss.x, y: f.boss.y, z: f.boss.z }
+  a1.x = f.boss.x + d; a1.z = f.boss.z; a1.y = f.boss.y; a2.x = f.boss.x + d; a2.z = f.boss.z; a2.y = f.boss.y
+  f.mesHeld = null
+  const n0 = mmCalls.length, c2 = cmds.length, d2 = a1.dmg + a2.dmg
+  ccast(k)
+  check(mmCalls.slice(n0).some(c => c.name === proc), k + ': True Prime Piece\'s own ' + proc)
+  check(a1.dmg + a2.dmg > d2, k + ': and his blow still lands')
+  check(!cmds.slice(c2).some(c => /^photon fx photon:(mesfx|groundcrack|sterben|countershock|gammaknife) /.test(c)), k + ': without his look-alike of it as well')
+})
+check(f.boss.hand && f.boss.hand.id === 'trueprimepiecetwo:kikoku', 'Injection Shot: its Kikoku in his hand (its sword moves need one)')
+check(errors.length === 0, 'no errors in the real Ope Ope moves: ' + errors.slice(0, 3).join(' | '))
+f.room.until = f.t
+tick(); tick()
+check(roomEnt.removed, 'when his ROOM ends, True Prime Piece\'s ROOM closes')
+realMoves = false
 // the closer to the bottom of the bottle, the harder and faster - gentler than Vihitor
 f.boss.hp = f.max * 0.5
 const fu50 = CT.fury(f)
@@ -509,6 +569,21 @@ let c1 = cmds.length
 cast('judgement')
 check(b1.dmg > e1 && b1.fx['trueprimepiecetwo:dokupoisoned'] != null, 'VENOM DEMON: HELL\'S JUDGEMENT - and True Prime Piece\'s Doku poison on you')
 check(cmds.slice(c1).some(c => /photon:venomdemon/.test(c)) && cmds.slice(c1).some(c => /trueprimepiecetwo:venomdemonroar/.test(c)), 'with its own Venom Demon effect and roar')
+// 4.0.5: the Doku Doku no Mi's own moves, as a player with the fruit uses them
+realMoves = true
+mmCalls.length = 0
+;[['hydra', 'Venomskill4'], ['chloro', 'Venomskill2'], ['judgement', 'Venomskill5']].forEach(([k, proc]) => {
+  b1.x = g.boss.x + 5; b1.z = g.boss.z; b1.y = g.boss.y
+  const n0 = mmCalls.length, d1 = b1.dmg, c3 = cmds.length
+  cast(k)
+  const c = mmCalls.slice(n0).find(x => x.name === proc)
+  check(c && c.look && Math.abs(c.look.x - b1.x) < 0.01, k + ': True Prime Piece\'s own ' + proc + ', aimed at you')
+  check(b1.dmg > d1, k + ': and his blow still lands')
+  check(k !== 'judgement' || !cmds.slice(c3).some(x => /photon:venomdemon /.test(x)), k + ': without his look-alike as well')
+})
+check(g.boss.passengers.length && g.boss.passengers.every(p => p.noAi), 'the Venom Hydra on his back does not steer him')
+check(errors.length === 0, 'no errors in the real Doku Doku moves: ' + errors.slice(0, 3).join(' | '))
+realMoves = false
 g.dom = null
 cast('domain')
 check(g.dom && !g.dom.jjk && ST.domainUp(g), 'DOMAIN EXPANSION: Authentic Mutual Love (his own drawing without Jujutsu Craft)')

@@ -65,6 +65,14 @@
     { "id": "terramity:trial_guardian", "kind": "mod", "entity": "terramity:trial_guardian", "title": "Spire Conqueror" },
     { "id": "terramity:enchanter_merlin", "kind": "mod", "entity": "terramity:enchanter_merlin", "title": "Spellbreaker" },
     { "id": "terramity:sorceress_circe", "kind": "mod", "entity": "terramity:sorceress_circe", "title": "Hexbreaker" },
-    { "id": "terramity:gundalf", "kind": "mod", "entity": "terramity:gundalf", "title": "Archmage's Bane" }
+    { "id": "terramity:gundalf", "kind": "mod", "entity": "terramity:gundalf", "title": "Archmage's Bane" },
+    // 4.0.5: Terramity's last boss (Virtue) and its biggest wild monsters, which draw no boss bar of their own
+    { "id": "terramity:virtue", "kind": "mod", "entity": "terramity:virtue", "title": "Fallen Grace" },
+    { "id": "terramity:uvogre", "kind": "mod", "entity": "terramity:uvogre", "title": "Ogre Toppler", "bossBar": "green" },
+    { "id": "terramity:hellrok", "kind": "mod", "entity": "terramity:hellrok", "title": "Hellrock Splitter", "bossBar": "red" },
+    { "id": "terramity:duskrok", "kind": "mod", "entity": "terramity:duskrok", "title": "Dusk Shatterer", "bossBar": "yellow" },
+    { "id": "terramity:megabite", "kind": "mod", "entity": "terramity:megabite", "title": "Jawbreaker", "bossBar": "blue" },
+    { "id": "terramity:gatmancer", "kind": "mod", "entity": "terramity:gatmancer", "title": "Misfire", "bossBar": "white" },
+    { "id": "terramity:conjurling", "kind": "mod", "entity": "terramity:conjurling", "title": "Trick Spoiler", "bossBar": "purple" }
   ]
 }

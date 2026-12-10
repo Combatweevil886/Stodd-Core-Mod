@@ -418,6 +418,13 @@
   let JJ = BP ? BP.jjk : null, TPP = BP ? BP.tpp : null
   function jjkOn() { return C.jjk !== false && JJ != null && JJ.on() }
   function tppOn() { return C.tppVenom !== false && TPP != null && TPP.on() }
+  // 4.0.5: the Doku Doku no Mi's own moves (tppRealMoves), run as a player with the fruit runs them, aimed at the chest of
+  // whoever he means (55_boss_powers.js, TPP.move); false when they cannot run, and his 4.0 drawing is used
+  function dokuReal() { return tppOn() && C.tppRealMoves !== false }
+  function realMove(f, name, at) {
+    if (!dokuReal() || f.boss == null) return false
+    return TPP.move(f.boss, name, at == null ? null : { x: at.x, y: at.y + 1.2, z: at.z })
+  }
   // the Doku Doku no Mi's own look (True Prime Piece's Photon effects on whoever it lands on), or nothing more than STODD's drawing
   function venomFx(f, e, g, oy) { if (tppOn() && e != null) TPP.fx(f.server, e, g || 'venom', oy == null ? 1 : oy) }
   function venomSound(f, g, alt, at, vol, pitch) { K.sound(f, tppOn() ? TPP.sound(g, TPP.sound('venom', alt)) : alt, at, vol, pitch) }
@@ -637,12 +644,14 @@
         },
         tick: (f, m) => {
           let b = P(f.boss)
-          if (m.t < 20 && m.t % 2 === 0) K.part(f, 'minecraft:dust 0.35 0.75 0.2 3', { x: b.x, y: b.y + 2.5, z: b.z }, 1.2, 1.5, 1.2, 0, 16)
-          if (m.t === 2) { venomFx(f, f.boss, 'demon', 1); venomFx(f, f.boss, 'redcloud', 0) }
+          // 4.0.5: True Prime Piece's own Venom Demon (its demon of venom, its cloud) when it runs; his wave is the blow
+          if (m.t === 2) m.real = K.alive(m.p) && realMove(f, 'Venomskill5', P(m.p))
+          if (m.t < 20 && m.t % 2 === 0 && !m.real) K.part(f, 'minecraft:dust 0.35 0.75 0.2 3', { x: b.x, y: b.y + 2.5, z: b.z }, 1.2, 1.5, 1.2, 0, 16)
+          if (m.t === 2 && !m.real) { venomFx(f, f.boss, 'demon', 1); venomFx(f, f.boss, 'redcloud', 0) }
           if (m.t >= 20 && m.t <= 36 && m.t % 2 === 0) {
             let l = K.lookVec(f.boss), d = (m.t - 18) * 1.4
             let at = { x: b.x + l.x * d, y: b.y, z: b.z + l.z * d }
-            for (let s = -3; s <= 3; s++) K.part(f, 'minecraft:dust 0.3 0.85 0.25 2.8', { x: at.x + l.z * s, y: at.y + 0.8, z: at.z - l.x * s }, 0.3, 0.6, 0.3, 0, 3)
+            if (!m.real) for (let s = -3; s <= 3; s++) K.part(f, 'minecraft:dust 0.3 0.85 0.25 2.8', { x: at.x + l.z * s, y: at.y + 0.8, z: at.z - l.x * s }, 0.3, 0.6, 0.3, 0, 3)
             K.within(f, at, 3.6, p => { if (!m.hit) m.hit = {}; if (m.hit[p.username]) return; m.hit[p.username] = true; hit(f, p, 14); K.effect(p, 'minecraft:poison', 120, 2); venomOn(p, 120); venomFx(f, p, 'bigsplash', 0); K.away(b, p, 0.9, 0.4) })
             if (m.t % 6 === 0) venomSound(f, 'venom', 'minecraft:entity.slime.squish', at, 2, 0.5)
           }
@@ -658,20 +667,23 @@
       tick: bb => { if (bb.t % 3 === 0) K.part(f, 'minecraft:soul_fire_flame', bb.at, 0.1, 0.1, 0.1, 0.01, 1) },
       onHit: pl => { hit(f, pl, dmg); K.effect(pl, 'minecraft:wither', 40, 0); K.part(f, 'minecraft:witch', P(pl), 0.4, 0.8, 0.4, 0, 12) } })
   }
-  function hydraHead(f, p, delay) {
+  // quiet (4.0.5): True Prime Piece's own Hydra is striking - his head is only the blow, unseen
+  function hydraHead(f, p, delay, quiet) {
     let b = P(f.boss)
-    K.bolt(f, { at: { x: b.x + (Math.random() - 0.5) * 2, y: b.y + 3, z: b.z + (Math.random() - 0.5) * 2 }, target: p, speed: 0.55, life: 70, r: 1.5, trail: 'minecraft:dust 0.3 0.85 0.25 2.6', trailN: 7, spread: 0.3,
-      tick: bb => { if (bb.t % 4 === 0) K.part(f, 'minecraft:item_slime', bb.at, 0.3, 0.3, 0.3, 0.05, 3) },
-      onHit: pl => { hit(f, pl, 9); K.effect(pl, 'minecraft:poison', 100, 1); venomOn(pl, 100); K.part(f, 'minecraft:dust 0.3 0.85 0.25 3', P(pl), 0.6, 1, 0.6, 0, 30); venomFx(f, pl, 'venom', 1); venomSound(f, 'hydra', 'minecraft:entity.slime.squish', P(pl), 2, 0.6) } })
+    K.bolt(f, { at: { x: b.x + (Math.random() - 0.5) * 2, y: b.y + 3, z: b.z + (Math.random() - 0.5) * 2 }, target: p, speed: quiet ? 0.9 : 0.55, life: 70, r: 1.5,
+      trail: quiet ? null : 'minecraft:dust 0.3 0.85 0.25 2.6', trailN: 7, spread: 0.3,
+      tick: bb => { if (!quiet && bb.t % 4 === 0) K.part(f, 'minecraft:item_slime', bb.at, 0.3, 0.3, 0.3, 0.05, 3) },
+      onHit: pl => { hit(f, pl, 9); K.effect(pl, 'minecraft:poison', 100, 1); venomOn(pl, 100); if (!quiet) { K.part(f, 'minecraft:dust 0.3 0.85 0.25 3', P(pl), 0.6, 1, 0.6, 0, 30); venomFx(f, pl, 'venom', 1); venomSound(f, 'hydra', 'minecraft:entity.slime.squish', P(pl), 2, 0.6) } } })
   }
   function cloudAt(f, at, r, dur) {
     K.run(f, 'summon minecraft:area_effect_cloud ' + K.f1(at.x) + ' ' + K.f1(at.y + 0.2) + ' ' + K.f1(at.z) + ' {Radius:' + r + 'f,Duration:' + dur + ',RadiusPerTick:0f,WaitTime:5,Potion:"minecraft:strong_poison",Particle:"minecraft:item_slime",Tags:["' + DEAD + '"]}')
   }
-  function chloro(f, p) {
+  // quiet (4.0.5): True Prime Piece's own Chloro Ball is flying - his is only the blow and the poison where it lands
+  function chloro(f, p, quiet) {
     let b = P(f.boss), q = P(p)
     K.bolt(f, { at: { x: b.x, y: b.y + 2.5, z: b.z }, to: { x: q.x, y: q.y, z: q.z }, speed: 0.65, life: Math.max(8, Math.round(d3(b, q) / 0.65)) + 2, r: 1, arc: 0.4,
-      trail: 'minecraft:dust 0.4 0.9 0.3 2.5', trailN: 6, spread: 0.2,
-      onEnd: at => { let g = { x: at.x, y: q.y, z: at.z }; cloudAt(f, g, 3.2, 140); venomSound(f, 'chloro', 'minecraft:entity.slime.jump', g, 2, 0.5); K.within(f, g, 2.5, pl => { hit(f, pl, 4); venomOn(pl, 80); venomFx(f, pl, 'cloud', 0) }) } })
+      trail: quiet ? null : 'minecraft:dust 0.4 0.9 0.3 2.5', trailN: 6, spread: 0.2,
+      onEnd: at => { let g = { x: at.x, y: q.y, z: at.z }; if (!quiet) { cloudAt(f, g, 3.2, 140); venomSound(f, 'chloro', 'minecraft:entity.slime.jump', g, 2, 0.5) } K.within(f, g, 2.5, pl => { hit(f, pl, 4); K.effect(pl, 'minecraft:poison', 80, 1); venomOn(pl, 80); if (!quiet) venomFx(f, pl, 'cloud', 0) }) } })
   }
   function fangsAt(f, from, to, n) {
     let own = K.uuidInts(S.uuidOf(f.boss))
@@ -709,13 +721,19 @@
       } },
     hydra: { phases: [1, 2], cd: 200, weight: 3, start: (f, m) => { if (players(f).length === 0) return false; K.pose(f, 'ROARING'); K.say(f, '[' + NAME + '] "Venom... Hydra."', 'green'); K.sound(f, 'minecraft:entity.ender_dragon.growl', P(f.boss), 1.5, 1.6) },
       tick: (f, m) => {
-        if (m.t < 20 && m.t % 3 === 0) K.part(f, 'minecraft:dust 0.3 0.85 0.25 2', P(f.boss), 1, 2, 1, 0, 14)
-        if (m.t === 20) { let ps = players(f); if (ps.length === 0) return true; for (let i = 0; i < Math.min(3 + (f.phase === 2 ? 1 : 0), Math.max(2, ps.length + 1)); i++) hydraHead(f, ps[i % ps.length]) }
-        return m.t >= 30
+        if (m.t < 20 && m.t % 3 === 0 && !m.real) K.part(f, 'minecraft:dust 0.3 0.85 0.25 2', P(f.boss), 1, 2, 1, 0, 14)
+        // 4.0.5: True Prime Piece's own Venom Hydra rises from his back and strikes at the nearest of you
+        if (m.t === 8) { let n = K.nearest(players(f), P(f.boss)); if (n != null) m.real = realMove(f, 'Venomskill4', P(n)) }
+        if (m.t === 20) { let ps = players(f); if (ps.length === 0) return true; for (let i = 0; i < Math.min(3 + (f.phase === 2 ? 1 : 0), Math.max(2, ps.length + 1)); i++) hydraHead(f, ps[i % ps.length], 0, !!m.real) }
+        return m.t >= (m.real ? 40 : 30)
       } },
     chloro: { phases: [1, 2], cd: 140, weight: 3, start: (f, m) => { if (players(f).length === 0) return false; K.pose(f, 'USING_TONGUE'); K.say(f, '[' + NAME + '] "Chloro Ball."', 'green') },
       tick: (f, m) => {
-        if (m.t === 8) { let ps = players(f); if (ps.length === 0) return true; for (let i = 0; i < (f.phase === 2 ? 4 : 2); i++) chloro(f, ps[i % ps.length]) }
+        if (m.t === 8) {
+          let ps = players(f); if (ps.length === 0) return true
+          // 4.0.5: True Prime Piece's own Chloro Ball, one at each of you he throws at
+          for (let i = 0; i < (f.phase === 2 ? 4 : 2); i++) { let p = ps[i % ps.length]; chloro(f, p, realMove(f, 'Venomskill2', P(p))) }
+        }
         return m.t >= 16
       } },
     raise: { phases: [1, 2], cd: 420, weight: 2, when: f => deadNear(f) < num(C.minions, 6), start: (f, m) => { K.pose(f, 'DIGGING'); K.say(f, '[' + NAME + '] "Rise. You swore to serve this house."', 'dark_aqua') },

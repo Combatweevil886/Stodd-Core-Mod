@@ -98,6 +98,9 @@ const S = {
 let unlocked = null
 let podiumBlock = 'stodd:laugh_tale_altar'
 S.domainSources = []                 // 25_domain_clash.js's list (3.13.1: his domain registers there)
+// 4.0.5: 55_boss_powers.js's True Prime Piece rider (its Bolo Breath beam on him)
+const rides = []
+S.bossPowers = { tpp: { ride: (server, body, type, ticks) => { rides.push({ type, body, ticks }); return true } } }
 ctx.global.stodd = S
 vm.createContext(ctx)
 vm.runInContext(fs.readFileSync(path.join(dir, '58_ryujin.js'), 'utf8'), ctx, { filename: '58_ryujin.js' })
@@ -257,6 +260,7 @@ const shots = spawned.filter(e => /^trueprimepiecetwo:/.test(e.id))
 check(['bolonormal', 'bolofury', 'tatsumakiprojectile', 'windbladedragon'].every(k => shots.some(e => e.id === 'trueprimepiecetwo:' + k)) && shots.length > shots0, 'his dragon moves fire True Prime Piece\'s own projectiles: ' + [...new Set(shots.map(e => e.id))].join(', '))
 check(shots.every(e => e.owner != null && e.owner.getPersistentData().getBoolean('stodd_ryujin') && e.pd.getBoolean('stodd_allow')), 'owned by him, and let onto Laugh Tale')
 check(laughBlocked === 0, 'nothing of his is turned away')
+check(rides.some(r => r.type === 'trueprimepiecetwo:bolobreathbeam' && /^stodd:ryujin/.test(r.body.id) && r.ticks > 20), '4.0.5: his Bolo Breath beam is True Prime Piece\'s own, riding on him')
 // below flipFastBelow (12%) his wings give out twice as soon
 f.boss.hp = f.max * 0.1
 let fast = null

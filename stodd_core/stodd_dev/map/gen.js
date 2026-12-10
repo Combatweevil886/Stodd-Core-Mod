@@ -864,6 +864,8 @@
     6: [['block_factorys_bosses:infernal_dragon', 'block_factorys_bosses:underworld_knight'], ['bosses_of_mass_destruction:obsidilith', 'bosses_of_mass_destruction:lich'], ['minecraft:warden', 'minecraft:ravager', 'minecraft:ravager']]
   }
   const TIER_LEVELS = [0, 3, 7, 11, 15, 19, 20]
+  // 4.0.5: routeBosses.raftelExtras, who come with Raftel's finale whatever it draws
+  const RAFTEL_EXTRAS = ['terramity:ultra_sniffer', 'terramity:ultra_sniffer']
   const GUARDIANS = [
     { key: 'ruined_sorcerer', name: 'The Ruined Sorcerer', site: 'Ruined Castle', unlock: 'a Promise Ring (once the four wards burn)' },
     { key: 'drunken_captain', name: 'The Drunken Captain', site: "Captain's Wreck", unlock: 'some booze (a bottle of rum)' },
@@ -954,8 +956,10 @@
           for (let i = 0; i < pool.length && group == null; i++) if (pool[(st + i) % pool.length].every(usable)) group = pool[(st + i) % pool.length]
           for (let t = 1; t <= 6 && group == null; t++) for (const g of POOLS[t]) if (group == null && g.every(usable)) group = g
         }
-        out.set(nd.id, { kind: 'boss', tier: tier, level: Math.min(20, lvl + 1), group: group || ['minecraft:ravager'],
-          names: (group || ['minecraft:ravager']).map(e => (ch && ch.d && ch.d.name) || entityName(e)), title: ch && ch.d ? ch.d.title : null })
+        group = group || ['minecraft:ravager']
+        const names = group.map(e => (ch && ch.d && ch.d.name) || entityName(e))
+        if (nd === r.fake) for (const e of RAFTEL_EXTRAS) if (usable(e)) { group = group.concat([e]); names.push(entityName(e)) }
+        out.set(nd.id, { kind: 'boss', tier: tier, level: Math.min(20, lvl + 1), group: group, names: names, title: ch && ch.d ? ch.d.title : null })
         continue
       }
       if (nd.vihitor || nd.special() || lvl < 2) continue
