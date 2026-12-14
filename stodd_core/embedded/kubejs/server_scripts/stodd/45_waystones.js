@@ -29,6 +29,8 @@
   let MAX_ATTEMPTS = WS.maxAttempts || 40
   let PLACE_DIST = WS.placeDistance || 192
   let SEARCH = WS.centerSearch || 60
+  // 4.0.8: no island stone within this of another one (was 24 round the centre only)
+  let DUPE = WS.duplicateRange || 48
   let SKY_Y = (C.sky && C.sky.minY) || 200       // at or above this height a waystone belongs to a sky island
   // lifted sky islands (STODD Core 3.1) never hang over a ground island, so a ground island's stone may stand as high as its hills go
   let LIFTED = !!(C.sky && C.sky.lifted)
@@ -160,8 +162,26 @@
   S.knownWaystones = knownWaystones
   // A waystone within `r` blocks of (x, z) (horizontal), or null. `sky` = true only counts waystones up on a sky island,
   // false only counts ground ones (a sky island is often right above a ground island's centre).
+  // 4.0.8: and every island waystone STODD itself placed (its own record): Waystones registers a stone made by its world
+  // feature only once the stone's block entity has started up, so a stone placed a moment ago - or one whose chunk has
+  // not loaded since - can be missing from its registry. Two neighbouring islands (or one island seen twice) then each
+  // got a stone of their own, a few blocks apart, each with its own plaza
+  function placedStones(server) {
+    let out = []
+    try {
+      let st = store(server)
+      st.getAllKeys().forEach(k => {
+        let v = String(st.getString(k))
+        let m = /^(?:known:)?(-?\d+),(-?\d+)(?:,(-?\d+))?$/.exec(v)
+        if (m == null) return
+        if (m[3] != null && v.indexOf('known:') < 0) out.push([Number(m[1]), Number(m[3]), Number(m[2])])     // x,y,z
+        else out.push([Number(m[1]), Number(m[2]), -1])                                                         // known:x,z
+      })
+    } catch (e) { }
+    return out
+  }
   S.waystoneNear = function (server, x, z, r, sky) {
-    let list = knownWaystones(server)
+    let list = knownWaystones(server).concat(placedStones(server).map(q => [q[0], q[1], q[2] < 0 ? (sky ? SKY_Y : 64) : q[2]]))
     for (let i = 0; i < list.length; i++) {
       let dx = list[i][0] - x, dz = list[i][1] - z
       if (sky != null && !LIFTED && (list[i][2] >= SKY_Y) !== !!sky) continue
@@ -198,6 +218,7 @@
         let x = spots[i][0], z = spots[i][1]
         let sy = surfaceY(level, x, z, !isSky)
         if (tooClose(x, z, sy, avoid)) continue
+        if (S.waystoneNear(server, x, z, 32, isSky) != null) continue       // 4.0.8: never right beside another island's stone
         let gy = groundY(level, x, z, sy - 22)
         if (gy == null) continue
         // a sky island's stone must really stand on the sky island, a ground island's on the ground
@@ -287,7 +308,7 @@
     let lt = lastTry.get(key)
     if (lt != null && Math.abs(p.x - lt[0]) + Math.abs(p.z - lt[1]) < 16) return
     // a waystone already stands at the centre (a player built it, or the record was lost)
-    let have = S.waystoneNear(p.server, isl.peakX, isl.peakZ, 24, !!isl.sky)
+    let have = S.waystoneNear(p.server, isl.peakX, isl.peakZ, DUPE, !!isl.sky)
     if (have != null) { st.putString(key, 'known:' + have[0] + ',' + have[1]); return }
     attempts.set(key, n + 1)
     lastTry.set(key, [p.x, p.z])
@@ -298,13 +319,56 @@
     }
   })
 
+  // 4.0.8: /stodd waystone dedupe - an island that got a second central waystone before 4.0.8 (two stones a few blocks
+  // apart, each with a plaza): keeps the one nearest the island's centre and takes the others away (operators)
+  S.dedupeIslandWaystones = function (player) {
+    let isl = S.islandOrSkyAt(player.level, player.x, player.y, player.z)
+    let cx0 = isl != null && !isl.ocean ? isl.peakX : Math.floor(player.x), cz0 = isl != null && !isl.ocean ? isl.peakZ : Math.floor(player.z)
+    let seen = {}, list = []
+    knownWaystones(player.server).concat(placedStones(player.server)).forEach(w => {
+      if (w[2] < 0) return
+      let k = w[0] + ',' + w[2] + ',' + w[1]
+      if (seen[k]) return
+      seen[k] = true
+      let dx = w[0] - cx0, dz = w[1] - cz0
+      if (dx * dx + dz * dz <= (DUPE + 16) * (DUPE + 16) && /waystones:/.test(String(player.level.getBlock(w[0], w[2], w[1]).id))) list.push(w)
+    })
+    if (list.length <= 1) return 'This island has ' + (list.length ? 'one central waystone' : 'no central waystone') + ': nothing to do.'
+    list.sort((a, b) => Math.hypot(a[0] - cx0, a[1] - cz0) - Math.hypot(b[0] - cx0, b[1] - cz0))
+    let keep = list[0], gone = []
+    list.slice(1).forEach(w => {
+      S.run(player.server, 'execute in minecraft:overworld run setblock ' + w[0] + ' ' + (w[2] + 1) + ' ' + w[1] + ' minecraft:air')
+      S.run(player.server, 'execute in minecraft:overworld run setblock ' + w[0] + ' ' + w[2] + ' ' + w[1] + ' minecraft:air')
+      gone.push(w[0] + ' ' + w[2] + ' ' + w[1])
+    })
+    // the records now point at the one kept
+    try {
+      let st = store(player.server)
+      st.getAllKeys().forEach(k => {
+        let v = String(st.getString(k)), m = /(-?\d+),(-?\d+)(?:,(-?\d+))?$/.exec(v)
+        if (m == null) return
+        let x = Number(m[1]), z = m[3] != null && v.indexOf('known:') < 0 ? Number(m[3]) : Number(m[2])
+        if (gone.some(g => { let a = g.split(' '); return Number(a[0]) === x && Number(a[2]) === z })) st.putString(k, keep[0] + ',' + keep[2] + ',' + keep[1])
+      })
+    } catch (e) { }
+    console.info('[STODD] waystone dedupe: kept ' + keep.join(' ') + ', removed ' + gone.join('; '))
+    return 'Kept the waystone at ' + keep[0] + ' ' + keep[2] + ' ' + keep[1] + '; removed ' + gone.length + ' (' + gone.join('; ') + '). Its plaza stays: break it by hand if you like.'
+  }
+  ServerEvents.commandRegistry(event => {
+    let Cm = event.commands
+    event.register(Cm.literal('stodd').then(Cm.literal('waystone').then(Cm.literal('dedupe').requires(src => src.hasPermission(2)).executes(ctx => {
+      ctx.source.sendSystemMessage(Text.gold('[STODD] ').append(Text.white(S.dedupeIslandWaystones(ctx.source.getPlayerOrException()))))
+      return 1
+    }))))
+  })
+
   // Operators can re-place the waystone of the island they are standing on (e.g. after it was broken).
   S.forceIslandWaystone = function (player) {
     let isl = S.islandOrSkyAt(player.level, player.x, player.y, player.z)
     if (isl == null || isl.ocean) return 'You are not on an island.'
     if (S.cityPlazaDone && !S.cityPlazaDone(isl, player.level)) return 'This city island has no plaza yet; its waystone is built in the plaza once the city reaches the centre (/stodd city).'
     if (S.centerReady && !S.centerReady(isl, player.level)) return 'This island has not been dressed up yet; its waystone is built in the yard of its central landmark once the makeover reaches the middle (/stodd isle).'
-    let have = S.waystoneNear(player.server, isl.peakX, isl.peakZ, 24, !!isl.sky)
+    let have = S.waystoneNear(player.server, isl.peakX, isl.peakZ, DUPE, !!isl.sky)
     if (have != null) return 'This island already has its central waystone near ' + have[0] + ', ' + have[1] + '.'
     let pos = S.placeCenterWaystone(player.level, player.server, isl, player)
     return pos == null ? 'No suitable ground found near the centre (' + isl.peakX + ', ' + isl.peakZ + '). Try again later.' : ('Waystone placed at ' + pos.join(', '))

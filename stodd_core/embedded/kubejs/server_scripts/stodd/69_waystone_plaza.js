@@ -125,9 +125,24 @@
     if (isl == null || isl.city) { store(server).putBoolean(key, false); return 'skip' }
     if (!force && isl.centreDist > (WP.maxCentreOffset || 48)) { store(server).putBoolean(key, false); return 'skip' }
     if (S.laughZone && S.laughZone(level, w[0], w[2], w[1])) { store(server).putBoolean(key, false); return 'skip' }
+    // 4.0.8: one plaza to an island - a second waystone near one that has its plaza gets none
+    if (!force && plazaNear(server, w[0], w[1], key, Math.max(24, WP.dupeRange || 48))) { store(server).putBoolean(key, false); return 'skip' }
     return build(level, w, isl) ? 'built' : 'wait'
   }
   S.waystonePlaza = tryPlaza
+  function plazaNear(server, x, z, except, r) {
+    let st = store(server), found = false
+    try {
+      st.getAllKeys().forEach(k => {
+        if (found || String(k) === except) return
+        let t = st.get(k)
+        if (t == null || typeof t.getInt !== 'function' || !t.contains('x')) return     // a skipped one (false)
+        let dx = Number(t.getInt('x')) - x, dz = Number(t.getInt('z')) - z
+        if (dx * dx + dz * dz <= r * r) found = true
+      })
+    } catch (e) { }
+    return found
+  }
 
   let tick = 0, turn = 0
   ServerEvents.tick(event => {

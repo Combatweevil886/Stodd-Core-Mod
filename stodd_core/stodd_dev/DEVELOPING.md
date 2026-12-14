@@ -291,7 +291,7 @@ the old value in `StoddConfig.RETIRED` (numbers only).
 ## Checks (`build.sh` runs them all)
 * every script parses (`node`), every class in `stodd_content` compiles; 3.14: every file under `embedded/kubejs` is
   in `embedded/index.txt` (the installer copies only what it lists);
-* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-4.0.7.json`
+* `tools/check_equivalence.py`: the script config and world rules of this build against `baseline/cfg-4.0.8.json`
   (the last release's). It prints every setting that changed - read the list, it should be what you meant; when it is,
   `KEEP=1 sh stodd_dev/build.sh ...` keeps the new one as `baseline/cfg-new.json`: rename it to the new version's name
   and point `build.sh` at it;
@@ -384,6 +384,7 @@ the old value in `StoddConfig.RETIRED` (numbers only).
   `maxAttack` or excluded; the trident a spear; relics the rarest charms), weakest near Dawn Island and best by Raftel,
   fruits more often later and never for an origin that may not eat one, finds per chest by level, the finds put in the
   open chest, a Lootr chest once per player, bosses and monsters;
+* `test/waystone_mock.js` (4.0.8): 45_waystones.js and 69_waystone_plaza.js with Waystones' registry empty (a fresh feature-placed stone is not in it): one stone to an island (STODD's own `stodd_ws` record is checked too, `duplicateRange` 48 round the centre, 32 round a spot), one plaza (`plazaNear`), `/stodd waystone dedupe`; `test/chart_map_mock.js` (4.0.8): 83_chart_map.js draws the way really sailed (recorded route islands, oldest first) and what lies ahead from the Log Pose's lock along the lock's own chain (`after(r, n)`), and sends within a second when `signature(p)` (Lock, Seen size, RouteChain, RouteGoal) changes;
 * `test/blackbeard_mock.js` (4.0.7): the animation lists (server = startup = his file), the entrance, the logia, his crew's orders and the flash of light, the fallen never brought back, MAN DOWN, LOST CONTROL (60% and the last man), TWIN AWAKENED with the crew's moves, the Twin Cataclysm, the overload, the Prism Whirl's full turn, TPP's real moves, Raftel's hand-off and tags, his fall; `tools/gen_blackbeard.py` makes his model and textures (run `import_move_anims.py` after it);
 * `test/chart/ChartMapTest.java` (4.0.6, against `stubs/xaero` and the stand-ins in `test/xaero`): ChartMap's colours, shapes, regions, tooltips, attaching to an unmodifiable highlighter list once per session; `test/chart_map_mock.js`: what 83_chart_map.js sends (sailed / next / fog / nothing further / never Laugh Tale, leads onto another chain, on change only, defaults = schema). `test/guardians_mock.js` and `test/ryujin_jjk_mock.js` (4.0.6): a domain's barrier takes ~65 ticks, the bosses wait for it, `skill_domain` cleared;
 * `test/FacingTest.java` (4.0.5): `Facing.sync` on look-alikes with SRG and plain field names; `test/ModMovesTest.java`:

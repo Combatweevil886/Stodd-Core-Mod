@@ -16,11 +16,11 @@ schema.files.forEach(f => (f.entries || f.items || []).forEach(e => { if (e.t ==
 
 // the route: Dawn Island, two chains of 10 islands (chain c at x = c * 3000), Raftel, Laugh Tale
 const nodes = []
-function mk(o) { const n = Object.assign({ id: nodes.length, chain: -1, r: 120, road: -1, poneglyph: false, name: null }, o); nodes.push(n); return n }
+function mk(o) { const n = Object.assign({ id: nodes.length, chain: -1, index: -1, r: 120, road: -1, poneglyph: false, name: null }, o); nodes.push(n); return n }
 const start = mk({ x: 0, z: 0, r: 200, name: 'Dawn Island' })
 const chainNodes = [[], []]
 for (let c = 0; c < 2; c++) for (let i = 0; i < 10; i++) {
-  const n = mk({ chain: c, x: c * 3000, z: 1000 + i * 1000, name: 'Isle ' + c + '-' + i, road: c === 0 && i === 4 ? 1 : -1, poneglyph: c === 0 && i === 2 })
+  const n = mk({ chain: c, index: i, x: c * 3000, z: 1000 + i * 1000, name: 'Isle ' + c + '-' + i, road: c === 0 && i === 4 ? 1 : -1, poneglyph: c === 0 && i === 2 })
   chainNodes[c].push(n.id)
 }
 const fake = mk({ x: 0, z: 12000, r: 200, name: 'Raftel' })
@@ -45,8 +45,9 @@ const S = {
   routeNow: () => route,
   routeChainOf: p => p.chain,
   routeInfo: (level, n) => ({ key: 'route:' + n.id, name: n.name, x: n.x, z: n.z }),
-  logPoseRecorded: p => p.seen.map(id => ({ key: 'route:' + id, name: nodes[id].name, x: nodes[id].x, z: nodes[id].z })),
-  poseData: p => ({ getString: k => k === 'Lock' ? p.lock : '' })
+  // newest first, as 61_route_world.js lists them
+  logPoseRecorded: p => p.seen.slice().reverse().map(id => ({ key: 'route:' + id, name: nodes[id].name, x: nodes[id].x, z: nodes[id].z })),
+  poseData: p => ({ getString: k => k === 'Lock' ? p.lock : '', contains: k => k === 'RouteGoal' && p.goal != null, getInt: k => p.goal, getList: () => ({ size: () => p.seen.length }) })
 }
 const errors = []
 const ctx = vm.createContext({
@@ -99,23 +100,38 @@ check(rows.filter(r => r[0] === 'L' && r[7] === 'done').length === 3, 'the route
 a.seen = [c0[0], c0[1], c0[2], c0[3]]
 let text = T.chartText(a)
 check(isl(parse(text)).find(r => r[4] === 'next')[6] === 'R2', 'the next island is a Road Poneglyph\'s: marked R2')
-// a skipped island stays on the chart, faint
+// 4.0.8: the way sailed is the way really sailed: an island passed by is not on it, the legs join the islands in order
 a.seen = [c0[0], c0[2]]
-I = isl(parse(T.chartText(a)))
-check(I[1][4] === 'done' && I[2][4] === 'plain' && I[3][4] === 'done' && I[4][4] === 'next', 'an island passed by without stopping is drawn faint: ' + I.map(r => r[4]).join(','))
+rows = parse(T.chartText(a)); I = isl(rows)
+check(I.map(r => r[4] + ':' + r[5]).join(',') === 'done:Dawn Island,done:Isle 0-0,done:Isle 0-2,next:Isle 0-3,fog:Fog,fog:Fog,fog:Fog', 'the way sailed, in order (an island passed by is not drawn): ' + I.map(r => r[4] + ':' + r[5]).join(','))
+check(rows.some(r => r[0] === 'L' && r[7] === 'done' && +r[2] === 1000 && +r[4] === 3000), 'a leg straight from Isle 0-0 to Isle 0-2')
 
-// the Log Pose locked further along the chain: that island is next, the ones before it are fog
+// the Log Pose locked further along the chain: that island is next, then three after it under fog
 a.seen = [c0[0]]
-a.lock = 'route:' + c0[3]
-I = isl(parse(T.chartText(a)))
-check(I.find(r => r[4] === 'next')[5] === 'Isle 0-3' && I.filter(r => r[4] === 'fog').length === 5, 'locked ahead: the lock is next, the way to it and three after under fog: ' + I.map(r => r[4]).join(','))
-// a Poneglyph sends the Log Pose onto the other chain
+a.lock = 'route:' + c0[5]
+rows = parse(T.chartText(a)); I = isl(rows)
+check(I.find(r => r[4] === 'next')[5] === 'Isle 0-5' && I.filter(r => r[4] === 'fog').length === 3 && !I.some(r => /Isle 0-[1-4]/.test(r[5])), 'locked ahead: the lock is next, three after it in fog: ' + I.map(r => r[4] + ':' + r[5]).join(','))
+check(rows.some(r => r[0] === 'L' && r[7] === 'next' && +r[2] === 1000 && +r[4] === 6000), 'the dashed leg runs from the last island sailed straight to it')
+// a Poneglyph sends the Log Pose onto the other chain: the chart follows it there
 a.lock = 'route:' + chainNodes[1][2]
 rows = parse(T.chartText(a)); I = isl(rows)
 const nx = I.filter(r => r[4] === 'next')
-check(nx.length === 1 && nx[0][5] === 'Isle 1-2' && +nx[0][1] === 3000, 'a lead onto another chain: that island is next')
-check(rows.some(r => r[0] === 'L' && r[7] === 'next' && +r[3] === 3000), 'and the leg to it is drawn from the last island sailed')
-check(!I.some(r => r[4] === 'fog'), 'nothing in fog until the new chain is sailed')
+check(nx.length === 1 && nx[0][5] === 'Isle 1-2' && +nx[0][1] === 3000, 'a Poneglyph sends it onto another chain: that island is next')
+check(rows.some(r => r[0] === 'L' && r[7] === 'next' && +r[1] === 0 && +r[2] === 1000 && +r[3] === 3000), 'and the leg to it is drawn from the last island sailed')
+const fogs = rows.filter(r => r[0] === 'I' && r[4] === 'fog')
+check(fogs.length === 3 && fogs.every(r => +r[1] === 3000) && !rows.some(r => r[0] === 'I' && /Isle 0-[1-9]/.test(r[5])), 'the fog ahead follows the new chain, not the old one: ' + fogs.map(r => r[1] + ',' + r[2]).join(' '))
+// ...and the route moves to that chain (77_routes.js sets RouteChain): sailing it carries on along it
+a.chain = 1; a.seen = [c0[0], chainNodes[1][2]]; a.lock = ''
+I = isl(parse(T.chartText(a)))
+check(I.map(r => r[5]).slice(0, 3).join(',') === 'Dawn Island,Isle 0-0,Isle 1-2' && I.find(r => r[4] === 'next')[5] === 'Isle 1-3', 'on the new chain: the way sailed crosses over, and the next island is the new chain\'s: ' + I.map(r => r[4] + ':' + r[5]).join(','))
+a.chain = 0; a.lock = ''
+// a redirect reaches the game within a second, not at the next ten-second check
+a.seen = [c0[0]]; a.age = 1000
+let n0 = sentData.length
+handlers.tick.forEach(h => h({ player: a }))
+a.lock = 'route:' + chainNodes[1][4]
+for (let t = 0; t < 20; t++) { a.age++; handlers.tick.forEach(h => h({ player: a })) }
+check(sentData.length > n0 && /Isle 1-4/.test(sentData[sentData.length - 1].d), 'a Poneglyph\'s redirect is sent within a second')
 a.lock = ''
 
 // at the end of the chain: Raftel next, never Laugh Tale
