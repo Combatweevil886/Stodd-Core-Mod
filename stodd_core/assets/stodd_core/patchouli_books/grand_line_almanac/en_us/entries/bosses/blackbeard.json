@@ -1,0 +1,43 @@
+{
+ "name": "Black Beard",
+ "icon": "minecraft:nether_star",
+ "category": "stodd_core:bosses",
+ "sortnum": 7,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "title": "The emperor of Raftel",
+   "text": "Raftel, at the end of every route, is not the end of the sea: no treasure waits there. Only $(thing)Black Beard$(), a huge pirate with two Devil Fruits, and the bosses of Raftel's finale - his crew.$(br2)He is the last fight before the fog of Laugh Tale, and a little weaker than what waits inside it."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Light: a logia",
+   "text": "He ate the $(thing)Pika Pika no Mi$(). Blows pass through him like light through glass: only $(thing)Armament Haki$(), Domain Amplification or a seastone weapon reaches him.$(br2)Without Haki you need an opening: while he grieves a fallen man, while he has lost control, and for a moment after his biggest moves."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "His crew",
+   "text": "Lines of light tie him to every boss he holds. Every few seconds he points one at a fighter: it lands next to them in a flash of light and uses the attack he names - a Warden's Sonic Boom, a dragon's breath, a knight's cleave, a caster's volley, a beast's stampede, a giant's slam, a burrower's eruption.$(br2)\"Crew, to me!\" brings all of them down on one of you."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Man down",
+   "text": "When one of his crew falls, the bell tolls and the arena reads $(thing)MAN DOWN$(). He goes to his knee for his man - strike him then - and gets up angrier.$(br2)He never brings back the fallen."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Light and quake",
+   "text": "Light Kick, Mirror of Light, Mirror Kick, a barrage of lasers from the sky, Sacred Jewels, Light Clones, the Sword of Light. And the $(thing)Gura Gura no Mi$(): Quake Punch, Tectonic Stomp, Devastate, Heaven Tilt, Sea Quake.$(br2)Up close, the $(thing)Prism Whirl$(): a full turn, rays of light all the way round."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "Lost control",
+   "text": "At 60% of his health, or when his whole crew is down, the two fruits tear at each other: quakes burst round him, the lines of light snap and his crew turns on anyone, him included. $(thing)Anyone$() can hit him.$(br2)Then $(thing)Twin Awakened$(): he takes the moves of the crew he commanded, and at a quarter of his health, the $(thing)Twin Cataclysm$()."
+  },
+  {
+   "type": "patchouli:text",
+   "title": "The prize",
+   "text": "Title: $(thing)Dethroned the Twin-Fruit Emperor$(). Bounty: 2,247,600,000 Berries. Rarely, one of his fruits.$(br2)$(#1565c0)/stodd blackbeard$() shows how the fight stands."
+  }
+ ]
+}

@@ -41,4 +41,5 @@ bosses/ryomengyo_lesser.json
 bosses/ryujin.json
 bosses/drunken_captain.json
 bosses/ruined_sorcerer.json
+bosses/blackbeard.json
 bosses/king_of_the_pirates.json

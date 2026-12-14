@@ -51,7 +51,7 @@ public final class Content {
         "islandThemes", "islandNames", "waystones.styleByTheme", "makeover.themes", "makeover.landmarks",
         "makeover.sky.styles", "makeover.sky.scatter", "makeover.sky.foundation", "locate.groups", "skyIslands", "deepIslands",
         "city.styles", "vihitor", "ryomengyo", "vihitorLesser", "ryomengyoLesser", "drunken_captain", "ruined_sorcerer",
-        "roadGuardians.bosses", "bounty.bossTitles", "islandTypes", "bossDefs"
+        "blackbeard", "roadGuardians.bosses", "bounty.bossTitles", "islandTypes", "bossDefs"
     };
     /** The custom scripted fights and the config section each one reads. */
     static final Map<String, String> SCRIPTED = new LinkedHashMap<>();
@@ -64,6 +64,8 @@ public final class Content {
         // the world generator's "<boss>.enabled" check (GuardianSites) reads the same switch as the scripts
         SCRIPTED.put("drunken_captain", "drunken_captain");
         SCRIPTED.put("ruined_sorcerer", "ruined_sorcerer");
+        // 4.0.7: Black Beard, who commands Raftel's finale (59_blackbeard.js)
+        SCRIPTED.put("blackbeard", "blackbeard");
     }
     static final List<String> ISLAND_KINDS = Arrays.asList("plain", "dressed", "city", "sky", "deep");
     static final List<String> BOSS_KINDS = Arrays.asList("scripted", "custom", "mod", "title");
@@ -217,7 +219,7 @@ public final class Content {
             String top = path.contains(".") ? path.substring(0, path.indexOf('.')) : path;
             if (top.equals("skyIslands")) file = "islands/sky.json";
             else if (top.equals("deepIslands")) file = "islands/deep.json";
-            else if (top.startsWith("vihitor") || top.startsWith("ryomengyo") || top.equals("drunken_captain") || top.equals("ruined_sorcerer")
+            else if (top.startsWith("vihitor") || top.startsWith("ryomengyo") || top.equals("drunken_captain") || top.equals("ruined_sorcerer") || top.equals("blackbeard")
                 || path.startsWith("roadGuardians") || path.startsWith("bounty")) file = "bosses/";
             else file = "islands/";
         }

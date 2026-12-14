@@ -1,0 +1,70 @@
+// Black Beard (STODD Core 4.0.7): the emperor of Raftel. He commands the bosses of Raftel's finale (the route's fake
+// final island) and fights with two Devil Fruits: the Pika Pika no Mi (a logia: only Haki touches him) and the Gura
+// Gura no Mi. His fight is 59_blackbeard.js; every knob of it is in "tuning". He is weaker than Ryujin, who waits on
+// Laugh Tale. routeBosses.raftelCommander (progression.toml) brings him to Raftel; /stodd blackbeard summon for a test.
+//
+// Built into STODD Core. Do not edit this copy: put a file with the same "id" (only the fields you want to
+// change) in config/stodd/content/bosses/. Field reference: config/stodd/content/README.md
+{
+  "id": "blackbeard",
+  "order": 195,
+  "kind": "scripted",
+  "enabled": true,
+  "name": "Black Beard",
+  "entity": "auto",
+  "fallbackEntity": "minecraft:vindicator",
+  "health": 3000,
+  "attack": 22,
+  "armor": 18,
+  "toughness": 10,
+  "speed": 0.28,
+  "arenaRadius": 40,
+  "music": "minecraft:music_disc.pigstep",
+  "xp": 1800,
+  "title": "Dethroned the Twin-Fruit Emperor",
+  "bounty": 2247600000,
+  "titleStyle": "legendary",
+  "loot": [
+    { "item": "trueprimepiecetwo:pika_pikanomi", "min": 1, "max": 1, "chance": 0.08 },
+    { "item": "trueprimepiecetwo:gura_guranomi", "min": 1, "max": 1, "chance": 0.08 },
+    { "item": "stodd:sacred_charm", "min": 1, "max": 1, "chance": 0.5 },
+    { "item": "minecraft:netherite_ingot", "min": 3, "max": 6, "chance": 1 },
+    { "item": "minecraft:diamond_block", "min": 3, "max": 6, "chance": 1 },
+    { "item": "minecraft:gold_block", "min": 10, "max": 20, "chance": 1 },
+    { "item": "minecraft:enchanted_golden_apple", "min": 1, "max": 3, "chance": 1 },
+    { "item": "minecraft:totem_of_undying", "min": 1, "max": 2, "chance": 1 },
+    { "item": "minecraft:nether_star", "min": 1, "max": 1, "chance": 0.5 }
+  ],
+  "tuning": {
+    "intro": true,
+    "_": "damage is his own blows times damageMultiplier; healthPerExtraPlayer adds that share of his health per extra fighter",
+    "healthPerExtraPlayer": 0.4,
+    "damageMultiplier": 1.0,
+    // THE LOGIA: only Armament Haki (True Prime Piece's busohaki), Domain Amplification or a seastone weapon reaches him -
+    // except while he grieves a fallen man (manDownTicks), while he has lost control, and for overloadTicks after his
+    // biggest moves in phase two. Anything else passes through light
+    "hakiOnly": true,
+    "touchWords": ["seastone", "kairoseki", "sea_prism"],
+    // his crew (the other bosses of Raftel's finale, or testCrew for /stodd blackbeard summon): every commandEvery ticks he
+    // gives one an order - brought to a fighter in a flash of light, and told which of its attacks to use
+    "commandEvery": 140,
+    "testCrew": ["minecraft:ravager", "minecraft:evoker", "minecraft:vindicator"],
+    "manDownTicks": 60,
+    "manDownRage": 0.08,
+    // LOST CONTROL: at lostAt of his health, or when his whole crew is down. lostTicks long, or until he takes lostBreak of
+    // his health; then TWIN AWAKENED (phase two), with the moves of his crew
+    "lostAt": 0.6,
+    "lostTicks": 500,
+    "lostBreak": 0.15,
+    "twinDamage": 1.2,
+    "overloadTicks": 50,
+    "cataclysmAt": 0.25,
+    "desperation": true,
+    "desperateTo": 0.05,
+    "desperateDamage": 1.25,
+    "desperateCooldown": 0.75,
+    // True Prime Piece's own Pika Pika and Gura Gura moves (their look; the damage is his own). false: STODD draws them
+    "tppRealMoves": true,
+    "leaveAfterTicks": 1800
+  }
+}

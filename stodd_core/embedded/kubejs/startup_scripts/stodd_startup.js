@@ -529,6 +529,70 @@ StartupEvents.registry('item', event => {
 })
 
 // a lesser guardian's texture: <name>.png, or <name>_p2.png once the server puts the star marks round his name
+// ---------------------------------------------------------------- 4.0.7 Black Beard, emperor of Raftel's finale (59_blackbeard.js)
+// More moves than a mob has poses, so the server names the one he is in by a count: the number of light blocks in his
+// head slot (never drawn, never dropped) is 1 + its place in STODD_BB_ANIMS; none = walk / idle / his blow. The list is
+// the server's too (59_blackbeard.js ANIMS; the build checks they match). His name's marks pick the texture: ✦ Twin
+// Awakened (_p2), ✖ Lost Control (_lost).
+let STODD_BB_ANIMS = [
+  ['crossed', 'loop'], ['laugh', 'loop'], ['command', 'play'], ['summon', 'play'], ['man_down', 'play'], ['lost', 'loop'],
+  ['awaken', 'play'], ['spin', 'loop'], ['cataclysm', 'play'], ['combo', 'loop'], ['defeat', 'play'],
+  ['tpp_lightkick', 'play'], ['tpp_atemarasu', 'play'], ['tpp_mirrorkick', 'play'], ['tpp_lightepic', 'play'], ['tpp_lightepic2', 'play'],
+  ['tpp_sacredjewels', 'play'], ['tpp_lightclones', 'play'], ['tpp_pikaswordmake', 'play'], ['tpp_gura1', 'play'], ['tpp_gura2', 'play'],
+  ['tpp_gurauppercut2', 'play'], ['tpp_seaquake', 'play'], ['tpp_conqinitiate', 'play'], ['tpp_dragonblaze', 'play'],
+  ['tpp_fiercetigersword', 'play'], ['tpp_moguradrill', 'play'], ['tpp_spincharge', 'play'], ['tpp_pawbarrage', 'play'], ['tpp_pawslam', 'play'],
+  ['tpp_rokupunch1', 'play'], ['tpp_venomdischarge', 'play'], ['tpp_haki2', 'play'], ['tpp_downslam', 'play']
+]
+let STODD_BB_HEAD = null
+function stoddBlackbeardMove(e) {
+  try {
+    if (STODD_BB_HEAD == null) STODD_BB_HEAD = Java.loadClass('net.minecraft.world.entity.EquipmentSlot').HEAD
+    let it = e.getItemBySlot(STODD_BB_HEAD)
+    if (it == null || it.isEmpty()) return null
+    return STODD_BB_ANIMS[Number(it.getCount()) - 1] || null
+  } catch (x) { return null }
+}
+function stoddBlackbeardTexture(e) {
+  e = stoddOrig(e)
+  let s = ''
+  try { let n = e.getCustomName(); s = n == null ? '' : String(n.getString()) } catch (x) { }
+  return 'stodd:textures/entity/blackbeard' + (s.indexOf('✖') >= 0 ? '_lost' : (s.indexOf('✦') >= 0 ? '_p2' : '')) + '.png'
+}
+StartupEvents.registry('entity_type', event => {
+  if (typeof event.createCustom !== 'function') return
+  let id = 'stodd:blackbeard', x = null
+  try { x = event.createCustom(id, 'net.minecraft.world.entity.monster.Zombie', m => { }) } catch (err) { console.warn('[STODD] ' + id + ': ' + err); return }
+  if (x == null) return
+  try { x.sized(1.3, 3.2) } catch (err) { }
+  try { x.clientTrackingRange(12) } catch (err) { }
+  try { x.mobCategory('monster') } catch (err) { }
+  try { x.fireImmune(true) } catch (err) { }
+  try { x.noEggItem() } catch (err) { }
+  try { x.modelResource(e => 'stodd:geo/entity/blackbeard.geo.json') } catch (err) { }
+  try { x.textureResource(e => stoddBlackbeardTexture(e)) } catch (err) { }
+  try { x.animationResource(e => 'stodd:animations/entity/blackbeard.animation.json') } catch (err) { }
+  try { x.newGlowingGeoLayer(l => { }) } catch (err) { console.warn('[STODD] ' + id + ' glow layer: ' + err) }
+  stoddFacing(x, id)
+  try {
+    x.addAnimationController('main', 3, ev => {
+      let e = stoddOrig(ev.entity)
+      let move = stoddBlackbeardMove(e)
+      if (move != null) {
+        if (move[1] === 'loop') ev.thenLoop(move[0])
+        else ev.thenPlay(move[0])
+        return true
+      }
+      let swinging = false
+      try { swinging = !!e.swinging } catch (q) { }
+      if (swinging) { ev.thenPlay('attack'); return true }
+      let speed = stoddStride(e)
+      try { speed = Math.max(speed, Number(ev.getLimbSwingAmount())) } catch (q) { }
+      ev.thenLoop(speed > 0.62 ? 'run' : (speed > 0.06 ? 'walk' : 'idle'))
+      return true
+    })
+  } catch (err) { console.warn('[STODD] ' + id + ' animations: ' + err) }
+})
+
 function stoddLesserTexture(e, tex) {
   e = stoddOrig(e)
   let p2 = false

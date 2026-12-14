@@ -48,6 +48,8 @@
     // 4.0.5: who comes with Raftel's (the fake final island's) finale, whatever it draws: each one that is installed joins
     // the fight beside it. [] = the finale alone, as before 4.0.5
     raftelExtras: ['terramity:ultra_sniffer', 'terramity:ultra_sniffer'],
+    // 4.0.7: Black Beard (59_blackbeard.js) joins Raftel's finale and commands everyone in it. false = the finale alone
+    raftelCommander: true,
     // candidates per tier, tried in a per-island order; the first whose entity exists is used. A list = spawned together.
     pools: {
       1: [['block_factorys_bosses:pirate_captain'], ['mutantmonsters:mutant_zombie'], ['mutantmonsters:mutant_skeleton'], ['minecraft:ravager', 'minecraft:vindicator', 'minecraft:vindicator', 'minecraft:pillager']],
@@ -534,6 +536,12 @@
         } else {
           whyNot.delete(Number(n.id))
           console.info('[STODD] Route boss on island ' + Number(n.id) + ': ' + group.join(' + ') + ' at ' + e.getInt('x') + ' ' + e.getInt('y') + ' ' + e.getInt('z') + ', level ' + lvl)
+          // 4.0.7: Raftel's finale is Black Beard's: he comes with it and commands it (59_blackbeard.js)
+          if (BC.raftelCommander !== false && isRaftel(n) && S.blackbeardRaftel) {
+            let why = null
+            try { why = S.blackbeardRaftel(level, n, { x: e.getInt('x'), y: e.getInt('y'), z: e.getInt('z') }, tag) } catch (x) { why = String(x) }
+            if (why != null) console.warn('[STODD] Raftel: Black Beard did not come (' + why + ')')
+          }
         }
       } catch (x) { S.log('route boss scale ' + x) }
     })
