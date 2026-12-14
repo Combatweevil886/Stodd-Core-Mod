@@ -1,6 +1,6 @@
-# STODD Core 4.0.6
+# STODD Core 4.0.7
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.6.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.7.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,19 +31,32 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.6.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.7.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-4.0.6.jar` in `mods/`.
+1. Put `stodd_core-4.0.7.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
 
 **Since 4.0, one jar is everything:** STODD Chrome (21 Project: Edgerunner implants) and Eureka: Smooth Sailing are built
 in. Delete any `stodd_chrome-*.jar` and `smoothsailing-*.jar` from `mods/` (Forge stops at load on a mod id twice).
+
+## What's new in 4.0.7
+
+See [changes/4.0.7.md](changes/4.0.7.md).
+- **Black Beard, the emperor of Raftel.** Raftel's finale is now his, and its bosses are his crew:
+  - he points them at you and brings them to you in a flash of light, telling each which of its attacks to use;
+  - a fallen man stays fallen. MAN DOWN: the bell tolls and he kneels for him.
+- **Two Devil Fruits** with True Prime Piece's own moves and animations:
+  - **light**, a logia: only Haki touches him;
+  - **quake**.
+- **Lost Control:** a phase where anyone can hit him.
+- **Twin Awakened:** a second phase where he takes his crew's moves, and the Twin Cataclysm.
+- He is weaker than Ryujin, who waits on Laugh Tale.
 
 ## What's new in 4.0.6
 
@@ -244,7 +257,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.6.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.7.jar
 ```
 
 The script does the following:

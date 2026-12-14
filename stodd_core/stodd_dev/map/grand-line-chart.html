@@ -1033,6 +1033,8 @@ tbody tr.on{background:color-mix(in srgb,var(--sky) 20%,transparent)}
   const TIER_LEVELS = [0, 3, 7, 11, 15, 19, 20]
   // 4.0.5: routeBosses.raftelExtras, who come with Raftel's finale whatever it draws
   const RAFTEL_EXTRAS = ['terramity:ultra_sniffer', 'terramity:ultra_sniffer']
+  // 4.0.7: routeBosses.raftelCommander - Black Beard (59_blackbeard.js) commands Raftel's finale
+  const RAFTEL_COMMANDER = 'Black Beard'
   const GUARDIANS = [
     { key: 'ruined_sorcerer', name: 'The Ruined Sorcerer', site: 'Ruined Castle', unlock: 'a Promise Ring (once the four wards burn)' },
     { key: 'drunken_captain', name: 'The Drunken Captain', site: "Captain's Wreck", unlock: 'some booze (a bottle of rum)' },
@@ -1126,6 +1128,7 @@ tbody tr.on{background:color-mix(in srgb,var(--sky) 20%,transparent)}
         group = group || ['minecraft:ravager']
         const names = group.map(e => (ch && ch.d && ch.d.name) || entityName(e))
         if (nd === r.fake) for (const e of RAFTEL_EXTRAS) if (usable(e)) { group = group.concat([e]); names.push(entityName(e)) }
+        if (nd === r.fake && RAFTEL_COMMANDER) names.unshift(RAFTEL_COMMANDER + ' (commands them)')
         out.set(nd.id, { kind: 'boss', tier: tier, level: Math.min(20, lvl + 1), group: group, names: names, title: ch && ch.d ? ch.d.title : null })
         continue
       }

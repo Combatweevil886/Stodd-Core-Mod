@@ -6537,6 +6537,17 @@
       "4.0.5: who comes with Raftel's (the fake final island's) finale, whatever it draws: each one that is installed joins",
       "the fight beside it. [] = the finale alone, as before 4.0.5"
      ]
+    },
+    {
+     "t": "key",
+     "path": "routeBosses.raftelCommander",
+     "key": "raftelCommander",
+     "def": true,
+     "re": false,
+     "note": "",
+     "pre": [
+      "4.0.7: Black Beard (59_blackbeard.js) joins Raftel's finale and commands everyone in it. false = the finale alone"
+     ]
     }
    ]
   },

@@ -58,6 +58,33 @@ MOVES = {
         ('tpp_takt', 'tpp', 'taktdirect', None),               # Takt
         ('tpp_counter_shock', 'tpp', 'countershock', None),    # Counter Shock
     ],
+    # 4.0.7: Black Beard - the Pika Pika no Mi and the Gura Gura no Mi as True Prime Piece animates them, his Conqueror's
+    # Haki, and the moves he takes from the crew he commanded (59_blackbeard.js, CREW_MOVES)
+    'blackbeard': [
+        ('tpp_lightkick', 'tpp', 'lightkick', None),           # Light Kick (Light1skill)
+        ('tpp_atemarasu', 'tpp', 'atemarasu', None),           # Mirror of Light (Light2skill): his light-step
+        ('tpp_mirrorkick', 'tpp', 'mirrorkick', None),         # Mirror Kick (Light3skill)
+        ('tpp_lightepic', 'tpp', 'lightepic', None),           # Light Barrage (Light4skill)
+        ('tpp_lightepic2', 'tpp', 'lightepic2', None),         # its finish
+        ('tpp_sacredjewels', 'tpp', 'sacredjewels', None),     # Sacred Jewels (Light5skill)
+        ('tpp_lightclones', 'tpp', 'lightclones', None),       # Light Clones (Light6skill)
+        ('tpp_pikaswordmake', 'tpp', 'pikaswordmake', None),   # Sword of Light (Lightspecial)
+        ('tpp_gura1', 'tpp', 'gura1', None),                   # Quake Punch (Quakeskill)
+        ('tpp_gura2', 'tpp', 'gura2', None),                   # Tectonic Stomp (Rampageskill)
+        ('tpp_gurauppercut2', 'tpp', 'gurauppercut2', None),   # Devastate (Devastateskill)
+        ('tpp_seaquake', 'tpp', 'seaquake', None),             # Sea Quake (SeaQuakeSkill)
+        ('tpp_conqinitiate', 'tpp', 'conqinitiate', None),     # Conqueror's Haki
+        ('tpp_dragonblaze', 'tpp', 'dragonblaze', None),       # taken from a dragon: its breath
+        ('tpp_fiercetigersword', 'tpp', 'fiercetigersword', None),   # from a knight or a captain: the cleave
+        ('tpp_moguradrill', 'tpp', 'moguradrill', None),       # from a burrower: up out of the ground
+        ('tpp_spincharge', 'tpp', 'spincharge', None),         # from a charger: the stampede
+        ('tpp_pawbarrage', 'tpp', 'pawbarrage', None),         # from a caster: the volley
+        ('tpp_pawslam', 'tpp', 'pawslam', None),               # from a giant: the pillar slam
+        ('tpp_rokupunch1', 'tpp', 'rokupunch1', None),         # from a golem: the rocket fist
+        ('tpp_venomdischarge', 'tpp', 'venomdischarge', None), # from a spore-bloom or a witch: the bloom
+        ('tpp_haki2', 'tpp', 'haki2', None),                   # from the Warden: the sonic roar
+        ('tpp_downslam', 'tpp', 'downslam', None),             # anything else: the slam
+    ],
 }
 MOVES['ryujin_hybrid'] = MOVES['ryujin']
 
