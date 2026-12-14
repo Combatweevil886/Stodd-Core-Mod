@@ -1,6 +1,6 @@
-# STODD Core 4.0.7
+# STODD Core 4.0.8
 
-STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.7.jar`.
+STODD Core is the core mod of the modpack *mods 4 stodd (season 2)*: one jar, `mods/stodd_core-4.0.8.jar`.
 
 **Platform:** Forge 1.20.1 (Forge 47.4.20).
 
@@ -31,19 +31,28 @@ Every setting is in `config/stodd/*.toml`. Every island type and boss is in `con
 
 Every push to `main` builds the jar and runs every check. The game-ready jar goes on the `dist` branch:
 
-**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.7.jar**
+**https://github.com/Combatweevil886/Stodd-Core-Mod/raw/dist/stodd_core-4.0.8.jar**
 
 Each run under Actions also has it, as the artifact `stodd_core`.
 
 ## Install
 
-1. Put `stodd_core-4.0.7.jar` in `mods/`.
+1. Put `stodd_core-4.0.8.jar` in `mods/`.
 2. Delete every older `stodd_core-*.jar` (and any `stodd_compat-*.jar`).
 3. Start once, stop, and start again. The first start installs the scripts; KubeJS reads them on the next.
 4. **Start a new world for a new version's world generation.** Land already generated keeps what it had.
 
 **Since 4.0, one jar is everything:** STODD Chrome (21 Project: Edgerunner implants) and Eureka: Smooth Sailing are built
 in. Delete any `stodd_chrome-*.jar` and `smoothsailing-*.jar` from `mods/` (Forge stops at load on a mod id twice).
+
+## What's new in 4.0.8
+
+See [changes/4.0.8.md](changes/4.0.8.md).
+- **The chart on Xaero's World Map follows the Log Pose.** When a Poneglyph redirects it, the map shows the new island
+  next, with the fog ahead along *that* island's chain. It updates within a second. The way sailed is drawn as the way
+  you really went.
+- **One waystone to an island.** No more second waystone, with its own plaza, a few blocks from the first.
+  `/stodd waystone dedupe` clears one that's already there.
 
 ## What's new in 4.0.7
 
@@ -257,7 +266,7 @@ You need:
 No Minecraft, no Gradle and no network are needed.
 
 ```sh
-sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.7.jar
+sh stodd_core/stodd_dev/build.sh stodd_core out/stodd_core-4.0.8.jar
 ```
 
 The script does the following:

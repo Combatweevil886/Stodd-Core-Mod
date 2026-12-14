@@ -4,9 +4,9 @@
 //   Grand Line chart draws it (stodd_dev/map):
 //     * the route you have sailed: a gold line from Dawn Island, the islands on it ringed in gold (a Road Poneglyph's
 //       island marked red, a Poneglyph's grey);
-//     * the island your Log Pose points at: ringed in coral, the leg to it dashed - even off your chain, when a Poneglyph
-//       sent you to another one;
-//     * the next chartMap.fogAhead islands after it: banks of fog over them and the sea round them (hover: "Fog");
+//     * the island your Log Pose points at: ringed in coral, the leg to it dashed from the last island you sailed - and when
+//       a Poneglyph sends the needle to another chain, the chart follows it there at once (4.0.8: checked every second);
+//     * the next chartMap.fogAhead islands after it, along ITS chain: banks of fog over them and the sea round them (hover: "Fog");
 //     * nothing further on, and NOTHING of Laugh Tale: its island and its fog ring are painted over as open sea, even
 //       where you have explored it (chartMap.hideLaughTale).
 //   Islands of other routes are left as the map has them. Hovering an island on the map names it.
@@ -27,24 +27,31 @@
   function num(v) { return Math.round(Number(v)) }
   function clean(s) { return String(s == null ? '' : s).replace(/[\t\n\r]/g, ' ') }
 
-  // the player's route as a list of nodes: Dawn Island, their chain, Raftel
-  function nodesOf(r, c) {
-    let out = []
-    try { if (r.start != null) out.push(r.start) } catch (e) { }
+  // 4.0.8: the chart follows the Log Pose. What you sailed is the way you really went (Dawn Island, then every route island
+  // your Log Pose recorded, in the order it recorded them); what lies ahead is the island the needle points at NOW - wherever
+  // a Poneglyph sent it, on your chain or another - and the islands after it along that island's own chain, under fog.
+  function infoOf(level, n) {
+    let inf = S.routeInfo(level, n)
+    return { n: n, key: String(inf.key), name: clean(inf.name), x: Number(inf.x), z: Number(inf.z), r: Math.max(16, Number(n.r) || 60),
+      mark: Number(n.road) >= 0 ? 'R' + (Number(n.road) + 1) : n.poneglyph ? 'P' : '-' }
+  }
+  function sameNode(a, b) { try { return a != null && b != null && Number(a.id) === Number(b.id) } catch (e) { return false } }
+  function onChain(n) { try { return n != null && Number(n.chain) >= 0 && Number(n.index) >= 0 } catch (e) { return false } }
+  // the route island after n along its chain (the last of a chain leads on to Raftel); null after Raftel
+  function after(r, n) {
+    if (n == null || sameNode(n, r.fake) || sameNode(n, r.laugh)) return null
     try {
-      let ids = r.chainNodes[c]
-      for (let i = 0; i < ids.length; i++) { let n = r.node(Number(ids[i])); if (n != null) out.push(n) }
-    } catch (e) { }
-    try { if (r.fake != null) out.push(r.fake) } catch (e) { }
-    return out
+      if (sameNode(n, r.start)) return null
+      if (!onChain(n)) return null
+      let ids = r.chainNodes[Number(n.chain)], i = Number(n.index)
+      if (i + 1 < ids.length) return r.node(Number(ids[i + 1]))
+      return r.fake
+    } catch (e) { return null }
   }
-
-  function recordedOf(p) {
-    let keys = {}, spots = []
-    try { (S.logPoseRecorded ? S.logPoseRecorded(p) : []).forEach(e => { keys[String(e.key)] = true; spots.push(e) }) } catch (e) { }
-    return { keys: keys, spots: spots }
-  }
+  function chainNode(r, c, i) { try { let ids = r.chainNodes[c]; return i >= 0 && i < ids.length ? r.node(Number(ids[i])) : null } catch (e) { return null } }
   function lockOf(p) { try { return String(S.poseData(p).getString('Lock')) } catch (e) { return '' } }
+  function goalOf(p) { try { let d = S.poseData(p); return d.contains('RouteGoal') ? Number(d.getInt('RouteGoal')) : -1 } catch (e) { return -1 } }
+  function seenCount(p) { try { return Number(S.poseData(p).getList('Seen', 8).size()) } catch (e) { return 0 } }
 
   // the chart as ChartMap reads it (one shape a line, tab separated); null when there is nothing to draw
   function chartText(p) {
@@ -54,49 +61,48 @@
     if (CM.hideLaughTale !== false) {
       try { if (r.laugh != null) lines.push(['H', num(r.laugh.x), num(r.laugh.z), num(Number(r.fogRadius) + 160)].join('\t')) } catch (e) { }
     }
-    let c = S.routeChainOf ? S.routeChainOf(p) : -1
-    if (c < 0) return lines.join('\n')
     let level = p.level
-    let list = nodesOf(r, c).map(n => {
-      let inf = S.routeInfo(level, n)
-      return { n: n, key: String(inf.key), name: clean(inf.name), x: Number(inf.x), z: Number(inf.z), r: Math.max(16, Number(n.r) || 60),
-        mark: Number(n.road) >= 0 ? 'R' + (Number(n.road) + 1) : n.poneglyph ? 'P' : '-' }
+    let c = S.routeChainOf ? S.routeChainOf(p) : -1
+    // the way sailed: Dawn Island, then the route islands recorded, oldest first (a return visit is not drawn twice)
+    let path = [], had = {}
+    let push = n => { if (n == null || sameNode(n, r.laugh)) return; let e = infoOf(level, n); if (had[e.key]) { path.push(path.splice(path.findIndex(q => q.key === e.key), 1)[0]); return } had[e.key] = true; path.push(e) }
+    try { if (r.start != null) push(r.start) } catch (e) { }
+    let rec = []
+    try { rec = (S.logPoseRecorded ? S.logPoseRecorded(p) : []).slice().reverse() } catch (e) { }
+    rec.forEach(e => { let n = null; try { n = r.nodeOfKey(String(e.key)) } catch (x) { } if (n != null) push(n) })
+    if (c < 0 && path.length <= 1) return lines.join('\n')       // no route yet: nothing but Laugh Tale hidden
+    // what lies ahead: the island the Log Pose points at (if not sailed yet), else the next one along their chain
+    let next = null
+    let lock = lockOf(p)
+    if (lock !== '') { try { next = r.nodeOfKey(lock) } catch (e) { } if (next != null && had[infoOf(level, next).key]) next = null }
+    if (next == null && c >= 0) {
+      let best = -1
+      path.forEach(e => { if (onChain(e.n) && Number(e.n.chain) === c) best = Math.max(best, Number(e.n.index)) })
+      let n = chainNode(r, c, best + 1)
+      if (n == null && best >= 0) n = r.fake
+      if (n != null && !had[infoOf(level, n).key]) next = n
+    }
+    if (next != null && sameNode(next, r.laugh)) next = null
+    let ahead = []
+    if (next != null) {
+      ahead.push(infoOf(level, next))
+      let fog = Math.max(0, Math.round(Number(CM.fogAhead))), n = next
+      for (let k = 0; k < fog; k++) { n = after(r, n); if (n == null || sameNode(n, r.laugh)) break; ahead.push(infoOf(level, n)) }
+    }
+    path.forEach((e, i) => {
+      lines.push(['I', num(e.x), num(e.z), num(e.r), 'done', e.name, e.mark].join('\t'))
+      if (i > 0) { let a = path[i - 1]; lines.push(['L', num(a.x), num(a.z), num(e.x), num(e.z), num(a.r), num(e.r), 'done'].join('\t')) }
     })
-    if (list.length === 0) return lines.join('\n')
-    let rec = recordedOf(p)
-    let isRec = e => rec.keys[e.key] === true || rec.spots.some(s => Math.hypot(s.x - e.x, s.z - e.z) <= e.r + 60)
-    let progress = 0                                    // Dawn Island counts as sailed
-    for (let i = 1; i < list.length; i++) if (isRec(list[i])) progress = i
-    let lock = lockOf(p), next = -1, off = null
-    if (lock !== '') {
-      for (let i = 1; i < list.length; i++) if (list[i].key === lock && !isRec(list[i])) { next = i; break }
-      if (next < 0) {
-        // a Poneglyph sent the Log Pose to an island of another chain
-        try {
-          let ln = r.nodeOfKey(lock)
-          if (ln != null) { let inf = S.routeInfo(level, ln); off = { key: String(inf.key), name: clean(inf.name), x: Number(inf.x), z: Number(inf.z), r: Math.max(16, Number(ln.r) || 60), mark: Number(ln.road) >= 0 ? 'R' + (Number(ln.road) + 1) : ln.poneglyph ? 'P' : '-' } }
-        } catch (e) { }
-      }
-    }
-    if (next < 0 && off == null) next = progress + 1 < list.length ? progress + 1 : -1
-    let fog = Math.max(0, Math.round(Number(CM.fogAhead)))
-    let last = off != null ? progress : next < 0 ? progress : next + fog
-    let stateOf = i => i <= progress ? (i === 0 || isRec(list[i]) ? 'done' : 'plain') : i === next ? 'next' : 'fog'
-    for (let i = 0; i <= Math.min(last, list.length - 1); i++) {
-      let e = list[i], st = stateOf(i)
+    ahead.forEach((e, i) => {
+      let st = i === 0 ? 'next' : 'fog'
       lines.push(['I', num(e.x), num(e.z), num(e.r), st, st === 'fog' ? 'Fog' : e.name, st === 'fog' ? '-' : e.mark].join('\t'))
-      if (i > 0) {
-        let a = list[i - 1], ls = i <= progress ? 'done' : i === next ? 'next' : 'fog'
-        lines.push(['L', num(a.x), num(a.z), num(e.x), num(e.z), num(a.r), num(e.r), ls].join('\t'))
-      }
-    }
-    if (off != null) {
-      let a = list[progress]
-      lines.push(['I', num(off.x), num(off.z), num(off.r), 'next', off.name, off.mark].join('\t'))
-      lines.push(['L', num(a.x), num(a.z), num(off.x), num(off.z), num(a.r), num(off.r), 'next'].join('\t'))
-    }
+      let a = i === 0 ? path[path.length - 1] : ahead[i - 1]
+      if (a != null) lines.push(['L', num(a.x), num(a.z), num(e.x), num(e.z), num(a.r), num(e.r), st].join('\t'))
+    })
     return lines.join('\n')
   }
+  // what the chart depends on, cheap to read: checked every second so a Poneglyph's redirect shows at once
+  function signature(p) { return lockOf(p) + '|' + seenCount(p) + '|' + (S.routeChainOf ? S.routeChainOf(p) : -1) + '|' + goalOf(p) }
 
   let sent = {}             // uuid -> the text last sent
   function send(p, force) {
@@ -125,8 +131,15 @@
     })
     PlayerEvents.loggedOut(event => { try { delete sent[S.uuidOf(event.player)] } catch (e) { } })
     let every = Math.max(20, Math.round(Number(CM.refreshSeconds) * 20) || 200)
+    let sig = {}
     PlayerEvents.tick(event => {
       let p = event.player
+      // 4.0.8: a change of the Log Pose (a Poneglyph's redirect, a new island recorded, /stodd logpose set) is sent within
+      // a second; the full check runs every refreshSeconds as before
+      if (p.age % 20 === 13) {
+        let id = S.uuidOf(p), now = signature(p)
+        if (sig[id] !== now) { sig[id] = now; send(p, false); return }
+      }
       if (p.age % every !== 7) return
       send(p, false)
     })
